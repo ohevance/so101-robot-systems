@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SO-101 카메라</title>
+<style>
+body { font-family: sans-serif; margin: 12px; background: #111; color: #eee; }
+h2 { font-size: 20px; margin: 4px 0 8px 0; }
+.note { color: #bbb; font-size: 14px; line-height: 1.5; }
+.cameras { display: flex; flex-wrap: wrap; gap: 12px; }
+.camera { flex: 1 1 320px; max-width: 640px; }
+.camera img { width: 100%; height: auto; background: #000; display: block; }
+.camera .title { font-size: 16px; margin: 6px 0; }
+button { font-size: 18px; padding: 12px; width: 100%; margin-top: 8px; }
+#state { font-size: 18px; color: #7fd37f; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h2>SO-101 카메라 화면</h2>
+<p class="note">두 화면을 보면서 카메라의 위치와 방향을 맞춥니다. 다 맞췄으면, 손목에 달린 카메라의 화면 아래에 있는 단추를 누릅니다.
+누르면 두 카메라의 이름(손목, 위)과 지금 화면이 Jetson에 저장되고 이 화면은 끝납니다. 저장하지 않고 끝내려면 터미널에서 Ctrl+C를 누릅니다.</p>
+<div class="cameras">
+  <div class="camera">
+    <div class="title">카메라 가 (USB 자리 __USB_PLACE_0__) · <span id="fps0">-</span> fps</div>
+    <img src="/stream/0" alt="카메라 가">
+    <button onclick="choose(0)">이 화면이 손목 카메라입니다</button>
+  </div>
+  <div class="camera">
+    <div class="title">카메라 나 (USB 자리 __USB_PLACE_1__) · <span id="fps1">-</span> fps</div>
+    <img src="/stream/1" alt="카메라 나">
+    <button onclick="choose(1)">이 화면이 손목 카메라입니다</button>
+  </div>
+</div>
+<p id="state"></p>
+<script>
+var finished = false;
+function refresh() {
+  if (finished) { return; }
+  fetch('/stats').then(function (response) { return response.json(); }).then(function (stats) {
+    document.getElementById('fps0').textContent = stats.fps[0];
+    document.getElementById('fps1').textContent = stats.fps[1];
+  }).catch(function () {});
+}
+function choose(index) {
+  fetch('/choose?wrist=' + index).then(function (response) { return response.json(); }).then(function (answer) {
+    if (answer.saved) {
+      finished = true;
+      document.getElementById('state').textContent = '저장했습니다. 손목: USB 자리 ' + answer.roles.wrist.usb_place + ', 위: USB 자리 ' + answer.roles.top.usb_place + '. 이 화면은 닫아도 됩니다.';
+    } else {
+      document.getElementById('state').textContent = '저장하지 못했습니다: ' + answer.problem;
+    }
+  });
+}
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
