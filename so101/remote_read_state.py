@@ -46,6 +46,15 @@ EXAMPLES_KEPT_PER_REPLY_KIND = 2
 FILES_LISTED_AT_MOST = 40
 FOLDER_DEPTH_SEARCHED = 6
 HOMING_OFFSET_SIGN_BIT = 0x800
+BYTES_READ_AT_MOST_AT_ONCE = 4096
+DECIMALS_OF_REPLY_MILLISECONDS = 3
+KIBIBYTES_PER_MEBIBYTE = 1024
+BYTES_PER_GIBIBYTE = 2**30
+SECONDS_PER_MINUTE = 60
+PROCESSES_LISTED_AT_MOST = 20
+CHARACTERS_OF_A_PROCESS_SHOWN = 160
+WORDS_OF_A_COMMAND_SHOWN = 12
+DOCKER_LINES_KEPT_AT_MOST = 30
 # Video for Linux ioctl numbers and sizes (linux/videodev2.h). These four only list what a camera offers.
 VIDIOC_QUERYCAP = 0x80685600
 VIDIOC_ENUM_FMT = 0xC0405602
@@ -222,8 +231,8 @@ class SerialBus:
             if remaining <= 0:
                 break
             readable, _, _ = select.select([self.file_descriptor], [], [], remaining)
-            if readable:
-                received.extend(os.read(self.file_descriptor, 4096))
+            if len(readable) > 0:
+                received.extend(os.read(self.file_descriptor, BYTES_READ_AT_MOST_AT_ONCE))
         return bytes(received)
 
     def send_and_collect(self, packet: bytes, seconds: float) -> bytes:
@@ -249,14 +258,16 @@ class SerialBus:
             if remaining <= 0:
                 break
             readable, _, _ = select.select([self.file_descriptor], [], [], remaining)
-            if not readable:
+            if len(readable) == 0:
                 continue
-            received.extend(os.read(self.file_descriptor, 4096))
+            received.extend(os.read(self.file_descriptor, BYTES_READ_AT_MOST_AT_ONCE))
             if time_of_last_expected_byte is None:
                 complete_packets = len(split_status_packets(self.without_echo(bytes(received), packet))[0])
                 if complete_packets >= expected_packets:
                     time_of_last_expected_byte = time.monotonic()
-        finished = time_of_last_expected_byte if time_of_last_expected_byte is not None else time.monotonic()
+        finished = time_of_last_expected_byte
+        if finished is None:
+            finished = time.monotonic()
         return self.without_echo(bytes(received), packet), finished - started
 
 
@@ -272,23 +283,32 @@ def scan_for_motors(bus: SerialBus) -> list[int]:
     found_ids = []
     for motor_id, raw_reply in raw_reply_of.items():
         packets, _ = split_status_packets(bus.without_echo(raw_reply, ping_packet(motor_id)))
-        if packets and packets[0]["checksum_ok"] and packets[0]["id"] == motor_id:
+        if first_packet_is_a_sound_reply_of(packets, motor_id):
             found_ids.append(motor_id)
     return found_ids
+
+
+def first_packet_is_a_sound_reply_of(packets: list[dict], motor_id: int) -> bool:
+    if len(packets) == 0:
+        return False
+    first_packet = packets[0]
+    checksum_is_right = bool(first_packet["checksum_ok"])
+    comes_from_the_motor_asked = first_packet["id"] == motor_id
+    return checksum_is_right and comes_from_the_motor_asked
 
 
 def answers_a_ping(bus: SerialBus, motor_id: int) -> bool:
     reply, _ = bus.exchange(ping_packet(motor_id), 1, READ_REPLY_TIMEOUT_SECONDS)
     packets, _ = split_status_packets(reply)
-    return bool(packets) and packets[0]["checksum_ok"] and packets[0]["id"] == motor_id
+    return first_packet_is_a_sound_reply_of(packets, motor_id)
 
 
 def kind_of_reply(reply: bytes, asked_id: int, asked_size: int) -> str:
     """Name what came back for one READ of asked_size bytes from one motor."""
-    if not reply:
+    if len(reply) == 0:
         return "no_answer"
     packets, leftover = split_status_packets(reply)
-    if not packets:
+    if len(packets) == 0:
         return "bytes_that_are_not_a_packet"
     first_packet = packets[0]
     if not first_packet["checksum_ok"]:
@@ -304,9 +324,25 @@ def kind_of_reply(reply: bytes, asked_id: int, asked_size: int) -> str:
         name = f"only_{data_size}_bytes"
     else:
         name = f"as_many_as_{data_size}_bytes"
-    if len(packets) > 1 or leftover:
+    if len(packets) > 1 or len(leftover) > 0:
         name += "_then_more_bytes"
     return f"{name} err=0x{first_packet['error']:02X}"
+
+
+def hex_text_of(received: bytes) -> str:
+    if len(received) == 0:
+        return "(nothing)"
+    return received.hex(" ")
+
+
+def smallest_median_and_largest_of(milliseconds: list[float]) -> tuple[float | None, float | None, float | None]:
+    """Smallest, median and largest value, each rounded; three times None when there is no value."""
+    if len(milliseconds) == 0:
+        return None, None, None
+    smallest = round(min(milliseconds), DECIMALS_OF_REPLY_MILLISECONDS)
+    median = round(statistics.median(milliseconds), DECIMALS_OF_REPLY_MILLISECONDS)
+    largest = round(max(milliseconds), DECIMALS_OF_REPLY_MILLISECONDS)
+    return smallest, median, largest
 
 
 class ReadTally:
@@ -325,16 +361,16 @@ class ReadTally:
             self.reply_milliseconds.append(elapsed_seconds * 1000.0)
         kept = self.examples.setdefault(kind, [])
         if len(kept) < EXAMPLES_KEPT_PER_REPLY_KIND:
-            kept.append(f"sent {sent_packet.hex(' ')} | received {reply.hex(' ') if reply else '(nothing)'}")
+            kept.append(f"sent {sent_packet.hex(' ')} | received {hex_text_of(reply)}")
 
     def as_dict(self) -> dict:
-        times = self.reply_milliseconds
+        smallest, median, largest = smallest_median_and_largest_of(self.reply_milliseconds)
         return {
             "requests": self.requests,
             "kinds": self.kinds,
-            "reply_ms_min": round(min(times), 3) if times else None,
-            "reply_ms_median": round(statistics.median(times), 3) if times else None,
-            "reply_ms_max": round(max(times), 3) if times else None,
+            "reply_ms_min": smallest,
+            "reply_ms_median": median,
+            "reply_ms_max": largest,
             "examples": self.examples,
         }
 
@@ -354,7 +390,11 @@ def state_of_motor(bus: SerialBus, motor_id: int) -> dict:
     raw_offset = state["homing_offset_raw"]
     if raw_offset is not None:
         magnitude = raw_offset & (HOMING_OFFSET_SIGN_BIT - 1)
-        state["homing_offset"] = -magnitude if raw_offset & HOMING_OFFSET_SIGN_BIT else magnitude
+        sign_bit_is_set = (raw_offset & HOMING_OFFSET_SIGN_BIT) != 0
+        if sign_bit_is_set:
+            state["homing_offset"] = -magnitude
+        else:
+            state["homing_offset"] = magnitude
     return state
 
 
@@ -402,7 +442,9 @@ def measure_sync_read(bus: SerialBus, asked_ids: list[int], address: int, size: 
     for _ in range(repetitions):
         reply, elapsed = bus.exchange(packet, len(asked_ids), timeout_seconds)
         packets, leftover = split_status_packets(reply)
-        sequence = " ".join(str(reply_packet["id"]) for reply_packet in packets) + (" +bytes" if leftover else "")
+        sequence = " ".join(str(reply_packet["id"]) for reply_packet in packets)
+        if len(leftover) > 0:
+            sequence += " +bytes"
         sequences[sequence] = sequences.get(sequence, 0) + 1
         if len(packets) == len(asked_ids):
             reply_milliseconds.append(elapsed * 1000.0)
@@ -411,7 +453,8 @@ def measure_sync_read(bus: SerialBus, asked_ids: list[int], address: int, size: 
             kinds = kinds_by_asked_id[str(asked_id)]
             kinds[kind] = kinds.get(kind, 0) + 1
         if len(examples) < EXAMPLES_KEPT_PER_REPLY_KIND:
-            examples.append(f"sent {packet.hex(' ')} | received {reply.hex(' ') if reply else '(nothing)'}")
+            examples.append(f"sent {packet.hex(' ')} | received {hex_text_of(reply)}")
+    _, median, largest = smallest_median_and_largest_of(reply_milliseconds)
     return {
         "asked_ids": asked_ids,
         "address": address,
@@ -419,8 +462,8 @@ def measure_sync_read(bus: SerialBus, asked_ids: list[int], address: int, size: 
         "requests": repetitions,
         "sequences_of_answering_ids": sequences,
         "kinds_by_asked_id": kinds_by_asked_id,
-        "reply_ms_median": round(statistics.median(reply_milliseconds), 3) if reply_milliseconds else None,
-        "reply_ms_max": round(max(reply_milliseconds), 3) if reply_milliseconds else None,
+        "reply_ms_median": median,
+        "reply_ms_max": largest,
         "examples": examples,
     }
 
@@ -474,7 +517,7 @@ def look_at_port(device_path: str, *, measure_reads: bool) -> dict:
     try:
         unasked_bytes = bus.read_for(PASSIVE_LISTEN_SECONDS)
         port["bytes_heard_before_sending"] = len(unasked_bytes)
-        if unasked_bytes:
+        if len(unasked_bytes) > 0:
             port["skipped"] = "another_program_is_talking_on_this_bus"
             return port
         progress(f"{device_path}: looking for motors (ids {SCAN_FIRST_ID} to {SCAN_LAST_ID})")
@@ -487,11 +530,14 @@ def look_at_port(device_path: str, *, measure_reads: bool) -> dict:
             for motor in port["motors"]
             if motor["present_voltage_tenths_of_a_volt"] is not None
         ]
-        if known_volts:
+        if len(known_volts) > 0:
             port["supply_volts_median"] = round(statistics.median(known_volts), 1)
             is_follower = port["supply_volts_median"] >= FOLLOWER_SUPPLY_VOLTS_AT_LEAST
-            port["arm_by_supply_voltage"] = "follower" if is_follower else "leader"
-        if measure_reads and found_ids:
+            if is_follower:
+                port["arm_by_supply_voltage"] = "follower"
+            else:
+                port["arm_by_supply_voltage"] = "leader"
+        if measure_reads and len(found_ids) > 0:
             measure_reads_on_port(bus, found_ids, port)
     finally:
         bus.close()
@@ -524,17 +570,21 @@ def system_facts() -> dict:
         for line in meminfo:
             name, _, rest = line.partition(":")
             if name in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
-                memory[name] = int(rest.split()[0]) // 1024
+                memory[name] = int(rest.split()[0]) // KIBIBYTES_PER_MEBIBYTE
     uptime_line = first_line_of_file("/proc/uptime")
+    uptime_minutes = None
+    if uptime_line is not None and uptime_line != "":
+        uptime_seconds = float(uptime_line.split()[0])
+        uptime_minutes = int(uptime_seconds // SECONDS_PER_MINUTE)
     return {
         "l4t_release": first_line_of_file("/etc/nv_tegra_release"),
         "os": output_of(["lsb_release", "-ds"])["text"],
         "machine": os.uname().machine,
         "python": sys.version.split()[0],
         "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "uptime_minutes": int(float(uptime_line.split()[0]) // 60) if uptime_line else None,
-        "home_disk_free_gib": round(disk.f_bavail * disk.f_frsize / 2**30, 1),
-        "home_disk_total_gib": round(disk.f_blocks * disk.f_frsize / 2**30, 1),
+        "uptime_minutes": uptime_minutes,
+        "home_disk_free_gib": round(disk.f_bavail * disk.f_frsize / BYTES_PER_GIBIBYTE, 1),
+        "home_disk_total_gib": round(disk.f_blocks * disk.f_frsize / BYTES_PER_GIBIBYTE, 1),
         "memory_mib": memory,
         "groups": output_of(["id", "-nG"])["text"].split(),
     }
@@ -554,15 +604,23 @@ def details_of_container(container_name: str) -> dict | None:
     processes = []
     if running:
         top = output_of(["docker", "top", container_name, "-eo", "comm,args"])
-        processes = [line.strip()[:160] for line in top["text"].splitlines()[1:]][:20]
+        lines_without_the_header = top["text"].splitlines()[1:]
+        for line in lines_without_the_header[:PROCESSES_LISTED_AT_MOST]:
+            processes.append(line.strip()[:CHARACTERS_OF_A_PROCESS_SHOWN])
+    devices_given = host_config.get("Devices")
+    if devices_given is None:
+        devices_given = []
+    command_words = detail.get("Config", {}).get("Cmd")
+    if command_words is None:
+        command_words = []
     return {
         "name": container_name,
         "running": running,
         "mounts": mounts,
-        "devices": [device.get("PathOnHost") for device in (host_config.get("Devices") or [])],
+        "devices": [device.get("PathOnHost") for device in devices_given],
         "privileged": bool(host_config.get("Privileged")),
         "network_mode": host_config.get("NetworkMode"),
-        "command": " ".join((detail.get("Config", {}).get("Cmd") or [])[:12]),
+        "command": " ".join(command_words[:WORDS_OF_A_COMMAND_SHOWN]),
         "processes": processes,
     }
 
@@ -570,10 +628,14 @@ def details_of_container(container_name: str) -> dict | None:
 def docker_facts() -> dict:
     facts: dict = {}
     images = output_of(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}"])
-    facts["problem"] = None if images["exit_code"] == 0 else (images["problem"] or "docker did not answer")
-    facts["images"] = images["text"].splitlines()[:30]
+    facts["problem"] = None
+    if images["exit_code"] != 0:
+        facts["problem"] = images["problem"]
+        if facts["problem"] is None or facts["problem"] == "":
+            facts["problem"] = "docker did not answer"
+    facts["images"] = images["text"].splitlines()[:DOCKER_LINES_KEPT_AT_MOST]
     containers = output_of(["docker", "ps", "-a", "--format", "{{.Names}}\t{{.Image}}\t{{.Status}}"])
-    facts["containers"] = containers["text"].splitlines()[:30]
+    facts["containers"] = containers["text"].splitlines()[:DOCKER_LINES_KEPT_AT_MOST]
     facts["container_details"] = []
     for line in facts["containers"]:
         detail = details_of_container(line.split("\t")[0])
@@ -693,7 +755,10 @@ def frame_rates_offered(file_descriptor: int, pixel_format: int, width: int, hei
             rates.append("stepwise")
             break
         numerator, denominator = struct.unpack("<2I", interval[:8])
-        rates.append(f"{denominator / numerator:g}" if numerator else "?")
+        if numerator == 0:
+            rates.append("?")
+        else:
+            rates.append(f"{denominator / numerator:g}")
     return rates
 
 
@@ -747,8 +812,14 @@ def camera_facts() -> list[dict]:
         usb_folder = os.path.realpath(f"/sys/class/video4linux/{node}/device/..")
         vendor = first_line_of_file(os.path.join(usb_folder, "idVendor"))
         product = first_line_of_file(os.path.join(usb_folder, "idProduct"))
-        camera["usb_id"] = f"{vendor}:{product}" if vendor and product else None
-        camera["usb_path"] = os.path.basename(usb_folder) if vendor else None
+        vendor_is_known = vendor is not None and vendor != ""
+        product_is_known = product is not None and product != ""
+        camera["usb_id"] = None
+        camera["usb_path"] = None
+        if vendor_is_known and product_is_known:
+            camera["usb_id"] = f"{vendor}:{product}"
+        if vendor_is_known:
+            camera["usb_path"] = os.path.basename(usb_folder)
         camera["usb_speed_mbps"] = first_line_of_file(os.path.join(usb_folder, "speed"))
         try:
             camera["offers"] = modes_offered_by_camera(device_path)
@@ -785,14 +856,18 @@ def reason_a_container_keeps_the_port(device_path: str, container_details: list[
     for detail in container_details:
         if not detail["running"]:
             continue
-        can_reach_the_port = (
-            detail["privileged"]
-            or device_path in detail["devices"]
-            or any(mount.startswith("/dev ->") or mount.startswith(f"{device_path} ->") for mount in detail["mounts"])
-        )
-        runs_a_robot_program = any(
-            "python" in process.lower() or "lerobot" in process.lower() for process in detail["processes"]
-        )
+        is_privileged = bool(detail["privileged"])
+        was_given_the_device = device_path in detail["devices"]
+        mounts_the_device = False
+        for mount in detail["mounts"]:
+            if mount.startswith("/dev ->") or mount.startswith(f"{device_path} ->"):
+                mounts_the_device = True
+        can_reach_the_port = is_privileged or was_given_the_device or mounts_the_device
+        runs_a_robot_program = False
+        for process in detail["processes"]:
+            process_in_lower_case = process.lower()
+            if "python" in process_in_lower_case or "lerobot" in process_in_lower_case:
+                runs_a_robot_program = True
         if can_reach_the_port and runs_a_robot_program:
             return f"container_{detail['name']}_runs_a_python_or_lerobot_program"
     return None
@@ -812,15 +887,18 @@ def lerobot_image_among(docker_images: list[str]) -> str | None:
 def ports_read_inside_a_container(image: str, device_paths: list[str], *, measure_reads: bool) -> tuple[list, str]:
     """Runs the bus part of this script in a container that is given the serial ports. Returns (ports, problem)."""
     script_text = globals().get("SOURCE_TEXT")
-    if not script_text:
+    if script_text is None or script_text == "":
         return [], "the text of this script was not handed over"
     command = ["docker", "run", "--rm", "-i", "--network", "none"]
     for device_path in device_paths:
         command += ["--device", device_path]
+    measure_reads_setting = "no"
+    if measure_reads:
+        measure_reads_setting = "yes"
     settings = {
         "SO101_ONLY_BUS": "yes",
         "SO101_PORTS": ",".join(device_paths),
-        "SO101_MEASURE_READS": "yes" if measure_reads else "no",
+        "SO101_MEASURE_READS": measure_reads_setting,
         "SO101_NORMAL_REPETITIONS": str(REPETITIONS_OF_NORMAL_READS),
         "SO101_SYNC_REPETITIONS": str(REPETITIONS_OF_SYNC_READS),
     }
@@ -852,7 +930,7 @@ def ports_read_inside_a_container(image: str, device_paths: list[str], *, measur
 def read_denied_ports_through_a_container(ports: list[dict], docker_images: list[str], *, measure_reads: bool) -> None:
     """Replaces the entries of ports this user may not open by what a LeRobot container reads on them."""
     denied_paths = [port["device"] for port in ports if str(port.get("open_error", "")).startswith("PermissionError")]
-    if not denied_paths:
+    if len(denied_paths) == 0:
         return
     image = lerobot_image_among(docker_images)
     if image is None:
@@ -873,14 +951,16 @@ def read_denied_ports_through_a_container(ports: list[dict], docker_images: list
             replacement["read_inside_a_container_of"] = image
             ports[index] = replacement
         else:
-            port["container_problem"] = problem or "the container did not report this port"
+            port["container_problem"] = problem
+            if problem is None or problem == "":
+                port["container_problem"] = "the container did not report this port"
 
 
 def main() -> None:
     chosen_ports = os.environ.get("SO101_PORTS", "")
     measure_reads = os.environ.get("SO101_MEASURE_READS", "yes") == "yes"
-    if chosen_ports:
-        device_paths = [path for path in chosen_ports.split(",") if path]
+    if chosen_ports != "":
+        device_paths = [path for path in chosen_ports.split(",") if path != ""]
     else:
         device_paths = sorted(glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*"))
     if os.environ.get("SO101_ONLY_BUS", "no") == "yes":
@@ -909,7 +989,7 @@ def main() -> None:
     result["ports"] = []
     for device_path in device_paths:
         reason = reason_a_container_keeps_the_port(device_path, result["docker"]["container_details"])
-        if holders[device_path]:
+        if len(holders[device_path]) > 0:
             result["ports"].append(
                 {"device": device_path, "skipped": "one_of_my_processes_has_it_open", "holders": holders[device_path]}
             )

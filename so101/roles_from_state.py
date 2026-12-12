@@ -17,7 +17,9 @@ EXIT_CODE_WHEN_ROLES_ARE_NOT_KNOWN = 1
 
 def newest_state_file(results_folder: str) -> str | None:
     state_files = sorted(glob.glob(os.path.join(results_folder, "state_*.json")))
-    return state_files[-1] if state_files else None
+    if len(state_files) == 0:
+        return None
+    return state_files[-1]
 
 
 def board_of_each_arm(state: dict) -> tuple[dict, list[str]]:
@@ -31,13 +33,14 @@ def board_of_each_arm(state: dict) -> tuple[dict, list[str]]:
         if port.get("ids_that_answer_a_ping") != EXPECTED_MOTOR_IDS:
             problems.append(f"{arm}: motors that answered were {port.get('ids_that_answer_a_ping')}")
             continue
-        if not port.get("by_id"):
+        name_under_by_id = port.get("by_id")
+        if name_under_by_id is None or name_under_by_id == "":
             problems.append(f"{arm}: the board has no name under /dev/serial/by-id")
             continue
         if arm in boards:
             problems.append(f"two boards look like the {arm} arm")
             continue
-        boards[arm] = port["by_id"]
+        boards[arm] = name_under_by_id
     for arm in ("follower", "leader"):
         if arm not in boards and not any(problem.startswith(arm) for problem in problems):
             problems.append(f"{arm}: no board with this arm's supply voltage was read")
@@ -52,8 +55,11 @@ def main() -> None:
     with open(state_path, encoding="utf-8") as state_file:
         state = json.load(state_file)
     boards, problems = board_of_each_arm(state)
-    if problems or set(boards) != {"follower", "leader"}:
-        print("; ".join(problems) or "the two arms were not both read")
+    if len(problems) > 0 or set(boards) != {"follower", "leader"}:
+        message = "the two arms were not both read"
+        if len(problems) > 0:
+            message = "; ".join(problems)
+        print(message)
         sys.exit(EXIT_CODE_WHEN_ROLES_ARE_NOT_KNOWN)
     print(f"follower {boards['follower']}")
     print(f"leader {boards['leader']}")
