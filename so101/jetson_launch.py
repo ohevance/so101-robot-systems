@@ -51,6 +51,14 @@ MODELS_FOLDER_IN_THE_CONTAINER = "/models"
 TORCH_CACHE_IN_THE_CONTAINER = "/root/.cache/torch"
 SECONDS_ALLOWED_FOR_SETTING_A_FOLDER_ASIDE = 120
 SECONDS_AT_THE_START_OF_AN_EPISODE_WITHOUT_THE_END_KEY = 2.0
+# SSH_CONNECTION holds four fields: the address and port of the other side, then the address and port of this machine.
+FIELD_OF_THIS_MACHINE_IN_SSH_CONNECTION = 2
+CHARACTERS_OF_AN_ERROR_SHOWN = 200
+CHARACTERS_OF_A_GUARD_ERROR_SHOWN = 150
+FRAME_TIMES_NEEDED_FOR_A_RATE = 2
+SECONDS_TO_WAIT_AFTER_A_FAILED_READ = 0.01
+SECONDS_BETWEEN_LOOKS_FOR_A_NEW_PICTURE = 0.02
+SECONDS_BETWEEN_POLLS_OF_THE_SERVER = 0.2
 
 
 def result(text: str) -> None:
@@ -97,7 +105,11 @@ def cameras_by_usb_place() -> list[dict]:
             continue
         if captures_video(device_path):
             cameras.append({"device": device_path, "usb_place": os.path.basename(usb_folder)})
-    return sorted(cameras, key=lambda camera: camera["usb_place"])
+    return sorted(cameras, key=usb_place_of)
+
+
+def usb_place_of(camera: dict) -> str:
+    return camera["usb_place"]
 
 
 def names_of_running_containers() -> list[str]:
@@ -107,6 +119,13 @@ def names_of_running_containers() -> list[str]:
     if finished.returncode != 0:
         stop_before_starting("docker_did_not_answer")
     return finished.stdout.split()
+
+
+def stop_if_another_container_is_running() -> None:
+    """Only one container may hold the arms and the cameras at a time."""
+    running = names_of_running_containers()
+    if len(running) > 0:
+        stop_before_starting(f"another_container_is_running {' '.join(running)}")
 
 
 def only_file_stem_in(folder: str) -> str:
@@ -136,19 +155,19 @@ def starter_arguments(*, isolated: bool = True) -> list[str]:
         "exec(compile(base64.b64decode(source_b64).decode(), 'jetson_launch.py', 'exec'), "
         "{'__name__': '__main__', 'SOURCE_B64': source_b64})"
     )
-    return ["python3", "-I", "-c", starter] if isolated else ["python3", "-c", starter]
+    if isolated:
+        return ["python3", "-I", "-c", starter]
+    return ["python3", "-c", starter]
 
 
 def start_camera_viewer() -> None:
     cameras = cameras_by_usb_place()
     if len(cameras) != CAMERAS_EXPECTED:
         stop_before_starting(f"expected_{CAMERAS_EXPECTED}_cameras found {len(cameras)}")
-    running = names_of_running_containers()
-    if running:
-        stop_before_starting(f"another_container_is_running {' '.join(running)}")
+    stop_if_another_container_is_running()
     home = os.path.expanduser("~")
     port = os.environ.get("SO101_VIEW_PORT", "8101")
-    address_of_this_machine = os.environ.get("SSH_CONNECTION", "").split()[2:3]
+    fields_of_the_ssh_connection = os.environ.get("SSH_CONNECTION", "").split()
     command = ["docker", "run", "--rm", "-it", "--network", "host"]
     for camera in cameras:
         command += ["--device", camera["device"]]
@@ -158,8 +177,9 @@ def start_camera_viewer() -> None:
     command += [LEROBOT_IMAGE] + starter_arguments()
     for camera in cameras:
         result(f"camera {camera['device']} usb_place {camera['usb_place']}")
-    if address_of_this_machine:
-        print(f"OPEN http://{address_of_this_machine[0]}:{port}/", flush=True)
+    if len(fields_of_the_ssh_connection) > FIELD_OF_THIS_MACHINE_IN_SSH_CONNECTION:
+        address_of_this_machine = fields_of_the_ssh_connection[FIELD_OF_THIS_MACHINE_IN_SSH_CONNECTION]
+        print(f"OPEN http://{address_of_this_machine}:{port}/", flush=True)
     os.execvp("docker", command)
 
 
@@ -199,9 +219,7 @@ def start_teleoperation() -> None:
     leader_device = arms["leader_device"]
     follower_id = arms["follower_id"]
     leader_id = arms["leader_id"]
-    running = names_of_running_containers()
-    if running:
-        stop_before_starting(f"another_container_is_running {' '.join(running)}")
+    stop_if_another_container_is_running()
     command = ["docker", "run", "--rm", "-it"]
     command += ["--device", f"{follower_device}:{FOLLOWER_PORT_IN_THE_CONTAINER}"]
     command += ["--device", f"{leader_device}:{LEADER_PORT_IN_THE_CONTAINER}"]
@@ -220,7 +238,7 @@ def start_teleoperation() -> None:
         command += device_arguments
         lerobot_arguments.append(f"--robot.cameras={cameras_setting}")
     seconds = os.environ.get("SO101_SECONDS", "")
-    if seconds:
+    if seconds != "":
         lerobot_arguments.append(f"--teleop_time_s={seconds}")
     command += ["-v", f"{home}/so101:{LEROBOT_HOME_IN_THE_CONTAINER}", LEROBOT_IMAGE] + lerobot_arguments
     result(f"teleoperation follower {follower_device} id {follower_id} leader {leader_device} id {leader_id}")
@@ -239,7 +257,23 @@ def boards_and_calibration_names(home: str) -> dict:
 
 
 def dataset_name_is_usable(name: str) -> bool:
-    return bool(name) and all(character.isalnum() or character == "_" for character in name)
+    """A usable name is not empty and holds only letters, digits and underscores."""
+    if name == "":
+        return False
+    for character in name:
+        is_allowed = character.isalnum() or character == "_"
+        if not is_allowed:
+            return False
+    return True
+
+
+def last_line_of(text: str | None, text_when_there_is_no_line: str) -> str:
+    if text is None:
+        return text_when_there_is_no_line
+    lines = text.strip().splitlines()
+    if len(lines) == 0:
+        return text_when_there_is_no_line
+    return lines[-1]
 
 
 def episodes_counted_in_info(dataset_folder: str) -> int | None:
@@ -272,7 +306,7 @@ def set_aside_dataset(home: str, dataset_name: str) -> str:
         stop_before_starting(f"could_not_set_aside_the_dataset {type(error).__name__}")
     still_there = os.path.exists(os.path.join(home, "so101", HUB_USER_OF_THE_DATASETS, dataset_name))
     if finished.returncode != 0 or still_there:
-        last_line = ((finished.stderr or "").strip().splitlines() or ["no message"])[-1][:200]
+        last_line = last_line_of(finished.stderr, "no message")[:CHARACTERS_OF_AN_ERROR_SHOWN]
         stop_before_starting(f"could_not_set_aside_the_dataset {last_line}")
     return new_name
 
@@ -284,15 +318,15 @@ def start_recording() -> None:
         stop_before_starting("dataset_name_is_not_usable")
     arms = boards_and_calibration_names(home)
     device_arguments, cameras_setting = camera_arguments_for_lerobot(home)
-    running = names_of_running_containers()
-    if running:
-        stop_before_starting(f"another_container_is_running {' '.join(running)}")
+    stop_if_another_container_is_running()
     repo_id = f"{HUB_USER_OF_THE_DATASETS}/{dataset_name}"
     dataset_folder_on_this_machine = os.path.join(home, "so101", HUB_USER_OF_THE_DATASETS, dataset_name)
     continues_a_dataset = os.path.isfile(os.path.join(dataset_folder_on_this_machine, "meta", "info.json"))
     if os.path.isdir(dataset_folder_on_this_machine) and not continues_a_dataset:
         stop_before_starting(f"dataset_folder_exists_without_info {dataset_folder_on_this_machine}")
-    episodes_already_saved = episodes_counted_in_info(dataset_folder_on_this_machine) if continues_a_dataset else 0
+    episodes_already_saved: int | None = 0
+    if continues_a_dataset:
+        episodes_already_saved = episodes_counted_in_info(dataset_folder_on_this_machine)
     if episodes_already_saved is None:
         stop_before_starting(f"info_json_of_the_dataset_cannot_be_read {dataset_folder_on_this_machine}")
     starts_over = os.environ.get("SO101_START_OVER", "no") == "yes"
@@ -429,8 +463,9 @@ class KeyGuard:
 
 def install_the_key_guard(episodes_wanted: int) -> None:
     """Puts a KeyGuard between LeRobot's key handling, its saving and its throwing away of an episode."""
-    import lerobot.utils.keyboard_input as keyboard_input  # noqa: PLC0415  (only inside the LeRobot container)
-    from lerobot.datasets.lerobot_dataset import LeRobotDataset  # noqa: PLC0415
+    # LeRobot is installed only inside the container, so it is imported here and not at the top of the file.
+    import lerobot.utils.keyboard_input as keyboard_input
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
     guard = KeyGuard(
         episodes_wanted,
@@ -450,6 +485,17 @@ def install_the_key_guard(episodes_wanted: int) -> None:
     LeRobotDataset.clear_episode_buffer = clear_episode_buffer
 
 
+def arguments_without_a_reset_time(arguments: list[str]) -> list[str]:
+    """The key guard does the waiting between two episodes, so the reset time of LeRobot itself is set to 0."""
+    changed_arguments = []
+    for argument in arguments:
+        if argument.startswith("--dataset.reset_time_s="):
+            changed_arguments.append("--dataset.reset_time_s=0")
+        else:
+            changed_arguments.append(argument)
+    return changed_arguments
+
+
 def run_recording_inside_the_container() -> None:
     """Inside the LeRobot container: puts the key guard in, then runs the same main() that lerobot-record runs.
 
@@ -464,15 +510,12 @@ def run_recording_inside_the_container() -> None:
             episodes_wanted = int(argument.split("=", 1)[1])
     try:
         install_the_key_guard(episodes_wanted)
-    except Exception as error:  # noqa: BLE001  (whatever the reason, the recording itself must still run)
-        result(f"guard not_installed {type(error).__name__} {str(error)[:150]}")
+    except Exception as error:  # whatever the reason, the recording itself must still run
+        result(f"guard not_installed {type(error).__name__} {str(error)[:CHARACTERS_OF_A_GUARD_ERROR_SHOWN]}")
     else:
-        arguments = [
-            "--dataset.reset_time_s=0" if argument.startswith("--dataset.reset_time_s=") else argument
-            for argument in arguments
-        ]
+        arguments = arguments_without_a_reset_time(arguments)
         result("guard installed")
-    from lerobot.scripts.lerobot_record import main as main_of_lerobot_record  # noqa: PLC0415
+    from lerobot.scripts.lerobot_record import main as main_of_lerobot_record  # only inside the container
 
     sys.argv = ["lerobot-record", *arguments]
     main_of_lerobot_record()
@@ -494,9 +537,7 @@ def start_rollout() -> None:
     follower_device = real_device_of_board(os.environ.get("SO101_FOLLOWER_BY_ID", ""), "follower")
     follower_id = only_file_stem_in(os.path.join(home, "so101", "calibration", "robots", "so_follower"))
     device_arguments, cameras_setting = camera_arguments_for_lerobot(home)
-    running = names_of_running_containers()
-    if running:
-        stop_before_starting(f"another_container_is_running {' '.join(running)}")
+    stop_if_another_container_is_running()
     seconds = int(os.environ.get("SO101_ROLLOUT_SECONDS", "40"))
     torch_cache_on_this_machine = os.path.join(home, MODELS_FOLDER_NAME, "torch_cache")
     os.makedirs(torch_cache_on_this_machine, exist_ok=True)
@@ -532,7 +573,7 @@ def check_dataset() -> None:
     if not dataset_name_is_usable(dataset_name):
         stop_before_starting("dataset_name_is_not_usable")
     check_script = base64.b64decode(os.environ.get("SO101_CHECK_B64", "")).decode("utf-8")
-    if not check_script:
+    if check_script == "":
         stop_before_starting("the_check_script_was_not_sent")
     dataset_folder = f"{LEROBOT_HOME_IN_THE_CONTAINER}/{HUB_USER_OF_THE_DATASETS}/{dataset_name}"
     command = ["docker", "run", "--rm", "-i", "--network", "none"]
@@ -585,13 +626,15 @@ class CameraReader(threading.Thread):
             now = time.monotonic()
             if not read_ok:
                 self.failed_reads += 1
-                time.sleep(0.01)
+                time.sleep(SECONDS_TO_WAIT_AFTER_A_FAILED_READ)
                 continue
             with self.lock:
-                if self.frame_times:
+                if len(self.frame_times) > 0:
                     self.longest_gap_seconds = max(self.longest_gap_seconds, now - self.frame_times[-1])
                 self.frame_times.append(now)
-                self.frame_times = [t for t in self.frame_times if now - t <= SECONDS_OF_FRAMES_FOR_THE_RATE]
+                self.frame_times = [
+                    frame_time for frame_time in self.frame_times if now - frame_time <= SECONDS_OF_FRAMES_FOR_THE_RATE
+                ]
                 self.frames += 1
                 self.newest_frame = frame
                 if self.frames % EVERY_NTH_FRAME_GOES_TO_THE_VIEW == 0:
@@ -604,14 +647,17 @@ class CameraReader(threading.Thread):
 
     def frames_per_second(self) -> float:
         with self.lock:
-            if len(self.frame_times) < 2:  # noqa: PLR2004
+            if len(self.frame_times) < FRAME_TIMES_NEEDED_FOR_A_RATE:
                 return 0.0
             return (len(self.frame_times) - 1) / (self.frame_times[-1] - self.frame_times[0])
 
     def save_picture(self, path: str) -> bool:
         with self.lock:
             frame = self.newest_frame
-        return frame is not None and bool(self.cv2.imwrite(path, frame))
+        if frame is None:
+            return False
+        was_written = self.cv2.imwrite(path, frame)
+        return bool(was_written)
 
 
 class Viewer:
@@ -641,7 +687,7 @@ class Viewer:
                 self.end_headers()
                 self.wfile.write(body)
 
-            def do_GET(self) -> None:  # noqa: N802
+            def do_GET(self) -> None:  # noqa: N802  (http.server calls the method by this name)
                 parsed = urllib.parse.urlparse(self.path)
                 if parsed.path == "/":
                     self.send_text(viewer.page(), "text/html; charset=utf-8")
@@ -685,8 +731,8 @@ class Viewer:
                 with reader.lock:
                     jpeg_number = reader.jpeg_number
                     jpeg = reader.newest_jpeg
-                if jpeg_number == sent_number or not jpeg:
-                    time.sleep(0.02)
+                if jpeg_number == sent_number or len(jpeg) == 0:
+                    time.sleep(SECONDS_BETWEEN_LOOKS_FOR_A_NEW_PICTURE)
                     continue
                 sent_number = jpeg_number
                 handler.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n")
@@ -722,13 +768,15 @@ class Viewer:
         for reader in self.readers:
             reader.start()
         try:
-            self.server.serve_forever(poll_interval=0.2)
+            self.server.serve_forever(poll_interval=SECONDS_BETWEEN_POLLS_OF_THE_SERVER)
         except KeyboardInterrupt:
             pass
         seconds_watched = time.monotonic() - self.started
         for index, reader in enumerate(self.readers):
             reader.stopping = True
-            mean_rate = reader.frames / seconds_watched if seconds_watched > 0 else 0.0
+            mean_rate = 0.0
+            if seconds_watched > 0:
+                mean_rate = reader.frames / seconds_watched
             result(
                 f"viewed camera_{index} usb_place {reader.camera['usb_place']} device {reader.camera['device']}"
                 f" opened {reader.actual['opened']} fourcc {reader.actual['fourcc']}"

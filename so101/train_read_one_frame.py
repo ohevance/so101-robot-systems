@@ -9,7 +9,7 @@ import time
 
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-started = time.time()
+started = time.monotonic()
 dataset = LeRobotDataset(sys.argv[1], root=sys.argv[2])
 first_frame = dataset[0]
 last_frame = dataset[len(dataset) - 1]
@@ -31,5 +31,5 @@ print(
     "action",
     tuple(last_frame["action"].shape),
     "seconds",
-    round(time.time() - started, 1),
+    round(time.monotonic() - started, 1),
 )
