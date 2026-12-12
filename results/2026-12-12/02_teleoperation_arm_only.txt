@@ -1,0 +1,17 @@
+== 확인
+조작 (12-12 11:15, 카메라 함께: no, 종료 값 0, Jetson 사용자 이름과 주소는 가려 찍음)
+teleoperation follower /dev/ttyACM0 id follower leader /dev/ttyACM1 id leader
+lerobot_command lerobot-teleoperate --robot.type=so101_follower --robot.port=/dev/ttyFOLLOWER --robot.id=follower --teleop.type=so101_leader --teleop.port=/dev/ttyLEADER --teleop.id=leader --fps=30
+^CINFO 2026-12-12 02:15:06 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 2264 ticks, 2263 judged
+  effective cadence: 29.85 Hz over 75.8 s measured
+  ticks over the 33.3 ms work budget: 0/2263 (0.0%) — work mean 2.9 ms, worst 5.0 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 13
+  loop-body steps (share of measured work):
+    observe  mean   1.34 ms · worst   2.51 ms ·  46.0% of work · 2264 calls
+    teleop   mean   1.28 ms · worst   3.06 ms ·  44.0% of work · 2264 calls
+    send     mean   0.19 ms · worst   0.39 ms ·   6.5% of work · 2264 calls
+  pacing headroom: 30.5 ms slept per tick on average (max 31.1 ms) — near zero means the loop is saturated
+INFO 2026-12-12 02:15:06 o_leader.py:144 leader SOLeader disconnected.
+INFO 2026-12-12 02:15:06 follower.py:221 follower SOFollower disconnected.
+조작 중 찍힌 주기 줄 수: 2263
+== 끝

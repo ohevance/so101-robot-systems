@@ -10,3 +10,13 @@ outputs/
 *.onnx
 *.engine
 *.mcap
+
+# so101/ 의 스크립트가 실행 중에 자기 옆에 만드는 파일. 주소, 사용자 이름, 서버 접속 키가 들어 있어 저장소에 넣지 않는다.
+so101/out/
+so101/results/
+so101/jetson_user.txt
+so101/jetson_first_address.txt
+so101/last_found_address.txt
+so101/train_server.txt
+so101/train_key.pem
+*.pem

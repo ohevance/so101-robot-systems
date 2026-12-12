@@ -1,0 +1,39 @@
+== 확인
+기록과 검사 (12-12 17:32, 방식 main, 데이터셋 so101_block_in_box_v1, 기록 종료 값 1, 검사 종료 값 0, Jetson 사용자 이름과 주소는 가려 찍음)
+set_aside dataset_without_episodes renamed_to so101_block_in_box_v1_set_aside_20261212_173018
+recording dataset ohevance/so101_block_in_box_v1 continues False episodes_already_saved 0 folder /home/(사용자)/so101/ohevance/so101_block_in_box_v1
+disk_free_gib 397.8
+lerobot_command lerobot-record --robot.type=so101_follower --robot.port=/dev/ttyFOLLOWER --robot.id=follower --robot.cameras={top: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30, fourcc: "MJPG"}, wrist: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: "MJPG"}} --teleop.type=so101_leader --teleop.port=/dev/ttyLEADER --teleop.id=leader --dataset.repo_id=ohevance/so101_block_in_box_v1 --dataset.root=/root/.cache/huggingface/lerobot/ohevance/so101_block_in_box_v1 --dataset.single_task=Pick up the block and put it in the box. --dataset.fps=30 --dataset.num_episodes=10 --dataset.episode_time_s=30 --dataset.reset_time_s=20 --dataset.push_to_hub=false --dataset.no_stamp=true --dataset.rgb_encoder.vcodec=h264 --dataset.streaming_encoding=false --play_sounds=false
+1 Right arrow key pressed. Exiting loop...
+Cadence (episode 0): 29.79 Hz vs 30 Hz target · 894 ticks, 30.0 s measured · 0/893 ticks over the 33.3 ms budget (work mean 6.0 ms, worst 11.4 ms)
+Cadence summary — whole run, 1 episode · target 30 Hz (33.3 ms budget per tick): 894 ticks, 893 judged
+  effective cadence: 29.79 Hz over 30.0 s measured
+  ticks over the 33.3 ms work budget: 0/893 (0.0%) — work mean 6.0 ms, worst 11.4 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 71
+  loop-body steps (share of measured work):
+    observe      mean   2.76 ms · worst   4.92 ms ·  46.0% of work · 894 calls
+    process_obs  mean   0.26 ms · worst   2.08 ms ·   4.3% of work · 894 calls
+    teleop       mean   1.50 ms · worst   5.62 ms ·  24.9% of work · 894 calls
+    send         mean   0.32 ms · worst   1.63 ms ·   5.4% of work · 894 calls
+    record       mean   0.87 ms · worst   2.66 ms ·  14.5% of work · 894 calls
+  pacing headroom: 27.5 ms slept per tick on average (max 30.1 ms) — near zero means the loop is saturated
+INFO 2026-12-12 08:32:26 ls/utils.py:151 Stop recording
+INFO 2026-12-12 08:32:27 a_opencv.py:637 OpenCVCamera(0) disconnected.
+저장에 걸린 시간을 볼 줄(시각이 찍힌 줄):
+INFO 2026-12-12 08:30:47 ls/utils.py:151 Recording episode 0
+INFO 2026-12-12 08:31:17 ls/utils.py:151 Reset the environment
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 08:32:06 ls/utils.py:151 Recording episode 1
+INFO 2026-12-12 08:32:06 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 08:32:26 ls/utils.py:151 Stop recording
+INFO 2026-12-12 08:32:27 ls/utils.py:151 Exiting
+      1 ValueError: You must add one or several frames with `add_frame` before calling `add_episode`.
+      1 Traceback (most recent call last):
+      1     raise ValueError("You must add one or several frames with `add_frame` before calling `add_episode`.")
+dataset so101_block_in_box_v1 version v3.0 robot so_follower fps 30 episodes 1 frames 894 cameras observation.images.top,observation.images.wrist megabytes 4.7
+episode 0 frames 894 seconds 29.8 still_at_start 0.1 still_at_end 0.1 travel_of_each_value 10 47 17 51 6 28 gripper 1..28 problems none
+summary episodes 1 seconds_shortest 29.8 mean 29.8 longest 29.8 minutes_in_all 0.5 still_at_end_mean 0.1 still_at_end_longest 0.1
+video observation.images.top videos/observation.images.top/chunk-000/file-000.mp4 frames 894 needed 894 same codec h264 megabytes 2.0
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-000.mp4 frames 894 needed 894 same codec h264 megabytes 2.5
+check passed problems 0
+== 끝

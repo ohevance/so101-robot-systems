@@ -1,0 +1,139 @@
+== 확인
+기록과 검사 (12-12 19:07, 방식 main, 데이터셋 so101_block_in_box_v1, 기록 종료 값 0, 검사 종료 값 1, Jetson 사용자 이름과 주소는 가려 찍음)
+recording dataset ohevance/so101_block_in_box_v1 continues True episodes_already_saved 46 folder /home/(사용자)/so101/ohevance/so101_block_in_box_v1
+disk_free_gib 397.6
+lerobot_command lerobot-record --robot.type=so101_follower --robot.port=/dev/ttyFOLLOWER --robot.id=follower --robot.cameras={top: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30, fourcc: "MJPG"}, wrist: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: "MJPG"}} --teleop.type=so101_leader --teleop.port=/dev/ttyLEADER --teleop.id=leader --dataset.repo_id=ohevance/so101_block_in_box_v1 --dataset.root=/root/.cache/huggingface/lerobot/ohevance/so101_block_in_box_v1 --dataset.single_task=Pick up the block and put it in the box. --dataset.fps=30 --dataset.num_episodes=10 --dataset.episode_time_s=45 --dataset.reset_time_s=20 --dataset.push_to_hub=false --dataset.no_stamp=true --dataset.rgb_encoder.vcodec=h264 --dataset.streaming_encoding=false --play_sounds=false --resume=true
+guard installed
+guard: saved 10, waited_for_the_start_key 9, keys_ignored 0
+10 Right arrow key pressed. Exiting loop...
+Cadence (episode 46): 29.79 Hz vs 30 Hz target · 555 ticks, 18.6 s measured · 0/554 ticks over the 33.3 ms budget (work mean 6.3 ms, worst 10.4 ms)
+Cadence (episode 47): 29.79 Hz vs 30 Hz target · 441 ticks, 14.8 s measured · 0/440 ticks over the 33.3 ms budget (work mean 6.1 ms, worst 11.3 ms)
+Cadence (episode 48): 29.79 Hz vs 30 Hz target · 485 ticks, 16.2 s measured · 0/484 ticks over the 33.3 ms budget (work mean 6.0 ms, worst 9.7 ms)
+Cadence (episode 49): 29.77 Hz vs 30 Hz target · 531 ticks, 17.8 s measured · 0/530 ticks over the 33.3 ms budget (work mean 6.1 ms, worst 10.8 ms)
+Cadence (episode 50): 29.78 Hz vs 30 Hz target · 472 ticks, 15.8 s measured · 0/471 ticks over the 33.3 ms budget (work mean 6.1 ms, worst 10.1 ms)
+Cadence (episode 51): 29.78 Hz vs 30 Hz target · 448 ticks, 15.0 s measured · 0/447 ticks over the 33.3 ms budget (work mean 6.1 ms, worst 9.3 ms)
+Cadence (episode 52): 29.80 Hz vs 30 Hz target · 468 ticks, 15.7 s measured · 0/467 ticks over the 33.3 ms budget (work mean 6.1 ms, worst 10.7 ms)
+Cadence (episode 53): 29.78 Hz vs 30 Hz target · 592 ticks, 19.8 s measured · 0/591 ticks over the 33.3 ms budget (work mean 6.0 ms, worst 10.4 ms)
+Cadence (episode 54): 29.79 Hz vs 30 Hz target · 552 ticks, 18.5 s measured · 0/551 ticks over the 33.3 ms budget (work mean 6.0 ms, worst 11.2 ms)
+Cadence (episode 55): 29.79 Hz vs 30 Hz target · 447 ticks, 15.0 s measured · 0/446 ticks over the 33.3 ms budget (work mean 6.0 ms, worst 8.9 ms)
+Cadence summary — whole run, 10 episodes · target 30 Hz (33.3 ms budget per tick): 4991 ticks, 4981 judged
+  effective cadence: 29.79 Hz over 167.2 s measured
+  ticks over the 33.3 ms work budget: 0/4981 (0.0%) — work mean 6.1 ms, worst 11.3 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 439
+  loop-body steps (share of measured work):
+    observe      mean   2.79 ms · worst   6.63 ms ·  45.7% of work · 4991 calls
+    process_obs  mean   0.26 ms · worst   1.92 ms ·   4.3% of work · 4991 calls
+    teleop       mean   1.51 ms · worst   5.63 ms ·  24.8% of work · 4991 calls
+    send         mean   0.33 ms · worst   2.83 ms ·   5.3% of work · 4991 calls
+    record       mean   0.90 ms · worst  21.20 ms ·  14.8% of work · 4991 calls
+  pacing headroom: 27.4 ms slept per tick on average (max 30.7 ms) — near zero means the loop is saturated
+INFO 2026-12-12 10:07:04 ls/utils.py:151 Stop recording
+INFO 2026-12-12 10:07:04 a_opencv.py:637 OpenCVCamera(0) disconnected.
+저장에 걸린 시간을 볼 줄(시각이 찍힌 줄):
+INFO 2026-12-12 10:00:15 ls/utils.py:151 Recording episode 46
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:00:34 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:00:55 ls/utils.py:151 Recording episode 47
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:01:10 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:01:37 ls/utils.py:151 Recording episode 48
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:01:53 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:02:15 ls/utils.py:151 Recording episode 49
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:02:33 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:02:56 ls/utils.py:151 Recording episode 50
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:03:12 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:03:32 ls/utils.py:151 Recording episode 51
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:03:47 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:04:15 ls/utils.py:151 Recording episode 52
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:04:30 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:04:56 ls/utils.py:151 Recording episode 53
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:05:15 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:05:50 ls/utils.py:151 Recording episode 54
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:06:09 ls/utils.py:151 Reset the environment
+INFO 2026-12-12 10:06:31 ls/utils.py:151 Recording episode 55
+Right arrow key pressed. Exiting loop...
+INFO 2026-12-12 10:07:04 ls/utils.py:151 Stop recording
+INFO 2026-12-12 10:07:04 ls/utils.py:151 Exiting
+dataset so101_block_in_box_v1 version v3.0 robot so_follower fps 30 episodes 56 frames 31411 cameras observation.images.top,observation.images.wrist megabytes 171.0
+episode 0 frames 894 seconds 29.8 still_at_start 0.1 still_at_end 0.1 travel_of_each_value 10 47 17 51 6 28 gripper 1..28 problems none
+episode 1 frames 397 seconds 13.2 still_at_start 13.2 still_at_end 13.2 travel_of_each_value 0 0 0 0 0 0 gripper 1..1 problems arm_did_not_move gripper_did_not_move
+episode 2 frames 1002 seconds 33.4 still_at_start 0.1 still_at_end 7.0 travel_of_each_value 35 94 52 80 15 42 gripper 0..42 problems none
+episode 3 frames 105 seconds 3.5 still_at_start 3.5 still_at_end 3.5 travel_of_each_value 0 0 0 0 0 0 gripper 0..0 problems arm_did_not_move gripper_did_not_move
+episode 4 frames 939 seconds 31.3 still_at_start 0.1 still_at_end 5.1 travel_of_each_value 28 70 36 81 5 29 gripper 0..29 problems none
+episode 5 frames 222 seconds 7.4 still_at_start 7.4 still_at_end 7.4 travel_of_each_value 0 0 0 0 0 0 gripper 1..1 problems arm_did_not_move gripper_did_not_move
+episode 6 frames 1107 seconds 36.9 still_at_start 0.1 still_at_end 5.5 travel_of_each_value 35 100 55 52 14 40 gripper 1..41 problems none
+episode 7 frames 821 seconds 27.4 still_at_start 4.2 still_at_end 2.9 travel_of_each_value 38 75 45 61 5 30 gripper 1..31 problems none
+episode 8 frames 716 seconds 23.9 still_at_start 5.8 still_at_end 2.5 travel_of_each_value 47 104 75 77 12 51 gripper 1..51 problems none
+episode 9 frames 739 seconds 24.6 still_at_start 3.0 still_at_end 2.2 travel_of_each_value 69 97 67 66 26 43 gripper 1..44 problems none
+episode 10 frames 690 seconds 23.0 still_at_start 0.1 still_at_end 2.8 travel_of_each_value 32 78 49 72 18 39 gripper 0..40 problems none
+episode 11 frames 555 seconds 18.5 still_at_start 2.4 still_at_end 3.1 travel_of_each_value 35 92 62 52 16 35 gripper 0..36 problems none
+episode 12 frames 551 seconds 18.4 still_at_start 2.7 still_at_end 2.5 travel_of_each_value 46 78 53 61 17 25 gripper 1..25 problems none
+episode 13 frames 575 seconds 19.2 still_at_start 2.8 still_at_end 1.9 travel_of_each_value 58 107 89 59 16 28 gripper 1..28 problems none
+episode 14 frames 618 seconds 20.6 still_at_start 2.7 still_at_end 2.8 travel_of_each_value 70 94 82 70 17 27 gripper 1..28 problems none
+episode 15 frames 573 seconds 19.1 still_at_start 2.4 still_at_end 2.5 travel_of_each_value 32 65 49 52 13 46 gripper 1..47 problems none
+episode 16 frames 150 seconds 5.0 still_at_start 5.0 still_at_end 5.0 travel_of_each_value 0 0 0 0 0 0 gripper 0..1 problems arm_did_not_move gripper_did_not_move
+episode 17 frames 585 seconds 19.5 still_at_start 0.1 still_at_end 2.7 travel_of_each_value 53 79 41 57 13 33 gripper 0..33 problems none
+episode 18 frames 531 seconds 17.7 still_at_start 3.0 still_at_end 1.8 travel_of_each_value 52 104 85 65 16 28 gripper 1..28 problems none
+episode 19 frames 636 seconds 21.2 still_at_start 2.1 still_at_end 2.2 travel_of_each_value 73 104 76 67 20 26 gripper 1..27 problems none
+episode 20 frames 502 seconds 16.7 still_at_start 2.3 still_at_end 2.1 travel_of_each_value 39 77 71 59 10 26 gripper 1..26 problems none
+episode 21 frames 720 seconds 24.0 still_at_start 1.9 still_at_end 2.3 travel_of_each_value 36 98 82 55 8 33 gripper 1..34 problems none
+episode 22 frames 548 seconds 18.3 still_at_start 2.0 still_at_end 1.9 travel_of_each_value 50 101 110 56 21 32 gripper 1..33 problems none
+episode 23 frames 545 seconds 18.2 still_at_start 2.2 still_at_end 2.9 travel_of_each_value 58 110 111 56 17 34 gripper 1..35 problems none
+episode 24 frames 634 seconds 21.1 still_at_start 2.1 still_at_end 2.3 travel_of_each_value 69 109 111 62 15 41 gripper 1..41 problems none
+episode 25 frames 439 seconds 14.6 still_at_start 2.2 still_at_end 2.0 travel_of_each_value 36 95 103 34 15 25 gripper 1..25 problems none
+episode 26 frames 580 seconds 19.3 still_at_start 0.1 still_at_end 2.3 travel_of_each_value 38 91 74 40 15 31 gripper 1..31 problems none
+episode 27 frames 458 seconds 15.3 still_at_start 2.3 still_at_end 2.2 travel_of_each_value 50 90 94 51 14 27 gripper 1..27 problems none
+episode 28 frames 472 seconds 15.7 still_at_start 1.8 still_at_end 2.3 travel_of_each_value 59 123 164 55 18 34 gripper 1..34 problems none
+episode 29 frames 528 seconds 17.6 still_at_start 1.9 still_at_end 2.2 travel_of_each_value 74 122 152 53 26 38 gripper 1..39 problems none
+episode 30 frames 433 seconds 14.4 still_at_start 2.1 still_at_end 2.0 travel_of_each_value 39 84 92 53 10 32 gripper 1..33 problems none
+episode 31 frames 536 seconds 17.9 still_at_start 2.5 still_at_end 2.6 travel_of_each_value 44 108 118 39 14 37 gripper 1..37 problems none
+episode 32 frames 520 seconds 17.3 still_at_start 1.8 still_at_end 2.7 travel_of_each_value 54 105 114 49 24 39 gripper 1..40 problems none
+episode 33 frames 487 seconds 16.2 still_at_start 2.1 still_at_end 1.8 travel_of_each_value 59 120 144 56 20 39 gripper 1..39 problems none
+episode 34 frames 533 seconds 17.8 still_at_start 2.2 still_at_end 3.2 travel_of_each_value 73 139 183 51 27 40 gripper 1..40 problems none
+episode 35 frames 652 seconds 21.7 still_at_start 1.9 still_at_end 7.5 travel_of_each_value 33 92 94 53 19 39 gripper 1..40 problems none
+episode 36 frames 495 seconds 16.5 still_at_start 3.2 still_at_end 1.9 travel_of_each_value 40 96 105 50 10 34 gripper 1..35 problems none
+episode 37 frames 561 seconds 18.7 still_at_start 3.5 still_at_end 1.8 travel_of_each_value 56 95 101 64 19 36 gripper 1..37 problems none
+episode 38 frames 536 seconds 17.9 still_at_start 2.2 still_at_end 1.3 travel_of_each_value 63 131 183 60 23 37 gripper 1..37 problems none
+episode 39 frames 622 seconds 20.7 still_at_start 1.8 still_at_end 3.1 travel_of_each_value 84 135 183 59 32 49 gripper 1..50 problems none
+episode 40 frames 531 seconds 17.7 still_at_start 2.2 still_at_end 1.8 travel_of_each_value 33 98 103 54 13 36 gripper 1..36 problems none
+episode 41 frames 481 seconds 16.0 still_at_start 2.0 still_at_end 3.0 travel_of_each_value 43 103 118 63 29 41 gripper 1..41 problems none
+episode 42 frames 520 seconds 17.3 still_at_start 2.3 still_at_end 2.0 travel_of_each_value 55 98 101 53 23 35 gripper 1..35 problems none
+episode 43 frames 588 seconds 19.6 still_at_start 2.1 still_at_end 4.2 travel_of_each_value 61 126 179 72 17 48 gripper 1..49 problems none
+episode 44 frames 649 seconds 21.6 still_at_start 2.0 still_at_end 2.1 travel_of_each_value 76 150 183 63 24 44 gripper 1..45 problems none
+episode 45 frames 444 seconds 14.8 still_at_start 1.8 still_at_end 2.2 travel_of_each_value 35 92 95 47 13 32 gripper 1..33 problems none
+episode 46 frames 555 seconds 18.5 still_at_start 4.2 still_at_end 1.9 travel_of_each_value 43 101 106 50 21 34 gripper 1..35 problems none
+episode 47 frames 441 seconds 14.7 still_at_start 2.1 still_at_end 2.4 travel_of_each_value 48 99 103 51 29 36 gripper 1..36 problems none
+episode 48 frames 485 seconds 16.2 still_at_start 2.0 still_at_end 2.1 travel_of_each_value 63 127 162 51 29 37 gripper 1..38 problems none
+episode 49 frames 531 seconds 17.7 still_at_start 2.0 still_at_end 1.6 travel_of_each_value 79 137 183 61 32 43 gripper 1..43 problems none
+episode 50 frames 472 seconds 15.7 still_at_start 1.9 still_at_end 2.8 travel_of_each_value 39 104 102 55 15 37 gripper 1..37 problems none
+episode 51 frames 448 seconds 14.9 still_at_start 1.8 still_at_end 2.3 travel_of_each_value 52 110 131 68 23 39 gripper 1..39 problems none
+episode 52 frames 468 seconds 15.6 still_at_start 1.7 still_at_end 3.4 travel_of_each_value 59 101 111 74 32 35 gripper 0..35 problems none
+episode 53 frames 592 seconds 19.7 still_at_start 2.8 still_at_end 2.1 travel_of_each_value 65 132 181 54 18 32 gripper 0..32 problems none
+episode 54 frames 552 seconds 18.4 still_at_start 1.8 still_at_end 1.5 travel_of_each_value 79 122 160 58 33 36 gripper 1..36 problems none
+episode 55 frames 447 seconds 14.9 still_at_start 2.3 still_at_end 2.5 travel_of_each_value 33 96 95 57 14 33 gripper 1..33 problems none
+summary episodes 56 seconds_shortest 3.5 mean 18.7 longest 36.9 minutes_in_all 17.5 still_at_end_mean 2.9 still_at_end_longest 13.2
+video observation.images.top videos/observation.images.top/chunk-000/file-000.mp4 frames 894 needed 894 same codec h264 megabytes 2.0
+video observation.images.top videos/observation.images.top/chunk-000/file-001.mp4 frames 1504 needed 1504 same codec h264 megabytes 3.5
+video observation.images.top videos/observation.images.top/chunk-000/file-002.mp4 frames 1161 needed 1161 same codec h264 megabytes 2.7
+video observation.images.top videos/observation.images.top/chunk-000/file-003.mp4 frames 6945 needed 6945 same codec h264 megabytes 16.2
+video observation.images.top videos/observation.images.top/chunk-000/file-004.mp4 frames 5290 needed 5290 same codec h264 megabytes 12.4
+video observation.images.top videos/observation.images.top/chunk-000/file-005.mp4 frames 5199 needed 5199 same codec h264 megabytes 12.1
+video observation.images.top videos/observation.images.top/chunk-000/file-006.mp4 frames 5427 needed 5427 same codec h264 megabytes 12.6
+video observation.images.top videos/observation.images.top/chunk-000/file-007.mp4 frames 4991 needed 4991 same codec h264 megabytes 11.5
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-000.mp4 frames 894 needed 894 same codec h264 megabytes 2.5
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-001.mp4 frames 1504 needed 1504 same codec h264 megabytes 4.5
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-002.mp4 frames 1161 needed 1161 same codec h264 megabytes 3.4
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-003.mp4 frames 6945 needed 6945 same codec h264 megabytes 21.2
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-004.mp4 frames 5290 needed 5290 same codec h264 megabytes 16.3
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-005.mp4 frames 5199 needed 5199 same codec h264 megabytes 16.0
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-006.mp4 frames 5427 needed 5427 same codec h264 megabytes 16.8
+video observation.images.wrist videos/observation.images.wrist/chunk-000/file-007.mp4 frames 4991 needed 4991 same codec h264 megabytes 15.4
+check FAILED problems 8
+== 끝
