@@ -16,6 +16,8 @@ import glob
 import http.server
 import json
 import os
+import shlex
+import string
 import struct
 import subprocess
 import sys
@@ -59,10 +61,41 @@ FRAME_TIMES_NEEDED_FOR_A_RATE = 2
 SECONDS_TO_WAIT_AFTER_A_FAILED_READ = 0.01
 SECONDS_BETWEEN_LOOKS_FOR_A_NEW_PICTURE = 0.02
 SECONDS_BETWEEN_POLLS_OF_THE_SERVER = 0.2
+HOME_FOLDER_AS_SHOWN_IN_A_COMMAND = "~"
+CHARACTERS_THAT_NEED_NO_QUOTES_IN_A_SHELL = string.ascii_letters + string.digits + "@%+=:,./-_~"
 
 
 def result(text: str) -> None:
     print(f"RESULT {text}", flush=True)
+
+
+def needs_no_quotes_in_a_shell(word: str) -> bool:
+    if word == "":
+        return False
+    for character in word:
+        if character not in CHARACTERS_THAT_NEED_NO_QUOTES_IN_A_SHELL:
+            return False
+    return True
+
+
+def command_as_a_shell_line(command: list[str], home: str) -> str:
+    """The command as one line that can be typed in a shell on this machine.
+
+    A word that starts with the home folder is written with ~ instead, so that the line can be shown on a screen
+    and kept in a record without the name of the account. The shell puts the home folder back for a word that
+    starts with ~/ and has no quotes; a word that needs quotes for another reason keeps the ~ and would have to
+    be edited before it is typed.
+    """
+    words = []
+    for argument in command:
+        shown_argument = argument
+        if argument.startswith(home + "/"):
+            shown_argument = HOME_FOLDER_AS_SHOWN_IN_A_COMMAND + argument[len(home) :]
+        if needs_no_quotes_in_a_shell(shown_argument):
+            words.append(shown_argument)
+        else:
+            words.append(shlex.quote(shown_argument))
+    return " ".join(words)
 
 
 def stop_before_starting(reason: str) -> None:
@@ -243,6 +276,7 @@ def start_teleoperation() -> None:
     command += ["-v", f"{home}/so101:{LEROBOT_HOME_IN_THE_CONTAINER}", LEROBOT_IMAGE] + lerobot_arguments
     result(f"teleoperation follower {follower_device} id {follower_id} leader {leader_device} id {leader_id}")
     result("lerobot_command " + " ".join(lerobot_arguments))
+    result("docker_command " + command_as_a_shell_line(command, home))
     os.execvp("docker", command)
 
 
@@ -563,6 +597,7 @@ def start_rollout() -> None:
     command += [LEROBOT_IMAGE] + lerobot_arguments
     result(f"rollout model {model_name} seconds {seconds}")
     result("lerobot_command " + " ".join(lerobot_arguments))
+    result("docker_command " + command_as_a_shell_line(command, home))
     os.execvp("docker", command)
 
 
