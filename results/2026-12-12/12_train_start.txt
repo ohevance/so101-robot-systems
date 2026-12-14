@@ -1,0 +1,36 @@
+== 확인
+학습: 복사, 서버 설치, 올리기, 학습 시작 (12-12 19:31, 서버 주소는 가려 찍음)
+copy: 데이터셋 복사 (12-12 19:24, so101_block_in_box_v1, 복사 종료 값 0/0, Jetson 사용자 이름과 주소는 가려 찍음)
+copy: Jetson의 파일 수: 35, 이 PC의 파일 수: 35
+copy: 해시 비교: 모든 파일이 같습니다.
+copy: 이 PC의 복사본: ~/so101_data/ohevance/so101_block_in_box_v1, 크기 172MB
+copy: 이 PC의 GPU: NVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB;
+setup: started 2026-12-12T10:24:39Z
+setup: os Ubuntu 24.04.4 LTS
+setup: gpu Tesla T4, 15360 MiB, 580.126.09
+setup: gpu_count 1
+setup: cpu_count 8 memory_mib 30959 home_free_gib 161
+setup: downloaded_with wget
+setup: miniforge conda 26.9.4 after_seconds 52
+setup: python Python 3.12.16 ffmpeg 5.1 after_seconds 78
+setup: installed accelerate 1.16.0; av 15.1.0; lerobot 0.7.0; numpy 2.2.6; nvidia-cudnn-cu13 9.26.0.51; torch 2.15.0; torchcodec 0.17.0; torchvision 0.29.2; packages_in_all 90 after_seconds 222
+setup: ld_library_path empty
+setup: convolution_test as_is passed: convolution ok (2, 8, 62, 62) torch 2.15.0+cu132 cuda 13.2 cudnn 92600 Tesla T4
+setup: setup_done seconds 228
+upload: dataset so101_block_in_box_v1 exit_codes 0/0 files_here 35 files_on_server 35 megabytes 172
+upload: every file has the same sha256 on both sides
+upload: read_one_frame ok frames 31411 episodes 56 fps 30 images {'observation.images.top': (3, 480, 640), 'observation.images.wrist': (3, 480, 640)} state (6,) action (6,) seconds 0.4
+start: act_so101_block_in_box_v1 steps 60000 save_every 10000 batch_size 8 mixed_precision fp16 (asked: auto, gpu: Tesla T4) episodes_left_out 0,1,2,3,4,5,16
+status: started_utc 2026-12-12T10:28:59Z read_utc 2026-12-12T10:31:00Z running yes
+status: steps_done 200 of 60000 (0.3%)
+status: speed not measurable yet (fewer than two progress lines)
+status: checkpoints none yet
+status: gpu_utilization_and_memory_now 97 %, 4077 MiB
+status: gpu_memory_largest_mib 4077
+status: episodes_left_out 0,1,2,3,4,5,16
+status: last_log_lines:
+status:   Training:   1%|          | 306/60000 [01:50<4:34:50,  3.62step/s]
+status:   Training:   1%|          | 307/60000 [01:50<4:34:40,  3.62step/s]
+status:   Training:   1%|          | 308/60000 [01:51<4:35:45,  3.61step/s]
+status:   Training:   1%|          | 309/60000 [01:51<4:36:16,  3.60step/s]
+== 끝

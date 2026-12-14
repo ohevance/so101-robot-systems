@@ -1,18 +1,45 @@
 # so101-robot-systems
 
-SO-101 로봇 팔로 시연 수집 → 학습 → Jetson 실행 → 평가를 한 번 끝까지 하고, 결과를 숫자로 남기는 저장소.
+SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의 실행 → 평가를 한 번 끝까지 돌리고, 결과를 숫자로 남긴 저장소다.
 
-## 장비 역할
+설계와 측정 결과는 [`docs/design.md`](docs/design.md)에 있다.
+
+![시스템 구성: 장비 4곳과 그 사이의 연결 6개](docs/images/system.png)
+
+## 결과(2026-12-12)
+
+| 단계 | 결과 |
+|---|---|
+| 조종과 기록 | 30 Hz. 27,802주기에서 한 주기의 일이 33.3 ms를 넘긴 것은 0번(평균 6.0 ms, 최대 14.5 ms). 목표보다 1% 넘게 늦은 주기는 8.2% |
+| 수집과 검사 | 시범 56개(31,411프레임). 검사기가 움직임 없는 시범 4개를 찾았고, 49개(15분 23초)를 학습에 썼다 |
+| 모터 버스 | STS3215 모터 12개에서 읽기 21,600번이 모두 요청한 길이로 응답했다 |
+| 학습 | ACT 모델. NVIDIA T4 1개에서 60,000스텝을 4시간 46분에 학습(초당 3.5스텝). 손실은 9.331에서 0.072로 내려갔다 |
+| 실제 팔 평가 | 블록 자리 5곳에서 20번씩. 60,000스텝 모델은 17번 성공(윌슨 95% 구간 64~95%), 10,000스텝 모델은 10번 성공(30~70%). 두 평가는 날과 빛이 다르다 |
+
+결과의 원문은 [`results/`](results/README.md)에 있고, 한계는 설계서의 "한계와 다음 단계"에 적었다.
+
+## 폴더
+
+| 폴더 | 내용 |
+|---|---|
+| `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
+| `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
+| `tests/` | 장치 없이 도는 테스트 |
+| `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
+| `results/` | 실행 결과의 원문 |
+| `src/robot_systems/` | 패키지 뼈대 |
+
+## 장비
 
 | 장비 | 역할 |
 |---|---|
-| 데스크톱(WSL2 Ubuntu 24.04) | 개발, 테스트, 분석 |
-| Jetson Orin Nano Super 8GB | 팔 2대와 카메라 2대 연결: 조립·캘리브레이션, 수집, 실행, 평가 |
-| GPU 클라우드 | 학습 |
+| 데스크톱(WSL2 Ubuntu 24.04) | 스크립트 실행, 테스트, 분석 |
+| Jetson Orin Nano Super 8GB | 팔 2대와 카메라 2대 연결: 조종, 기록, 모델 실행, 평가 |
+| GPU 서버(빌림) | 학습 |
 
-팔과 카메라를 Jetson에 연결하는 이유는 `docs/decisions/0002-robot-host.md`에 있다.
+팔과 카메라를 Jetson에 연결하는 이유는 `docs/decisions/0002-robot-host.md`, Jetson에서 LeRobot을 컨테이너로 돌리는 이유는 `docs/decisions/0004-jetson-containers.md`에 있다.
 
-## 환경
+## 개발 환경
 
 Ubuntu 24.04, 시스템 Python 3.12의 venv, LeRobot 0.7.0. 버전을 고정한 이유는 `docs/decisions/0001-lerobot-version.md`, venv를 쓰는 이유는 `docs/decisions/0003-python-env.md`에 있다.
 
@@ -25,26 +52,14 @@ pip install evdev
 pip install -e ".[robot,dev]"
 ```
 
-새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다.
-
-## 폴더 구조
-
-| 폴더 | 내용 |
-|---|---|
-| `src/robot_systems/` | Python 코드: 검증기, 수집 도우미, 평가·어노테이션 화면, MCAP 변환기, 리타겟팅, TensorRT 실행기 |
-| `ros2/` | ROS 2 패키지: C++ 추론 노드, 팔 제어 노드 |
-| `experiments/` | 측정 스크립트와 결과: 추론 시간, 가지치기, 배치 |
-| `docs/decisions/` | 결정 기록: 왜 했는지, 결과를 보고 어떻게 판단했는지 |
-| `tests/` | 단위 테스트 |
-
-`ros2/`와 `experiments/`는 해당 단계에서 추가한다.
+새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다. 테스트와 검사만 돌릴 때는 `pip install -e ".[dev]"`로 충분하다.
 
 ## 개발 규칙
 
 - 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`가 통과한 뒤 병합한다.
 - main에는 직접 push할 수 없다. 규칙은 `.github/rulesets/main-protection.json`에 있다.
-- PR을 올리기 전에 아래 명령이 통과해야 한다.
+- 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 네 가지가 통과해야 한다.
 
 ```bash
-ruff check . && ruff format --check . && pytest
+ruff check . && ruff format --check . && python tools/check_code_rules.py so101 src tests tools && pytest
 ```

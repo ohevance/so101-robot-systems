@@ -1,0 +1,86 @@
+모델 act_so101_block_in_box_v1_010000 을 Jetson으로 복사합니다(198MB).
+복사했습니다. 두 쪽의 해시가 같습니다.
+모델 act_so101_block_in_box_v1_010000 을 실제 팔에서 1번 돌려 봅니다. 팔이 스스로 움직입니다.
+  시도 한 번: 블록을 화면이 말하는 자리에 놓고 Enter → 준비(20~40초) → 팔이 움직임(최대 40초) → 시작 자세로 돌아옴 → y 또는 n 입력
+  성공의 기준: 팔이 멈췄을 때 블록이 상자 안에 있음.
+  시작 전: 팔로워를 기록할 때와 같은 접힌 자세로 둡니다. 리더 팔은 쓰지 않습니다. 손과 다른 물건은 팔이 닿는 곳에서 치웁니다.
+  이상하게 움직이면 Ctrl+C: 팔이 시작 자세로 돌아간 뒤 멈춥니다. 급하면 팔로워의 전원 어댑터를 뽑습니다(팔이 내려앉으니 손으로 받칩니다).
+
+[시도 1/1 · 블록 자리 1번] 블록을 1번 자리에 놓았으면 Enter(그만하려면 q 입력 후 Enter):
+  모델, 팔, 카메라를 준비합니다(20~40초). 팔은 아직 움직이지 않습니다.
+Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 44.7M/44.7M [00:03<00:00, 14.8MB/s]
+Loading weights from local directory
+오류가 났습니다. 아래는 프로그램이 찍은 원문입니다.
+Traceback (most recent call last):
+  File "/opt/venv/bin/lerobot-rollout", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/opt/lerobot/src/lerobot/scripts/lerobot_rollout.py", line 289, in main
+    cast(Callable[[], None], rollout)()
+  File "/opt/lerobot/src/lerobot/configs/parser.py", line 468, in wrapper_inner
+    response = fn(cfg, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/scripts/lerobot_rollout.py", line 251, in rollout
+    ctx = build_rollout_context(cfg, shutdown_event)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/rollout/context.py", line 670, in build_rollout_context
+    hardware = _connect_rollout_hardware(robot_wrapper, teleop)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/rollout/context.py", line 381, in _connect_rollout_hardware
+    robot.connect()
+  File "/opt/lerobot/src/lerobot/utils/decorators.py", line 39, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/robots/so_follower/so_follower.py", line 127, in connect
+    self.configure()
+  File "/opt/lerobot/src/lerobot/robots/so_follower/so_follower.py", line 146, in configure
+    with self.bus.torque_disabled():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/opt/lerobot/src/lerobot/motors/motors_bus.py", line 705, in torque_disabled
+    self.enable_torque(motors)
+  File "/opt/lerobot/src/lerobot/utils/decorators.py", line 29, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/motors/motors_bus.py", line 682, in enable_torque
+    self._set_torque(motors, True, num_retry)
+  File "/opt/lerobot/src/lerobot/motors/motors_bus.py", line 646, in _set_torque
+    raise ConnectionError(
+ConnectionError: Failed to enable torque after 1 tries on 'elbow_flex' (motor ID 3): Operation timed out.
+이번 시도는 팔이 움직이기 전에 끝났습니다(종료 값 1). 마지막 줄들:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/lerobot/src/lerobot/motors/motors_bus.py", line 682, in enable_torque
+    self._set_torque(motors, True, num_retry)
+  File "/opt/lerobot/src/lerobot/motors/motors_bus.py", line 646, in _set_torque
+    raise ConnectionError(
+ConnectionError: Failed to enable torque after 1 tries on 'elbow_flex' (motor ID 3): Operation timed out.
+같은 시도를 다시 하려면 Enter, 그만하려면 q 입력 후 Enter:
+
+[시도 1/1 · 블록 자리 1번] 블록을 1번 자리에 놓았으면 Enter(그만하려면 q 입력 후 Enter):
+  모델, 팔, 카메라를 준비합니다(20~40초). 팔은 아직 움직이지 않습니다.
+Loading weights from local directory
+▶ 팔이 스스로 움직입니다(최대 40초). 이상하면 Ctrl+C.
+WARNING 2026-12-12 11:22:37 le_timer.py:407 Control loop is running slower (9.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:41 le_timer.py:407 Control loop is running slower (8.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:44 le_timer.py:407 Control loop is running slower (8.6 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:48 le_timer.py:407 Control loop is running slower (8.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:51 le_timer.py:407 Control loop is running slower (7.9 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:54 le_timer.py:407 Control loop is running slower (8.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:22:58 le_timer.py:407 Control loop is running slower (8.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:23:01 le_timer.py:407 Control loop is running slower (9.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:23:05 le_timer.py:407 Control loop is running slower (8.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-12 11:23:08 le_timer.py:407 Control loop is running slower (8.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+■ 시간이 다 되었습니다.
+  팔을 시작 자세로 돌립니다.
+  끝났습니다.
+블록이 상자 안에 있습니까? y(성공) / n(실패) / r(이 시도를 세지 않고 다시): y
+== 확인
+실제 팔 평가 (12-12 20:23, 모델 act_so101_block_in_box_v1_010000, 계획한 시도 1, 한 시도 최대 40초, 중간에 그만둠 no, Jetson 사용자 이름과 주소는 가려 찍음)
+trials 1 successes 1 rate 1.00 wilson_95_percent 0.21..1.00
+place 1: 1/1 o
+control_rate_hz lowest 26.89 mean 26.89
+trial place outcome seconds control_rate_hz
+1 1 success 83 26.89
+== 끝

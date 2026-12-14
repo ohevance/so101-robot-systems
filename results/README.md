@@ -1,6 +1,6 @@
 # results: 실행 결과의 원문
 
-`so101/`의 스크립트가 실행을 끝낼 때 찍는 결과 구역(`== 확인`부터 `== 끝`까지)을 그대로 모은 폴더다. Jetson의 사용자 이름과 주소는 스크립트가 가려서 찍고, 보드의 일련번호는 여기에 넣을 때 가렸다. 숫자를 읽는 법과 판단은 `docs/design.md`에 있다.
+`so101/`의 스크립트가 실행을 끝낼 때 찍는 결과 구역(`== 확인`부터 `== 끝`까지)을 그대로 모은 폴더다. Jetson의 사용자 이름과 주소는 스크립트가 가려서 찍고, 보드의 일련번호는 여기에 넣을 때 가렸다. 숫자를 읽는 법과 판단은 `docs/design.md`에 있다. 표의 "명령"은 `so101/`의 스크립트 이름이고, 그 스크립트가 Jetson과 학습 서버에서 실행한 명령(`docker run`, `lerobot-teleoperate`, `lerobot-record`, `lerobot-train`, `lerobot-rollout`)은 `docs/design.md`의 부록에 옵션까지 적었다.
 
 ## 2026-12-12
 
@@ -12,3 +12,21 @@
 | `04_record_interrupted_while_saving.txt` | 17:05 | `so101_record_run.sh main` | 저장 도중에 중단한 실행. 시범이 저장되지 않음 |
 | `05_record_stopped_by_an_empty_episode.txt` | 17:32 | `so101_record_run.sh main` | 저장 중에 누른 키 때문에 다음 시범이 프레임 없이 끝나 멈춘 실행(`docs/decisions/0005-recording-key-guard.md`) |
 | `06_record_episodes_06_to_15.txt` ~ `10_record_episodes_46_to_55.txt` | 18:09~19:07 | `so101_record_run.sh main` | 키 보호 장치를 끼운 본 수집 5번. 마지막 파일의 검사가 데이터셋 전체(시범 56개)의 결과다 |
+| `11_train_start_stopped_at_copy.txt` | 19:17 | `so101_train_run.sh go` | 데이터셋을 데스크톱으로 복사하다 멈춘 실행(컨테이너가 만든 영상 파일을 읽지 못함) |
+| `12_train_start.txt` | 19:31 | `so101_train_run.sh go` | 복사, 서버 설치, 올리기, 학습 시작이 모두 통과한 실행과 첫 진행 상태 |
+| `13_train_status_at_1600_steps.txt` | 19:37 | `so101_train_run.sh status` | 학습 1,600스텝 때의 진행 상태(초당 3.54스텝) |
+| `14_fetch_checkpoint_010000.txt` | 20:19 | `so101_train_run.sh fetch` | 10,000스텝 체크포인트 내려받기와 sha256 비교 |
+| `15_practice_trial_with_a_failed_start.txt` | 20:23 | `so101_eval_run.sh last 1` | 실제 팔 연습 실행 1번의 화면 원문. 첫 시작은 팔이 움직이기 전에 끝났고(토크 켜기 시간 초과), 다시 해서 성공 |
+| `16_eval_010000_20_trials.txt` | 21:03 | `so101_eval_run.sh` | 10,000스텝 모델의 실제 팔 평가 20번(10/20) |
+
+## 2026-12-13
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `01_fetch_five_checkpoints.txt` | 00:22 | `so101_train_run.sh fetch 60000 (이어서 50000~20000)` | 체크포인트 5개 내려받기와 sha256 비교 |
+| `02_train_final_status.txt` | 00:22 | `so101_train_run.sh status` | 학습이 끝난 뒤의 상태(60,000스텝, 4시간 45분 36초, 손실 0.072) |
+| `03_training_loss_by_step.txt` | 15:42 | `학습 로그에서 뽑음` | 학습 손실(2,000스텝까지는 200스텝마다, 그 뒤는 1,000스텝마다) |
+| `04_eval_060000_stopped_after_6_trials.txt` | 09:44 | `so101_eval_run.sh 60000 20` | 3번째 시도부터 팔이 조금 움직이다 멈춰 6번째에서 그만둔 실행(결과로 쓰지 않음) |
+| `05_state_and_control_trial_of_010000.txt` | 09:51 | `so101_state_run.sh state; so101_eval_run.sh 10000 1` | 모터 상태 읽기와, 결과를 아는 10,000스텝 모델을 같은 조건에서 한 번 돌린 대조(실패) |
+| `06_eval_060000_20_trials.txt` | 15:36 | `so101_eval_run.sh 60000 20` | 60,000스텝 모델의 실제 팔 평가 20번(17/20) |
+| `07_rollout_cadence_summary.txt` | 15:42 | `so101_eval_run.sh 60000 2` | 60,000스텝 모델의 40초 실행 하나에 대해 LeRobot이 적은 제어 주기 통계 |

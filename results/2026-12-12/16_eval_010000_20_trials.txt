@@ -1,0 +1,31 @@
+== 확인
+실제 팔 평가 (12-12 21:03, 모델 act_so101_block_in_box_v1_010000, 계획한 시도 20, 한 시도 최대 40초, 중간에 그만둠 no, Jetson 사용자 이름과 주소는 가려 찍음)
+trials 20 successes 10 rate 0.50 wilson_95_percent 0.30..0.70
+place 1: 4/4 oooo
+place 2: 4/4 oooo
+place 3: 0/4 xxxx
+place 4: 1/4 oxxx
+place 5: 1/4 xxox
+control_rate_hz lowest 28.50 mean 28.56
+trial place outcome seconds control_rate_hz
+1 1 success 83 28.54
+2 2 success 83 28.50
+3 3 failure 82 28.59
+4 4 success 82 28.58
+5 5 failure 83 28.55
+6 1 success 83 28.58
+7 2 success 82 28.63
+8 3 failure 83 28.59
+9 4 failure 82 28.54
+10 5 failure 83 28.50
+11 1 success 82 28.51
+12 2 success 83 28.52
+13 3 failure 82 28.58
+14 4 failure 83 28.64
+15 5 success 83 28.56
+16 1 success 83 28.53
+17 2 success 82 28.58
+18 3 failure 82 28.57
+19 4 failure 82 28.60
+20 5 failure 83 28.54
+== 끝

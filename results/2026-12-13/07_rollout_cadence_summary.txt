@@ -1,0 +1,12 @@
+INFO 2026-12-13 06:42:05 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 1142 ticks, 1141 judged
+  effective cadence: 28.54 Hz over 40.0 s measured
+  ticks over the 33.3 ms work budget: 11/1141 (1.0%) — work mean 12.6 ms, worst 127.8 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 3
+  loop-body steps (share of measured work):
+    observe      mean   1.85 ms · worst   4.88 ms ·  13.8% of work · 1142 calls
+    process_obs  mean   0.04 ms · worst   0.25 ms ·   0.3% of work · 1142 calls
+    infer        mean  10.45 ms · worst 883.09 ms ·  78.0% of work · 1142 calls
+    send         mean   0.40 ms · worst   0.69 ms ·   3.0% of work · 1142 calls
+    telemetry    mean   0.01 ms · worst   0.16 ms ·   0.1% of work · 1142 calls
+    query        mean   0.03 ms · worst   0.26 ms ·   0.2% of work · 1142 calls
+  pacing headroom: 21.6 ms slept per tick on average (max 26.7 ms) — near zero means the loop is saturated

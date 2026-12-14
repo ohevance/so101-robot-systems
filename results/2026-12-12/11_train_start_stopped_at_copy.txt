@@ -1,0 +1,4 @@
+== 확인
+학습: 복사, 서버 설치, 올리기, 학습 시작 (12-12 19:17, 서버 주소는 가려 찍음)
+copy: NOT COMPLETE: 멈춤: Jetson에 그 데이터셋이 없거나 읽지 못했습니다(so101_block_in_box_v1): sha256sum: ./videos/observation.images.wrist/chunk-000/file-007.mp4: Permission denied. 복사한 것은 없습니다.
+== 끝

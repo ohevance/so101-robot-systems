@@ -1,0 +1,19 @@
+== 확인
+학습 서버: 진행 (12-12 19:37, 서버 주소는 가려 찍음)
+status: started_utc 2026-12-12T10:28:59Z read_utc 2026-12-12T10:37:34Z running yes
+status: steps_done 1600 of 60000 (2.7%)
+status: speed 3.54 steps/s (0.283 s/step) | remaining 4h 35m | 10000 steps take 0h 47m
+status: progress_bar step 1697 of 60000 | gone 08:24 | left 4:37:56 | 3.50 steps/s
+status: last_progress_line step:2K loss:1.523 grdn:56.743 lr:1.0e-05 data_s:0.002 updt_s:0.281
+status: loss_at_step 200:9.331
+status: losses_that_are_not_numbers 0 of 8
+status: checkpoints none yet
+status: gpu_utilization_and_memory_now 98 %, 4077 MiB
+status: gpu_memory_largest_mib 4077
+status: episodes_left_out 0,1,2,3,4,5,16
+status: last_log_lines:
+status:   INFO 2026-12-12 18:34:15 ot_train.py:894 step:1K smpl:8K ep:14 epch:0.29 loss:2.061 grdn:64.920 lr:1.0e-05 data_s:0.002 prep_s:0.001 updt_s:0.281 step_s:0.285 smp/s:28 scale:1024 mem_gb:3.54 l1_loss:0.434 kld_loss:0.163
+status:   INFO 2026-12-12 18:35:12 ot_train.py:894 step:1K smpl:10K ep:17 epch:0.35 loss:1.869 grdn:60.765 lr:1.0e-05 data_s:0.002 prep_s:0.001 updt_s:0.281 step_s:0.284 smp/s:28 scale:1024 mem_gb:3.54 l1_loss:0.418 kld_loss:0.145
+status:   INFO 2026-12-12 18:36:09 ot_train.py:894 step:1K smpl:11K ep:20 epch:0.40 loss:1.687 grdn:58.708 lr:1.0e-05 data_s:0.002 prep_s:0.001 updt_s:0.281 step_s:0.284 smp/s:28 scale:1024 mem_gb:3.54 l1_loss:0.382 kld_loss:0.130
+status:   INFO 2026-12-12 18:37:06 ot_train.py:894 step:2K smpl:13K ep:23 epch:0.46 loss:1.523 grdn:56.743 lr:1.0e-05 data_s:0.002 prep_s:0.001 updt_s:0.281 step_s:0.285 smp/s:28 scale:1024 mem_gb:3.54 l1_loss:0.352 kld_loss:0.117
+== 끝
