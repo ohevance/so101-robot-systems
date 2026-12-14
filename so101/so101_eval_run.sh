@@ -24,6 +24,7 @@ fi
 case "$JOB_NAME" in '' | *[!A-Za-z0-9_]*) echo "멈춤: 학습 이름에는 영문자, 숫자, 밑줄만 씁니다. 실행한 것은 없습니다."; exit 1 ;; esac
 BLOCK_PLACES=5
 ROLLOUT_SECONDS=40
+TARGET_CONTROL_RATE_HZ=30   # jetson_launch.py가 lerobot-rollout에 주는 --fps 값과 같습니다
 wanted_step="${1-last}"
 trials="${2-20}"
 case "$wanted_step" in last) ;; '' | *[!0-9]*) echo "멈춤: 스텝은 숫자로 적습니다(예: 20000). 실행한 것은 없습니다."; exit 1 ;; esac
@@ -91,6 +92,7 @@ while [ "$trial" -le "$trials" ]; do
     case "$answer" in q | Q | ㅂ) stopped_early=yes; break ;; esac
     continue
   fi
+  if [ -n "$control_rate" ]; then echo "  제어 주기: 평균 ${control_rate} Hz(목표 ${TARGET_CONTROL_RATE_HZ} Hz)"; fi
   outcome=""
   while [ -z "$outcome" ]; do
     read -r -p "블록이 상자 안에 있습니까? y(성공) / n(실패) / r(이 시도를 세지 않고 다시): " answer || { answer="q"; }
