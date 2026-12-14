@@ -1,0 +1,13 @@
+== 확인
+학습 서버: 체크포인트 내려받기 (12-12 20:19, 서버 주소는 가려 찍음)
+fetch: training act_so101_block_in_box_v1 checkpoint 010000 exit_codes 0/0 files 7 megabytes 198 records 10
+fetch: every file has the same sha256 on both sides
+fetch: on this PC at ~/so101_models/act_so101_block_in_box_v1/010000/pretrained_model
+fetch:   1748 config.json
+fetch:   206699768 model.safetensors
+fetch:   660 policy_postprocessor.json
+fetch:   7536 policy_postprocessor_step_0_unnormalizer_processor.safetensors
+fetch:   1326 policy_preprocessor.json
+fetch:   7544 policy_preprocessor_step_3_normalizer_processor.safetensors
+fetch:   8589 train_config.json
+== 끝

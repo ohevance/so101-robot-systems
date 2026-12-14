@@ -1,0 +1,79 @@
+== 확인
+SO-101 상태 (12-13 09:50, 읽기만 함, Jetson 사용자 이름은 '(사용자)'로, 주소는 '(주소)'로 바꿔 찍음)
+measured 2026-12-13T00:49:49Z to 2026-12-13T00:50:01Z | read measurement: False
+system: # R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025 | Ubuntu 22.04.5 LTS | aarch64 | python 3.10.12 | up 24 min
+disk: home 397.2 of 468.4 GiB free | memory MiB: total 7619 available 6178 swap free 3809 of 3809
+groups: (사용자) adm cdrom sudo audio dip video plugdev render i2c lpadmin gdm sambashare docker weston-launch gpio
+docker images 4: lerobot-jetson-onnx:0.7.0-jp6.2 28.6GB 3 weeks ago | ubuntu:22.04 70.1MB 4 weeks ago | lerobot-jetson:0.7.0-jp6.2 28.5GB 5 weeks ago | ghcr.io/ravediamond/lerobot-jetson:<none> 28.5GB 5 weeks ago
+containers: none
+calibration files 2:
+  /home/(사용자)/so101/calibration/robots/so_follower/follower.json (918 bytes, 2026-12-11T08:23:54Z)
+    shoulder_pan id1 offset -471 range 765..3316 drive 0 | shoulder_lift id2 offset -1889 range 525..2839 drive 0 | elbow_flex id3 offset -1837 range 919..3033 drive 0 | wrist_flex id4 offset -507 range 888..3102 drive 0 | wrist_roll id5 offset -1941 range 0..4095 drive 0 | gripper id6 offset 1363 range 2032..3497 drive 0
+  /home/(사용자)/so101/calibration/teleoperators/so_leader/leader.json (918 bytes, 2026-12-11T09:24:56Z)
+    shoulder_pan id1 offset -1909 range 748..3265 drive 0 | shoulder_lift id2 offset 1815 range 950..3038 drive 0 | elbow_flex id3 offset -1887 range 801..2991 drive 0 | wrist_flex id4 offset -1087 range 901..3218 drive 0 | wrist_roll id5 offset 2021 range 0..4095 drive 0 | gripper id6 offset 1486 range 2043..3248 drive 0
+datasets 3:
+  /home/(사용자)/so101/ohevance/so101_trial_20261212_162732 | v3.0 | so_follower | 2 episodes 1789 frames 30 fps | 9.4 MiB | action episode_index frame_index index observation.images.top observation.images.wrist observation.state task_index timestamp
+  /home/(사용자)/so101/ohevance/so101_block_in_box_v1_set_aside_20261212_173018 | v3.0 | so_follower | 0 episodes 0 frames 30 fps | 0.0 MiB | action episode_index frame_index index observation.images.top observation.images.wrist observation.state task_index timestamp
+  /home/(사용자)/so101/ohevance/so101_block_in_box_v1 | v3.0 | so_follower | 56 episodes 31411 frames 30 fps | 171.0 MiB | action episode_index frame_index index observation.images.top observation.images.wrist observation.state task_index timestamp
+git folders 0:
+video devices 4:
+  /dev/video0 "USB Camera: USB Camera" usb 0bda:5844 at 1-2.2 speed 480 | MJPG 1280x720@30,30 160x120@30 176x144@30 320x240@30 352x288@30 848x480@30 800x600@30 960x540@30 640x480@30 ; YUYV 1280x720@10,10 160x120@30 176x144@30 320x240@30 352x288@30 848x480@15 800x600@15 960x540@15 640x480@30
+  /dev/video1 "USB Camera: USB Camera" usb 0bda:5844 at 1-2.2 speed 480 | (not a capture node)
+  /dev/video2 "USB Camera: USB Camera" usb 0bda:5844 at 1-2.4 speed 480 | MJPG 1280x720@30,30 160x120@30 176x144@30 320x240@30 352x288@30 848x480@30 800x600@30 960x540@30 640x480@30 ; YUYV 1280x720@10,10 160x120@30 176x144@30 320x240@30 352x288@30 848x480@15 800x600@15 960x540@15 640x480@30
+  /dev/video3 "USB Camera: USB Camera" usb 0bda:5844 at 1-2.4 speed 480 | (not a capture node)
+serial devices: /dev/ttyACM0 /dev/ttyACM1
+port /dev/ttyACM0 (by-id usb-1a86_USB_Single_Serial_(일련번호 A)-if00):
+  read inside a container of lerobot-jetson:0.7.0-jp6.2 (this user may not open the port)
+  ids that answer a ping: 1 2 3 4 5 6 | supply 12.4 V -> follower | adapter echoes False | bytes heard before sending 0
+  id model fw_major fw_minor baud_index return_delay min_limit max_limit homing_offset mode torque_on lock goal position volt_x10 temp_c status current p d i max_torque torque_limit protection_current acceleration
+  1 777 3 10 0 0 765 3316 -471 0 0 0 2058 2053 124 29 0 0 16 32 0 1000 1000 310 254
+  2 777 3 10 0 0 525 2839 -1889 0 0 0 648 539 124 29 0 0 16 32 0 1000 1000 310 254
+  3 777 3 10 0 0 919 3033 -1837 0 0 0 3035 3044 123 29 0 0 16 32 0 1000 1000 310 254
+  4 777 3 10 0 0 888 3102 -507 0 0 0 2593 2769 123 29 0 0 16 32 0 1000 1000 310 254
+  5 777 3 10 0 0 0 4095 -1941 0 0 0 1983 1983 124 30 0 0 16 32 0 1000 1000 310 254
+  6 777 3 10 0 0 2032 3497 1363 0 0 0 2044 2044 124 31 0 0 16 32 0 500 500 250 254
+port /dev/ttyACM1 (by-id usb-1a86_USB_Single_Serial_(일련번호 B)-if00):
+  read inside a container of lerobot-jetson:0.7.0-jp6.2 (this user may not open the port)
+  ids that answer a ping: 1 2 3 4 5 6 | supply 5.2 V -> leader | adapter echoes False | bytes heard before sending 0
+  id model fw_major fw_minor baud_index return_delay min_limit max_limit homing_offset mode torque_on lock goal position volt_x10 temp_c status current p d i max_torque torque_limit protection_current acceleration
+  1 777 3 10 0 0 748 3265 -1909 0 0 1 0 1965 52 22 0 0 16 32 0 1000 1000 300 0
+  2 777 3 10 0 0 950 3038 1815 0 0 1 0 951 52 21 0 0 16 32 0 1000 1000 300 0
+  3 777 3 10 0 0 801 2991 -1887 0 0 1 0 2955 52 22 0 0 16 32 0 1000 1000 300 0
+  4 777 3 10 0 0 901 3218 -1087 0 0 1 0 2735 52 23 0 0 16 32 0 1000 1000 300 0
+  5 777 3 10 0 0 0 4095 2021 0 0 1 0 1945 52 23 0 0 16 32 0 1000 1000 300 0
+  6 777 3 10 0 0 2043 3248 1486 0 0 1 0 2044 52 23 0 0 16 32 0 500 500 250 0
+== 끝
+모델 act_so101_block_in_box_v1_010000 은 이미 Jetson에 있습니다(해시 같음).
+모델 act_so101_block_in_box_v1_010000 을 실제 팔에서 1번 돌려 봅니다. 팔이 스스로 움직입니다.
+  시도 한 번: 블록을 화면이 말하는 자리에 놓고 Enter → 준비(20~40초) → 팔이 움직임(최대 40초) → 시작 자세로 돌아옴 → y 또는 n 입력
+  성공의 기준: 팔이 멈췄을 때 블록이 상자 안에 있음.
+  시작 전: 팔로워를 기록할 때와 같은 접힌 자세로 둡니다. 리더 팔은 쓰지 않습니다. 손과 다른 물건은 팔이 닿는 곳에서 치웁니다.
+  이상하게 움직이면 Ctrl+C: 팔이 시작 자세로 돌아간 뒤 멈춥니다. 급하면 팔로워의 전원 어댑터를 뽑습니다(팔이 내려앉으니 손으로 받칩니다).
+
+[시도 1/1 · 블록 자리 1번] 블록을 1번 자리에 놓았으면 Enter(그만하려면 q 입력 후 Enter):
+  모델, 팔, 카메라를 준비합니다(20~40초). 팔은 아직 움직이지 않습니다.
+Loading weights from local directory
+▶ 팔이 스스로 움직입니다(최대 40초). 이상하면 Ctrl+C.
+WARNING 2026-12-13 00:50:46 le_timer.py:407 Control loop is running slower (8.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:50:49 le_timer.py:407 Control loop is running slower (8.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:50:53 le_timer.py:407 Control loop is running slower (9.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:50:56 le_timer.py:407 Control loop is running slower (8.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:00 le_timer.py:407 Control loop is running slower (8.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:03 le_timer.py:407 Control loop is running slower (7.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:07 le_timer.py:407 Control loop is running slower (9.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:10 le_timer.py:407 Control loop is running slower (8.6 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:13 le_timer.py:407 Control loop is running slower (9.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:17 le_timer.py:407 Control loop is running slower (8.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-13 00:51:20 le_timer.py:407 Control loop is running slower (8.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+■ 시간이 다 되었습니다.
+  팔을 시작 자세로 돌립니다.
+  끝났습니다.
+블록이 상자 안에 있습니까? y(성공) / n(실패) / r(이 시도를 세지 않고 다시): n
+== 확인
+실제 팔 평가 (12-13 09:51, 모델 act_so101_block_in_box_v1_010000, 계획한 시도 1, 한 시도 최대 40초, 중간에 그만둠 no, Jetson 사용자 이름과 주소는 가려 찍음)
+trials 1 successes 0 rate 0.00 wilson_95_percent 0.00..0.79
+place 1: 0/1 x
+control_rate_hz lowest 28.63 mean 28.63
+trial place outcome seconds control_rate_hz
+1 1 failure 83 28.63
+== 끝

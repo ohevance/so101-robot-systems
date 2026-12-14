@@ -67,6 +67,7 @@ echo "모델 $model_name 을 실제 팔에서 ${trials}번 돌려 봅니다. 팔
 echo "  시도 한 번: 블록을 화면이 말하는 자리에 놓고 Enter → 준비(20~40초) → 팔이 움직임(최대 ${ROLLOUT_SECONDS}초) → 시작 자세로 돌아옴 → y 또는 n 입력"
 echo "  성공의 기준: 팔이 멈췄을 때 블록이 상자 안에 있음."
 echo "  시작 전: 팔로워를 기록할 때와 같은 접힌 자세로 둡니다. 리더 팔은 쓰지 않습니다. 손과 다른 물건은 팔이 닿는 곳에서 치웁니다."
+echo "  시도마다: 상자를 비우고, 블록은 하나만 자리 사진의 번호에 맞춰 놓습니다. 팔은 손대지 않습니다(끝나면 시작 자세로 돌아옵니다)."
 echo "  이상하게 움직이면 Ctrl+C: 팔이 시작 자세로 돌아간 뒤 멈춥니다. 급하면 팔로워의 전원 어댑터를 뽑습니다(팔이 내려앉으니 손으로 받칩니다)."
 : > "$trials_file"
 trial=1
@@ -74,7 +75,7 @@ stopped_early=no
 while [ "$trial" -le "$trials" ]; do
   place=$(((trial - 1) % BLOCK_PLACES + 1))
   echo
-  read -r -p "[시도 $trial/$trials · 블록 자리 ${place}번] 블록을 ${place}번 자리에 놓았으면 Enter(그만하려면 q 입력 후 Enter): " answer || { stopped_early=yes; break; }
+  read -r -p "[시도 $trial/$trials · 블록 자리 ${place}번] 상자를 비우고 블록을 ${place}번 자리에 놓았으면 Enter(그만하려면 q 입력 후 Enter): " answer || { stopped_early=yes; break; }
   case "$answer" in q | Q | ㅂ) stopped_early=yes; break ;; esac
   session_file="$RESULTS/eval_${model_name}_${stamp}_trial_$trial.txt"
   started_at="$(date +%s)"
