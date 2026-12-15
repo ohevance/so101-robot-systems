@@ -11,7 +11,7 @@
 | `03_trial_record.txt` | 16:27 | `so101_record_run.sh trial` | 시험 기록 2개와 검사 |
 | `04_record_interrupted_while_saving.txt` | 17:05 | `so101_record_run.sh main` | 저장 도중에 중단한 실행. 시범이 저장되지 않음 |
 | `05_record_stopped_by_an_empty_episode.txt` | 17:32 | `so101_record_run.sh main` | 저장 중에 누른 키 때문에 다음 시범이 프레임 없이 끝나 멈춘 실행(`docs/decisions/0005-recording-key-guard.md`) |
-| `06_record_episodes_06_to_15.txt` ~ `10_record_episodes_46_to_55.txt` | 18:09~19:07 | `so101_record_run.sh main` | 키 보호 장치를 끼운 본 수집 5번. 마지막 파일의 검사가 데이터셋 전체(시범 56개)의 결과다 |
+| `06_record_episodes_06_to_15.txt` \~ `10_record_episodes_46_to_55.txt` | 18:09\~19:07 | `so101_record_run.sh main` | 키 보호 장치를 끼운 본 수집 5번. 마지막 파일의 검사가 데이터셋 전체(시범 56개)의 결과다 |
 | `11_train_start_stopped_at_copy.txt` | 19:17 | `so101_train_run.sh go` | 데이터셋을 데스크톱으로 복사하다 멈춘 실행(컨테이너가 만든 영상 파일을 읽지 못함) |
 | `12_train_start.txt` | 19:31 | `so101_train_run.sh go` | 복사, 서버 설치, 올리기, 학습 시작이 모두 통과한 실행과 첫 진행 상태 |
 | `13_train_status_at_1600_steps.txt` | 19:37 | `so101_train_run.sh status` | 학습 1,600스텝 때의 진행 상태(초당 3.54스텝) |

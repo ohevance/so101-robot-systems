@@ -12,7 +12,7 @@
 
 ## 조건
 
-- Ubuntu 24.04의 ffmpeg는 6.1.1이다. TorchCodec은 FFmpeg 4~8을 지원한다(TorchCodec 0.14 문서 기준). TorchCodec이 ffmpeg를 불러오지 못하면 LeRobot 0.7.0은 경고를 내고 PyAV로 영상을 읽는다.
+- Ubuntu 24.04의 ffmpeg는 6.1.1이다. TorchCodec은 FFmpeg 4\~8을 지원한다(TorchCodec 0.14 문서 기준). TorchCodec이 ffmpeg를 불러오지 못하면 LeRobot 0.7.0은 경고를 내고 PyAV로 영상을 읽는다.
 - WSL에서는 evdev를 따로 설치한다(LeRobot 설치 문서): apt로 `libevdev-dev`, 그다음 `pip install evdev`. evdev는 설치할 때 컴파일되므로 `build-essential`과 `python3-dev`가 필요하다.
 - 데스크톱의 셸에는 ROS 2 Jazzy가 적용되어 있어 `PYTHONPATH`로 ROS의 Python 패키지가 venv에서도 보인다. pytest가 ROS의 플러그인(`launch_testing`)을 자동으로 불러오다가 venv에 없는 `lark`를 찾지 못해 멈추므로, `pyproject.toml`에서 플러그인 자동 로드를 끈다(`--disable-plugin-autoload`). 이 저장소의 테스트는 플러그인을 쓰지 않는다.
 
