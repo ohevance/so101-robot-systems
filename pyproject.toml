@@ -13,8 +13,9 @@ dependencies = []
 robot = ["lerobot[core_scripts,feetech]==0.7.0"]
 dev = ["pytest==9.1.1", "ruff==0.16.9"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+# 설치할 패키지는 없다. pip install -e 는 위의 의존성만 설치한다. 실행 도구는 so101/ 에 파일로 있다.
+packages = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

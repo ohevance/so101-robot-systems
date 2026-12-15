@@ -7,7 +7,7 @@
 
 | 코드 | 적용하는 규칙 | 자동 검사 |
 | --- | --- | --- |
-| Python(`so101/`, `src/`, `tests/`, `tools/`) | 언어와 무관한 묶음(1, 2, 4, 5, 6, 7, 8) | ruff, `tools/check_code_rules.py`, pytest |
+| Python(`so101/`, `tests/`, `tools/`) | 언어와 무관한 묶음(1, 2, 4, 5, 6, 7, 8) | ruff, `tools/check_code_rules.py`, pytest |
 | C++(ROS 2 노드. 아직 없음) | 규칙표 전부 | 첫 C++ 파일과 함께 넣습니다: 컴파일 경고, clang-format, clang-tidy, ASan, UBSan, TSan |
 | 셸 스크립트(`so101/*.sh`) | 7묶음(이름)과 주석 규칙 | 문법 검사(`bash -n`). 셸 전용 정적 분석은 아직 없습니다 |
 | 다른 저장소에 내는 PR | 그 저장소의 규칙과 검사가 먼저입니다 | 그 저장소의 CI |
@@ -19,7 +19,7 @@
 ```bash
 ruff check .
 ruff format --check .
-python tools/check_code_rules.py so101 src tests tools
+python tools/check_code_rules.py so101 tests tools
 pytest
 ```
 

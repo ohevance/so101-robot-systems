@@ -6,7 +6,7 @@ import check_code_rules
 import pytest
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-FOLDERS_CHECKED = ["so101", "src", "tests", "tools"]
+FOLDERS_CHECKED = ["so101", "tests", "tools"]
 
 BAD_SAMPLES = [
     (check_code_rules.RULE_CONDITIONAL_EXPRESSION, "label = 'on' if is_on else 'off'\n"),

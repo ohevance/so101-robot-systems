@@ -27,7 +27,6 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
 | `results/` | 실행 결과의 원문 |
-| `src/robot_systems/` | 패키지 뼈대 |
 
 ## 장비
 
@@ -61,5 +60,5 @@ pip install -e ".[robot,dev]"
 - 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 네 가지가 통과해야 한다.
 
 ```bash
-ruff check . && ruff format --check . && python tools/check_code_rules.py so101 src tests tools && pytest
+ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools && pytest
 ```
