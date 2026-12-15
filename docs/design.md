@@ -1,6 +1,6 @@
 # SO-101 Robot Systems 설계서
 
-2026-12-14 · ohevance
+2026-12-15 · ohevance
 
 ## 한눈에 보기
 
@@ -178,7 +178,7 @@ LeRobot은 프레임의 타임스탬프를 "프레임 번호 ÷ fps"로 적습�
 
 ## 측정 결과
 
-모든 값은 12월 12일에 실제 장비(SO-101 리더·팔로워, Jetson Orin Nano Super 8GB)에서 잰 것입니다.
+모든 값은 12월 12일과 13일에 실제 장비(SO-101 리더·팔로워, Jetson Orin Nano Super 8GB)에서 잰 것입니다.
 
 ### 제어 주기
 
