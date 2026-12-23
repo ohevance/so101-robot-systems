@@ -18,11 +18,20 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 결과의 원문은 [`results/`](results/README.md)에 있고, 한계는 설계서의 "한계와 다음 단계"에 적었다.
 
+## 시뮬레이션
+
+실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 강화학습의 과제 환경은 이 장면 위에 만든다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
+
+![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
+
+관절을 하나씩 움직인 영상: [`results/2026-12-23/joints_one_by_one.mp4`](results/2026-12-23/joints_one_by_one.mp4)
+
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
+| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
@@ -51,7 +60,7 @@ pip install evdev
 pip install -e ".[robot,dev]"
 ```
 
-새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다. 테스트와 검사만 돌릴 때는 `pip install -e ".[dev]"`로 충분하다.
+새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다. 테스트와 검사만 돌릴 때는 `pip install -e ".[dev]"`로 충분하다. 시뮬레이션의 테스트까지 돌릴 때는 `pip install -e ".[rl,dev]"`로 설치하고 `bash reinforcement_learning/fetch_so101_model.sh`로 모델을 받는다.
 
 ## 개발 규칙
 
@@ -60,5 +69,5 @@ pip install -e ".[robot,dev]"
 - 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 네 가지가 통과해야 한다.
 
 ```bash
-ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools && pytest
+ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning && pytest
 ```

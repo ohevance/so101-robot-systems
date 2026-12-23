@@ -1,0 +1,47 @@
+[1/7] 저장소의 가상 환경과 도구를 확인합니다.
+    가상 환경: Python 3.12.3, numpy 2.2.6, Pillow 13.0.0, pytest 9.1.1
+    도구: git version 2.43.0, ffmpeg version 6.1.1-3ubuntu5
+    화면 연결: DISPLAY=:0, WAYLAND_DISPLAY=wayland-0
+[2/7] 가상 환경에 MuJoCo 4.2.0을 설치합니다.
+    Successfully installed glfw-2.11.1 mujoco-4.2.0 mujoco-core-4.2.0 mujoco-studio-4.2.0 mujoco-studio-wasm-4.2.0 pyopengl-4.0.0 websockets-17.4
+    설치 뒤: mujoco 4.2.0, numpy 2.2.6
+[3/7] SO-101 모델을 받습니다.
+    모델을 받았습니다: <준비물 폴더>/reinforcement_learning/external/mujoco_menagerie/robotstudio_so101/so101.xml
+      커밋: 0b8773a, 크기: 19M, sha256 일치
+[4/7] 장면의 테스트를 돌립니다.
+    13 passed in 0.95s
+[5/7] 화면 없이 그리는 방식 세 가지를 하나씩 시험합니다.
+    egl: 됨
+    osmesa: 됨
+    glfw: 됨
+[6/7] egl 방식으로 장면의 숫자를 찍고 그림과 영상을 저장합니다. 몇 분 걸릴 수 있습니다.
+    [장면] MuJoCo 4.2.0, 그리는 방식(MUJOCO_GL): egl
+      관절 7개(팔 6개와 블록), 구동기 6개
+      카메라 2개(top, wrist_cam), 계산 간격 0.005초
+      관절            움직이는 범위(도)      구동기 kp   힘의 한계(N·m)
+      shoulder_pan      -110.0 ~  110.0        998.22   ±2.94
+      shoulder_lift     -100.0 ~  100.0        998.22   ±2.94
+      elbow_flex         -96.8 ~   96.8        998.22   ±2.94
+      wrist_flex         -95.0 ~   95.0        998.22   ±2.94
+      wrist_roll        -157.2 ~  162.8        998.22   ±2.94
+      gripper            -10.0 ~  100.0        998.22   ±2.94
+      관절이 모두 0일 때 그리퍼의 자리: x 0.391, y -0.001, z 0.246
+    [속도] 20,000스텝에 0.11초: 1초에 184,734스텝(실제 시간의 923.7배)
+    [그림] 저장: <준비물 폴더>/output/scene_overview.png (밝기 평균 186)
+    [그림] 저장: <준비물 폴더>/output/scene_top.png (밝기 평균 219)
+    [그림] 저장: <준비물 폴더>/output/scene_wrist.png (밝기 평균 80)
+    [영상] 저장: <준비물 폴더>/output/joints_one_by_one.mp4 (9.0초, 1초에 25장, 1920×480)
+      팔의 관절 5개가 목표 각도에서 가장 멀었을 때: 3.8도
+      끝났을 때 블록의 자리: x 0.250, y 0.000, z 0.015
+[7/7] MuJoCo의 창을 15초 동안 띄웁니다. 창에 팔이 보이는지 봐 주세요.
+    창을 띄우는 명령이 15초를 채웠습니다(종료 코드 0).
+
+끝났습니다.
+  MuJoCo 4.2.0: 새로 설치
+  테스트: 13 passed in 0.95s
+  화면 없이 그리기: egl(됨) osmesa(됨) glfw(됨), 쓴 방식 egl
+  창: 창을 띄우는 명령이 15초를 채움(종료 코드 0). 창이 보였는지는 눈으로 확인
+  그림과 영상: <준비물 폴더>/output (scene_overview.png, scene_top.png, scene_wrist.png, joints_one_by_one.mp4)
+  GitHub에 올라간 것: 없음
+  Windows 탐색기로 그림과 영상이 있는 폴더를 열었습니다.
+이 화면을 그대로 복사해 두세요.
