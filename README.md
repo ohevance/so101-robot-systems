@@ -20,18 +20,20 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 ## 시뮬레이션
 
-실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 강화학습의 과제 환경은 이 장면 위에 만든다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
+실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
 관절을 하나씩 움직인 영상: [`results/2026-12-23/joints_one_by_one.mp4`](results/2026-12-23/joints_one_by_one.mp4)
+
+자동 판정의 세 경우를 이은 영상: [`results/2026-12-23/judgment_of_the_block.mp4`](results/2026-12-23/judgment_of_the_block.mp4)
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
-| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
+| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면과 그 위의 과제 환경(자동 판정). 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
