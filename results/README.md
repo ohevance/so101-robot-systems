@@ -33,10 +33,14 @@
 
 ## 2026-12-23
 
-시뮬레이션 장면(`reinforcement_learning/`)을 데스크톱에서 확인한 날이다. 이 날의 폴더에는 그림과 영상도 함께 둔다. 표의 "명령"은 `reinforcement_learning/`의 파일 이름이다.
+시뮬레이션 장면과 과제 환경(`reinforcement_learning/`)을 데스크톱에서 확인한 날이다. 이 날의 폴더에는 그림과 영상도 함께 둔다. 표의 "명령"은 `reinforcement_learning/`의 파일 이름이다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
 | `01_table_scene_check.txt` | 19:09 | `fetch_so101_model.sh`, `pytest`, `look_at_the_table_scene.py` | MuJoCo 4.2.0 설치, 모델 받기, 테스트 13개, 그리는 방식 세 가지, 장면의 숫자와 물리 계산의 속도(1초에 184,734스텝), 창 띄우기. 시각은 화면을 받은 때다 |
 | `scene_overview.png`, `scene_top.png`, `scene_wrist.png` | 같은 실행 | `look_at_the_table_scene.py` | 장면을 전체, 위쪽 카메라, 손목 카메라에서 본 그림 |
 | `joints_one_by_one.mp4` | 같은 실행 | `look_at_the_table_scene.py` | 관절을 하나씩 움직인 영상(9초, 세 방향을 옆으로 붙임) |
+| `02_table_environment_check.txt` | 20:32 | `pytest`, `look_at_the_table_environment.py` | Gymnasium 1.4.0 확인, 테스트 33개, Gymnasium의 환경 검사, 제어의 속도(1초에 15,030번), 시작 자세, 자동 판정의 세 경우. 시각은 화면을 받은 때다 |
+| `judgment_case_1_dropped_above_the_box.png`, `judgment_case_2_dropped_next_to_the_box.png`, `judgment_case_3_random_actions.png` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우의 마지막 장면. 아래 띠에 그 순간의 시간과 판정이 찍혀 있다 |
+| `judgment_of_the_block.mp4` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우를 이은 영상(11.1초, 1초에 30장) |
+| `judgment_of_a_dropped_block.csv` | 같은 실행 | `look_at_the_table_environment.py` | 상자 위에서 떨어뜨린 블록의 높이와 판정(제어 스텝마다 한 줄) |
