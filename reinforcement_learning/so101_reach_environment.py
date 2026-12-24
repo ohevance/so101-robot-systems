@@ -1,0 +1,326 @@
+"""손끝을 목표 좌표로 보내는 과제(팔 뻗기)의 Gymnasium 환경.
+
+위층이 준 좌표로 손끝(로봇 파일의 gripperframe)을 보내고 거기에 머무는 저수준 정책을 학습하는 데 쓴다.
+책상 장면(so101_table_scene.py)에서 블록과 상자를 빼고, 목표를 보여 주는 공 하나를 더한 장면이다.
+
+- 목표: 팔 앞의 상자 모양 범위 안에서 무작위로 정한 좌표 하나다. 한 에피소드는 12초이고 목표는 4초마다 바뀐다(목표 3개).
+  팔은 앞의 목표에 가 있던 자세에서 다음 목표로 간다.
+- 행동: 팔 관절 5개의 목표 각도를 옮기는 양이다. -1에서 1 사이의 값 5개로 받고, 1이면 그 관절의 목표를 0.05rad 올린다.
+  목표는 앞 스텝의 목표에서 이어지고 관절의 범위를 넘지 않는다. 집게는 시작 자세의 값으로 둔다.
+- 관측: 관절 각도 5개(rad), 관절 속도 5개(rad/s), 관절 목표와 관절 각도의 차이 5개(rad), 목표의 좌표 3개(m),
+  손끝에서 목표까지의 벡터 3개(m).
+- 보상: 스텝마다 -(손끝에서 목표까지의 거리) + (목표에 가까울수록 커지는 값) x 0.5
+  - (행동의 제곱) x 0.025 - (관절 속도의 제곱) x 0.0005.
+- 끝: 12초가 지나면 끝난다(truncated). 중간에 끝나는 일(terminated)은 없다.
+- 제어 주기: 과제 환경과 같다. 1초에 30번이고, 계산 간격 1/300초로 명령 하나에 10스텝을 계산한다.
+"""
+
+import gymnasium
+import mujoco
+import numpy
+from so101_table_environment import (
+    CONTROL_STEPS_PER_SECOND,
+    HIGHEST_ACTION,
+    LOWEST_ACTION,
+    PHYSICS_STEPS_PER_CONTROL_STEP,
+    SECONDS_OF_ONE_PHYSICS_STEP,
+    START_POSE_OF_THE_ARM_IN_RADIANS,
+)
+from so101_table_scene import (
+    FILE_OF_THE_SO101_MODEL,
+    NAME_OF_THE_GRIPPER_SITE,
+    NAME_OF_THE_TOP_CAMERA,
+    NAMES_OF_THE_ARM_JOINTS,
+    NUMBER_OF_POSITION_VALUES,
+    SIDE_OF_THE_BLOCK,
+    add_the_desk,
+    add_the_light,
+    add_the_top_camera,
+)
+
+# 팔 뻗기에서 정책이 움직이는 관절. 집게(gripper)는 손끝의 자리를 바꾸지 않으므로 뺀다.
+NAME_OF_THE_GRIPPER_JOINT = "gripper"
+NAMES_OF_THE_REACHING_JOINTS = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll")
+NUMBER_OF_REACHING_JOINTS = len(NAMES_OF_THE_REACHING_JOINTS)
+
+# 한 스텝(1/30초)에 관절 목표를 옮길 수 있는 가장 큰 폭(rad). 행동 1이 이만큼이다(1초에 1.5rad).
+# 이 모델의 구동기는 목표가 지금 각도에서 0.003rad만 벗어나도 힘이 한도에 걸린다. 목표를 관절 범위 안의 자리로 바로 주면
+# 탐색 잡음만으로 늘 한도에 걸려, 정책이 목표를 범위의 양 끝으로 번갈아 내며 떨게 된다.
+# 그래서 목표를 조금씩 옮기게 한다.
+LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP = 0.05
+
+# 목표 하나에 주는 시간과 한 에피소드의 목표 수. Isaac Lab의 reach 과제가 쓰는 값이다
+# (목표를 4초마다 바꾸고 한 에피소드는 12초).
+SECONDS_FOR_ONE_TARGET = 4
+NUMBER_OF_TARGETS_IN_ONE_EPISODE = 3
+CONTROL_STEPS_FOR_ONE_TARGET = SECONDS_FOR_ONE_TARGET * CONTROL_STEPS_PER_SECOND
+CONTROL_STEPS_OF_ONE_EPISODE = NUMBER_OF_TARGETS_IN_ONE_EPISODE * CONTROL_STEPS_FOR_ONE_TARGET
+
+# 목표를 뽑는 범위(m). 팔의 받침이 원점이고 x는 팔의 앞, y는 팔의 왼쪽, z는 책상에서의 높이다.
+# 블록 자리 다섯 곳과 상자의 가운데를 포함한다. 가장 낮은 높이는 책상 위에 놓인 블록의 가운데 높이(1.5cm)다.
+# 범위 안의 격자점 모두에 손끝이 아무것에도 닿지 않고 닿는 것을 확인한 값이다.
+LOWEST_POSITION_OF_A_TARGET = (0.15, -0.15, 0.015)
+HIGHEST_POSITION_OF_A_TARGET = (0.30, 0.25, 0.18)
+
+# 기준 오차(m). 목표에 준 시간이 끝났을 때 손끝이 목표에서 이 거리 안에 있으면 그 목표는 성공이다.
+# 블록(한 변 3cm)의 반 폭이다. 블록의 가운데를 목표로 줬을 때 손끝이 블록 안에 들어와 있는 거리다.
+LARGEST_ERROR_OF_A_SUCCESS_IN_METERS = SIDE_OF_THE_BLOCK / 2
+
+# 보상의 가중치. 거리 1m가 -1이다. 행동의 크기와 관절 속도는 Isaac Lab reach 과제의 비율
+# (거리 0.2, 행동의 크기 0.005, 관절 속도 0.0001)을 거리 1에 맞춘 값이다.
+WEIGHT_OF_THE_DISTANCE = 1.0
+# 목표에 가까울수록 커지는 항: 1 - tanh(거리 / 0.05). 목표에서 5cm 안쪽에서 가파르게 커져, 마지막 몇 cm를 줄이게 한다.
+# Isaac Lab의 보상 함수 position_command_error_tanh와 같은 식이다.
+WEIGHT_OF_BEING_NEAR = 0.5
+DISTANCE_WHERE_BEING_NEAR_STARTS_TO_COUNT = 0.05
+WEIGHT_OF_THE_SIZE_OF_THE_ACTION = 0.025
+WEIGHT_OF_THE_JOINT_SPEED = 0.0005
+
+NUMBER_OF_OBSERVED_VALUES = (
+    NUMBER_OF_REACHING_JOINTS  # 관절 각도
+    + NUMBER_OF_REACHING_JOINTS  # 관절 속도
+    + NUMBER_OF_REACHING_JOINTS  # 관절 목표와 관절 각도의 차이
+    + NUMBER_OF_POSITION_VALUES  # 목표의 좌표
+    + NUMBER_OF_POSITION_VALUES  # 손끝에서 목표까지의 벡터
+)
+
+# 목표를 보여 주는 공. 보이기만 하고 아무것과도 부딪히지 않는다.
+NAME_OF_THE_TARGET = "target"
+RADIUS_OF_THE_TARGET_BALL = 0.01
+COLOR_OF_THE_TARGET_BALL = (0.10, 0.75, 0.20, 0.7)
+CONTACT_TYPE_OF_A_THING_THAT_TOUCHES_NOTHING = 0
+
+LARGEST_DIFFERENCE_OF_THE_PHYSICS_STEP_IN_SECONDS = 1e-12
+KEY_OF_THE_TARGETS_IN_THE_OPTIONS = "positions_of_the_targets"
+RENDER_MODE_THAT_RETURNS_A_PICTURE = "rgb_array"
+WIDTH_OF_A_PICTURE = 640
+HEIGHT_OF_A_PICTURE = 480
+
+
+def add_the_target_ball(world: mujoco.MjsBody) -> None:
+    """목표의 자리를 보여 주는 공을 더한다. 물리 계산과 상관없이 자리를 옮길 수 있는 몸체(mocap)다."""
+    target = world.add_body()
+    target.name = NAME_OF_THE_TARGET
+    target.mocap = True
+    ball = target.add_geom()
+    ball.name = NAME_OF_THE_TARGET
+    ball.type = mujoco.mjtGeom.mjGEOM_SPHERE
+    ball.size = (RADIUS_OF_THE_TARGET_BALL, 0.0, 0.0)
+    ball.rgba = COLOR_OF_THE_TARGET_BALL
+    ball.contype = CONTACT_TYPE_OF_A_THING_THAT_TOUCHES_NOTHING
+    ball.conaffinity = CONTACT_TYPE_OF_A_THING_THAT_TOUCHES_NOTHING
+
+
+def build_the_model_of_the_reach_environment() -> mujoco.MjModel:
+    """로봇 파일에 책상, 조명, 위쪽 카메라, 목표의 공을 더하고 계산 간격을 1/300초로 바꾼 모델을 만든다."""
+    if not FILE_OF_THE_SO101_MODEL.is_file():
+        message = f"SO-101 모델이 없습니다: {FILE_OF_THE_SO101_MODEL}. 먼저 fetch_so101_model.sh를 실행하세요."
+        raise FileNotFoundError(message)
+    specification = mujoco.MjSpec.from_file(str(FILE_OF_THE_SO101_MODEL))
+    world = specification.worldbody
+    add_the_desk(specification)
+    add_the_light(world)
+    add_the_top_camera(world)
+    add_the_target_ball(world)
+    model = specification.compile()
+    model.opt.timestep = SECONDS_OF_ONE_PHYSICS_STEP
+    return model
+
+
+def random_position_of_a_target(random_numbers: numpy.random.Generator) -> numpy.ndarray:
+    """목표를 뽑는 범위 안에서 고르게 좌표 하나를 뽑는다."""
+    return random_numbers.uniform(LOWEST_POSITION_OF_A_TARGET, HIGHEST_POSITION_OF_A_TARGET)
+
+
+def reward_of_a_step(distance_in_meters: float, action: numpy.ndarray, speeds_of_the_joints: numpy.ndarray) -> float:
+    """한 스텝의 보상. 거리가 멀수록, 행동이 클수록, 관절이 빨리 돌수록 작아지고, 목표 가까이에서 커진다.
+
+    행동은 자르기 전의 값으로 잰다. -1에서 1을 넘는 행동은 목표를 더 옮기지는 못하면서 벌점만 커진다.
+    """
+    penalty_for_the_distance = WEIGHT_OF_THE_DISTANCE * distance_in_meters
+    nearness = 1.0 - float(numpy.tanh(distance_in_meters / DISTANCE_WHERE_BEING_NEAR_STARTS_TO_COUNT))
+    reward_for_being_near = WEIGHT_OF_BEING_NEAR * nearness
+    penalty_for_the_action = WEIGHT_OF_THE_SIZE_OF_THE_ACTION * float(numpy.sum(numpy.asarray(action) ** 2))
+    penalty_for_the_speed = WEIGHT_OF_THE_JOINT_SPEED * float(numpy.sum(speeds_of_the_joints**2))
+    return reward_for_being_near - (penalty_for_the_distance + penalty_for_the_action + penalty_for_the_speed)
+
+
+class So101ReachEnvironment(gymnasium.Env):
+    """팔 뻗기의 한 에피소드를 돌린다. 모델은 build_the_model_of_the_reach_environment로 만들어 넣어 준다."""
+
+    metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
+
+    def __init__(self, model: mujoco.MjModel, render_mode: str | None = None) -> None:
+        super().__init__()
+        difference_of_the_physics_step = abs(model.opt.timestep - SECONDS_OF_ONE_PHYSICS_STEP)
+        if difference_of_the_physics_step > LARGEST_DIFFERENCE_OF_THE_PHYSICS_STEP_IN_SECONDS:
+            message = f"모델의 계산 간격이 {SECONDS_OF_ONE_PHYSICS_STEP}초가 아닙니다: {model.opt.timestep}"
+            raise ValueError(message)
+
+        self.model = model
+        self.data = mujoco.MjData(model)
+        self.render_mode = render_mode
+        self.renderer: mujoco.Renderer | None = None
+
+        self.indices_of_all_actuators = [model.actuator(name).id for name in NAMES_OF_THE_ARM_JOINTS]
+        self.indices_of_the_actuators = [model.actuator(name).id for name in NAMES_OF_THE_REACHING_JOINTS]
+        self.addresses_of_all_joint_positions = [int(model.joint(name).qposadr[0]) for name in NAMES_OF_THE_ARM_JOINTS]
+        self.addresses_of_the_joint_positions = [
+            int(model.joint(name).qposadr[0]) for name in NAMES_OF_THE_REACHING_JOINTS
+        ]
+        self.addresses_of_the_joint_velocities = [
+            int(model.joint(name).dofadr[0]) for name in NAMES_OF_THE_REACHING_JOINTS
+        ]
+        self.lowest_targets = model.actuator_ctrlrange[self.indices_of_the_actuators, 0].copy()
+        self.highest_targets = model.actuator_ctrlrange[self.indices_of_the_actuators, 1].copy()
+        self.index_of_the_target_ball = int(model.body(NAME_OF_THE_TARGET).mocapid[0])
+        self.start_pose_of_the_reaching_joints = numpy.asarray(
+            START_POSE_OF_THE_ARM_IN_RADIANS[:NUMBER_OF_REACHING_JOINTS], dtype=numpy.float64
+        )
+        self.action_that_keeps_the_targets = numpy.zeros(NUMBER_OF_REACHING_JOINTS, dtype=numpy.float32)
+
+        self.action_space = gymnasium.spaces.Box(
+            low=LOWEST_ACTION, high=HIGHEST_ACTION, shape=(NUMBER_OF_REACHING_JOINTS,), dtype=numpy.float32
+        )
+        self.observation_space = gymnasium.spaces.Box(
+            low=-numpy.inf, high=numpy.inf, shape=(NUMBER_OF_OBSERVED_VALUES,), dtype=numpy.float32
+        )
+
+        self.positions_of_the_targets = numpy.zeros((NUMBER_OF_TARGETS_IN_ONE_EPISODE, NUMBER_OF_POSITION_VALUES))
+        self.number_of_control_steps_done = 0
+        self.targets_of_the_joints = self.start_pose_of_the_reaching_joints.copy()
+        self.start_an_episode_with(self.positions_of_the_targets)
+
+    def start_an_episode_with(self, positions_of_the_targets: numpy.ndarray) -> None:
+        """팔을 시작 자세로 되돌리고, 주어진 목표들로 새 에피소드를 시작한다."""
+        targets = numpy.asarray(positions_of_the_targets, dtype=numpy.float64)
+        if targets.shape != (NUMBER_OF_TARGETS_IN_ONE_EPISODE, NUMBER_OF_POSITION_VALUES):
+            message = f"목표는 좌표 3개짜리 {NUMBER_OF_TARGETS_IN_ONE_EPISODE}개여야 합니다: 받은 모양 {targets.shape}"
+            raise ValueError(message)
+        mujoco.mj_resetData(self.model, self.data)
+        self.data.qpos[self.addresses_of_all_joint_positions] = START_POSE_OF_THE_ARM_IN_RADIANS
+        self.data.ctrl[self.indices_of_all_actuators] = START_POSE_OF_THE_ARM_IN_RADIANS
+        self.positions_of_the_targets = targets.copy()
+        self.number_of_control_steps_done = 0
+        self.targets_of_the_joints = self.start_pose_of_the_reaching_joints.copy()
+        self.show_the_target_ball()
+        mujoco.mj_forward(self.model, self.data)
+
+    def targets_asked_by(self, options: dict[str, object] | None) -> numpy.ndarray:
+        """reset의 options에 목표들이 있으면 그것을, 없으면 무작위로 뽑은 목표 3개를 돌려준다."""
+        if options is not None and KEY_OF_THE_TARGETS_IN_THE_OPTIONS in options:
+            return numpy.asarray(options[KEY_OF_THE_TARGETS_IN_THE_OPTIONS], dtype=numpy.float64)
+        targets = [random_position_of_a_target(self.np_random) for _ in range(NUMBER_OF_TARGETS_IN_ONE_EPISODE)]
+        return numpy.asarray(targets)
+
+    def reset(
+        self, *, seed: int | None = None, options: dict[str, object] | None = None
+    ) -> tuple[numpy.ndarray, dict[str, object]]:
+        """새 에피소드를 시작한다. options의 positions_of_the_targets로 목표 3개를 정할 수 있고, 없으면 무작위다."""
+        super().reset(seed=seed)
+        self.start_an_episode_with(self.targets_asked_by(options))
+        return self.observation(), self.information()
+
+    def number_of_the_current_target(self) -> int:
+        """지금 향하고 있는 목표의 번호(0, 1, 2). 에피소드가 끝난 뒤에는 마지막 목표의 번호다."""
+        number = self.number_of_control_steps_done // CONTROL_STEPS_FOR_ONE_TARGET
+        return min(number, NUMBER_OF_TARGETS_IN_ONE_EPISODE - 1)
+
+    def position_of_the_current_target(self) -> numpy.ndarray:
+        return self.positions_of_the_targets[self.number_of_the_current_target()]
+
+    def show_the_target_ball(self) -> None:
+        """목표의 공을 지금 향하는 목표의 자리로 옮긴다."""
+        self.data.mocap_pos[self.index_of_the_target_ball] = self.position_of_the_current_target()
+
+    def distance_to_the_current_target(self) -> float:
+        """손끝에서 지금 향하는 목표까지의 거리(m)."""
+        position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
+        return float(numpy.linalg.norm(position_of_the_gripper - self.position_of_the_current_target()))
+
+    def move_the_targets_of_the_joints(self, action: numpy.ndarray) -> None:
+        """행동만큼 관절 목표를 옮긴다. 목표는 한 스텝에 0.05rad보다 많이 움직이지 않고 관절의 범위를 넘지 않는다."""
+        values = numpy.asarray(action, dtype=numpy.float64)
+        if values.shape != (NUMBER_OF_REACHING_JOINTS,):
+            message = f"행동은 값 {NUMBER_OF_REACHING_JOINTS}개여야 합니다: 받은 모양 {values.shape}"
+            raise ValueError(message)
+        if not numpy.all(numpy.isfinite(values)):
+            message = f"행동에 유한하지 않은 값이 있습니다: {values}"
+            raise ValueError(message)
+        change_asked = numpy.clip(values, LOWEST_ACTION, HIGHEST_ACTION) * LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP
+        new_targets = numpy.clip(self.targets_of_the_joints + change_asked, self.lowest_targets, self.highest_targets)
+        self.targets_of_the_joints = new_targets
+
+    def step(self, action: numpy.ndarray) -> tuple[numpy.ndarray, float, bool, bool, dict[str, object]]:
+        """팔 관절 5개의 목표를 행동만큼 옮기고 1/30초를 계산한다."""
+        self.move_the_targets_of_the_joints(action)
+        self.data.ctrl[self.indices_of_the_actuators] = self.targets_of_the_joints
+        mujoco.mj_step(self.model, self.data, nstep=PHYSICS_STEPS_PER_CONTROL_STEP)
+
+        # 보상과 오차는 이 스텝이 향하던 목표로 잰다. 스텝 수를 올리는 것은 그 뒤다.
+        distance_in_meters = self.distance_to_the_current_target()
+        number_of_the_target = self.number_of_the_current_target()
+        speeds_of_the_joints = self.data.qvel[self.addresses_of_the_joint_velocities]
+        reward = reward_of_a_step(distance_in_meters, action, speeds_of_the_joints)
+
+        self.number_of_control_steps_done += 1
+        time_for_this_target_is_over = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET == 0
+        truncated = self.number_of_control_steps_done >= CONTROL_STEPS_OF_ONE_EPISODE
+        self.show_the_target_ball()
+        mujoco.mj_forward(self.model, self.data)
+
+        information = self.information()
+        information["distance_in_meters"] = distance_in_meters
+        information["number_of_the_target"] = number_of_the_target
+        information["time_for_this_target_is_over"] = time_for_this_target_is_over
+        information["is_success"] = distance_in_meters <= LARGEST_ERROR_OF_A_SUCCESS_IN_METERS
+        terminated = False
+        return self.observation(), reward, terminated, truncated, information
+
+    def observation(self) -> numpy.ndarray:
+        """값 21개를 돌려준다.
+
+        순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3.
+        """
+        angles_of_the_joints = self.data.qpos[self.addresses_of_the_joint_positions]
+        position_of_the_target = self.position_of_the_current_target()
+        position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
+        observed_values = numpy.concatenate(
+            [
+                angles_of_the_joints,
+                self.data.qvel[self.addresses_of_the_joint_velocities],
+                self.targets_of_the_joints - angles_of_the_joints,
+                position_of_the_target,
+                position_of_the_target - position_of_the_gripper,
+            ]
+        )
+        return observed_values.astype(numpy.float32)
+
+    def information(self) -> dict[str, object]:
+        """손끝의 자리, 지금 목표의 자리, 지난 시간, 가장 빨리 도는 관절의 속도를 사전으로 돌려준다."""
+        position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
+        speeds_of_the_joints = self.data.qvel[self.addresses_of_the_joint_velocities]
+        return {
+            "position_of_the_gripper": tuple(float(value) for value in position_of_the_gripper),
+            "position_of_the_target": tuple(float(value) for value in self.position_of_the_current_target()),
+            "seconds_of_this_episode": self.number_of_control_steps_done / CONTROL_STEPS_PER_SECOND,
+            "largest_speed_of_a_joint": float(numpy.max(numpy.abs(speeds_of_the_joints))),
+        }
+
+    def picture_from_the_camera(self, camera: str | mujoco.MjvCamera) -> numpy.ndarray:
+        """주어진 카메라에서 본 장면의 그림(높이 480, 폭 640, RGB)을 돌려준다."""
+        if self.renderer is None:
+            self.renderer = mujoco.Renderer(self.model, height=HEIGHT_OF_A_PICTURE, width=WIDTH_OF_A_PICTURE)
+        self.renderer.update_scene(self.data, camera=camera)
+        return self.renderer.render()
+
+    def render(self) -> numpy.ndarray | None:
+        """render_mode가 rgb_array이면 위쪽 카메라의 그림을 돌려준다. 아니면 None이다."""
+        if self.render_mode != RENDER_MODE_THAT_RETURNS_A_PICTURE:
+            return None
+        return self.picture_from_the_camera(NAME_OF_THE_TOP_CAMERA)
+
+    def close(self) -> None:
+        if self.renderer is not None:
+            self.renderer.close()
+            self.renderer = None
