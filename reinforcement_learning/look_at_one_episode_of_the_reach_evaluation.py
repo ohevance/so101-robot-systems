@@ -30,7 +30,7 @@ from so101_reach_environment import (
     So101ReachEnvironment,
     build_the_model_of_the_reach_environment,
 )
-from so101_reach_policy import NAME_OF_THE_POLICY_FILE, load_the_policy, targets_of_the_evaluation
+from so101_reach_policy import NAME_OF_PPO, NAME_OF_THE_POLICY_FILE, load_the_policy, targets_of_the_evaluation
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
 
 CONTROL_STEPS_BETWEEN_LINES = CONTROL_STEPS_PER_SECOND // 2
@@ -121,6 +121,7 @@ def main() -> None:
     policy, facts_of_the_training = load_the_policy(arguments.folder / NAME_OF_THE_POLICY_FILE)
     environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
     targets = targets_of_the_evaluation(EPISODES_OF_THE_EVALUATION)[arguments.episode]
+    name_of_the_algorithm = str(facts_of_the_training.get("algorithm", NAME_OF_PPO))
     print(f"[정책] 학습의 기록: {facts_of_the_training}")
     print(f"[에피소드 {arguments.episode}] 평가와 같은 목표 3개, 탐색 잡음 없이")
     print_the_start(environment, targets)
@@ -141,7 +142,7 @@ def main() -> None:
         if number_of_steps % CONTROL_STEPS_BETWEEN_LINES == 0:
             print_one_line(environment, information)
         if ffmpeg is not None:
-            lines = lines_of_the_label(arguments.episode, information)
+            lines = lines_of_the_label(name_of_the_algorithm, arguments.episode, information)
             ffmpeg.stdin.write(frame_of_the_video(environment, overview, font, lines).tobytes())
 
     if ffmpeg is not None:

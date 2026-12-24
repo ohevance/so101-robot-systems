@@ -9,6 +9,7 @@
    초록 공이 목표다.
 
 실행: python look_at_the_reach_policy.py --folder <학습의 결과가 있는 폴더> [--episodes-in-the-video 3]
+  --episodes-in-the-video 0이면 영상은 만들지 않는다(평가와 그림만).
 """
 
 import argparse
@@ -19,7 +20,9 @@ from pathlib import Path
 import mujoco
 import numpy
 from look_at_the_table_scene import camera_that_sees_the_whole_desk
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 from PIL import Image, ImageDraw, ImageFont
 from so101_reach_environment import (
     HEIGHT_OF_A_PICTURE,
@@ -30,8 +33,9 @@ from so101_reach_environment import (
     build_the_model_of_the_reach_environment,
 )
 from so101_reach_policy import (
+    NAME_OF_PPO,
     NAME_OF_THE_POLICY_FILE,
-    ReachPolicy,
+    PolicyOfAnyAlgorithm,
     ResultOfOneTarget,
     evaluate_without_noise,
     load_the_policy,
@@ -79,6 +83,8 @@ SECONDS_TO_WAIT_FOR_FFMPEG = 120
 
 SIZE_OF_A_FIGURE_IN_INCHES = (12.0, 4.6)
 DOTS_PER_INCH = 130
+LARGEST_NUMBER_OF_TICKS_IN_A_NARROW_PANEL = 5
+ONE_THOUSAND = 1_000
 NUMBER_OF_BARS_IN_THE_HISTOGRAM = 30
 
 
@@ -86,7 +92,10 @@ def parsed_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="학습한 팔 뻗기 정책의 평가, 그림, 영상을 만든다.")
     parser.add_argument("--folder", type=Path, required=True, help="training_log.csv와 policy.pt가 있는 폴더")
     parser.add_argument(
-        "--episodes-in-the-video", type=int, default=DEFAULT_EPISODES_IN_THE_VIDEO, help="영상에 담을 에피소드의 수"
+        "--episodes-in-the-video",
+        type=int,
+        default=DEFAULT_EPISODES_IN_THE_VIDEO,
+        help="영상에 담을 에피소드의 수. 0이면 영상 없음",
     )
     return parser.parse_args()
 
@@ -159,7 +168,7 @@ def save_the_table_of_the_evaluation(results: list[ResultOfOneTarget], file_of_t
     print(f"  표 저장: {file_of_the_table}")
 
 
-def evaluate_the_policy(policy: ReachPolicy, folder: Path) -> list[ResultOfOneTarget]:
+def evaluate_the_policy(policy: PolicyOfAnyAlgorithm, folder: Path) -> list[ResultOfOneTarget]:
     """정책과, 시작 자세에 가만히 있는 기준을 같은 목표들로 평가한다. 정책의 결과를 돌려준다."""
     environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
     number_of_targets = EPISODES_OF_THE_EVALUATION * NUMBER_OF_TARGETS_IN_ONE_EPISODE
@@ -186,42 +195,86 @@ def column_of_the_log(rows: list[dict[str, str]], name_of_the_column: str) -> tu
     return steps, values
 
 
-def draw_the_learning_curve(file_of_the_log: Path, file_of_the_picture: Path) -> None:
-    """학습의 표로 그림을 그린다. 왼쪽: 목표에 준 시간이 끝났을 때의 오차. 오른쪽: 성공한 비율과 행동의 표준편차."""
-    with file_of_the_log.open(encoding="utf-8") as file:
-        rows = list(csv.DictReader(file))
+def draw_the_error_during_the_training(panel: Axes, rows: list[dict[str, str]]) -> None:
+    """한 칸에, 목표에 준 시간이 끝났을 때의 오차를 환경 스텝에 대해 그린다."""
     criterion_in_centimeters = LARGEST_ERROR_OF_A_SUCCESS_IN_METERS * CENTIMETERS_PER_METER
-    figure = Figure(figsize=SIZE_OF_A_FIGURE_IN_INCHES)
-    left, right = figure.subplots(1, 2)
-
     steps, distances = column_of_the_log(rows, "mean_distance_at_the_end_of_a_target_with_noise_cm")
-    left.plot(steps, distances, color="tab:gray", linewidth=1.0, label="training (with exploration noise), mean")
+    panel.plot(steps, distances, color="tab:gray", linewidth=1.0, label="training (with exploration noise), mean")
     steps, distances = column_of_the_log(rows, "mean_distance_of_the_evaluation_cm")
-    left.plot(steps, distances, color="tab:blue", marker="o", markersize=3, label="evaluation (no noise), mean")
+    panel.plot(steps, distances, color="tab:blue", marker="o", markersize=3, label="evaluation (no noise), mean")
     steps, distances = column_of_the_log(rows, "largest_distance_of_the_evaluation_cm")
-    left.plot(steps, distances, color="tab:orange", marker="o", markersize=3, label="evaluation (no noise), largest")
-    left.axhline(
+    panel.plot(steps, distances, color="tab:orange", marker="o", markersize=3, label="evaluation (no noise), largest")
+    panel.axhline(
         criterion_in_centimeters, color="tab:red", linestyle="--", label=f"criterion {criterion_in_centimeters:.1f} cm"
     )
-    left.set_yscale("log")
-    left.set_xlabel("environment steps")
-    left.set_ylabel("distance to the target at the end of its 4 s (cm)")
-    left.set_title("Reach error")
-    left.grid(visible=True, which="both", alpha=0.3)
-    left.legend(fontsize=8)
+    panel.set_yscale("log")
+    panel.set_xlabel("environment steps")
+    panel.set_ylabel("distance to the target at the end of its 4 s (cm)")
+    panel.set_title("Reach error")
+    panel.grid(visible=True, which="both", alpha=0.3)
+    panel.legend(fontsize=8)
 
+
+def draw_the_success_during_the_training(panel: Axes, rows: list[dict[str, str]]) -> None:
+    """한 칸에, 평가에서 성공한 비율을 그린다. PPO의 표면 탐색 잡음의 크기(행동의 표준편차)도 함께 그린다."""
     steps, fractions = column_of_the_log(rows, "fraction_of_successes_of_the_evaluation")
-    right.plot(
+    panel.plot(
         steps, fractions, color="tab:blue", marker="o", markersize=3, label="evaluation: fraction inside the criterion"
     )
-    steps, deviations = column_of_the_log(rows, "mean_standard_deviation_of_the_actions")
-    right.plot(steps, deviations, color="tab:green", label="standard deviation of the actions")
-    right.set_xlabel("environment steps")
-    right.set_ylabel("fraction / standard deviation")
-    right.set_title("Success and exploration noise")
-    right.grid(visible=True, alpha=0.3)
-    right.legend(fontsize=8)
+    panel.set_xlabel("environment steps")
+    panel.set_ylabel("evaluation: fraction inside the criterion")
+    panel.set_title("Success")
+    if "mean_standard_deviation_of_the_actions" in rows[0]:
+        steps, deviations = column_of_the_log(rows, "mean_standard_deviation_of_the_actions")
+        panel.plot(steps, deviations, color="tab:green", label="standard deviation of the actions")
+        panel.set_ylabel("fraction / standard deviation")
+        panel.set_title("Success and exploration noise")
+        panel.legend(fontsize=8)
+    panel.grid(visible=True, alpha=0.3)
 
+
+def draw_the_entropy_coefficient(panel: Axes, rows: list[dict[str, str]]) -> None:
+    """한 칸에, SAC의 엔트로피 계수를 그린다. 1에서 시작해 0.01 아래로 내려가므로 로그 눈금이다."""
+    steps, coefficients = column_of_the_log(rows, "entropy_coefficient")
+    panel.plot(steps, coefficients, color="tab:green")
+    panel.set_yscale("log")
+    panel.set_xlabel("environment steps")
+    panel.set_ylabel("entropy coefficient")
+    panel.set_title("Entropy coefficient of SAC")
+    panel.grid(visible=True, which="both", alpha=0.3)
+
+
+def steps_in_thousands(steps: float, _position: int) -> str:
+    """가로축의 눈금 글자: 50000 대신 50K."""
+    return f"{steps / ONE_THOUSAND:g}K"
+
+
+def fit_the_panels_to_a_narrow_width(panels: list[Axes]) -> None:
+    """칸이 셋이면 칸이 좁아진다. 눈금의 글자가 겹치지 않게 줄이고, 첫 칸의 범례는 선을 가리지 않게 아래로 뺀다."""
+    for panel in panels:
+        panel.xaxis.set_major_locator(MaxNLocator(nbins=LARGEST_NUMBER_OF_TICKS_IN_A_NARROW_PANEL))
+        panel.xaxis.set_major_formatter(FuncFormatter(steps_in_thousands))
+    panels[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.13), frameon=False)
+
+
+def draw_the_learning_curve(file_of_the_log: Path, file_of_the_picture: Path) -> None:
+    """학습의 표로 그림을 그린다. PPO의 표면 두 칸(오차, 성공과 탐색 잡음), SAC의 표면 세 칸(오차, 성공, 엔트로피 계수).
+
+    칸마다 세로축은 하나만 둔다. 크기가 다른 두 값을 한 칸에 두 축으로 겹치면 선의 높이를 서로 견주게 되기 때문이다.
+    """
+    with file_of_the_log.open(encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    is_a_table_of_sac = "entropy_coefficient" in rows[0]
+    number_of_panels = 2
+    if is_a_table_of_sac:
+        number_of_panels = 3
+    figure = Figure(figsize=SIZE_OF_A_FIGURE_IN_INCHES)
+    panels = figure.subplots(1, number_of_panels)
+    draw_the_error_during_the_training(panels[0], rows)
+    draw_the_success_during_the_training(panels[1], rows)
+    if is_a_table_of_sac:
+        draw_the_entropy_coefficient(panels[2], rows)
+        fit_the_panels_to_a_narrow_width(list(panels))
     figure.tight_layout()
     figure.savefig(file_of_the_picture, dpi=DOTS_PER_INCH)
     print(f"  그림 저장: {file_of_the_picture}")
@@ -302,7 +355,9 @@ def frame_of_the_video(
     return numpy.concatenate([numpy.concatenate(pictures, axis=1), numpy.asarray(strip)], axis=0)
 
 
-def lines_of_the_label(number_of_the_episode: int, information: dict[str, object]) -> tuple[str, str]:
+def lines_of_the_label(
+    name_of_the_algorithm: str, number_of_the_episode: int, information: dict[str, object]
+) -> tuple[str, str]:
     """영상의 아래 띠에 찍는 글 두 줄. 글꼴에 한글이 없어 영어로 쓴다."""
     distance_in_centimeters = information["distance_in_meters"] * CENTIMETERS_PER_METER
     criterion_in_centimeters = LARGEST_ERROR_OF_A_SUCCESS_IN_METERS * CENTIMETERS_PER_METER
@@ -310,7 +365,7 @@ def lines_of_the_label(number_of_the_episode: int, information: dict[str, object
     if information["is_success"]:
         inside = "yes"
     first_line = (
-        f"SO-101 reach, PPO policy without exploration noise | episode {number_of_the_episode + 1}"
+        f"SO-101 reach, {name_of_the_algorithm} policy without exploration noise | episode {number_of_the_episode + 1}"
         f" | target {information['number_of_the_target'] + 1} of {NUMBER_OF_TARGETS_IN_ONE_EPISODE} (green ball)"
         f" | {information['seconds_of_this_episode']:5.2f} s"
     )
@@ -321,7 +376,9 @@ def lines_of_the_label(number_of_the_episode: int, information: dict[str, object
     return first_line, second_line
 
 
-def record_the_video(policy: ReachPolicy, number_of_episodes: int, file_of_the_video: Path) -> None:
+def record_the_video(
+    policy: PolicyOfAnyAlgorithm, name_of_the_algorithm: str, number_of_episodes: int, file_of_the_video: Path
+) -> None:
     """평가의 앞쪽 에피소드들을 돌리며 스텝마다 한 장씩 영상에 쓴다."""
     environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
     overview = camera_that_sees_the_whole_desk(environment.model)
@@ -337,7 +394,7 @@ def record_the_video(policy: ReachPolicy, number_of_episodes: int, file_of_the_v
             action = policy.action_without_noise(observation)
             observation, _, terminated, truncated, information = environment.step(action)
             episode_is_over = terminated or truncated
-            lines = lines_of_the_label(number_of_the_episode, information)
+            lines = lines_of_the_label(name_of_the_algorithm, number_of_the_episode, information)
             ffmpeg.stdin.write(frame_of_the_video(environment, overview, font, lines).tobytes())
             number_of_frames += 1
     ffmpeg.stdin.close()
@@ -363,7 +420,9 @@ def main() -> None:
     print("[그림]")
     draw_the_learning_curve(folder / NAME_OF_THE_LOG, folder / NAME_OF_THE_LEARNING_CURVE)
     draw_the_errors_of_the_evaluation(results, folder / NAME_OF_THE_PICTURE_OF_THE_ERRORS)
-    record_the_video(policy, arguments.episodes_in_the_video, folder / NAME_OF_THE_VIDEO)
+    if arguments.episodes_in_the_video > 0:
+        name_of_the_algorithm = str(facts_of_the_training.get("algorithm", NAME_OF_PPO))
+        record_the_video(policy, name_of_the_algorithm, arguments.episodes_in_the_video, folder / NAME_OF_THE_VIDEO)
 
 
 if __name__ == "__main__":
