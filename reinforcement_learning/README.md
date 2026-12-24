@@ -1,6 +1,6 @@
 # reinforcement_learning: 시뮬레이션 환경과 강화학습
 
-SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo로 옮긴 장면이다. 그 위에 과제 환경을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제인 팔 뻗기의 환경과 PPO 학습도 여기에 있다.
+SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo로 옮긴 장면이다. 그 위에 과제 환경을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제인 팔 뻗기의 환경과, PPO와 SAC의 학습도 여기에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](../results/2026-12-23/scene_overview.png)
 
@@ -21,10 +21,19 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `look_at_the_reach_policy.py` | 학습한 정책을 목표 300개로 평가하고, 그림 두 장과 영상 하나, 표 하나를 저장한다 |
 | `look_at_one_episode_of_the_reach_evaluation.py` | 평가의 에피소드 하나를 다시 돌려 0.5초마다 손끝, 관절, 닿은 곳을 찍고 영상으로 저장한다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
+| `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
+| `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
+| `train_with_several_seeds.py` | 같은 학습을 시드만 바꿔 한꺼번에 여러 개 돌린다 |
+| `measure_the_speed_of_the_updates.py` | 신경망의 계산이 CPU와 GPU에서 1초에 몇 번 되는지 잰다 |
+| `compare_the_reach_learning_of_ppo_and_sac.py` | PPO와 SAC의 시드마다의 결과를 표와 그림 한 장으로 나란히 놓는다 |
+| `compare_two_trainings_of_the_same_seed.py` | 같은 시드로 한 학습 둘의 표가 같은지 본다 |
+| `count_the_excursions_of_the_error.py`, `draw_the_excursions_of_sac.py` | 오차가 줄어든 뒤에 다시 튄 구간을 정한 규칙으로 세고 그린다 |
+| `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것을 센다 |
+| `how_often_chance_would_separate_them.py` | 두 묶음의 차이가 우연히도 얼마나 자주 나오는지 센다 |
 
 테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
 
-팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 곳에서는 뒤의 둘을 건너뛴다.
+팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 곳에서는 뒤의 둘을 건너뛴다. SAC의 테스트는 `test_sac.py`, `test_so101_reach_sac.py`에, 여러 시드로 돌리고 견주는 도구의 테스트는 `test_train_with_several_seeds.py`, `test_compare_the_reach_learning_of_ppo_and_sac.py`, `test_readings_of_the_trainings.py`에 있다.
 
 ## 쓰는 법
 
@@ -140,6 +149,55 @@ observation, reward, terminated, truncated, information = environment.step(envir
 2. 목표에 간 뒤에도 관절이 계속 움직이는 목표가 있다. 평가 표에서 마지막 1초 동안 관절이 1rad/s보다 빨리 돈 목표가 52개다(모두 기준 오차 안).
 
 둘 다 아직 고치지 않았다. 보상과 커리큘럼을 시드 여러 개로 견줄 때 고친다.
+
+## PPO와 SAC의 비교
+
+같은 팔 뻗기를 SAC로도 학습하고, PPO와 시드 1\~5로 다섯 번씩 견줬다. `sac.py`의 값은 CleanRL의 `sac_continuous_action.py`의 기본값이다. 정한 것과 근거는 [`docs/decisions/0010-sac-and-ppo-with-five-seeds.md`](../docs/decisions/0010-sac-and-ppo-with-five-seeds.md)에 있다. 2026-12-24에 데스크톱에서 학습하고 평가한 값이다. 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+
+| 항목 | PPO | SAC |
+|---|---|---|
+| 경험을 쓰는 방식 | 방금 모은 2,048스텝을 10번 되풀이해 쓰고 버린다 | 모두 모아 두고, 스텝마다 256개를 뽑아 쓴다 |
+| 시드마다 학습한 스텝 | 999,424 | 307,200 |
+| 학습에 걸린 시간(다섯 개를 한꺼번에) | 7.6분 | 86.1분 |
+| 기준(평균 1.5cm 이하)에 처음 이른 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) |
+| 그때까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,826.9초(3,015.0\~4,091.4) |
+| 학습을 마친 정책의 평균 오차(목표 300개) | 0.37cm(0.34\~0.44) | 1.19cm(0.66\~7.94) |
+| 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 가운데 5개 | 5개 가운데 3개 |
+| 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 12개 |
+
+![PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-24/reach_ppo_and_sac/ppo_and_sac.png)
+
+- 오차와 시간에서는 PPO가 낫다. 기준에 처음 이른 스텝은 범위가 겹쳐, 시드 다섯 개로는 차이를 말할 수 없다.
+- 통과한 시드의 수(5개와 3개)는 두 알고리즘이 같아도 44.4%의 비율로 나오는 차이다. 그래서 근거로 쓰지 않는다.
+- 이 크기의 신경망에서는 GPU(RTX 5070 Laptop)보다 CPU 스레드 1개가 빨랐다. SAC의 한 스텝이 CPU에서 1초에 98번, GPU에서 61번이다.
+- 시간은 Python의 `time.monotonic()`으로 쟀다. 데스크톱(WSL)에서 이 시계가 bash의 시계보다 2\~8% 빨리 갔으므로, 시간과 속도는 그만큼 느리게 적힌 것일 수 있다.
+
+통과한 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4)
+
+안 된 것은 SAC의 시드 3과 4다(평균 오차 4.99cm, 7.94cm).
+
+1. 끝나기 몇천 스텝 전까지 오차가 1cm쯤이었는데 다시 커졌고, 그 정책이 저장됐다. 아래 그림의 칠한 곳이 오차가 다시 튄 구간이다. 튄 구간에서 받은 보상(초록)이 먼저 떨어지고, 행동 가치의 예측(보라)은 그 뒤에 오른다.
+2. 크게 빗나간 목표(5cm 넘음)는 시드 3에서 63개 모두, 시드 4에서 94개 가운데 93개가 팔이 책상에 1초 넘게 닿아 있던 것이다. 시드 4에서 책상에 걸린 첫 에피소드를 다시 돌리면, 손끝이 1초 만에 목표의 1.12cm까지 갔다가 머물지 않고 손목을 돌리며 내려가 책상을 누른다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.txt), 영상은 [`episode_2.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)에 있다.
+
+왜 다시 튀는지는 찾지 못했다. 하이퍼파라미터를 하나씩 바꾸며 튄 구간의 수를 세어 찾는다. 책상에 걸리는 것은 보상의 항을 견줄 때 고친다.
+
+![SAC의 시드마다 오차와 행동 가치](../results/2026-12-24/reach_ppo_and_sac/excursions_of_sac.png)
+
+다시 돌리는 명령이다. 앞의 두 줄이 학습이고, 데스크톱에서 두 시간 가까이 걸린다.
+
+```bash
+python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/ppo --steps 1000000 --seeds 1 2 3 4 5
+python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac --steps 307200 --seeds 1 2 3 4 5
+for folder in outputs/ppo/seed_* outputs/sac/seed_*; do
+  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
+  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+done
+python reinforcement_learning/compare_the_reach_learning_of_ppo_and_sac.py --ppo outputs/ppo --sac outputs/sac --picture outputs/ppo_and_sac.png
+python reinforcement_learning/count_the_excursions_of_the_error.py outputs/ppo outputs/sac
+python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py outputs/ppo outputs/sac
+```
+
+뒤의 세 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/ppo`와 `outputs/sac` 대신 `results/2026-12-24/reach_ppo_and_sac/ppo`와 `results/2026-12-24/reach_ppo_and_sac/sac`을 준다.
 
 ## 장면과 과제 환경의 결과
 

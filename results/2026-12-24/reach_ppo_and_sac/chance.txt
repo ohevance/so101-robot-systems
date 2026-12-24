@@ -1,0 +1,10 @@
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title "학습을 마친 정책의 평균 오차" --ppo 0.44 0.36 0.39 0.34 0.37 --sac 0.66 1.19 4.99 7.94 0.98
+학습을 마친 정책의 평균 오차: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title "기준에 처음 이를 때까지 걸린 시간" --ppo 112.3 101.5 111.4 68.0 58.5 --sac 3015.0 3027.1 3826.9 4091.4 4083.0
+기준에 처음 이를 때까지 걸린 시간: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title "기준에 처음 이른 스텝" --ppo 204800 184320 204800 122880 102400 --sac 184320 184320 225280 245760 245760
+기준에 처음 이른 스텝: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 30가지(11.9%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title "307,200스텝의 오차" --ppo 1.04 0.79 0.93 0.73 0.61 --sac 0.68 1.32 4.89 7.88 1.19
+307,200스텝의 오차: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 24가지(9.5%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title "통과(1)와 떨어짐(0)" --ppo 1 1 1 1 1 --sac 1 1 0 0 1
+통과(1)와 떨어짐(0): 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 112가지(44.4%)

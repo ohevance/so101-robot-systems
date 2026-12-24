@@ -2,14 +2,18 @@
 
 학습할 때는 정책이 낸 평균에 잡음을 더한 행동을 쓴다(탐색). 평가할 때는 평균을 그대로 쓴다.
 평가의 목표는 시드로 정해 두어, 언제 평가해도 같은 목표들로 잰다.
+PPO로 학습한 정책과 SAC로 학습한 정책을 같은 평가로 잰다.
+정책 파일에 적힌 알고리즘의 이름을 보고 맞는 신경망으로 읽는다.
 """
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 import numpy
 import torch
 from ppo import PolicyAndValueNetworks, RunningAverage
+from sac import PolicyNetwork
 from so101_reach_environment import (
     LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
     NUMBER_OF_OBSERVED_VALUES,
@@ -21,13 +25,22 @@ from so101_reach_environment import (
 from so101_table_environment import CONTROL_STEPS_PER_SECOND, HIGHEST_ACTION, LOWEST_ACTION
 
 NAME_OF_THE_POLICY_FILE = "policy.pt"
+NAME_OF_PPO = "PPO"
+NAME_OF_SAC = "SAC"
 SEED_OF_THE_TARGETS_OF_THE_EVALUATION = 20261223
 PERCENT_OF_THE_HIGH_END = 95
 
 
+class PolicyOfAnyAlgorithm(Protocol):
+    """평가가 정책에 바라는 것 하나: 관측 하나를 받아 탐색 잡음 없는 행동을 돌려준다."""
+
+    def action_without_noise(self, observation: numpy.ndarray) -> numpy.ndarray:
+        """관측 하나를 받아, 잡음 없는 행동을 돌려준다."""
+
+
 @dataclass
 class ReachPolicy:
-    """정책과 가치의 신경망, 그리고 관측의 크기를 맞추는 데 쓰는 평균과 분산."""
+    """PPO로 학습하는 정책. 정책과 가치의 신경망, 그리고 관측의 크기를 맞추는 데 쓰는 평균과 분산."""
 
     networks: PolicyAndValueNetworks
     average_of_the_observations: RunningAverage
@@ -41,10 +54,30 @@ class ReachPolicy:
         return mean_of_the_actions.squeeze(0).numpy()
 
 
+@dataclass
+class SacReachPolicy:
+    """SAC로 학습하는 정책의 신경망. 관측은 크기를 맞추지 않고 그대로 넣는다."""
+
+    network: PolicyNetwork
+
+    def action_without_noise(self, observation: numpy.ndarray) -> numpy.ndarray:
+        """관측 하나를 받아, 평균을 tanh로 누른 행동을 돌려준다. 신경망이 GPU에 있으면 거기서 계산한다."""
+        device = next(self.network.parameters()).device
+        observations = torch.as_tensor(observation, dtype=torch.float32, device=device).unsqueeze(0)
+        with torch.no_grad():
+            actions = self.network.actions_without_noise(observations)
+        return actions.squeeze(0).cpu().numpy()
+
+
 def new_reach_policy() -> ReachPolicy:
-    """아직 학습하지 않은 정책을 만든다."""
+    """아직 학습하지 않은 PPO의 정책을 만든다."""
     networks = PolicyAndValueNetworks(NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS)
     return ReachPolicy(networks, RunningAverage((NUMBER_OF_OBSERVED_VALUES,)))
+
+
+def new_sac_reach_policy() -> SacReachPolicy:
+    """아직 학습하지 않은 SAC의 정책을 만든다."""
+    return SacReachPolicy(PolicyNetwork(NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS))
 
 
 def save_the_policy(policy: ReachPolicy, file_of_the_policy: Path, facts_of_the_training: dict[str, object]) -> None:
@@ -59,9 +92,28 @@ def save_the_policy(policy: ReachPolicy, file_of_the_policy: Path, facts_of_the_
     torch.save(contents, file_of_the_policy)
 
 
-def load_the_policy(file_of_the_policy: Path) -> tuple[ReachPolicy, dict[str, object]]:
-    """저장해 둔 정책을 읽는다. 정책과 학습의 기록을 돌려준다."""
+def save_the_sac_policy(
+    policy: SacReachPolicy, file_of_the_policy: Path, facts_of_the_training: dict[str, object]
+) -> None:
+    """SAC의 정책 신경망의 가중치(CPU로 옮긴 것)와 학습의 기록을 파일 하나에 저장한다."""
+    weights_on_the_cpu = {}
+    for name, weights in policy.network.state_dict().items():
+        weights_on_the_cpu[name] = weights.cpu()
+    contents = {"policy_network": weights_on_the_cpu, "facts_of_the_training": facts_of_the_training}
+    torch.save(contents, file_of_the_policy)
+
+
+def load_the_policy(file_of_the_policy: Path) -> tuple[PolicyOfAnyAlgorithm, dict[str, object]]:
+    """저장해 둔 정책을 읽는다. 정책과 학습의 기록을 돌려준다.
+
+    학습의 기록에 적힌 알고리즘이 SAC면 SAC의 정책으로 읽고, 아니면(이름이 없는 파일도) PPO의 정책으로 읽는다.
+    """
     contents = torch.load(file_of_the_policy, map_location="cpu", weights_only=True)
+    facts_of_the_training = contents["facts_of_the_training"]
+    if facts_of_the_training.get("algorithm", NAME_OF_PPO) == NAME_OF_SAC:
+        sac_policy = new_sac_reach_policy()
+        sac_policy.network.load_state_dict(contents["policy_network"])
+        return sac_policy, facts_of_the_training
     policy = new_reach_policy()
     policy.networks.load_state_dict(contents["networks"])
     policy.average_of_the_observations.mean = contents["mean_of_the_observations"].numpy()
@@ -129,7 +181,10 @@ def result_of_one_target(
 
 
 def run_one_episode_without_noise(
-    policy: ReachPolicy, environment: So101ReachEnvironment, targets: numpy.ndarray, number_of_the_episode: int
+    policy: PolicyOfAnyAlgorithm,
+    environment: So101ReachEnvironment,
+    targets: numpy.ndarray,
+    number_of_the_episode: int,
 ) -> list[ResultOfOneTarget]:
     """주어진 목표 3개로 한 에피소드를 돌리고, 목표마다의 결과를 돌려준다.
 
@@ -158,7 +213,7 @@ def run_one_episode_without_noise(
 
 
 def evaluate_without_noise(
-    policy: ReachPolicy, environment: So101ReachEnvironment, number_of_episodes: int
+    policy: PolicyOfAnyAlgorithm, environment: So101ReachEnvironment, number_of_episodes: int
 ) -> list[ResultOfOneTarget]:
     """정해 둔 목표들로 에피소드를 차례로 돌리고, 모든 목표의 결과를 돌려준다."""
     results = []
