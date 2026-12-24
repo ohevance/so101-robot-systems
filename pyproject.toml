@@ -11,7 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 robot = ["lerobot[core_scripts,feetech]==0.7.0"]
-rl = ["gymnasium==1.4.0", "mujoco==4.2.0", "numpy==2.2.6", "pillow==13.0.0"]
+rl = ["gymnasium==1.4.0", "matplotlib==3.11.2", "mujoco==4.2.0", "numpy==2.2.6", "pillow==13.0.0", "torch==2.15.0"]
 dev = ["pytest==9.1.1", "ruff==0.16.9"]
 
 [tool.setuptools]

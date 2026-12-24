@@ -1,0 +1,204 @@
+"""학습한 팔 뻗기 정책을 파일로 저장하고, 읽고, 탐색 잡음 없이 평가한다.
+
+학습할 때는 정책이 낸 평균에 잡음을 더한 행동을 쓴다(탐색). 평가할 때는 평균을 그대로 쓴다.
+평가의 목표는 시드로 정해 두어, 언제 평가해도 같은 목표들로 잰다.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy
+import torch
+from ppo import PolicyAndValueNetworks, RunningAverage
+from so101_reach_environment import (
+    LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
+    NUMBER_OF_OBSERVED_VALUES,
+    NUMBER_OF_REACHING_JOINTS,
+    NUMBER_OF_TARGETS_IN_ONE_EPISODE,
+    So101ReachEnvironment,
+    random_position_of_a_target,
+)
+from so101_table_environment import CONTROL_STEPS_PER_SECOND, HIGHEST_ACTION, LOWEST_ACTION
+
+NAME_OF_THE_POLICY_FILE = "policy.pt"
+SEED_OF_THE_TARGETS_OF_THE_EVALUATION = 20261223
+PERCENT_OF_THE_HIGH_END = 95
+
+
+@dataclass
+class ReachPolicy:
+    """정책과 가치의 신경망, 그리고 관측의 크기를 맞추는 데 쓰는 평균과 분산."""
+
+    networks: PolicyAndValueNetworks
+    average_of_the_observations: RunningAverage
+
+    def action_without_noise(self, observation: numpy.ndarray) -> numpy.ndarray:
+        """관측 하나를 받아, 정책이 낸 행동의 평균을 그대로 돌려준다."""
+        normalized_observation = self.average_of_the_observations.normalized(observation)
+        observations = torch.as_tensor(normalized_observation, dtype=torch.float32).unsqueeze(0)
+        with torch.no_grad():
+            mean_of_the_actions = self.networks.mean_of_the_actions(observations)
+        return mean_of_the_actions.squeeze(0).numpy()
+
+
+def new_reach_policy() -> ReachPolicy:
+    """아직 학습하지 않은 정책을 만든다."""
+    networks = PolicyAndValueNetworks(NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS)
+    return ReachPolicy(networks, RunningAverage((NUMBER_OF_OBSERVED_VALUES,)))
+
+
+def save_the_policy(policy: ReachPolicy, file_of_the_policy: Path, facts_of_the_training: dict[str, object]) -> None:
+    """신경망의 가중치, 관측의 평균과 분산, 학습의 기록(스텝 수, 시드 같은 것)을 파일 하나에 저장한다."""
+    contents = {
+        "networks": policy.networks.state_dict(),
+        "mean_of_the_observations": torch.as_tensor(policy.average_of_the_observations.mean),
+        "variance_of_the_observations": torch.as_tensor(policy.average_of_the_observations.variance),
+        "count_of_the_observations": float(policy.average_of_the_observations.count),
+        "facts_of_the_training": facts_of_the_training,
+    }
+    torch.save(contents, file_of_the_policy)
+
+
+def load_the_policy(file_of_the_policy: Path) -> tuple[ReachPolicy, dict[str, object]]:
+    """저장해 둔 정책을 읽는다. 정책과 학습의 기록을 돌려준다."""
+    contents = torch.load(file_of_the_policy, map_location="cpu", weights_only=True)
+    policy = new_reach_policy()
+    policy.networks.load_state_dict(contents["networks"])
+    policy.average_of_the_observations.mean = contents["mean_of_the_observations"].numpy()
+    policy.average_of_the_observations.variance = contents["variance_of_the_observations"].numpy()
+    policy.average_of_the_observations.count = contents["count_of_the_observations"]
+    return policy, contents["facts_of_the_training"]
+
+
+def targets_of_the_evaluation(number_of_episodes: int) -> numpy.ndarray:
+    """평가에 쓰는 목표들. 모양은 (에피소드의 수, 3, 3)이고, 같은 수를 주면 언제나 같은 목표들이다."""
+    random_numbers = numpy.random.default_rng(SEED_OF_THE_TARGETS_OF_THE_EVALUATION)
+    targets = []
+    for _ in range(number_of_episodes * NUMBER_OF_TARGETS_IN_ONE_EPISODE):
+        targets.append(random_position_of_a_target(random_numbers))
+    return numpy.asarray(targets).reshape(number_of_episodes, NUMBER_OF_TARGETS_IN_ONE_EPISODE, -1)
+
+
+@dataclass(frozen=True)
+class ResultOfOneTarget:
+    """목표 하나의 결과. '마지막 1초'는 그 목표에 준 4초 가운데 끝의 1초다."""
+
+    number_of_the_episode: int
+    number_of_the_target: int
+    position_of_the_target: tuple[float, float, float]
+    distance_at_the_end_in_meters: float
+    is_success: bool
+    stayed_inside_for_the_last_second: bool
+    largest_distance_in_the_last_second_in_meters: float
+    largest_speed_of_a_joint_in_the_last_second: float
+    mean_size_of_the_action_in_the_last_second: float
+
+
+@dataclass
+class StepsOfOneTarget:
+    """목표 하나에 준 4초 동안 스텝마다 적어 둔 값."""
+
+    distances_in_meters: list[float] = field(default_factory=list)
+    largest_speeds_of_a_joint: list[float] = field(default_factory=list)
+    sizes_of_the_action: list[float] = field(default_factory=list)
+
+
+def result_of_one_target(
+    steps: StepsOfOneTarget,
+    number_of_the_episode: int,
+    number_of_the_target: int,
+    position_of_the_target: numpy.ndarray,
+) -> ResultOfOneTarget:
+    """4초 동안 적어 둔 값으로 그 목표의 결과를 만든다."""
+    distances_in_the_last_second = steps.distances_in_meters[-CONTROL_STEPS_PER_SECOND:]
+    largest_distance_in_the_last_second = max(distances_in_the_last_second)
+    distance_at_the_end = steps.distances_in_meters[-1]
+    return ResultOfOneTarget(
+        number_of_the_episode=number_of_the_episode,
+        number_of_the_target=number_of_the_target,
+        position_of_the_target=tuple(float(value) for value in position_of_the_target),
+        distance_at_the_end_in_meters=distance_at_the_end,
+        is_success=distance_at_the_end <= LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
+        stayed_inside_for_the_last_second=largest_distance_in_the_last_second <= LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
+        largest_distance_in_the_last_second_in_meters=largest_distance_in_the_last_second,
+        largest_speed_of_a_joint_in_the_last_second=max(steps.largest_speeds_of_a_joint[-CONTROL_STEPS_PER_SECOND:]),
+        mean_size_of_the_action_in_the_last_second=float(
+            numpy.mean(steps.sizes_of_the_action[-CONTROL_STEPS_PER_SECOND:])
+        ),
+    )
+
+
+def run_one_episode_without_noise(
+    policy: ReachPolicy, environment: So101ReachEnvironment, targets: numpy.ndarray, number_of_the_episode: int
+) -> list[ResultOfOneTarget]:
+    """주어진 목표 3개로 한 에피소드를 돌리고, 목표마다의 결과를 돌려준다.
+
+    행동의 크기는 -1에서 1 사이로 자른 행동 5개의 절댓값의 평균이다.
+    1이면 모든 관절의 목표를 가장 큰 폭으로 옮긴 것이다.
+    """
+    observation, _ = environment.reset(options={"positions_of_the_targets": targets})
+    results = []
+    steps = StepsOfOneTarget()
+    episode_is_over = False
+    while not episode_is_over:
+        action = policy.action_without_noise(observation)
+        observation, _, terminated, truncated, information = environment.step(action)
+        episode_is_over = terminated or truncated
+        steps.distances_in_meters.append(information["distance_in_meters"])
+        steps.largest_speeds_of_a_joint.append(information["largest_speed_of_a_joint"])
+        action_inside_the_range = numpy.clip(action, LOWEST_ACTION, HIGHEST_ACTION)
+        steps.sizes_of_the_action.append(float(numpy.mean(numpy.abs(action_inside_the_range))))
+        if information["time_for_this_target_is_over"]:
+            number_of_the_target = information["number_of_the_target"]
+            results.append(
+                result_of_one_target(steps, number_of_the_episode, number_of_the_target, targets[number_of_the_target])
+            )
+            steps = StepsOfOneTarget()
+    return results
+
+
+def evaluate_without_noise(
+    policy: ReachPolicy, environment: So101ReachEnvironment, number_of_episodes: int
+) -> list[ResultOfOneTarget]:
+    """정해 둔 목표들로 에피소드를 차례로 돌리고, 모든 목표의 결과를 돌려준다."""
+    results = []
+    all_targets = targets_of_the_evaluation(number_of_episodes)
+    for number_of_the_episode in range(number_of_episodes):
+        targets = all_targets[number_of_the_episode]
+        results.extend(run_one_episode_without_noise(policy, environment, targets, number_of_the_episode))
+    return results
+
+
+@dataclass(frozen=True)
+class SummaryOfAnEvaluation:
+    """평가한 목표들의 결과를 요약한 값. 거리의 단위는 m이다."""
+
+    number_of_targets: int
+    mean_distance: float
+    median_distance: float
+    high_end_of_the_distance: float
+    largest_distance: float
+    fraction_of_successes: float
+    fraction_that_stayed_inside_for_the_last_second: float
+    median_of_the_largest_speed_of_a_joint_in_the_last_second: float
+    median_size_of_the_action_in_the_last_second: float
+
+
+def summary_of(results: list[ResultOfOneTarget]) -> SummaryOfAnEvaluation:
+    """마지막 오차의 평균, 가운데값, 95번째 백분위수, 가장 큰 값, 성공한 비율과, 마지막 1초 동안 머문 정도."""
+    distances = numpy.array([result.distance_at_the_end_in_meters for result in results])
+    successes = numpy.array([result.is_success for result in results])
+    stayed = numpy.array([result.stayed_inside_for_the_last_second for result in results])
+    speeds = numpy.array([result.largest_speed_of_a_joint_in_the_last_second for result in results])
+    sizes_of_the_action = numpy.array([result.mean_size_of_the_action_in_the_last_second for result in results])
+    return SummaryOfAnEvaluation(
+        number_of_targets=len(results),
+        mean_distance=float(numpy.mean(distances)),
+        median_distance=float(numpy.median(distances)),
+        high_end_of_the_distance=float(numpy.percentile(distances, PERCENT_OF_THE_HIGH_END)),
+        largest_distance=float(numpy.max(distances)),
+        fraction_of_successes=float(numpy.mean(successes)),
+        fraction_that_stayed_inside_for_the_last_second=float(numpy.mean(stayed)),
+        median_of_the_largest_speed_of_a_joint_in_the_last_second=float(numpy.median(speeds)),
+        median_size_of_the_action_in_the_last_second=float(numpy.median(sizes_of_the_action)),
+    )

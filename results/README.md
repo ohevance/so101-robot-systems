@@ -44,3 +44,17 @@
 | `judgment_case_1_dropped_above_the_box.png`, `judgment_case_2_dropped_next_to_the_box.png`, `judgment_case_3_random_actions.png` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우의 마지막 장면. 아래 띠에 그 순간의 시간과 판정이 찍혀 있다 |
 | `judgment_of_the_block.mp4` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우를 이은 영상(11.1초, 1초에 30장) |
 | `judgment_of_a_dropped_block.csv` | 같은 실행 | `look_at_the_table_environment.py` | 상자 위에서 떨어뜨린 블록의 높이와 판정(제어 스텝마다 한 줄) |
+
+## 2026-12-24
+
+팔 뻗기를 PPO로 학습하고 평가한 날이다(`reinforcement_learning/`). `reach_ppo/`는 학습과 평가가 저장한 폴더 그대로다. 이 폴더를 `--folder`로 주면 평가, 그림, 영상을 다시 만들 수 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_ppo/screen.txt` | 15:35 | `pytest`, `train_so101_reach_with_ppo.py`, `look_at_the_reach_policy.py` | 화면의 원문: 패키지 확인, 테스트 43개, 학습 999,424스텝(326.0초), 목표 300개의 평가(평균 0.44cm, 기준 오차 안 299개). 시각은 화면을 받은 때다 |
+| `reach_ppo/policy.pt`, `reach_ppo/training_log.csv` | 같은 실행 | `train_so101_reach_with_ppo.py` | 학습한 정책과, 갱신마다 한 줄인 학습의 기록(488줄) |
+| `reach_ppo/evaluation_of_the_reach_policy.csv` | 같은 실행 | `look_at_the_reach_policy.py` | 목표마다 한 줄인 평가 표(300줄) |
+| `reach_ppo/learning_curve.png`, `reach_ppo/errors_of_the_evaluation.png` | 같은 실행 | `look_at_the_reach_policy.py` | 학습 곡선과, 마지막 오차의 분포와 자리 |
+| `reach_ppo/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상(36.0초, 1초에 30장) |
+| `reach_ppo/episode_88.txt`, `reach_ppo/episode_88.mp4` | 저장소에 넣을 때 | `look_at_one_episode_of_the_reach_evaluation.py` | 빗나간 목표가 있는 에피소드 88을 다시 돌린 기록(0.5초마다 한 줄)과 영상(12.0초). 첫 목표에서 집게가 책상에 닿은 채 18.62cm를 남긴다 |
+| `reach_ppo/desk_contacts.txt` | 저장소에 넣을 때 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 목표 300개를 다시 돌리며 센, 팔이 책상에 닿은 목표와 끝까지 움직인 목표의 수 |
