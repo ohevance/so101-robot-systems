@@ -177,7 +177,7 @@ observation, reward, terminated, truncated, information = environment.step(envir
 
 ![PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-24/reach_ppo_and_sac/ppo_and_sac.png)
 
-- 오차와 시간에서는 PPO가 낫다. 기준에 처음 이른 스텝은 범위가 겹쳐, 시드 다섯 개로는 차이를 말할 수 없다.
+- 이 표에서는 오차와 시간 모두 PPO가 낫게 나온다. 다만 학습한 스텝이 다르다. 스텝을 같게 놓으면 오차로는 구별되지 않고, 시간과 튄 구간의 차이만 남는다(아래의 '같은 스텝으로 다시 견주기'). 기준에 처음 이른 스텝은 범위가 겹쳐, 시드 다섯 개로는 차이를 말할 수 없다.
 - 통과한 시드의 수(5개와 3개)는 두 알고리즘이 같아도 44.4%의 비율로 나오는 차이다. 그래서 근거로 쓰지 않는다.
 - 이 크기의 신경망에서는 GPU(RTX 5070 Laptop)보다 CPU 스레드 1개가 빨랐다. SAC의 한 스텝이 CPU에서 1초에 98번, GPU에서 61번이다.
 - 시간은 Python의 `time.monotonic()`으로 쟀다. 데스크톱(WSL)에서 이 시계가 bash의 시계보다 2\~8% 빨리 갔으므로, 시간과 속도는 그만큼 느리게 적힌 것일 수 있다.
@@ -208,6 +208,51 @@ python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py out
 ```
 
 뒤의 세 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/ppo`와 `outputs/sac` 대신 `results/2026-12-24/reach_ppo_and_sac/ppo`와 `results/2026-12-24/reach_ppo_and_sac/sac`을 준다.
+
+### 같은 스텝으로 다시 견주기
+
+위의 표는 학습한 스텝이 다르다(PPO 999,424, SAC 307,200). SAC의 시드 3과 4가 떨어진 까닭이 SAC에 있는지, 덜 학습했기 때문인지를 위의 결과로는 가릴 수 없다. 그래서 SAC를 같은 999,424스텝까지 학습해 다시 견줬다. 2026-12-24 22:57부터 데스크톱에서 3시간 54분이 걸렸다. PPO는 위의 결과 그대로다. 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+
+| 본 것 | PPO | SAC | 두 알고리즘이 같아도 이만큼 갈리는 비율 | 읽는 법 |
+|---|---|---|---|---|
+| 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 가운데 5개 | 5개 가운데 5개 | - | 같다 |
+| 학습을 마친 정책의 평균 오차(목표 300개) | 0.37cm(0.34\~0.44) | 0.40cm(0.32\~0.88) | 84.1% | 구별하지 못했다 |
+| 기준에 처음 이른 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) | 11.9% | 구별하지 못했다 |
+| 그때까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,070.3초(2,422.7\~3,320.6) | 0.8% | PPO가 빠르다 |
+| 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 20개(시드마다 2\~6개) | 0.8% | SAC가 더 튄다 |
+| 마지막 1초에도 움직이던 목표(300개 가운데) | 시드마다 4\~52개 | 시드마다 0\~1개 | 0.8% | SAC가 목표 앞에서 더 잘 멈춘다. 돌리기 전에 정한 비교가 아니라서 결론으로 쓰지 않는다 |
+
+![같은 스텝까지 학습한 PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
+
+- SAC의 다섯 시드가 모두 통과했다(0.32, 0.88, 0.40, 0.45, 0.32cm). 처음 307,200스텝(학습의 기록 150줄)은 다섯 시드 모두 위의 학습과 같다([`sac_and_the_shorter_trainings.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt)). 달라진 것은 스텝뿐이므로, 시드 3과 4는 덜 학습한 것이었다.
+- 위의 표에서 오차가 PPO 쪽이 작았던 것은 덜 학습한 SAC와 견줬기 때문이다. 스텝을 같게 놓으면 오차로는 둘을 구별할 수 없다.
+- 남는 차이는 시간과 튄 구간이다. 학습 하나에 SAC는 13,675초가 걸렸다. PPO는 12월 24일 저녁에 451초였고, 12월 25일 아침의 같은 계산은 353초였다. 어느 쪽으로 셈해도 30배가 넘는다.
+- 튄 구간 20개 가운데 12개는 307,200스텝 전에, 8개는 그 뒤에 나왔다. 가장 늦은 것은 776,192스텝까지다. 기준에 처음 이른 뒤의 평가에서 다시 기준을 넘은 것이 PPO는 205번 가운데 3번, SAC는 192번 가운데 17번이다(`ppo_and_sac.txt`의 '그 뒤에 다시 넘은 평가'). SAC는 언제 멈추느냐에 따라 저장되는 정책이 달라진다.
+- 시드 2는 목표 7개를 5cm 넘게 빗나갔고, 일곱 모두 팔이 책상에 닿아 있던 것이다(`misses_and_the_desk.txt`).
+
+위에서 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 돌렸다. 목표는 같다. 목표 셋의 끝의 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm가 됐다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 앞과 뒤를 위아래로 놓은 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
+
+![시드 4의 에피소드 2의 1초, 4초, 8초, 12초. 두 줄씩 짝이고 위가 307,200스텝의 정책, 아래가 999,424스텝의 정책](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png)
+
+999,424스텝까지 학습한 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4)
+
+![999,424스텝까지 학습한 SAC의 시드마다 오차와 행동 가치](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/excursions_of_sac.png)
+
+다시 돌리는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간 가까이 걸린다.
+
+```bash
+python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac_longer --steps 1000000 --seeds 1 2 3 4 5
+for folder in outputs/sac_longer/seed_*; do
+  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
+  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+done
+python reinforcement_learning/compare_the_reach_learning_of_ppo_and_sac.py --ppo results/2026-12-24/reach_ppo_and_sac/ppo --sac outputs/sac_longer --picture outputs/ppo_and_sac.png
+python reinforcement_learning/count_the_excursions_of_the_error.py outputs/sac_longer
+python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py outputs/sac_longer
+python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first outputs/sac_longer/seed_1 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_1
+```
+
+뒤의 네 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/sac_longer` 대신 `results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac`을 준다.
 
 ## 하나씩 바꾸기: 하이퍼파라미터와 과제
 
@@ -245,6 +290,7 @@ python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py out
 
 - 학습률, 되풀이(epoch), 묶음(minibatch)의 수, 클리핑은 모두 '한 번 고칠 때 정책이 얼마나 바뀌는가'를 정한다. 그 크기(학습의 기록의 `approximate_divergence`)가 0.016 이하인 다섯 가지는 스물다섯 번이 모두 통과했고, 0.19 이상인 네 가지는 스무 번 가운데 두 번만 통과했다.
 - 줄이는 쪽(학습률 1e-4, 묶음 8개, 되풀이 3번, 클리핑 0.1)은 '늦게 배운다'고 예상했는데 넷 다 틀렸다. 오차도 스텝도 기본값과 구별되지 않았다. 되풀이 3번과 묶음 8개는 학습 시간이 0.59배와 0.60배다.
+- 학습 시간은 같은 아침에 돈 것끼리만 견준다. 표 파일(`variants_of_ppo.txt`)의 '학습 N초'에서 기본값 줄의 451초는 12월 24일 저녁에 잰 값이고, 그 저녁은 같은 계산이 더 길게 적힌 때다(0010의 조건). 그대로 견주면 '바꾸면 빨라진다'로 잘못 읽힌다. 계산량이 기본값과 같은 열두 가지(학습률, 할인율, 클리핑, 람다, 엔트로피의 덤을 바꾼 것)의 학습 시간(가지마다 시드 다섯 개의 가운데값)이 12월 25일 아침에 334\~384초였고 그 가운데값이 353초다. 위의 0.59배와 0.60배는 이 353초와 견준 것이다.
 - 학습률을 0까지 줄이지 않아도 튄 구간은 0개였다. 끝의 오차만 0.37cm에서 0.66cm로 커졌다. 줄이는 것은 튀지 않게 하는 데가 아니라 끝을 다듬는 데 쓰인다.
 - 할인율 0.9는 오차를 0.18cm로 줄였다. 이 과제는 보상이 스텝마다 거리를 알려 주고 목표가 4초(120스텝)마다 바뀐다. 0.99는 120스텝 뒤의 보상을 30%로 쳐서, 목표가 바뀐 뒤의 보상이 섞인다(직접 재지는 않았다).
 - 람다 0은 다섯 시드가 모두 목표에서 5cm쯤 떨어진 곳에 멈췄다. 클리핑을 없애면(100) 한 번에 정책이 5.2만큼 바뀌어 모두 떨어졌다.
@@ -274,7 +320,7 @@ python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py out
 - 튄 구간에 오래 든 학습이 끝에서도 나빴다. 튄 구간에 든 학습이 30% 이상인 13번 가운데 통과는 2번이고, 10% 미만인 29번 가운데 통과는 23번이다(아래 그림).
 - 목표 신경망을 옮기는 비율은 튀는 수가 아니라 돌아오는 빠르기를 바꿨다. 0.001이면 한 번 튄 것이 253,952스텝 뒤에야 돌아왔고, 0.025면 가장 긴 것이 18,432스텝이었다.
 - 엔트로피 계수를 0.2로 고정하면 행동이 흩어진 채 끝나(정책의 엔트로피 +2.98) 목표에서 3cm쯤에 멈춘다. 엔트로피의 덤(한 스텝에 0.60)이 보상의 가장 큰 값(0.5)보다 크다.
-- 학습률을 0까지 줄이는 것은 PPO와 반대로 움직였다(통과가 3개에서 2개로). 307,200스텝은 SAC가 아직 배우는 중인 길이다.
+- 학습률을 0까지 줄이는 것은 PPO와 반대로 움직였다(통과가 3개에서 2개로). 307,200스텝은 SAC가 아직 배우는 중인 길이다(999,424스텝까지 학습하면 기본값의 다섯 시드가 모두 통과한다. 위의 '같은 스텝으로 다시 견주기').
 - 차이를 말하는 규칙은 SAC에서 거의 아무것도 가르지 못했다. 기본값의 다섯 시드가 0.66\~7.94cm로 넓게 퍼져 있어서다.
 
 ![SAC의 학습마다 튄 구간에 든 비율(왼쪽)과 학습을 마친 정책의 오차(오른쪽). 채운 점이 통과한 학습](../results/2026-12-25/reach_variants/excursions_and_the_error_of_sac.png)
