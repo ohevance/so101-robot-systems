@@ -1,0 +1,19 @@
+[정책] output/task/widen_until_60_percent/seed_1/policy.pt
+  학습의 기록: {'algorithm': 'PPO', 'steps_done': 999424, 'seed': 1, 'seconds_of_the_training': 345.7, 'version_of_torch': '2.15.0+cu132', 'task': {'weight_of_the_distance': 1.0, 'weight_of_being_near': 0.5, 'weight_of_the_size_of_the_action': 0.025, 'weight_of_the_joint_speed': 0.0005, 'weight_of_a_success': 0.0, 'weight_of_touching_the_desk': 0.0, 'action_moves_the_joint_targets': True, 'largest_change_of_a_joint_target_in_one_step': 0.05, 'observation_has_the_joint_speeds': True, 'observation_has_the_vector_to_the_target': True, 'observation_has_the_time_left': False, 'fraction_of_the_training_that_widens_the_targets': 0.6}}
+[평가] 탐색 잡음 없이, 정해 둔 목표 300개(에피소드 100개)
+  학습한 정책
+    목표 300개의 마지막 오차: 평균 0.48 cm, 가운데값 0.34 cm, 95% 지점 1.15 cm, 가장 큰 값 9.56 cm
+    4초가 끝났을 때 기준 오차 1.5 cm 안: 294개(98.0%)
+    마지막 1초 동안 계속 기준 오차 안: 294개(98.0%)
+    마지막 1초 동안 가장 빨리 돈 관절의 속도(목표들의 가운데값): 0.001 rad/s
+    마지막 1초 동안 행동의 크기(목표들의 가운데값. 1이면 스텝마다 가장 큰 폭으로 옮김): 0.002
+  견줄 값: 시작 자세에 가만히 있을 때
+    목표 300개의 마지막 오차: 평균 14.85 cm, 가운데값 15.07 cm, 95% 지점 23.76 cm, 가장 큰 값 27.50 cm
+    4초가 끝났을 때 기준 오차 1.5 cm 안: 0개(0.0%)
+    마지막 1초 동안 계속 기준 오차 안: 0개(0.0%)
+    마지막 1초 동안 가장 빨리 돈 관절의 속도(목표들의 가운데값): 0.000 rad/s
+    마지막 1초 동안 행동의 크기(목표들의 가운데값. 1이면 스텝마다 가장 큰 폭으로 옮김): 0.000
+  표 저장: output/task/widen_until_60_percent/seed_1/evaluation_of_the_reach_policy.csv
+[그림]
+  그림 저장: output/task/widen_until_60_percent/seed_1/learning_curve.png
+  그림 저장: output/task/widen_until_60_percent/seed_1/errors_of_the_evaluation.png

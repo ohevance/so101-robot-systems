@@ -5,7 +5,10 @@
 2,048스텝마다 학습의 진행을 표(training_log.csv)에 한 줄씩 적고, 정해 둔 간격마다 탐색 잡음 없이 평가한 오차도 적는다.
 끝나면 정책을 파일(policy.pt)로 저장한다.
 
+설정값(하이퍼파라미터)은 --setting 이름=값 으로 바꾼다. 이름은 sac.py의 SettingsOfSac에 있다.
+
 실행: python train_so101_reach_with_sac.py --output <결과를 둘 폴더> [--steps 307200] [--seed 1] [--device cpu]
+      [--setting discount=0.9]
 """
 
 import argparse
@@ -21,8 +24,17 @@ from sac import (
     NetworksOfSac,
     ResultOfAnUpdate,
     SettingsOfSac,
+    hold_the_entropy_coefficient_at,
     optimizers_for,
+    set_the_learning_rates,
     update_the_networks,
+)
+from settings_from_the_command import (
+    add_the_argument_of_the_settings,
+    line_about_the_settings,
+    record_of_the_settings,
+    save_the_records_of_the_settings,
+    settings_with_the_changes,
 )
 from so101_reach_environment import (
     NUMBER_OF_OBSERVED_VALUES,
@@ -78,6 +90,7 @@ def parsed_arguments() -> argparse.Namespace:
     parser.add_argument("--steps", type=int, default=DEFAULT_NUMBER_OF_STEPS, help="학습에 쓸 환경 스텝의 수")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="난수의 시드")
     parser.add_argument("--device", default=NAME_OF_THE_CPU, help="신경망을 계산할 곳: cpu 또는 cuda")
+    add_the_argument_of_the_settings(parser)
     return parser.parse_args()
 
 
@@ -228,25 +241,31 @@ def result_before_the_first_update() -> ResultOfAnUpdate:
 def train(
     number_of_steps: int, seed: int, folder_of_the_output: Path, name_of_the_device: str, settings: SettingsOfSac
 ) -> None:
-    """정해 둔 스텝만큼 학습하고, 표와 정책 파일을 폴더에 남긴다."""
+    """정해 둔 스텝만큼 학습하고, 표와 정책 파일과 설정값을 폴더에 남긴다."""
     torch.set_num_threads(NUMBER_OF_THREADS_OF_TORCH)
     torch.manual_seed(seed)
     random_numbers = numpy.random.default_rng(seed)
     device = torch.device(name_of_the_device)
     networks = NetworksOfSac(NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS, device)
     optimizers = optimizers_for(networks, settings)
+    if settings.fixed_entropy_coefficient is not None:
+        hold_the_entropy_coefficient_at(networks, settings.fixed_entropy_coefficient)
     capacity = min(settings.size_of_the_memory, number_of_steps)
     memory = MemoryOfExperience(capacity, NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS)
     environment = EnvironmentThatKeepsGoing(seed)
     environment_of_the_evaluation = So101ReachEnvironment(build_the_model_of_the_reach_environment())
     policy = SacReachPolicy(networks.policy)
     number_of_rows = number_of_steps // STEPS_OF_ONE_ROW
+    number_of_steps_in_all = number_of_rows * STEPS_OF_ONE_ROW
     folder_of_the_output.mkdir(parents=True, exist_ok=True)
+    records = {NAME_OF_SAC: record_of_the_settings(SettingsOfSac(), settings)}
+    save_the_records_of_the_settings(records, folder_of_the_output)
 
     print(f"[학습] SAC, 환경 1개, 스텝마다 묶음 {settings.size_of_a_batch}개로 갱신, 계산하는 곳 {device}")
-    print(f"  표의 줄 {number_of_rows}개 = {number_of_rows * STEPS_OF_ONE_ROW:,}스텝, 시드 {seed}")
+    print(f"  표의 줄 {number_of_rows}개 = {number_of_steps_in_all:,}스텝, 시드 {seed}")
     print(f"  처음 {settings.steps_before_the_updates:,}스텝은 고르게 뽑은 행동으로 경험만 모음")
     print(f"  PyTorch의 스레드 {torch.get_num_threads()}개")
+    print(f"  {line_about_the_settings(SettingsOfSac(), settings)}")
     started_at = time.monotonic()
     result = result_before_the_first_update()
     happened = WhatHappenedSinceTheLastRow()
@@ -254,7 +273,7 @@ def train(
     with (folder_of_the_output / NAME_OF_THE_LOG).open("w", newline="", encoding="utf-8") as file_of_the_log:
         writer = csv.DictWriter(file_of_the_log, fieldnames=COLUMNS_OF_THE_LOG)
         writer.writeheader()
-        for number_of_the_step in range(1, number_of_rows * STEPS_OF_ONE_ROW + 1):
+        for number_of_the_step in range(1, number_of_steps_in_all + 1):
             if number_of_the_step <= settings.steps_before_the_updates:
                 action = random_numbers.uniform(LOWEST_ACTION, HIGHEST_ACTION, size=NUMBER_OF_REACHING_JOINTS)
                 action = action.astype(numpy.float32)
@@ -269,6 +288,9 @@ def train(
                 ended_by_itself=experience.ended_by_itself,
             )
             if number_of_the_step > settings.steps_before_the_updates:
+                if settings.learning_rates_go_down_to_zero:
+                    fraction_left = 1.0 - (number_of_the_step - 1) / number_of_steps_in_all
+                    set_the_learning_rates(optimizers, settings, fraction_left)
                 batch = memory.random_batch(settings.size_of_a_batch, random_numbers, device)
                 result = update_the_networks(networks, optimizers, batch, settings, number_of_the_step, result)
             if number_of_the_step % STEPS_OF_ONE_ROW != 0:
@@ -283,12 +305,12 @@ def train(
             writer.writerow(row)
             file_of_the_log.flush()
             if number_of_the_row % ROWS_BETWEEN_PRINTED_LINES == 0 or is_the_last_row:
-                print_the_row(row, minutes_that_are_left(row, row_printed_before, number_of_rows * STEPS_OF_ONE_ROW))
+                print_the_row(row, minutes_that_are_left(row, row_printed_before, number_of_steps_in_all))
                 row_printed_before = row
 
     facts_of_the_training = {
         "algorithm": NAME_OF_SAC,
-        "steps_done": number_of_rows * STEPS_OF_ONE_ROW,
+        "steps_done": number_of_steps_in_all,
         "seed": seed,
         "seconds_of_the_training": round(time.monotonic() - started_at, 1),
         "version_of_torch": str(torch.__version__),
@@ -302,7 +324,8 @@ def train(
 
 def main() -> None:
     arguments = parsed_arguments()
-    train(arguments.steps, arguments.seed, arguments.output, arguments.device, SettingsOfSac())
+    settings = settings_with_the_changes(SettingsOfSac(), arguments.changes_of_the_settings)
+    train(arguments.steps, arguments.seed, arguments.output, arguments.device, settings)
 
 
 if __name__ == "__main__":

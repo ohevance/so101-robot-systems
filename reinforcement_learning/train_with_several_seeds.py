@@ -11,6 +11,7 @@
 
 실행: python train_with_several_seeds.py --script <학습 스크립트> --output <결과를 둘 폴더> --steps 307200
       [--seeds 1 2 3 4 5] [--at-once <한꺼번에 돌릴 수>] [--seconds-between-lines 60]
+      [--setting discount=0.9] [--task weight_of_being_near=0]
 """
 
 import argparse
@@ -21,6 +22,12 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+from settings_from_the_command import (
+    add_the_argument_of_the_settings,
+    add_the_argument_of_the_task,
+    arguments_for_the_training,
+)
 
 NAME_OF_THE_LOG = "training_log.csv"
 NAME_OF_THE_POLICY_FILE = "policy.pt"
@@ -53,6 +60,8 @@ def parsed_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--seconds-between-lines", type=float, default=DEFAULT_SECONDS_BETWEEN_LINES, help="진행을 찍는 간격(초)"
     )
+    add_the_argument_of_the_settings(parser)
+    add_the_argument_of_the_task(parser)
     return parser.parse_args()
 
 
@@ -87,11 +96,12 @@ class ProgressOfATraining:
 class TrainingOfOneSeed:
     """시드 하나의 학습. 따로 띄운 Python 프로세스 하나다."""
 
-    def __init__(self, script: Path, folder: Path, steps: int, seed: int) -> None:
+    def __init__(self, script: Path, folder: Path, steps: int, seed: int, more_arguments: list[str]) -> None:
         self.script = script
         self.folder = folder
         self.steps = steps
         self.seed = seed
+        self.more_arguments = more_arguments
         self.process = None
 
     def is_already_done(self) -> bool:
@@ -110,6 +120,7 @@ class TrainingOfOneSeed:
             str(self.steps),
             "--seed",
             str(self.seed),
+            *self.more_arguments,
         ]
         with (self.folder / NAME_OF_THE_SCREEN_FILE).open("w", encoding="utf-8") as file_of_the_screen:
             self.process = subprocess.Popen(command, stdout=file_of_the_screen, stderr=subprocess.STDOUT)
@@ -205,10 +216,11 @@ def run_until_all_have_ended(
 
 def main() -> int:
     arguments = parsed_arguments()
+    more_arguments = arguments_for_the_training(arguments.changes_of_the_settings, arguments.changes_of_the_task)
     trainings = []
     for seed in arguments.seeds:
         folder = arguments.output / f"seed_{seed}"
-        trainings.append(TrainingOfOneSeed(arguments.script, folder, arguments.steps, seed))
+        trainings.append(TrainingOfOneSeed(arguments.script, folder, arguments.steps, seed, more_arguments))
     waiting = []
     for training in trainings:
         if training.is_already_done():

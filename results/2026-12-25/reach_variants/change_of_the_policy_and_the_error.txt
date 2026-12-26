@@ -1,0 +1,12 @@
+[그림] 저장: ../results/2026-12-25/reach_variants/change_of_the_policy_and_the_error.png
+  default=default              | 바뀐 크기의 가운데값  0.0156 | 오차의 가운데값  0.37 cm
+  learning_rate=1e-4           | 바뀐 크기의 가운데값  0.0096 | 오차의 가운데값  0.38 cm
+  learning_rate=1e-3           | 바뀐 크기의 가운데값  0.2132 | 오차의 가운데값  1.84 cm
+  learning_rate=3e-3           | 바뀐 크기의 가운데값  1.6029 | 오차의 가운데값  4.31 cm
+  number_of_minibatches=8      | 바뀐 크기의 가운데값  0.0120 | 오차의 가운데값  0.35 cm
+  number_of_minibatches=128    | 바뀐 크기의 가운데값  0.0356 | 오차의 가운데값  0.89 cm
+  number_of_epochs=3           | 바뀐 크기의 가운데값  0.0096 | 오차의 가운데값  0.39 cm
+  number_of_epochs=30          | 바뀐 크기의 가운데값  0.1899 | 오차의 가운데값  5.40 cm
+  clip_range=0.1               | 바뀐 크기의 가운데값  0.0046 | 오차의 가운데값  0.30 cm
+  clip_range=0.4               | 바뀐 크기의 가운데값  0.0634 | 오차의 가운데값  0.49 cm
+  clip_range=100               | 바뀐 크기의 가운데값  5.2457 | 오차의 가운데값  5.50 cm

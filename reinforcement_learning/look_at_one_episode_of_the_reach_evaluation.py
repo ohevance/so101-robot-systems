@@ -28,9 +28,14 @@ from so101_reach_environment import (
     KEY_OF_THE_TARGETS_IN_THE_OPTIONS,
     NAMES_OF_THE_REACHING_JOINTS,
     So101ReachEnvironment,
-    build_the_model_of_the_reach_environment,
 )
-from so101_reach_policy import NAME_OF_PPO, NAME_OF_THE_POLICY_FILE, load_the_policy, targets_of_the_evaluation
+from so101_reach_policy import (
+    NAME_OF_PPO,
+    NAME_OF_THE_POLICY_FILE,
+    environment_for_the_policy_of,
+    load_the_policy,
+    targets_of_the_evaluation,
+)
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
 
 CONTROL_STEPS_BETWEEN_LINES = CONTROL_STEPS_PER_SECOND // 2
@@ -119,7 +124,7 @@ def print_one_line(environment: So101ReachEnvironment, information: dict[str, ob
 def main() -> None:
     arguments = parsed_arguments()
     policy, facts_of_the_training = load_the_policy(arguments.folder / NAME_OF_THE_POLICY_FILE)
-    environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
+    environment = environment_for_the_policy_of(facts_of_the_training)
     targets = targets_of_the_evaluation(EPISODES_OF_THE_EVALUATION)[arguments.episode]
     name_of_the_algorithm = str(facts_of_the_training.get("algorithm", NAME_OF_PPO))
     print(f"[정책] 학습의 기록: {facts_of_the_training}")

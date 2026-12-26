@@ -29,7 +29,8 @@ EPSILON_OF_THE_OPTIMIZER = 1e-5
 class SettingsOfPpo:
     """PPO의 하이퍼파라미터. 괄호 안은 CleanRL에서의 이름이다."""
 
-    learning_rate: float = 3e-4  # 학습률(learning_rate). 학습이 진행될수록 0으로 줄인다(anneal_lr).
+    learning_rate: float = 3e-4  # 학습률(learning_rate). 신경망을 한 번 고칠 때의 폭을 정한다.
+    learning_rate_goes_down_to_zero: bool = True  # 학습률을 끝에 0이 되도록 줄일 것인가(anneal_lr).
     discount: float = 0.99  # 할인율(gamma). 한 스텝 뒤의 보상을 지금의 보상보다 얼마나 덜 치는가.
     lambda_of_the_advantage: float = 0.95  # GAE의 람다(gae_lambda). 이득을 몇 스텝 앞까지의 보상으로 잴 것인가.
     number_of_minibatches: int = 32  # 모은 경험을 몇 묶음으로 나눠 고칠 것인가(num_minibatches).

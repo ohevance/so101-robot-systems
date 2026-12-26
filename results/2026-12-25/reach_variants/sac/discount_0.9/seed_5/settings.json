@@ -1,0 +1,22 @@
+{
+  "SAC": {
+    "changed": {
+      "discount": {
+        "default": 0.99,
+        "value": 0.9
+      }
+    },
+    "values": {
+      "discount": 0.9,
+      "step_of_the_target_networks": 0.005,
+      "size_of_a_batch": 256,
+      "size_of_the_memory": 1000000,
+      "steps_before_the_updates": 5000,
+      "learning_rate_of_the_policy": 0.0003,
+      "learning_rate_of_the_action_values": 0.001,
+      "steps_between_updates_of_the_policy": 2,
+      "learning_rates_go_down_to_zero": false,
+      "fixed_entropy_coefficient": null
+    }
+  }
+}

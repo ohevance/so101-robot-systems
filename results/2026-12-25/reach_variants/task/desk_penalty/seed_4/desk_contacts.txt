@@ -1,0 +1,6 @@
+[정책] 학습의 기록: {'algorithm': 'PPO', 'steps_done': 999424, 'seed': 4, 'seconds_of_the_training': 343.4, 'version_of_torch': '2.15.0+cu132', 'task': {'weight_of_the_distance': 1.0, 'weight_of_being_near': 0.5, 'weight_of_the_size_of_the_action': 0.025, 'weight_of_the_joint_speed': 0.0005, 'weight_of_a_success': 0.0, 'weight_of_touching_the_desk': 0.5, 'action_moves_the_joint_targets': True, 'largest_change_of_a_joint_target_in_one_step': 0.05, 'observation_has_the_joint_speeds': True, 'observation_has_the_vector_to_the_target': True, 'observation_has_the_time_left': False, 'fraction_of_the_training_that_widens_the_targets': 0.0}}
+[목표 300개]
+  팔이 책상에 한 스텝이라도 닿은 목표: 1개
+  책상에 1초(30스텝) 넘게 닿아 있던 목표: 0개
+  4초가 끝났을 때 기준 오차 밖인 목표: 0개
+  마지막 1초 동안 관절이 1 rad/s보다 빨리 돈 목표: 20개

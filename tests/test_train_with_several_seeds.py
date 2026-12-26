@@ -22,6 +22,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--output", type=Path)
 parser.add_argument("--steps", type=int)
 parser.add_argument("--seed", type=int)
+parser.add_argument("--setting", action="append", default=[])
+parser.add_argument("--task", action="append", default=[])
 arguments = parser.parse_args()
 if arguments.seed == 13:
     print("this seed fails")
@@ -31,6 +33,7 @@ with (arguments.output / "training_log.csv").open("w", encoding="utf-8") as file
     for number_of_the_row in range(1, 7):
         file.write(f"{{number_of_the_row}},{{number_of_the_row * 10}},{{number_of_the_row * 0.5}}\\n")
 time.sleep({SECONDS_OF_THE_TEST_TRAINING})
+(arguments.output / "changes.txt").write_text(" ".join(arguments.setting + arguments.task), encoding="utf-8")
 (arguments.output / "policy.pt").write_text(f"seed {{arguments.seed}}", encoding="utf-8")
 print("done")
 """
@@ -43,7 +46,9 @@ def script_of_the_test(tmp_path: Path) -> Path:
     return script
 
 
-def run_the_tool(script: Path, output: Path, seeds: list[int], number_at_once: int) -> subprocess.CompletedProcess[str]:
+def run_the_tool(
+    script: Path, output: Path, seeds: list[int], number_at_once: int, more_arguments: list[str] | None = None
+) -> subprocess.CompletedProcess[str]:
     command = [
         sys.executable,
         "-u",
@@ -61,6 +66,8 @@ def run_the_tool(script: Path, output: Path, seeds: list[int], number_at_once: i
         "--seeds",
         *[str(seed) for seed in seeds],
     ]
+    if more_arguments is not None:
+        command.extend(more_arguments)
     return subprocess.run(command, capture_output=True, text=True, check=False, timeout=60)
 
 
@@ -91,6 +98,15 @@ def test_a_training_that_fails_is_named_and_the_others_go_on(script_of_the_test:
     assert (tmp_path / "output" / "seed_2" / "policy.pt").is_file()
 
 
+def test_the_changes_reach_the_training_of_every_seed(script_of_the_test: Path, tmp_path: Path) -> None:
+    arguments = ["--setting", "discount=0.9", "--setting", "clip_range=0.1", "--task", "weight_of_being_near=0"]
+    result = run_the_tool(script_of_the_test, tmp_path / "output", [1, 2], number_at_once=2, more_arguments=arguments)
+    assert result.returncode == 0
+    for seed in (1, 2):
+        file_of_the_changes = tmp_path / "output" / f"seed_{seed}" / "changes.txt"
+        assert file_of_the_changes.read_text(encoding="utf-8") == "discount=0.9 clip_range=0.1 weight_of_being_near=0"
+
+
 def test_the_number_at_once_respects_the_cores_the_memory_and_the_seeds() -> None:
     assert train_with_several_seeds.number_of_trainings_at_once(5, cores=12, megabytes=11_000) == 5
     assert train_with_several_seeds.number_of_trainings_at_once(5, cores=6, megabytes=11_000) == 4
@@ -100,7 +116,9 @@ def test_the_number_at_once_respects_the_cores_the_memory_and_the_seeds() -> Non
 
 def test_the_progress_is_read_from_the_table_of_the_training(script_of_the_test: Path, tmp_path: Path) -> None:
     folder = tmp_path / "seed_1"
-    training = train_with_several_seeds.TrainingOfOneSeed(script_of_the_test, folder, steps=120, seed=1)
+    training = train_with_several_seeds.TrainingOfOneSeed(
+        script_of_the_test, folder, steps=120, seed=1, more_arguments=[]
+    )
     assert training.progress().steps_done == 0
     training.start()
     training.process.wait(timeout=30)

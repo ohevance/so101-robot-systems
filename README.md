@@ -20,7 +20,7 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 ## 시뮬레이션
 
-실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제로 팔 뻗기(손끝을 목표 좌표로 보내 머무는 과제)를 PPO로 학습했다. 정해 둔 목표 300개의 마지막 오차는 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해 PPO와 시드 다섯 개씩으로 견줬다. 평균 오차는 PPO 0.34\~0.44cm, SAC 0.66\~7.94cm다. 판정에서 떨어진 시드 둘에서 무슨 일이 있었는지도 적었다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
+실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제로 팔 뻗기(손끝을 목표 좌표로 보내 머무는 과제)를 PPO로 학습했다. 정해 둔 목표 300개의 마지막 오차는 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해 PPO와 시드 다섯 개씩으로 견줬다. 평균 오차는 PPO 0.34\~0.44cm, SAC 0.66\~7.94cm다. 판정에서 떨어진 시드 둘에서 무슨 일이 있었는지도 적었다. 이어서 설정값과 과제를 한 번에 하나씩만 바꿔 다시 학습했다(PPO 16가지, SAC 10가지, 과제 14가지. 학습 200번). 두 알고리즘 모두 할인율 0.9가 가장 좋았고(PPO의 평균 오차가 0.37cm에서 0.18cm로), SAC의 오차가 다시 튀는 것은 할인율 0.9와 행동 가치의 학습률 3e-4에서 없어졌다. 틀린 예상과 안 된 것도 적었다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
@@ -32,14 +32,18 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 안 된 것의 영상(책상에 걸린 SAC의 정책): [`results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4`](results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)
 
+설정값을 하나씩 바꾼 정책 넷을 한 화면에 놓은 영상: PPO [`results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4`](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4), 과제 [`results/2026-12-25/reach_variants/reach_variants_of_task.mp4`](results/2026-12-25/reach_variants/reach_variants_of_task.mp4), SAC [`results/2026-12-25/reach_variants/reach_variants_of_sac.mp4`](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4)
+
 ![팔 뻗기의 학습 곡선: PPO와 SAC, 시드 다섯 개씩](results/2026-12-24/reach_ppo_and_sac/ppo_and_sac.png)
+
+![PPO의 설정값을 하나씩 바꾼 학습 곡선. 검정이 기본값](results/2026-12-25/reach_variants/variants_of_ppo.png)
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
-| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기 환경과 PPO·SAC 학습. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
+| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기 환경과 PPO·SAC 학습, 설정값을 하나씩 바꾼 비교. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
