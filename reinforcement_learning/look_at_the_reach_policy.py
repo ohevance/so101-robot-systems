@@ -30,13 +30,13 @@ from so101_reach_environment import (
     NUMBER_OF_TARGETS_IN_ONE_EPISODE,
     WIDTH_OF_A_PICTURE,
     So101ReachEnvironment,
-    build_the_model_of_the_reach_environment,
 )
 from so101_reach_policy import (
     NAME_OF_PPO,
     NAME_OF_THE_POLICY_FILE,
     PolicyOfAnyAlgorithm,
     ResultOfOneTarget,
+    environment_for_the_policy_of,
     evaluate_without_noise,
     load_the_policy,
     summary_of,
@@ -168,9 +168,11 @@ def save_the_table_of_the_evaluation(results: list[ResultOfOneTarget], file_of_t
     print(f"  표 저장: {file_of_the_table}")
 
 
-def evaluate_the_policy(policy: PolicyOfAnyAlgorithm, folder: Path) -> list[ResultOfOneTarget]:
+def evaluate_the_policy(
+    policy: PolicyOfAnyAlgorithm, facts_of_the_training: dict[str, object], folder: Path
+) -> list[ResultOfOneTarget]:
     """정책과, 시작 자세에 가만히 있는 기준을 같은 목표들로 평가한다. 정책의 결과를 돌려준다."""
-    environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
+    environment = environment_for_the_policy_of(facts_of_the_training)
     number_of_targets = EPISODES_OF_THE_EVALUATION * NUMBER_OF_TARGETS_IN_ONE_EPISODE
     print(f"[평가] 탐색 잡음 없이, 정해 둔 목표 {number_of_targets}개(에피소드 {EPISODES_OF_THE_EVALUATION}개)")
     results_of_the_policy = evaluate_without_noise(policy, environment, EPISODES_OF_THE_EVALUATION)
@@ -377,10 +379,14 @@ def lines_of_the_label(
 
 
 def record_the_video(
-    policy: PolicyOfAnyAlgorithm, name_of_the_algorithm: str, number_of_episodes: int, file_of_the_video: Path
+    policy: PolicyOfAnyAlgorithm,
+    facts_of_the_training: dict[str, object],
+    number_of_episodes: int,
+    file_of_the_video: Path,
 ) -> None:
     """평가의 앞쪽 에피소드들을 돌리며 스텝마다 한 장씩 영상에 쓴다."""
-    environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
+    name_of_the_algorithm = str(facts_of_the_training.get("algorithm", NAME_OF_PPO))
+    environment = environment_for_the_policy_of(facts_of_the_training)
     overview = camera_that_sees_the_whole_desk(environment.model)
     font = ImageFont.load_default(size=SIZE_OF_THE_LABEL_TEXT)
     ffmpeg = ffmpeg_that_writes(file_of_the_video)
@@ -416,13 +422,12 @@ def main() -> None:
     policy, facts_of_the_training = load_the_policy(folder / NAME_OF_THE_POLICY_FILE)
     print(f"[정책] {folder / NAME_OF_THE_POLICY_FILE}")
     print(f"  학습의 기록: {facts_of_the_training}")
-    results = evaluate_the_policy(policy, folder)
+    results = evaluate_the_policy(policy, facts_of_the_training, folder)
     print("[그림]")
     draw_the_learning_curve(folder / NAME_OF_THE_LOG, folder / NAME_OF_THE_LEARNING_CURVE)
     draw_the_errors_of_the_evaluation(results, folder / NAME_OF_THE_PICTURE_OF_THE_ERRORS)
     if arguments.episodes_in_the_video > 0:
-        name_of_the_algorithm = str(facts_of_the_training.get("algorithm", NAME_OF_PPO))
-        record_the_video(policy, name_of_the_algorithm, arguments.episodes_in_the_video, folder / NAME_OF_THE_VIDEO)
+        record_the_video(policy, facts_of_the_training, arguments.episodes_in_the_video, folder / NAME_OF_THE_VIDEO)
 
 
 if __name__ == "__main__":

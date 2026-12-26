@@ -73,3 +73,22 @@
 | `reach_ppo_and_sac/misses_and_the_desk.txt` | 결과를 받은 뒤 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
 | `reach_ppo_and_sac/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 두 알고리즘의 차이가 우연히도 얼마나 자주 나오는지 센 것 |
 | `reach_ppo_and_sac/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac/sac/seed_4/episode_2.mp4` | 저장소에 넣을 때 | `look_at_one_episode_of_the_reach_evaluation.py` | 떨어진 시드 4에서 책상에 걸린 첫 에피소드를 다시 돌린 기록(0.5초마다 한 줄)과 영상(12.0초) |
+
+## 2026-12-25
+
+팔 뻗기의 설정값과 과제를 한 번에 하나씩만 바꿔 학습한 날이다(`reinforcement_learning/`). `reach_variants/`의 `ppo/`, `sac/`, `task/` 아래에 바꾼 것마다 폴더가 있고(예: `ppo/discount_0.9`), 그 안에 시드마다의 폴더(`seed_1`\~`seed_5`)가 있다. 시드 폴더는 학습과 평가가 저장한 그대로이고 `--folder`로 줄 수 있다. 기본값의 결과는 `2026-12-24/reach_ppo_and_sac/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "하나씩 바꾸기"에 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_variants/screen_of_ppo_and_task.txt` | 05:13\~08:33 | `pytest`, `train_so101_reach_with_ppo.py`, `compare_two_trainings_of_the_same_seed.py`, `train_the_variants.py`, `compare_the_variants.py` | 화면의 원문: 테스트 105개, 아무것도 바꾸지 않은 학습이 저장소의 결과와 같은지, PPO의 16가지와 과제의 14가지의 학습(3시간 20분), 기본값과 견준 표 |
+| `reach_variants/screen_of_sac.txt` | 10:07\~다음 날 01:10 | 위와 같고 학습은 `train_so101_reach_with_sac.py` | 화면의 원문: SAC의 10가지의 학습(15시간 2분. 학습을 멈춰 둔 61.7분이 들어 있음) |
+| `reach_variants/check_of_the_default_ppo/seed_1`, `reach_variants/check_of_the_default_sac/seed_1` | 같은 실행 | `train_so101_reach_with_ppo.py`, `train_so101_reach_with_sac.py` | 아무것도 바꾸지 않고 다시 학습한 것. PPO는 999,424스텝(학습의 기록 488줄이 12월 24일의 것과 같음), SAC는 20,480스텝(10줄이 같음) |
+| `reach_variants/ppo/*/seed_?`, `reach_variants/task/*/seed_?`, `reach_variants/sac/*/seed_?` | 같은 실행 | `train_the_variants.py`(안에서 `train_with_several_seeds.py`와 `look_at_the_reach_policy.py`를 부름) | 학습 200번마다의 정책(`policy.pt`), 설정(`settings.json`. 바꾼 것이 적혀 있음), 학습의 기록(`training_log.csv`)과 그 화면(`training_screen.txt`), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`) |
+| `reach_variants/variants_of_ppo.txt`, `variants_of_task.txt`, `variants_of_sac.txt`와 같은 이름의 `.png` | 같은 실행 | `compare_the_variants.py` | 바꾼 것마다 기본값과 견준 표와 학습 곡선 |
+| `reach_variants/inside_of_ppo.txt`, `reach_variants/inside_of_task.txt`, `reach_variants/change_of_the_policy_and_the_error.png`, `.txt` | 결과를 받은 뒤 | `look_inside_the_trainings_of_the_variants.py`, `draw_the_change_of_the_policy_and_the_error.py` | PPO가 한 번 고칠 때 정책이 바뀐 크기, 잘린 비율, 탐색의 표준편차, 계속 움직인 목표. 그림은 바뀐 크기와 끝의 오차 |
+| `reach_variants/inside_of_sac.txt`, `reach_variants/excursions_and_the_error_of_sac.png`, `.txt`, `reach_variants/excursions_of_sac.txt` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py`, `count_the_excursions_of_the_error.py` | SAC의 오차가 다시 튄 구간(수, 학습에서 차지한 비율, 가장 긴 것), 행동 가치의 예측의 크기, 엔트로피. 그림은 튄 구간에 든 비율과 끝의 오차. 마지막 파일은 튄 구간을 시드마다 하나씩 찍은 것(할인율이 0.99인 다섯 가지) |
+| `reach_variants/arrival_and_stay_of_ppo.txt`, `reach_variants/arrival_and_stay_of_task.txt`, `reach_variants/arrival_and_stay_of_sac.txt` | 결과를 받은 뒤 | `measure_the_arrival_and_the_stay_of_the_reach_policies.py` | 정책마다 목표 300개를 다시 돌려 잰 것: 기준 안에 들어온 목표, 처음 들어온 때, 가장 가까웠던 거리, 끝의 거리, 다시 멀어진 목표, 책상에 1초 넘게 닿은 목표 |
+| `reach_variants/curriculum.txt` | 결과를 받은 뒤 | `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눈 오차 |
+| `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 책상에 닿으면 벌점을 준 정책 다섯 개에서 책상에 닿은 목표 |
+| `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`, 마지막 파일은 평가 표를 `awk`로 셈 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 돌린 기록(0.5초마다 한 줄), 몇 번째 목표인가로 나눈 끝의 오차 |
+| `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 그림 셋 | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`(정책마다 `--video`), `ffmpeg`(넷을 2×2로 붙임) | 같은 목표 세 개(에피소드 0)를 네 정책이 하는 영상(12.0초씩)과 4초, 8초, 12초의 장면. 정책은 설정마다 오차가 가운데인 시드다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공에만 보상(시드 3), 행동의 벌점을 뺌(시드 5), 남은 시간을 더함(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |

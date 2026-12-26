@@ -6,6 +6,7 @@ PPO로 학습한 정책과 SAC로 학습한 정책을 같은 평가로 잰다.
 정책 파일에 적힌 알고리즘의 이름을 보고 맞는 신경망으로 읽는다.
 """
 
+import dataclasses
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -15,11 +16,13 @@ import torch
 from ppo import PolicyAndValueNetworks, RunningAverage
 from sac import PolicyNetwork
 from so101_reach_environment import (
+    DEFAULT_TASK,
     LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
     NUMBER_OF_OBSERVED_VALUES,
     NUMBER_OF_REACHING_JOINTS,
     NUMBER_OF_TARGETS_IN_ONE_EPISODE,
     So101ReachEnvironment,
+    build_the_model_of_the_reach_environment,
     random_position_of_a_target,
 )
 from so101_table_environment import CONTROL_STEPS_PER_SECOND, HIGHEST_ACTION, LOWEST_ACTION
@@ -69,10 +72,10 @@ class SacReachPolicy:
         return actions.squeeze(0).cpu().numpy()
 
 
-def new_reach_policy() -> ReachPolicy:
-    """아직 학습하지 않은 PPO의 정책을 만든다."""
-    networks = PolicyAndValueNetworks(NUMBER_OF_OBSERVED_VALUES, NUMBER_OF_REACHING_JOINTS)
-    return ReachPolicy(networks, RunningAverage((NUMBER_OF_OBSERVED_VALUES,)))
+def new_reach_policy(number_of_observed_values: int = NUMBER_OF_OBSERVED_VALUES) -> ReachPolicy:
+    """아직 학습하지 않은 PPO의 정책을 만든다. 과제의 설정에 따라 관측의 값의 수가 다를 수 있다."""
+    networks = PolicyAndValueNetworks(number_of_observed_values, NUMBER_OF_REACHING_JOINTS)
+    return ReachPolicy(networks, RunningAverage((number_of_observed_values,)))
 
 
 def new_sac_reach_policy() -> SacReachPolicy:
@@ -114,12 +117,22 @@ def load_the_policy(file_of_the_policy: Path) -> tuple[PolicyOfAnyAlgorithm, dic
         sac_policy = new_sac_reach_policy()
         sac_policy.network.load_state_dict(contents["policy_network"])
         return sac_policy, facts_of_the_training
-    policy = new_reach_policy()
+    mean_of_the_observations = contents["mean_of_the_observations"].numpy()
+    policy = new_reach_policy(len(mean_of_the_observations))
     policy.networks.load_state_dict(contents["networks"])
-    policy.average_of_the_observations.mean = contents["mean_of_the_observations"].numpy()
+    policy.average_of_the_observations.mean = mean_of_the_observations
     policy.average_of_the_observations.variance = contents["variance_of_the_observations"].numpy()
     policy.average_of_the_observations.count = contents["count_of_the_observations"]
     return policy, contents["facts_of_the_training"]
+
+
+def environment_for_the_policy_of(facts_of_the_training: dict[str, object]) -> So101ReachEnvironment:
+    """정책을 돌려 볼 환경. 행동의 뜻과 관측이 학습할 때와 같아야 하므로, 학습의 기록에 적힌 과제의 설정으로 만든다.
+
+    과제의 설정이 적혀 있지 않은 정책(설정값이 생기기 전에 학습한 것)은 기본 과제로 학습한 것이다.
+    """
+    settings = dataclasses.replace(DEFAULT_TASK, **facts_of_the_training.get("task", {}))
+    return So101ReachEnvironment(build_the_model_of_the_reach_environment(), settings=settings)
 
 
 def targets_of_the_evaluation(number_of_episodes: int) -> numpy.ndarray:

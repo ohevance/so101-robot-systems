@@ -10,6 +10,7 @@ SAC는 모아 둔 경험을 여러 번 다시 쓰고(off-policy), 보상에 더�
 """
 
 import copy
+import math
 from dataclasses import dataclass
 
 import numpy
@@ -25,7 +26,10 @@ FIRST_LOGARITHM_OF_THE_ENTROPY_COEFFICIENT = 0.0
 
 @dataclass(frozen=True)
 class SettingsOfSac:
-    """SAC의 값. CleanRL의 sac_continuous_action.py의 기본값이다."""
+    """SAC의 값. CleanRL의 sac_continuous_action.py의 기본값이다.
+
+    마지막 둘(학습률을 줄이는 것, 엔트로피 계수를 고정하는 것)은 기본값에서는 쓰지 않는다. 값을 바꿔 견줄 때 쓴다.
+    """
 
     discount: float = 0.99
     # 목표 신경망을 한 번에 옮기는 비율(논문의 tau).
@@ -38,6 +42,10 @@ class SettingsOfSac:
     learning_rate_of_the_action_values: float = 1e-3
     # 정책은 이만큼의 스텝마다 몰아서 고친다(고칠 때 이 횟수만큼 고친다).
     steps_between_updates_of_the_policy: int = 2
+    # 학습률 셋을 학습하는 동안 곧게 줄여 끝에 0이 되게 할 것인가(PPO가 하는 것과 같다).
+    learning_rates_go_down_to_zero: bool = False
+    # 엔트로피 계수를 이 값에 고정한다. None이면 학습하면서 맞춘다.
+    fixed_entropy_coefficient: float | None = None
 
 
 class PolicyNetwork(torch.nn.Module):
@@ -149,6 +157,24 @@ def optimizers_for(networks: NetworksOfSac, settings: SettingsOfSac) -> Optimize
     )
 
 
+def set_the_learning_rates(optimizers: OptimizersOfSac, settings: SettingsOfSac, fraction: float) -> None:
+    """세 가지의 학습률을 설정값의 fraction배로 바꾼다."""
+    pairs_of_an_optimizer_and_a_rate = (
+        (optimizers.of_the_action_values, settings.learning_rate_of_the_action_values),
+        (optimizers.of_the_policy, settings.learning_rate_of_the_policy),
+        (optimizers.of_the_entropy_coefficient, settings.learning_rate_of_the_action_values),
+    )
+    for optimizer, learning_rate in pairs_of_an_optimizer_and_a_rate:
+        for group in optimizer.param_groups:
+            group["lr"] = learning_rate * fraction
+
+
+def hold_the_entropy_coefficient_at(networks: NetworksOfSac, value: float) -> None:
+    """엔트로피 계수를 주어진 값으로 놓는다. 고정하는 설정이면 update_the_networks가 이 값을 고치지 않는다."""
+    with torch.no_grad():
+        networks.logarithm_of_the_entropy_coefficient.fill_(math.log(value))
+
+
 @dataclass
 class BatchOfExperience:
     """모아 둔 경험에서 뽑은 묶음. 모양은 (묶음의 크기, 값의 수)이고 보상과 끝남은 (묶음의 크기,)다."""
@@ -257,14 +283,17 @@ def update_the_policy(networks: NetworksOfSac, optimizers: OptimizersOfSac, batc
 
 
 def update_the_entropy_coefficient(
-    networks: NetworksOfSac, optimizers: OptimizersOfSac, batch: BatchOfExperience
+    networks: NetworksOfSac, optimizers: OptimizersOfSac, batch: BatchOfExperience, settings: SettingsOfSac
 ) -> float:
     """엔트로피 계수를 한 번 고치고, 정책의 엔트로피의 추정(확률의 로그의 평균에 음의 부호)을 돌려준다.
 
     엔트로피가 정해 둔 값보다 작으면 계수가 커지고(엔트로피를 더 쳐 준다), 크면 작아진다.
+    계수를 고정하는 설정이면 고치지 않고 엔트로피의 추정만 돌려준다.
     """
     with torch.no_grad():
         _, logarithms = networks.policy.sampled_actions(batch.observations)
+    if settings.fixed_entropy_coefficient is not None:
+        return float(-logarithms.mean())
     coefficient = torch.exp(networks.logarithm_of_the_entropy_coefficient)
     loss = (-coefficient * (logarithms + networks.target_entropy)).mean()
     optimizers.of_the_entropy_coefficient.zero_grad()
@@ -318,7 +347,7 @@ def update_the_networks(
     if number_of_the_step % settings.steps_between_updates_of_the_policy == 0:
         for _ in range(settings.steps_between_updates_of_the_policy):
             loss_of_the_policy = update_the_policy(networks, optimizers, batch)
-            entropy_of_the_policy = update_the_entropy_coefficient(networks, optimizers, batch)
+            entropy_of_the_policy = update_the_entropy_coefficient(networks, optimizers, batch, settings)
     move_the_target_networks(networks, settings)
     return ResultOfAnUpdate(
         loss_of_the_action_values=loss_of_the_action_values,

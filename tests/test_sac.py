@@ -26,6 +26,8 @@ STEPS_IN_THE_MEMORY_OF_THE_SMALL_PROBLEM = 512
 SIZE_OF_A_BATCH_OF_THE_SMALL_PROBLEM = 64
 UPDATES_OF_THE_SMALL_PROBLEM = 600
 LARGEST_DISTANCE_FROM_THE_TARGET_AFTER_LEARNING = 0.15
+FIXED_ENTROPY_COEFFICIENT_OF_THE_TEST = 0.2
+FRACTION_OF_THE_LEARNING_RATES_IN_THE_TEST = 0.25
 CPU = torch.device("cpu")
 
 
@@ -159,18 +161,20 @@ def test_the_target_networks_move_a_small_step_toward_the_learning_networks() ->
 def test_the_entropy_coefficient_grows_when_the_entropy_is_below_its_target() -> None:
     networks = networks_of_the_test()
     networks.target_entropy = ENTROPY_NO_POLICY_REACHES
-    optimizers = sac.optimizers_for(networks, sac.SettingsOfSac())
+    settings = sac.SettingsOfSac()
+    optimizers = sac.optimizers_for(networks, settings)
     coefficient_before = float(networks.entropy_coefficient())
-    sac.update_the_entropy_coefficient(networks, optimizers, batch_of_the_test(ended_by_itself=False))
+    sac.update_the_entropy_coefficient(networks, optimizers, batch_of_the_test(ended_by_itself=False), settings)
     assert float(networks.entropy_coefficient()) > coefficient_before
 
 
 def test_the_entropy_coefficient_shrinks_when_the_entropy_is_above_its_target() -> None:
     networks = networks_of_the_test()
     networks.target_entropy = ENTROPY_EVERY_POLICY_EXCEEDS
-    optimizers = sac.optimizers_for(networks, sac.SettingsOfSac())
+    settings = sac.SettingsOfSac()
+    optimizers = sac.optimizers_for(networks, settings)
     coefficient_before = float(networks.entropy_coefficient())
-    sac.update_the_entropy_coefficient(networks, optimizers, batch_of_the_test(ended_by_itself=False))
+    sac.update_the_entropy_coefficient(networks, optimizers, batch_of_the_test(ended_by_itself=False), settings)
     assert float(networks.entropy_coefficient()) < coefficient_before
 
 
@@ -219,3 +223,26 @@ def test_the_updates_move_the_policy_toward_the_better_action() -> None:
     with torch.no_grad():
         action_without_noise = float(networks.policy.actions_without_noise(torch.zeros(1, 1))[0, 0])
     assert abs(action_without_noise - TARGET_OF_THE_SMALL_PROBLEM) < LARGEST_DISTANCE_FROM_THE_TARGET_AFTER_LEARNING
+
+
+def test_a_fixed_entropy_coefficient_is_not_changed_by_an_update() -> None:
+    networks = networks_of_the_test()
+    networks.target_entropy = ENTROPY_NO_POLICY_REACHES
+    settings = sac.SettingsOfSac(fixed_entropy_coefficient=FIXED_ENTROPY_COEFFICIENT_OF_THE_TEST)
+    optimizers = sac.optimizers_for(networks, settings)
+    sac.hold_the_entropy_coefficient_at(networks, FIXED_ENTROPY_COEFFICIENT_OF_THE_TEST)
+    sac.update_the_entropy_coefficient(networks, optimizers, batch_of_the_test(ended_by_itself=False), settings)
+    assert float(networks.entropy_coefficient()) == pytest.approx(FIXED_ENTROPY_COEFFICIENT_OF_THE_TEST)
+
+
+def test_all_three_learning_rates_are_set_to_the_given_fraction() -> None:
+    settings = sac.SettingsOfSac()
+    optimizers = sac.optimizers_for(networks_of_the_test(), settings)
+    sac.set_the_learning_rates(optimizers, settings, FRACTION_OF_THE_LEARNING_RATES_IN_THE_TEST)
+    rate_of_the_policy = optimizers.of_the_policy.param_groups[0]["lr"]
+    rate_of_the_action_values = optimizers.of_the_action_values.param_groups[0]["lr"]
+    rate_of_the_entropy_coefficient = optimizers.of_the_entropy_coefficient.param_groups[0]["lr"]
+    fraction = FRACTION_OF_THE_LEARNING_RATES_IN_THE_TEST
+    assert rate_of_the_policy == pytest.approx(settings.learning_rate_of_the_policy * fraction)
+    assert rate_of_the_action_values == pytest.approx(settings.learning_rate_of_the_action_values * fraction)
+    assert rate_of_the_entropy_coefficient == pytest.approx(settings.learning_rate_of_the_action_values * fraction)

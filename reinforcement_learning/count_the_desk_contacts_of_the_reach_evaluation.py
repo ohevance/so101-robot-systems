@@ -20,13 +20,17 @@ from so101_reach_environment import (
     KEY_OF_THE_TARGETS_IN_THE_OPTIONS,
     LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
     So101ReachEnvironment,
-    build_the_model_of_the_reach_environment,
 )
-from so101_reach_policy import NAME_OF_THE_POLICY_FILE, ReachPolicy, load_the_policy, targets_of_the_evaluation
+from so101_reach_policy import (
+    NAME_OF_THE_POLICY_FILE,
+    ReachPolicy,
+    environment_for_the_policy_of,
+    load_the_policy,
+    targets_of_the_evaluation,
+)
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
 
 CENTIMETERS_PER_METER = 100.0
-INDEX_OF_THE_WORLD_BODY = 0
 SPEED_THAT_COUNTS_AS_STILL_MOVING = 1.0
 
 
@@ -34,19 +38,6 @@ def parsed_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="평가의 목표마다 책상에 닿은 스텝과 마지막 1초의 속도를 센다.")
     parser.add_argument("--folder", type=Path, required=True, help="policy.pt가 있는 폴더")
     return parser.parse_args()
-
-
-def arm_touches_the_desk(environment: So101ReachEnvironment) -> bool:
-    """팔의 어느 몸체든 world에 붙은 것(책상)에 닿아 있으면(파고든 깊이가 0 이상이면) 참."""
-    for index in range(environment.data.ncon):
-        contact = environment.data.contact[index]
-        if contact.dist > 0.0:
-            continue
-        first_is_the_desk = int(environment.model.geom_bodyid[contact.geom1]) == INDEX_OF_THE_WORLD_BODY
-        second_is_the_desk = int(environment.model.geom_bodyid[contact.geom2]) == INDEX_OF_THE_WORLD_BODY
-        if first_is_the_desk != second_is_the_desk:
-            return True
-    return False
 
 
 def rows_of_one_episode(
@@ -61,7 +52,7 @@ def rows_of_one_episode(
     while not episode_is_over:
         observation, _, terminated, truncated, information = environment.step(policy.action_without_noise(observation))
         episode_is_over = terminated or truncated
-        if arm_touches_the_desk(environment):
+        if environment.arm_touches_the_desk():
             steps_on_the_desk += 1
         speeds_of_this_target.append(information["largest_speed_of_a_joint"])
         if information["time_for_this_target_is_over"]:
@@ -84,7 +75,7 @@ def rows_of_one_episode(
 def main() -> None:
     arguments = parsed_arguments()
     policy, facts_of_the_training = load_the_policy(arguments.folder / NAME_OF_THE_POLICY_FILE)
-    environment = So101ReachEnvironment(build_the_model_of_the_reach_environment())
+    environment = environment_for_the_policy_of(facts_of_the_training)
     all_targets = targets_of_the_evaluation(EPISODES_OF_THE_EVALUATION)
     rows = []
     for number_of_the_episode in range(EPISODES_OF_THE_EVALUATION):

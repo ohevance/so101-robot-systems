@@ -13,7 +13,12 @@
   - (행동의 제곱) x 0.025 - (관절 속도의 제곱) x 0.0005.
 - 끝: 12초가 지나면 끝난다(truncated). 중간에 끝나는 일(terminated)은 없다.
 - 제어 주기: 과제 환경과 같다. 1초에 30번이고, 계산 간격 1/300초로 명령 하나에 10스텝을 계산한다.
+
+보상의 가중치, 행동의 뜻, 관측에 넣는 것은 SettingsOfTheReachTask로 바꿀 수 있다(학습을 견줄 때 쓴다). 위에 적은 것이
+기본값이다. 목표의 범위와 성공의 기준은 바꾸지 않으므로, 무엇을 바꿔 학습해도 같은 평가로 견줄 수 있다.
 """
+
+from dataclasses import dataclass
 
 import gymnasium
 import mujoco
@@ -76,13 +81,52 @@ DISTANCE_WHERE_BEING_NEAR_STARTS_TO_COUNT = 0.05
 WEIGHT_OF_THE_SIZE_OF_THE_ACTION = 0.025
 WEIGHT_OF_THE_JOINT_SPEED = 0.0005
 
-NUMBER_OF_OBSERVED_VALUES = (
-    NUMBER_OF_REACHING_JOINTS  # 관절 각도
-    + NUMBER_OF_REACHING_JOINTS  # 관절 속도
-    + NUMBER_OF_REACHING_JOINTS  # 관절 목표와 관절 각도의 차이
-    + NUMBER_OF_POSITION_VALUES  # 목표의 좌표
-    + NUMBER_OF_POSITION_VALUES  # 손끝에서 목표까지의 벡터
-)
+# 목표의 범위를 넓혀 가며 학습할 때, 맨 처음의 범위. 전체 범위의 각 변의 이 비율에서 시작한다.
+FIRST_SHARE_OF_THE_RANGE_OF_THE_TARGETS = 0.1
+WHOLE_RANGE_OF_THE_TARGETS = 1.0
+INDEX_OF_THE_WORLD_BODY = 0
+
+
+@dataclass(frozen=True)
+class SettingsOfTheReachTask:
+    """과제의 설정값: 보상의 가중치, 행동의 뜻, 관측에 넣는 것, 목표의 범위를 넓혀 가는 빠르기."""
+
+    weight_of_the_distance: float = WEIGHT_OF_THE_DISTANCE
+    weight_of_being_near: float = WEIGHT_OF_BEING_NEAR
+    weight_of_the_size_of_the_action: float = WEIGHT_OF_THE_SIZE_OF_THE_ACTION
+    weight_of_the_joint_speed: float = WEIGHT_OF_THE_JOINT_SPEED
+    # 손끝이 기준 오차(1.5cm) 안에 있는 스텝마다 더하는 값.
+    weight_of_a_success: float = 0.0
+    # 팔이 책상에 닿아 있는 스텝마다 빼는 값.
+    weight_of_touching_the_desk: float = 0.0
+    # 참이면 행동이 관절 목표를 옮기는 양이다.
+    # 거짓이면 관절 목표의 자리 그 자체다(-1이 가장 작은 각도, 1이 가장 큰 각도).
+    action_moves_the_joint_targets: bool = True
+    largest_change_of_a_joint_target_in_one_step: float = LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP
+    observation_has_the_joint_speeds: bool = True
+    observation_has_the_vector_to_the_target: bool = True
+    # 지금 목표에 남은 시간(1이면 방금 바뀜, 0이면 곧 바뀜).
+    observation_has_the_time_left: bool = False
+    # 학습의 이 비율까지 목표의 범위를 시작 자세의 손끝 가까이에서 전체로 넓혀 간다. 0이면 처음부터 전체다.
+    fraction_of_the_training_that_widens_the_targets: float = 0.0
+
+
+DEFAULT_TASK = SettingsOfTheReachTask()
+
+
+def number_of_observed_values(settings: SettingsOfTheReachTask) -> int:
+    """관측의 값의 수. 언제나 넣는 것은 관절 각도, 관절 목표와 각도의 차이, 목표의 좌표다."""
+    number = NUMBER_OF_REACHING_JOINTS + NUMBER_OF_REACHING_JOINTS + NUMBER_OF_POSITION_VALUES
+    if settings.observation_has_the_joint_speeds:
+        number += NUMBER_OF_REACHING_JOINTS
+    if settings.observation_has_the_vector_to_the_target:
+        number += NUMBER_OF_POSITION_VALUES
+    if settings.observation_has_the_time_left:
+        number += 1
+    return number
+
+
+NUMBER_OF_OBSERVED_VALUES = number_of_observed_values(DEFAULT_TASK)
 
 # 목표를 보여 주는 공. 보이기만 하고 아무것과도 부딪히지 않는다.
 NAME_OF_THE_TARGET = "target"
@@ -132,17 +176,37 @@ def random_position_of_a_target(random_numbers: numpy.random.Generator) -> numpy
     return random_numbers.uniform(LOWEST_POSITION_OF_A_TARGET, HIGHEST_POSITION_OF_A_TARGET)
 
 
-def reward_of_a_step(distance_in_meters: float, action: numpy.ndarray, speeds_of_the_joints: numpy.ndarray) -> float:
+def range_of_the_targets_around(position: numpy.ndarray, share: float) -> tuple[numpy.ndarray, numpy.ndarray]:
+    """전체 범위 안에서 position에 가장 가까운 점을 남기고, 각 변을 share배로 줄인 범위의 두 끝."""
+    lowest = numpy.asarray(LOWEST_POSITION_OF_A_TARGET)
+    highest = numpy.asarray(HIGHEST_POSITION_OF_A_TARGET)
+    nearest_point = numpy.clip(position, lowest, highest)
+    return nearest_point + share * (lowest - nearest_point), nearest_point + share * (highest - nearest_point)
+
+
+def reward_of_a_step(
+    distance_in_meters: float,
+    action: numpy.ndarray,
+    speeds_of_the_joints: numpy.ndarray,
+    settings: SettingsOfTheReachTask = DEFAULT_TASK,
+    *,
+    touches_the_desk: bool = False,
+) -> float:
     """한 스텝의 보상. 거리가 멀수록, 행동이 클수록, 관절이 빨리 돌수록 작아지고, 목표 가까이에서 커진다.
 
     행동은 자르기 전의 값으로 잰다. -1에서 1을 넘는 행동은 목표를 더 옮기지는 못하면서 벌점만 커진다.
     """
-    penalty_for_the_distance = WEIGHT_OF_THE_DISTANCE * distance_in_meters
+    penalty_for_the_distance = settings.weight_of_the_distance * distance_in_meters
     nearness = 1.0 - float(numpy.tanh(distance_in_meters / DISTANCE_WHERE_BEING_NEAR_STARTS_TO_COUNT))
-    reward_for_being_near = WEIGHT_OF_BEING_NEAR * nearness
-    penalty_for_the_action = WEIGHT_OF_THE_SIZE_OF_THE_ACTION * float(numpy.sum(numpy.asarray(action) ** 2))
-    penalty_for_the_speed = WEIGHT_OF_THE_JOINT_SPEED * float(numpy.sum(speeds_of_the_joints**2))
-    return reward_for_being_near - (penalty_for_the_distance + penalty_for_the_action + penalty_for_the_speed)
+    reward_for_being_near = settings.weight_of_being_near * nearness
+    penalty_for_the_action = settings.weight_of_the_size_of_the_action * float(numpy.sum(numpy.asarray(action) ** 2))
+    penalty_for_the_speed = settings.weight_of_the_joint_speed * float(numpy.sum(speeds_of_the_joints**2))
+    reward = reward_for_being_near - (penalty_for_the_distance + penalty_for_the_action + penalty_for_the_speed)
+    if distance_in_meters <= LARGEST_ERROR_OF_A_SUCCESS_IN_METERS:
+        reward += settings.weight_of_a_success
+    if touches_the_desk:
+        reward -= settings.weight_of_touching_the_desk
+    return reward
 
 
 class So101ReachEnvironment(gymnasium.Env):
@@ -150,8 +214,14 @@ class So101ReachEnvironment(gymnasium.Env):
 
     metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
 
-    def __init__(self, model: mujoco.MjModel, render_mode: str | None = None) -> None:
+    def __init__(
+        self,
+        model: mujoco.MjModel,
+        render_mode: str | None = None,
+        settings: SettingsOfTheReachTask = DEFAULT_TASK,
+    ) -> None:
         super().__init__()
+        self.settings = settings
         difference_of_the_physics_step = abs(model.opt.timestep - SECONDS_OF_ONE_PHYSICS_STEP)
         if difference_of_the_physics_step > LARGEST_DIFFERENCE_OF_THE_PHYSICS_STEP_IN_SECONDS:
             message = f"모델의 계산 간격이 {SECONDS_OF_ONE_PHYSICS_STEP}초가 아닙니다: {model.opt.timestep}"
@@ -178,18 +248,24 @@ class So101ReachEnvironment(gymnasium.Env):
             START_POSE_OF_THE_ARM_IN_RADIANS[:NUMBER_OF_REACHING_JOINTS], dtype=numpy.float64
         )
         self.action_that_keeps_the_targets = numpy.zeros(NUMBER_OF_REACHING_JOINTS, dtype=numpy.float32)
+        if not settings.action_moves_the_joint_targets:
+            width_of_the_ranges = self.highest_targets - self.lowest_targets
+            place_in_the_ranges = (self.start_pose_of_the_reaching_joints - self.lowest_targets) / width_of_the_ranges
+            self.action_that_keeps_the_targets = (2.0 * place_in_the_ranges - 1.0).astype(numpy.float32)
+        self.share_of_the_range_of_the_targets = WHOLE_RANGE_OF_THE_TARGETS
 
         self.action_space = gymnasium.spaces.Box(
             low=LOWEST_ACTION, high=HIGHEST_ACTION, shape=(NUMBER_OF_REACHING_JOINTS,), dtype=numpy.float32
         )
         self.observation_space = gymnasium.spaces.Box(
-            low=-numpy.inf, high=numpy.inf, shape=(NUMBER_OF_OBSERVED_VALUES,), dtype=numpy.float32
+            low=-numpy.inf, high=numpy.inf, shape=(number_of_observed_values(settings),), dtype=numpy.float32
         )
 
         self.positions_of_the_targets = numpy.zeros((NUMBER_OF_TARGETS_IN_ONE_EPISODE, NUMBER_OF_POSITION_VALUES))
         self.number_of_control_steps_done = 0
         self.targets_of_the_joints = self.start_pose_of_the_reaching_joints.copy()
         self.start_an_episode_with(self.positions_of_the_targets)
+        self.position_of_the_gripper_at_the_start = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos.copy()
 
     def start_an_episode_with(self, positions_of_the_targets: numpy.ndarray) -> None:
         """팔을 시작 자세로 되돌리고, 주어진 목표들로 새 에피소드를 시작한다."""
@@ -210,8 +286,13 @@ class So101ReachEnvironment(gymnasium.Env):
         """reset의 options에 목표들이 있으면 그것을, 없으면 무작위로 뽑은 목표 3개를 돌려준다."""
         if options is not None and KEY_OF_THE_TARGETS_IN_THE_OPTIONS in options:
             return numpy.asarray(options[KEY_OF_THE_TARGETS_IN_THE_OPTIONS], dtype=numpy.float64)
-        targets = [random_position_of_a_target(self.np_random) for _ in range(NUMBER_OF_TARGETS_IN_ONE_EPISODE)]
-        return numpy.asarray(targets)
+        if self.share_of_the_range_of_the_targets >= WHOLE_RANGE_OF_THE_TARGETS:
+            targets = [random_position_of_a_target(self.np_random) for _ in range(NUMBER_OF_TARGETS_IN_ONE_EPISODE)]
+            return numpy.asarray(targets)
+        lowest, highest = range_of_the_targets_around(
+            self.position_of_the_gripper_at_the_start, self.share_of_the_range_of_the_targets
+        )
+        return self.np_random.uniform(lowest, highest, size=(NUMBER_OF_TARGETS_IN_ONE_EPISODE, len(lowest)))
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, object] | None = None
@@ -238,8 +319,23 @@ class So101ReachEnvironment(gymnasium.Env):
         position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
         return float(numpy.linalg.norm(position_of_the_gripper - self.position_of_the_current_target()))
 
+    def arm_touches_the_desk(self) -> bool:
+        """팔의 어느 몸체든 책상에 닿아 있으면(파고든 깊이가 0 이상이면) 참."""
+        for index in range(self.data.ncon):
+            contact = self.data.contact[index]
+            if contact.dist > 0.0:
+                continue
+            first_is_the_desk = int(self.model.geom_bodyid[contact.geom1]) == INDEX_OF_THE_WORLD_BODY
+            second_is_the_desk = int(self.model.geom_bodyid[contact.geom2]) == INDEX_OF_THE_WORLD_BODY
+            if first_is_the_desk != second_is_the_desk:
+                return True
+        return False
+
     def move_the_targets_of_the_joints(self, action: numpy.ndarray) -> None:
-        """행동만큼 관절 목표를 옮긴다. 목표는 한 스텝에 0.05rad보다 많이 움직이지 않고 관절의 범위를 넘지 않는다."""
+        """행동만큼 관절 목표를 옮긴다. 목표는 한 스텝에 0.05rad보다 많이 움직이지 않고 관절의 범위를 넘지 않는다.
+
+        행동이 자리 그 자체인 설정이면, 관절 범위 안에서 행동이 가리키는 자리가 바로 목표가 된다.
+        """
         values = numpy.asarray(action, dtype=numpy.float64)
         if values.shape != (NUMBER_OF_REACHING_JOINTS,):
             message = f"행동은 값 {NUMBER_OF_REACHING_JOINTS}개여야 합니다: 받은 모양 {values.shape}"
@@ -247,7 +343,13 @@ class So101ReachEnvironment(gymnasium.Env):
         if not numpy.all(numpy.isfinite(values)):
             message = f"행동에 유한하지 않은 값이 있습니다: {values}"
             raise ValueError(message)
-        change_asked = numpy.clip(values, LOWEST_ACTION, HIGHEST_ACTION) * LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP
+        values_inside_the_range = numpy.clip(values, LOWEST_ACTION, HIGHEST_ACTION)
+        if not self.settings.action_moves_the_joint_targets:
+            place_in_the_ranges = (values_inside_the_range + 1.0) / 2.0
+            width_of_the_ranges = self.highest_targets - self.lowest_targets
+            self.targets_of_the_joints = self.lowest_targets + place_in_the_ranges * width_of_the_ranges
+            return
+        change_asked = values_inside_the_range * self.settings.largest_change_of_a_joint_target_in_one_step
         new_targets = numpy.clip(self.targets_of_the_joints + change_asked, self.lowest_targets, self.highest_targets)
         self.targets_of_the_joints = new_targets
 
@@ -261,7 +363,10 @@ class So101ReachEnvironment(gymnasium.Env):
         distance_in_meters = self.distance_to_the_current_target()
         number_of_the_target = self.number_of_the_current_target()
         speeds_of_the_joints = self.data.qvel[self.addresses_of_the_joint_velocities]
-        reward = reward_of_a_step(distance_in_meters, action, speeds_of_the_joints)
+        touches_the_desk = self.settings.weight_of_touching_the_desk > 0.0 and self.arm_touches_the_desk()
+        reward = reward_of_a_step(
+            distance_in_meters, action, speeds_of_the_joints, self.settings, touches_the_desk=touches_the_desk
+        )
 
         self.number_of_control_steps_done += 1
         time_for_this_target_is_over = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET == 0
@@ -278,23 +383,25 @@ class So101ReachEnvironment(gymnasium.Env):
         return self.observation(), reward, terminated, truncated, information
 
     def observation(self) -> numpy.ndarray:
-        """값 21개를 돌려준다.
+        """값 21개를 돌려준다(설정에 따라 빼거나 더한다).
 
-        순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3.
+        순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3,
+        (더하는 설정이면) 지금 목표에 남은 시간 1.
         """
         angles_of_the_joints = self.data.qpos[self.addresses_of_the_joint_positions]
         position_of_the_target = self.position_of_the_current_target()
         position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
-        observed_values = numpy.concatenate(
-            [
-                angles_of_the_joints,
-                self.data.qvel[self.addresses_of_the_joint_velocities],
-                self.targets_of_the_joints - angles_of_the_joints,
-                position_of_the_target,
-                position_of_the_target - position_of_the_gripper,
-            ]
-        )
-        return observed_values.astype(numpy.float32)
+        parts = [angles_of_the_joints]
+        if self.settings.observation_has_the_joint_speeds:
+            parts.append(self.data.qvel[self.addresses_of_the_joint_velocities])
+        parts.append(self.targets_of_the_joints - angles_of_the_joints)
+        parts.append(position_of_the_target)
+        if self.settings.observation_has_the_vector_to_the_target:
+            parts.append(position_of_the_target - position_of_the_gripper)
+        if self.settings.observation_has_the_time_left:
+            steps_with_this_target = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET
+            parts.append(numpy.array([1.0 - steps_with_this_target / CONTROL_STEPS_FOR_ONE_TARGET]))
+        return numpy.concatenate(parts).astype(numpy.float32)
 
     def information(self) -> dict[str, object]:
         """손끝의 자리, 지금 목표의 자리, 지난 시간, 가장 빨리 도는 관절의 속도를 사전으로 돌려준다."""

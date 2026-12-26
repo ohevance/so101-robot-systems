@@ -1,0 +1,39 @@
+{
+  "PPO": {
+    "changed": {
+      "number_of_epochs": {
+        "default": 10,
+        "value": 3
+      }
+    },
+    "values": {
+      "learning_rate": 0.0003,
+      "learning_rate_goes_down_to_zero": true,
+      "discount": 0.99,
+      "lambda_of_the_advantage": 0.95,
+      "number_of_minibatches": 32,
+      "number_of_epochs": 3,
+      "clip_range": 0.2,
+      "weight_of_the_value_loss": 0.5,
+      "weight_of_the_entropy": 0.0,
+      "largest_norm_of_the_gradient": 0.5
+    }
+  },
+  "task": {
+    "changed": {},
+    "values": {
+      "weight_of_the_distance": 1.0,
+      "weight_of_being_near": 0.5,
+      "weight_of_the_size_of_the_action": 0.025,
+      "weight_of_the_joint_speed": 0.0005,
+      "weight_of_a_success": 0.0,
+      "weight_of_touching_the_desk": 0.0,
+      "action_moves_the_joint_targets": true,
+      "largest_change_of_a_joint_target_in_one_step": 0.05,
+      "observation_has_the_joint_speeds": true,
+      "observation_has_the_vector_to_the_target": true,
+      "observation_has_the_time_left": false,
+      "fraction_of_the_training_that_widens_the_targets": 0.0
+    }
+  }
+}

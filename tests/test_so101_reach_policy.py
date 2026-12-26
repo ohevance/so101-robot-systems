@@ -15,7 +15,8 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("mujoco")
 pytest.importorskip("gymnasium")
 
-import so101_reach_environment as reach  # noqa: E402  torch나 mujoco가 없으면 위에서 건너뛰어야 해서 그 뒤에 불러온다.
+import ppo  # noqa: E402  torch나 mujoco가 없으면 위에서 건너뛰어야 해서 그 뒤에 불러온다.
+import so101_reach_environment as reach  # noqa: E402  위와 같은 이유다.
 import so101_reach_policy as reach_policy  # noqa: E402  위와 같은 이유다.
 import so101_table_scene as scene  # noqa: E402  위와 같은 이유다.
 import train_so101_reach_with_ppo as training  # noqa: E402  위와 같은 이유다.
@@ -23,6 +24,7 @@ import train_so101_reach_with_ppo as training  # noqa: E402  위와 같은 이�
 SEED_OF_THE_TEST = 5
 EPISODES_OF_THE_TEST = 2
 SMALL_DIFFERENCE = 1e-6
+UPDATES_OF_THE_TEST = 10
 
 pytestmark = pytest.mark.skipif(
     not scene.FILE_OF_THE_SO101_MODEL.is_file(),
@@ -100,8 +102,19 @@ def test_the_summary_of_results_made_by_hand() -> None:
     assert summary.median_size_of_the_action_in_the_last_second == pytest.approx(0.5)
 
 
+def test_the_learning_rate_goes_down_only_when_the_settings_say_so() -> None:
+    settings = ppo.SettingsOfPpo()
+    first_rate = training.learning_rate_at(settings, 1, UPDATES_OF_THE_TEST)
+    last_rate = training.learning_rate_at(settings, UPDATES_OF_THE_TEST, UPDATES_OF_THE_TEST)
+    assert first_rate == pytest.approx(settings.learning_rate)
+    assert last_rate == pytest.approx(settings.learning_rate / UPDATES_OF_THE_TEST)
+    constant_settings = ppo.SettingsOfPpo(learning_rate_goes_down_to_zero=False)
+    last_constant_rate = training.learning_rate_at(constant_settings, UPDATES_OF_THE_TEST, UPDATES_OF_THE_TEST)
+    assert last_constant_rate == pytest.approx(settings.learning_rate)
+
+
 def test_one_update_of_the_training_leaves_a_table_and_a_policy_that_can_be_read(tmp_path: Path) -> None:
-    training.train(number_of_steps=training.STEPS_OF_ONE_UPDATE, seed=SEED_OF_THE_TEST, folder_of_the_output=tmp_path)
+    training.train(training.STEPS_OF_ONE_UPDATE, SEED_OF_THE_TEST, tmp_path, ppo.SettingsOfPpo())
     with (tmp_path / training.NAME_OF_THE_LOG).open(encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
     assert len(rows) == 1
