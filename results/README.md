@@ -74,6 +74,22 @@
 | `reach_ppo_and_sac/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 두 알고리즘의 차이가 우연히도 얼마나 자주 나오는지 센 것 |
 | `reach_ppo_and_sac/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac/sac/seed_4/episode_2.mp4` | 저장소에 넣을 때 | `look_at_one_episode_of_the_reach_evaluation.py` | 떨어진 시드 4에서 책상에 걸린 첫 에피소드를 다시 돌린 기록(0.5초마다 한 줄)과 영상(12.0초) |
 
+`reach_ppo_and_sac_at_equal_steps/`는 SAC를 PPO와 같은 999,424스텝까지 학습해 다시 견준 결과다. PPO는 `reach_ppo_and_sac/ppo/`의 것을 그대로 썼다. `sac/seed_1`부터 `sac/seed_5`까지의 폴더도 `--folder`로 줄 수 있다. 평가의 그림은 위와 같이 시드 1과 시드 4의 것만 넣었다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_ppo_and_sac_at_equal_steps/screen.txt` | 22:57\~다음 날 02:51 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: SAC 다섯 개의 학습(229.3분), 그동안 시계 넷이 간 시간, 정책 다섯 개의 평가, PPO와 견준 표, 튄 구간, 책상에 걸린 목표, 처음 150줄이 앞의 학습과 같은지. 모두 3시간 54분이 걸렸다 |
+| `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.txt`, `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_the_reach_learning_of_ppo_and_sac.py` | 시드마다의 표와 학습 곡선(PPO와 SAC 모두 999,424스텝) |
+| `reach_ppo_and_sac_at_equal_steps/excursions.txt` | 같은 실행 | `count_the_excursions_of_the_error.py` | SAC의 오차가 다시 튄 구간(20개) |
+| `reach_ppo_and_sac_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_1` \~ `reach_ppo_and_sac_at_equal_steps/sac/seed_5` | 같은 실행 | `train_so101_reach_with_sac.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py` | 시드마다의 정책(`policy.pt`), 학습의 기록(`training_log.csv`, 488줄), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`), 책상에 닿은 목표(`desk_contacts.txt`) |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 999,424스텝까지 학습한 SAC의 정책이 목표 9개로 손끝을 보내는 영상(36.0초) |
+| `reach_ppo_and_sac_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 두 알고리즘의 차이가 우연히도 얼마나 자주 나오는지 센 것(오차 84.1%, 스텝 11.9%, 시간과 튄 구간 0.8%) |
+| `reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt` | 결과를 받은 뒤 | `compare_two_trainings_of_the_same_seed.py` | 시드마다, 학습의 기록이 `reach_ppo_and_sac/sac/`의 학습(150줄)과 같은지 견준 것. 다섯 시드 모두 150줄이 같다 |
+| `reach_ppo_and_sac_at_equal_steps/excursions_of_sac.png` | 결과를 받은 뒤 | `draw_the_excursions_of_sac.py` | SAC의 시드마다 오차와 행동 가치를 나란히 그린 그림 |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 앞에서 책상에 걸렸던 에피소드를 999,424스텝의 정책으로 다시 돌린 기록(0.5초마다 한 줄)과 영상(12.0초). 목표 셋에 모두 닿는다(0.52, 0.26, 0.42cm) |
+| `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4`, `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png` | 결과를 받은 뒤 | `ffmpeg`(두 영상을 위아래로 붙임) | 위가 307,200스텝의 정책(`reach_ppo_and_sac/sac/seed_4/episode_2.mp4`), 아래가 999,424스텝의 정책이다. 그림은 그 영상의 1초, 4초, 8초, 12초의 장면이다 |
+
 ## 2026-12-25
 
 팔 뻗기의 설정값과 과제를 한 번에 하나씩만 바꿔 학습한 날이다(`reinforcement_learning/`). `reach_variants/`의 `ppo/`, `sac/`, `task/` 아래에 바꾼 것마다 폴더가 있고(예: `ppo/discount_0.9`), 그 안에 시드마다의 폴더(`seed_1`\~`seed_5`)가 있다. 시드 폴더는 학습과 평가가 저장한 그대로이고 `--folder`로 줄 수 있다. 기본값의 결과는 `2026-12-24/reach_ppo_and_sac/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "하나씩 바꾸기"에 있다.

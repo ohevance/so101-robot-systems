@@ -1,0 +1,15 @@
+$ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_1
+  학습의 표(시간의 두 열을 뺌): 488줄과 150줄, 그 가운데 모든 칸이 같은 줄 150개
+  목표 300개의 평가 표: 300줄과 300줄, 그 가운데 모든 칸이 같은 줄 0개
+$ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_2 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_2
+  학습의 표(시간의 두 열을 뺌): 488줄과 150줄, 그 가운데 모든 칸이 같은 줄 150개
+  목표 300개의 평가 표: 300줄과 300줄, 그 가운데 모든 칸이 같은 줄 0개
+$ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_3 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_3
+  학습의 표(시간의 두 열을 뺌): 488줄과 150줄, 그 가운데 모든 칸이 같은 줄 150개
+  목표 300개의 평가 표: 300줄과 300줄, 그 가운데 모든 칸이 같은 줄 0개
+$ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_4
+  학습의 표(시간의 두 열을 뺌): 488줄과 150줄, 그 가운데 모든 칸이 같은 줄 150개
+  목표 300개의 평가 표: 300줄과 300줄, 그 가운데 모든 칸이 같은 줄 0개
+$ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_5 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_5
+  학습의 표(시간의 두 열을 뺌): 488줄과 150줄, 그 가운데 모든 칸이 같은 줄 150개
+  목표 300개의 평가 표: 300줄과 300줄, 그 가운데 모든 칸이 같은 줄 0개
