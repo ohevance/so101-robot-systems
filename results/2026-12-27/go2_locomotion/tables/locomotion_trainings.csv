@@ -1,0 +1,9 @@
+name,task,seed,iterations,target_height,weight_of_the_height,falls_without_pushes,falls_with_pushes,velocity_error,success_rate,walks
+g1,Isaac-Velocity-Flat-G1,1,1500,none,none,0.0,0.0,0.10386799999999999,0.9996120000000001,yes
+go2,Isaac-Velocity-Flat-UnitreeGo2,1,300,0.4,-30.0,19.14,34.67,0.714936,0.16152999999999998,no
+h1,Isaac-Velocity-Flat-H1,1,500,none,none,0.1,0.29,0.112366,0.994966,yes
+as_is_seed_1_longer,Isaac-Velocity-Flat-UnitreeGo2,1,1000,0.4,-30.0,4.1,2.93,0.121966,0.997318,yes
+as_is_seed_42,Isaac-Velocity-Flat-UnitreeGo2,42,300,0.4,-30.0,16.6,31.25,0.6933159999999999,0.18875399999999998,no
+height_032_seed_1,Isaac-Velocity-Flat-UnitreeGo2,1,300,0.32,-30.0,23.14,21.58,0.255758,0.9314100000000001,no
+height_032_seed_42,Isaac-Velocity-Flat-UnitreeGo2,42,300,0.32,-30.0,16.7,15.43,0.222322,0.970402,no
+no_height_seed_1,Isaac-Velocity-Flat-UnitreeGo2,1,300,0.4,-0.001,14.26,15.43,0.231716,0.9499960000000001,no

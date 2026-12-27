@@ -1,0 +1,143 @@
+== 보행 정책을 빌린 GPU 서버에서: 서버 읽기, 설치, Go2·H1·G1의 평지 걷기 학습, 점수, 영상 ==
+[1/12] 서버를 읽습니다: GPU, 드라이버, 메모리, 디스크. 안 될 서버면 여기서 멈춥니다.
+    19:38:15 시작
+    os Ubuntu 24.04.4 LTS
+    glibc 2.39
+    gpu 0, Tesla T4, 15360 MiB, 580.126.09
+    gpu_count 1
+    cpu_count 8 memory_mib 30959 home_free_gib 161
+    user root ld_library_path empty
+    graphics libEGL_nvidia 3 | libGLX_nvidia 3
+    driver_note 580.126.09 is older than 595.58.03 of the install guide and not older than 580.65 of cuda 13.0: the gpu check decides
+    19:38:15 끝: 이 단계에 0초, 처음부터 0초
+[2/12] 설치합니다: uv, Isaac Lab v3.1.0, 패키지(Isaac Sim 없이. 12월 25일에 같은 설치가 187초였습니다), GPU 확인.
+    19:38:15 시작
+    uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 seconds_since_the_start 1
+    isaac_lab v3.1.0 commit ea68a5b megabytes 116 seconds_since_the_start 5
+      19:39:44 ... install: uv_cache_megabytes 4268 environment_megabytes 1
+      19:40:57 ... install: uv_cache_megabytes 7006 environment_megabytes 6972
+    uv_sync seconds 172 last_line  + zipp==4.1.0|
+    packages isaaclab 52.2.1; moviepy 1.0.3; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 160
+    sizes environment_megabytes 6972 uv_cache_megabytes 6983 home_free_gib 153
+    gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product 9516.9
+    19:41:30 끝: 이 단계에 184초, 처음부터 184초
+[3/12] Unitree Go2(네 발)의 평지 걷기(Isaac-Velocity-Flat-UnitreeGo2)를 학습합니다: 환경 4096개, 반복 300번. 남은 시간은 아래에 찍히는 줄의 ETA에 나옵니다.
+    19:41:30 시작
+      19:42:40 ... go2_train: go2_train | lines_so_far 79 | [INFO]: Creating buffers for contact sensor data with num_envs: 4096, num_sensors: 19, num_filter_objects: 0, history_le
+      19:43:50 ... go2_train: go2_train | lines_so_far 207 | [3/3] Preparing agent|
+      19:45:01 ... go2_train: go2_train | Learning iteration 65/300 | steps_per_second 116093 | Mean reward: -0.27 | Mean episode length: 37.30 | ETA: 0:06:14
+      19:46:11 ... go2_train: go2_train | Learning iteration 145/300 | steps_per_second 113464 | Mean reward: 7.25 | Mean episode length: 688.36 | ETA: 0:03:05
+      19:47:20 ... go2_train: go2_train | Learning iteration 220/300 | steps_per_second 112079 | Mean reward: 10.46 | Mean episode length: 820.02 | ETA: 0:01:27
+      19:48:30 ... go2_train: go2_train | Learning iteration 295/300 | steps_per_second 111489 | Mean reward: 11.00 | Mean episode length: 903.50 | ETA: 0:00:04
+    train go2_train | exit_code 0 seconds 441 | Learning iteration 299/300 | steps_per_second 111461 | most_gpu_memory_mib 813 | Mean reward: 9.51 | Mean episode length: 833.53 | ETA: 0:00:00
+    train_seconds_outside_the_learning go2_train 127 checkpoints 7
+    19:48:46 끝: 이 단계에 441초, 처음부터 625초
+[4/12] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번.
+    19:48:47 시작
+    score go2_score_without_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 6.147, mean duration 18.524 s | endings time_out: 80.86% base_contact: 19.14% | checkpoint model_299.pt
+    score go2_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 7.150, mean duration 17.351 s | endings time_out: 65.33% base_contact: 34.67% | checkpoint model_299.pt
+    19:49:53 끝: 이 단계에 63초, 처음부터 688초
+[5/12] 그 정책이 걷는 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    19:49:53 시작
+    video go2_video exit_code 0 video_files 1 frames 500 megabytes 1.7 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 68
+    19:51:02 끝: 이 단계에 68초, 처음부터 756초
+[6/12] Unitree H1(휴머노이드)의 평지 걷기(Isaac-Velocity-Flat-H1)를 학습합니다: 환경 4096개, 반복 500번.
+    19:51:02 시작
+      19:52:13 ... h1_train: h1_train | lines_so_far 220 | [3/3] Preparing agent|
+      19:53:23 ... h1_train: h1_train | Learning iteration 55/500 | steps_per_second 91097 | Mean reward: -5.07 | Mean episode length: 91.01 | ETA: 0:16:01
+      19:54:33 ... h1_train: h1_train | Learning iteration 115/500 | steps_per_second 88655 | Mean reward: 3.13 | Mean episode length: 991.00 | ETA: 0:10:27
+      19:55:42 ... h1_train: h1_train | Learning iteration 175/500 | steps_per_second 87564 | Mean reward: 16.91 | Mean episode length: 981.10 | ETA: 0:07:56
+      19:56:51 ... h1_train: h1_train | Learning iteration 235/500 | steps_per_second 86823 | Mean reward: 27.35 | Mean episode length: 991.16 | ETA: 0:06:07
+      19:58:01 ... h1_train: h1_train | Learning iteration 295/500 | steps_per_second 86507 | Mean reward: 29.98 | Mean episode length: 990.96 | ETA: 0:04:33
+      19:59:10 ... h1_train: h1_train | Learning iteration 355/500 | steps_per_second 86326 | Mean reward: 31.60 | Mean episode length: 1000.00 | ETA: 0:03:08
+      20:00:20 ... h1_train: h1_train | Learning iteration 415/500 | steps_per_second 86165 | Mean reward: 32.01 | Mean episode length: 1000.00 | ETA: 0:01:48
+      20:01:29 ... h1_train: h1_train | Learning iteration 475/500 | steps_per_second 86147 | Mean reward: 32.27 | Mean episode length: 1000.00 | ETA: 0:00:30
+    train h1_train | exit_code 0 seconds 675 | Learning iteration 499/500 | steps_per_second 86074 | most_gpu_memory_mib 1001 | Mean reward: 31.95 | Mean episode length: 990.87 | ETA: 0:00:00
+    train_seconds_outside_the_learning h1_train 43 checkpoints 11
+    20:02:19 끝: 이 단계에 675초, 처음부터 1431초
+[7/12] H1의 정책을 같은 방법으로 잽니다(환경 1024개, 밀지 않고 한 번, 밀면서 한 번).
+    20:02:19 시작
+      20:03:29 ... h1_score: h1_score_without_pushes | lines_so_far 216 | [INFO]: Loading model checkpoint from: /root/so101_locomotion/IsaacLab/logs/rsl_rl/h1_flat/2026-12-26_18-50-54/model_499
+    score h1_score_without_pushes | exit_code 0 seconds 101 | 1024 episodes, mean reward 38.337, mean duration 19.983 s | endings time_out: 99.90% base_contact: 0.10% | checkpoint model_499.pt
+    score h1_score_with_pushes | exit_code 0 seconds 34 | 1024 episodes, mean reward 37.081, mean duration 19.969 s | endings time_out: 99.71% base_contact: 0.29% | checkpoint model_499.pt
+    20:04:20 끝: 이 단계에 135초, 처음부터 1566초
+[8/12] H1의 정책이 걷는 영상을 남깁니다.
+    20:04:20 시작
+      20:05:31 ... h1_video: h1_video | lines_so_far 259 | [INFO]: Policy playback is running, press Ctrl+C to exit...|
+    video h1_video exit_code 0 video_files 1 frames 500 megabytes 6.0 exported_files 3 checkpoint model_499.pt most_gpu_memory_mib 829 seconds 118
+    20:06:20 끝: 이 단계에 118초, 처음부터 1684초
+[9/12] Unitree G1(휴머노이드)을 10번만 학습해 초당 스텝 수를 재고, 반복 1,500번에 걸릴 시간을 어림합니다. 60분 이하로 어림될 때만 G1을 학습합니다.
+    20:06:20 시작
+      20:07:31 ... g1_speed: g1_speed | Learning iteration 9/10 | steps_per_second 47864 | Mean reward: -6.08 | Mean episode length: 41.93 | ETA: 0:00:00
+    speed g1_speed | exit_code 0 seconds 75 | Learning iteration 9/10 | steps_per_second 47864 | most_gpu_memory_mib 1507 | Mean reward: -6.08 | Mean episode length: 41.93 | ETA: 0:00:00
+    speed_prediction the training of g1 (1500 iterations) needs about 3080 seconds of learning at 47864 steps per second
+    20:07:46 끝: 이 단계에 75초, 처음부터 1759초
+[10/12] G1의 평지 걷기(Isaac-Velocity-Flat-G1)를 학습합니다: 환경 4096개, 반복 1,500번.
+    20:07:46 시작
+      20:08:57 ... g1_train: g1_train | Learning iteration 30/1500 | steps_per_second 47180 | Mean reward: -5.41 | Mean episode length: 47.10 | ETA: 0:52:21
+      20:10:07 ... g1_train: g1_train | Learning iteration 60/1500 | steps_per_second 46318 | Mean reward: -4.95 | Mean episode length: 56.37 | ETA: 0:51:34
+      20:11:16 ... g1_train: g1_train | Learning iteration 90/1500 | steps_per_second 45767 | Mean reward: -4.86 | Mean episode length: 62.49 | ETA: 0:50:53
+      20:12:25 ... g1_train: g1_train | Learning iteration 120/1500 | steps_per_second 45399 | Mean reward: -5.69 | Mean episode length: 133.78 | ETA: 0:50:06
+      20:13:36 ... g1_train: g1_train | Learning iteration 155/1500 | steps_per_second 44927 | Mean reward: -9.55 | Mean episode length: 871.12 | ETA: 0:49:17
+      20:14:46 ... g1_train: g1_train | Learning iteration 180/1500 | steps_per_second 44585 | Mean reward: -6.72 | Mean episode length: 883.01 | ETA: 0:48:42
+      20:15:55 ... g1_train: g1_train | Learning iteration 215/1500 | steps_per_second 44236 | Mean reward: -0.93 | Mean episode length: 969.32 | ETA: 0:47:46
+      20:17:04 ... g1_train: g1_train | Learning iteration 240/1500 | steps_per_second 44047 | Mean reward: 2.66 | Mean episode length: 991.98 | ETA: 0:47:01
+      20:18:15 ... g1_train: g1_train | Learning iteration 270/1500 | steps_per_second 43848 | Mean reward: 6.24 | Mean episode length: 979.75 | ETA: 0:46:05
+      20:19:24 ... g1_train: g1_train | Learning iteration 300/1500 | steps_per_second 43691 | Mean reward: 8.52 | Mean episode length: 953.00 | ETA: 0:45:07
+      20:20:33 ... g1_train: g1_train | Learning iteration 330/1500 | steps_per_second 43571 | Mean reward: 11.75 | Mean episode length: 1000.00 | ETA: 0:44:06
+      20:21:41 ... g1_train: g1_train | Learning iteration 360/1500 | steps_per_second 43475 | Mean reward: 14.04 | Mean episode length: 988.83 | ETA: 0:43:03
+      20:22:51 ... g1_train: g1_train | Learning iteration 390/1500 | steps_per_second 43396 | Mean reward: 16.45 | Mean episode length: 996.82 | ETA: 0:41:59
+      20:24:00 ... g1_train: g1_train | Learning iteration 420/1500 | steps_per_second 43340 | Mean reward: 18.40 | Mean episode length: 1000.00 | ETA: 0:40:53
+      20:25:11 ... g1_train: g1_train | Learning iteration 450/1500 | steps_per_second 43297 | Mean reward: 19.47 | Mean episode length: 995.44 | ETA: 0:39:47
+      20:26:19 ... g1_train: g1_train | Learning iteration 480/1500 | steps_per_second 43257 | Mean reward: 20.56 | Mean episode length: 991.85 | ETA: 0:38:41
+      20:27:29 ... g1_train: g1_train | Learning iteration 510/1500 | steps_per_second 43220 | Mean reward: 21.18 | Mean episode length: 982.95 | ETA: 0:37:34
+      20:28:38 ... g1_train: g1_train | Learning iteration 540/1500 | steps_per_second 43193 | Mean reward: 22.50 | Mean episode length: 1000.00 | ETA: 0:36:27
+      20:29:47 ... g1_train: g1_train | Learning iteration 570/1500 | steps_per_second 43175 | Mean reward: 22.87 | Mean episode length: 989.58 | ETA: 0:35:19
+      20:30:56 ... g1_train: g1_train | Learning iteration 600/1500 | steps_per_second 43153 | Mean reward: 23.21 | Mean episode length: 986.86 | ETA: 0:34:11
+      20:32:03 ... g1_train: g1_train | Learning iteration 630/1500 | steps_per_second 43139 | Mean reward: 24.16 | Mean episode length: 1000.00 | ETA: 0:33:03
+      20:33:12 ... g1_train: g1_train | Learning iteration 660/1500 | steps_per_second 43129 | Mean reward: 24.66 | Mean episode length: 1000.00 | ETA: 0:31:55
+      20:34:23 ... g1_train: g1_train | Learning iteration 690/1500 | steps_per_second 43121 | Mean reward: 24.61 | Mean episode length: 991.49 | ETA: 0:30:47
+      20:35:32 ... g1_train: g1_train | Learning iteration 720/1500 | steps_per_second 43113 | Mean reward: 25.19 | Mean episode length: 1000.00 | ETA: 0:29:39
+      20:36:40 ... g1_train: g1_train | Learning iteration 750/1500 | steps_per_second 43107 | Mean reward: 25.27 | Mean episode length: 996.08 | ETA: 0:28:30
+      20:37:48 ... g1_train: g1_train | Learning iteration 780/1500 | steps_per_second 43103 | Mean reward: 25.18 | Mean episode length: 987.11 | ETA: 0:27:22
+      20:38:57 ... g1_train: g1_train | Learning iteration 810/1500 | steps_per_second 43095 | Mean reward: 25.36 | Mean episode length: 988.27 | ETA: 0:26:13
+      20:40:07 ... g1_train: g1_train | Learning iteration 840/1500 | steps_per_second 43090 | Mean reward: 26.03 | Mean episode length: 1000.00 | ETA: 0:25:05
+      20:41:16 ... g1_train: g1_train | Learning iteration 870/1500 | steps_per_second 43088 | Mean reward: 26.28 | Mean episode length: 1000.00 | ETA: 0:23:56
+      20:42:25 ... g1_train: g1_train | Learning iteration 900/1500 | steps_per_second 43086 | Mean reward: 25.86 | Mean episode length: 988.17 | ETA: 0:22:48
+      20:43:34 ... g1_train: g1_train | Learning iteration 930/1500 | steps_per_second 43082 | Mean reward: 26.58 | Mean episode length: 1000.00 | ETA: 0:21:39
+      20:44:44 ... g1_train: g1_train | Learning iteration 960/1500 | steps_per_second 43080 | Mean reward: 26.52 | Mean episode length: 1000.00 | ETA: 0:20:31
+      20:45:53 ... g1_train: g1_train | Learning iteration 990/1500 | steps_per_second 43079 | Mean reward: 26.57 | Mean episode length: 995.68 | ETA: 0:19:22
+      20:47:03 ... g1_train: g1_train | Learning iteration 1020/1500 | steps_per_second 43076 | Mean reward: 26.86 | Mean episode length: 1000.00 | ETA: 0:18:14
+      20:48:11 ... g1_train: g1_train | Learning iteration 1050/1500 | steps_per_second 43075 | Mean reward: 26.74 | Mean episode length: 995.98 | ETA: 0:17:05
+      20:49:21 ... g1_train: g1_train | Learning iteration 1080/1500 | steps_per_second 43077 | Mean reward: 27.09 | Mean episode length: 1000.00 | ETA: 0:15:57
+      20:50:31 ... g1_train: g1_train | Learning iteration 1110/1500 | steps_per_second 43078 | Mean reward: 27.27 | Mean episode length: 1000.00 | ETA: 0:14:48
+      20:51:40 ... g1_train: g1_train | Learning iteration 1140/1500 | steps_per_second 43080 | Mean reward: 27.40 | Mean episode length: 1000.00 | ETA: 0:13:40
+      20:52:48 ... g1_train: g1_train | Learning iteration 1170/1500 | steps_per_second 43082 | Mean reward: 27.26 | Mean episode length: 991.37 | ETA: 0:12:31
+      20:53:56 ... g1_train: g1_train | Learning iteration 1200/1500 | steps_per_second 43085 | Mean reward: 27.54 | Mean episode length: 1000.00 | ETA: 0:11:22
+      20:55:06 ... g1_train: g1_train | Learning iteration 1230/1500 | steps_per_second 43088 | Mean reward: 27.54 | Mean episode length: 1000.00 | ETA: 0:10:14
+      20:56:15 ... g1_train: g1_train | Learning iteration 1260/1500 | steps_per_second 43093 | Mean reward: 27.41 | Mean episode length: 996.29 | ETA: 0:09:05
+      20:57:24 ... g1_train: g1_train | Learning iteration 1290/1500 | steps_per_second 43098 | Mean reward: 27.75 | Mean episode length: 1000.00 | ETA: 0:07:57
+      20:58:32 ... g1_train: g1_train | Learning iteration 1320/1500 | steps_per_second 43104 | Mean reward: 27.67 | Mean episode length: 998.37 | ETA: 0:06:48
+      20:59:41 ... g1_train: g1_train | Learning iteration 1350/1500 | steps_per_second 43108 | Mean reward: 27.79 | Mean episode length: 1000.00 | ETA: 0:05:40
+      21:00:51 ... g1_train: g1_train | Learning iteration 1380/1500 | steps_per_second 43112 | Mean reward: 27.85 | Mean episode length: 1000.00 | ETA: 0:04:31
+      21:02:01 ... g1_train: g1_train | Learning iteration 1410/1500 | steps_per_second 43116 | Mean reward: 27.87 | Mean episode length: 996.04 | ETA: 0:03:23
+      21:03:11 ... g1_train: g1_train | Learning iteration 1440/1500 | steps_per_second 43120 | Mean reward: 27.78 | Mean episode length: 992.47 | ETA: 0:02:14
+      21:04:18 ... g1_train: g1_train | Learning iteration 1470/1500 | steps_per_second 43124 | Mean reward: 28.09 | Mean episode length: 1000.00 | ETA: 0:01:06
+    train g1_train | exit_code 0 seconds 3469 | Learning iteration 1499/1500 | steps_per_second 43128 | most_gpu_memory_mib 1507 | Mean reward: 28.04 | Mean episode length: 1000.00 | ETA: 0:00:00
+    train_seconds_outside_the_learning g1_train 48 checkpoints 31
+    21:05:25 끝: 이 단계에 3469초, 처음부터 5228초
+[11/12] G1의 정책을 같은 방법으로 잽니다.
+    21:05:25 시작
+    score g1_score_without_pushes | exit_code 0 seconds 44 | 1024 episodes, mean reward 37.264, mean duration 20.000 s | endings time_out: 100.00% base_contact: 0.00% | checkpoint model_1499.pt
+    score g1_score_with_pushes | exit_code 0 seconds 45 | 1024 episodes, mean reward 36.383, mean duration 20.000 s | endings time_out: 100.00% base_contact: 0.00% | checkpoint model_1499.pt
+    21:07:07 끝: 이 단계에 89초, 처음부터 5317초
+[12/12] G1의 정책이 걷는 영상을 남깁니다.
+    21:07:07 시작
+    video g1_video exit_code 0 video_files 1 frames 500 megabytes 3.4 exported_files 3 checkpoint model_1499.pt most_gpu_memory_mib 742 seconds 53
+    21:07:58 끝: 이 단계에 53초, 처음부터 5370초
+    finished_stages g1_score g1_speed g1_train g1_video go2_score go2_train go2_video h1_score h1_train h1_video install look 
+    all_done seconds 5370
+
+끝까지 돌았습니다(하지 않았거나 안 된 단계가 있으면 위에 g1_left_out 줄이나 all_note 줄로 적혀 있습니다).
+서버의 기록을 내려받습니다.
+    받은 파일 199개, 104MB, 그 가운데 영상 3개

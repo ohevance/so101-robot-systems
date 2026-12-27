@@ -1,0 +1,1 @@
+uv run --extra video isaaclab play --rl_library rsl_rl --task Isaac-Velocity-Flat-H1 --num_envs 32 --checkpoint latest --video --video_length 500 physics=newton_mjwarp

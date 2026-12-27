@@ -1,0 +1,1 @@
+uv run --extra video isaaclab play --rl_library rsl_rl --task Isaac-Velocity-Flat-UnitreeGo2 --num_envs 1024 --checkpoint latest --evaluate --train_env_cfg physics=newton_mjwarp
