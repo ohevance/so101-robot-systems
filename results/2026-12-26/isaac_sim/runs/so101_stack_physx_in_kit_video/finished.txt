@@ -1,0 +1,1 @@
+exit_code 0 seconds 146 videos 1 log_folder logs/random_agent/IsaacContrib-Stack-Cube-SO101-v0/videos/

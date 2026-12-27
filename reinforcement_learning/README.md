@@ -23,6 +23,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
 | `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
 | `put_an_explanation_on_a_video.py`, `explanations_of_other_videos.json` | 이미 있는 영상에 설명을 붙인다. json은 붙일 글이다 |
+| `isaaclab_runs.py`, `look_at_the_isaaclab_trainings.py` | Isaac Lab으로 돌린 실행의 기록을 읽어 표와 그림으로 정리한다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
 | `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
 | `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
@@ -472,6 +473,49 @@ python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/rea
 
 - 셋째 줄부터 여섯째 줄까지는 학습 없이 저장소의 결과로 돌린다.
 - 마지막 줄은 설정값 하나를 바꿔 학습하는 명령이다. 알고리즘의 설정값은 `--setting 이름=값`, 과제의 설정값은 `--task 이름=값`으로 준다(예: `--task weight_of_being_near=0`). 이름은 `ppo.py`의 `SettingsOfPpo`, `sac.py`의 `SettingsOfSac`, `so101_reach_environment.py`의 `SettingsOfTheReachTask`에 있다. 없는 이름이면 학습 전에 멈춘다.
+
+## Isaac Lab: 로봇 수천 대로 동시에 학습하기
+
+Isaac Lab v3.1.0에 들어 있는 SO-101의 팔 뻗기(`Isaac-Reach-SO101-MDP2`)를 빌린 서버의 NVIDIA T4 한 대에서 학습했다. 위의 MuJoCo 과제와 다른 과제다. 손끝이 목표 2cm 안에 들면 그 자리에서 성공으로 끝난다. 물리는 Newton(MuJoCo Warp), 학습은 RSL-RL의 PPO다.
+
+```bash
+# Isaac Lab v3.1.0의 폴더에서
+uv run isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 4096 --max_iterations 300 --seed 1 physics=newton_mjwarp
+uv run --extra ovphysx isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 4096 --max_iterations 300 --seed 1 physics=ovphysx
+# 이 저장소에서: 기록을 읽어 표와 그림을 만든다
+python reinforcement_learning/look_at_the_isaaclab_trainings.py --runs-folder results/2026-12-25/isaac_lab/runs --output-folder outputs/isaac_lab
+```
+
+환경 수만 바꾼 학습이다(반복 300번, 시드 5개씩, 가운데값과 범위).
+
+| 환경 수 | 초당 스텝 | 성공으로 끝난 몫(끝) | 0.99에 이른 시간 | 그때까지의 스텝 |
+|---|---|---|---|---|
+| 64 | 10,380 | 0.08(0.03\~0.09) | 이르지 못함 | - |
+| 256 | 34,534 | 1.00 | 46.6초 | 155만 |
+| 1,024 | 121,646 | 1.00 | 17.2초 | 197만 |
+| 4,096 | 315,253 | 1.00 | 19.9초 | 570만 |
+
+![환경 수만 다른 학습](../results/2026-12-25/isaac_lab/tables/isaaclab_environments_side_by_side.png)
+
+- 환경을 늘리면 스텝은 더 쓰지만 스텝이 싸진다. 4,096개는 1,024개보다 0.99에 먼저 이르지 않았다.
+- 물리 엔진만 PhysX(ovphysx)로 바꾸면 배우는 속도는 같고(0.99에 이른 반복 57과 56), 초당 스텝은 0.54배, GPU 메모리는 5.6배다.
+- 반복을 1,000번까지 늘려도 닿기까지의 길이는 200번 뒤로 줄지 않는다(8.5\~8.6스텝).
+
+### Isaac Sim을 설치해 돌리기
+
+Isaac Sim 6.3.0.0을 함께 설치해 여덟 가지를 돌렸다(36분 51초). 같은 과제(Franka의 팔 뻗기, 환경 4,096개)에서 Newton은 1초에 149,361스텝, Isaac Sim의 PhysX는 79,967스텝이다. 10번 반복을 한 번씩 잰 값이다. Isaac Sim의 PhysX로 Franka의 학습 300번이 끝까지 갔고, RTX 화면의 영상 셋을 남겼다.
+
+![Isaac Sim의 PhysX로 학습한 Franka의 네 장면](../results/2026-12-26/isaac_sim/franka_reach_physx_rtx_view_moments.png)
+
+### 안 된 것
+
+- 환경 64개는 300번으로 학습되지 않았다. 스텝이 46만뿐이었다. 반복을 늘리면 되는지는 돌려 보지 않았다.
+- SO-101의 팔 뻗기에는 Isaac Sim의 PhysX 설정이 없어 Franka로 대신했다.
+- SO-101의 영상 둘에는 목표가 그려지지 않는다. 닿았는지는 영상으로 알 수 없다. 목표를 그려 다시 찍는 일이 남았다.
+- 블록 쌓기는 무작위 행동으로 장면만 봤다. 학습하지 않았다.
+- Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
+
+결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
 
 ## 장면과 과제 환경의 결과
 

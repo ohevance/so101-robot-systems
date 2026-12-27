@@ -1,0 +1,1 @@
+uv run --extra ovphysx isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 4096 --max_iterations 300 --seed 3 physics=ovphysx

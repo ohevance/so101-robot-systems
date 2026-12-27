@@ -1,0 +1,483 @@
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.1
+[INFO]: Parsing configuration from: isaaclab_tasks_experimental.mdp2.reach.config.so101.so101_reach_env_cfg:SO101ReachEnvCfg
+[INFO]: Parsing configuration from: isaaclab_tasks_experimental.mdp2.reach.config.so101.agents.rsl_rl_ppo_cfg:SO101ReachPPORunnerCfg
+[1/3] Launching simulation
+
+╭─ Isaac Lab · train ────────────────────────────╮      [0m         [38;2;118;185;0m▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄[0m[0m
+│ Task          Isaac-Reach-SO101-MDP2           │      [0m      [38;2;118;185;0m▄▄▄▛▀[0m[38;2;118;185;0;48;2;118;185;0m             [0m[0m
+│ Workflow      direct                           │      [0m  [38;2;118;185;0m▗▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▀▜[0m[38;2;118;185;0;48;2;118;185;0m   [0m[38;2;118;185;0m▄▄▀▜[0m[38;2;118;185;0;48;2;118;185;0m        [0m[0m
+│ RL library    rsl_rl                           │      [0m[38;2;118;185;0m▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▚▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▙▖[0m [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄[0m [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m      [0m[0m
+│ Physics       newton_mjwarp                    │      [0m[38;2;118;185;0m▝[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▖▝[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▙[0m  [38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▙▟[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▛▘▄[0m[38;2;118;185;0;48;2;118;185;0m       [0m[0m
+│ Renderer      n/a (no camera sensors)          │      [0m [38;2;118;185;0m▝[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄▝▜[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▛▀▚▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▛▘[0m [38;2;118;185;0m▝▜[0m[38;2;118;185;0;48;2;118;185;0m  [0m[0m
+│ Visualizer    headless                         │      [0m   [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄▄[0m[38;2;118;185;0;48;2;118;185;0m     [0m[38;2;118;185;0m▛▀▀▗▄▄▟[0m[38;2;118;185;0;48;2;118;185;0m    [0m[0m
+│ Device        cuda:0                           │      [0m      [38;2;118;185;0m▀▀▀▙▄▄▄▟[0m[38;2;118;185;0;48;2;118;185;0m          [0m[0m
+│ Environments  4096                             │      [0m         [38;2;118;185;0m▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀[0m[0m
+╰────────────────────────────────────────────────╯
+
+[INFO]: Logging experiment in directory: /root/so101_isaaclab/IsaacLab/logs/rsl_rl/reach_so101
+[INFO]: Exact experiment name requested from command line: 2026-12-25_15-07-49
+[2/3] Creating environment
+[WARNING]: Serving remote assets from the local cache under '/tmp'. Each copy is checked against the server before use; delete the directory to force a full re-download.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png'.
+[INFO]: Registered backend 'newton' for factory Articulation.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/so101_new_calib.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/so101_new_calib.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/base.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/base.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/robot.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/robot.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/materials.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/materials.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/instances.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/instances.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/geometries.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/geometries.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physx.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physx.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physics.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physics.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/none.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/sensors.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/sensors.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/SO-101_camera_mount.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/SO-101_camera_mount.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/base.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/base.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/instances.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/instances.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/geometries.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/geometries.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/materials.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/materials.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/none.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/robot.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/robot.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/none.usda'.
+[INFO]: Setting variant selection 'robot' for variant set 'Robot' on prim '/World/envs/env_0/Robot'.
+[INFO]: Setting variant selection 'sensors' for variant set 'Sensor' on prim '/World/envs/env_0/Robot'.
+[INFO]: Setting variant selection 'physics' for variant set 'Physics' on prim '/World/envs/env_0/Robot'.
+/root/so101_isaaclab/IsaacLab/source/isaaclab_newton/isaaclab_newton/cloner/newton_clone_utils.py:166: FutureWarning: Newton shape color replacement is enabled; this workaround will be deprecated in a future release.
+  replace_newton_builder_shape_colors(builder, stage)
+Module newton._src.geometry.inertia 05b0324 load on device 'cuda:0' took 1.13 ms  (cached)
+[INFO]: Dispatching MODEL_INIT callbacks
+[INFO]: Finalizing model on device: cuda:0
+Module validate_and_correct_inertia_kernel_2b7d4fc4 2b7d4fc load on device 'cuda:0' took 0.95 ms  (cached)
+Module compute_body_inverses_kernel_965d2aff 965d2af load on device 'cuda:0' took 0.76 ms  (cached)
+Module newton._src.geometry.bvh bbd9d24 load on device 'cuda:0' took 0.90 ms  (cached)
+Finalize builder took: Last: 0.887872 s, Mean: 0.887872 s, Std: 0.000000 s, N: 1
+[INFO]: Dispatching PHYSICS_READY callbacks
+Module newton._src.utils.selection f0be0db load on device 'cuda:0' took 2.22 ms  (cached)
+Module isaaclab_newton.assets.articulation.kernels 4e2bdbb load on device 'cuda:0' took 1.76 ms  (cached)
+Module map_scale_interval fc17224 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _make_write_2d_user_to_backend_with_indices__locals__kernel_85ee1443 85ee144 load on device 'cuda:0' took 0.73 ms  (cached)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/Robot:
++------------------------------------------------------------------------------------------------------------------------------+
+|                            Simulation Joint Information (Prim path: /World/envs/env_[^/]+/Robot)                             |
++-------+---------------+-----------+---------+----------+-----------------+-----------------+-----------------+---------------+
+| Index | Name          | Stiffness | Damping | Armature | Static Friction | Position Limits | Velocity Limits | Effort Limits |
++-------+---------------+-----------+---------+----------+-----------------+-----------------+-----------------+---------------+
+|   0   | shoulder_pan  |   48.420  |  3.335  |  0.068   |      0.347      | [-1.920, 1.920] |      30.000     |     3.350     |
+|   1   | shoulder_lift |   47.783  |  2.563  |  0.028   |      0.345      | [-1.745, 1.745] |      30.000     |     3.350     |
+|   2   | elbow_flex    |   14.715  |  0.343  |  0.038   |      0.411      | [-1.690, 1.690] |      30.000     |     3.350     |
+|   3   | wrist_flex    |   43.607  |  4.139  |  0.051   |      0.248      | [-1.658, 1.658] |      30.000     |     3.350     |
+|   4   | wrist_roll    |   54.874  |  2.968  |  0.055   |      0.222      | [-2.744, 2.841] |      30.000     |     3.350     |
+|   5   | gripper       |   68.251  |  2.819  |  0.078   |      0.083      | [-0.175, 1.745] |      30.000     |     3.350     |
++-------+---------------+-----------+---------+----------+-----------------+-----------------+-----------------+---------------+
+Module newton._src.solvers.mujoco.kernels 06ac8d7 load on device 'cuda:0' took 5.59 ms  (cached)
+Module repeat_array_kernel_6a179b05 d7e42fb load on device 'cuda:0' took 0.79 ms  (cached)
+Module repeat_array_kernel_6a179b05 4d7e42c load on device 'cuda:0' took 0.71 ms  (cached)
+Module mujoco_warp._src.set_const d83aca8 load on device 'cuda:0' took 0.94 ms  (cached)
+Module mujoco_warp._src.smooth 49ee256 load on device 'cuda:0' took 1.06 ms  (cached)
+Module _crb_subtree__locals__kernel_bd9af3f7 bd9af3f load on device 'cuda:0' took 0.68 ms  (cached)
+Module _M__locals__kernel_b01af9d8 b01af9d load on device 'cuda:0' took 0.64 ms  (cached)
+Module _small_cholesky_factorize_block__locals__kernel_4017d1a2 0bc0d13 load on device 'cuda:0' took 0.68 ms  (cached)
+Module _transmission__locals__kernel_58867b04 58867b0 load on device 'cuda:0' took 0.71 ms  (cached)
+Module _small_cholesky_solve_block__locals__kernel_5ecc09d4 a7f3eeb load on device 'cuda:0' took 0.67 ms  (cached)
+Module newton._src.sim.articulation 77cc978 load on device 'cuda:0' took 1.51 ms  (cached)
+Initialize solver took: Last: 1.936168 s, Mean: 1.936168 s, Std: 0.000000 s, N: 1
+[3/3] Preparing agent
+/root/so101_isaaclab/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:236: UserWarning: The observation configuration dictionary 'obs_groups' is empty and thus likely not configured. Consider configuring the 'obs_groups' dictionary explicitly
+  warnings.warn(
+/root/so101_isaaclab/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'actor' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'actor' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+/root/so101_isaaclab/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'critic' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'critic' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+Module reset_e396bc1b e396bc1 load on device 'cuda:0' took 0.76 ms  (cached)
+Module isaaclab.assets.articulation.ordering_kernels c00f66b load on device 'cuda:0' took 2.37 ms  (cached)
+Module _make_write_2d_user_to_backend_with_mask__locals__kernel_b0e5470f b0e5470 load on device 'cuda:0' took 0.75 ms  (cached)
+Module _make_flag_worlds_and_articulations__locals__flag_worlds_and_articulations_32200590 3220059 load on device 'cuda:0' took 0.72 ms  (cached)
+Module observe_e264c3f7 e264c3f load on device 'cuda:0' took 0.64 ms  (cached)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=24, out_features=64, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=64, out_features=64, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=64, out_features=5, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=24, out_features=64, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=64, out_features=64, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=64, out_features=1, bias=True)
+  )
+)
+Storing git diff for 'IsaacLab' in: /root/so101_isaaclab/IsaacLab/logs/rsl_rl/reach_so101/2026-12-25_15-07-49/git/IsaacLab.diff
+Module apply_actions_16b7a20c 16b7a20 load on device 'cuda:0' took 1.03 ms  (cached)
+Module isaaclab.actuators.actuator_kernels f48cf31 load on device 'cuda:0' took 1.18 ms  (cached)
+Module mujoco_warp._src.constraint dada579 load on device 'cuda:0' took 0.83 ms  (cached)
+Module _friction_dof__locals__kernel_e84bd0eb e84bd0e load on device 'cuda:0' took 0.70 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_b34363ec b34363e load on device 'cuda:0' took 0.69 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_f33d4bff 9c97ac6 load on device 'cuda:0' took 0.78 ms  (cached)
+Module _efc_contact_update__locals__kernel_f3feed2d f3feed2 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _check_overflow_builder__locals___check_overflow_a68a87f7 a68a87f load on device 'cuda:0' took 0.72 ms  (cached)
+Module mujoco_warp._src.forward 9ffd342 load on device 'cuda:0' took 1.50 ms  (cached)
+Module _comvel_branch__locals__kernel_6dd7a07b 6dd7a07 load on device 'cuda:0' took 0.68 ms  (cached)
+Module mujoco_warp._src.passive 9fc1fe0 load on device 'cuda:0' took 1.49 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_d0f0984e d0f0984 load on device 'cuda:0' took 0.68 ms  (cached)
+Module _qfrc_actuator__locals__kernel_0a9ef450 0a9ef45 load on device 'cuda:0' took 0.66 ms  (cached)
+Module _qfrc_smooth__locals__kernel_a0589e4a a0589e4 load on device 'cuda:0' took 0.71 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_a081cbb9 a081cbb load on device 'cuda:0' took 0.70 ms  (cached)
+Module _solve_init_dof__locals__kernel_e809c6fd e809c6f load on device 'cuda:0' took 0.71 ms  (cached)
+Module _inertia_scale__locals__kernel_df223018 df22301 load on device 'cuda:0' took 1.01 ms  (cached)
+Module mujoco_warp._src.solver 8da1eba load on device 'cuda:0' took 1.30 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_6f1c5e09 6f1c5e0 load on device 'cuda:0' took 0.70 ms  (cached)
+Module mul_m_kernel__locals___mul_m_743d2078 743d207 load on device 'cuda:0' took 0.77 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b0d064da b0d064d load on device 'cuda:0' took 0.68 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_b9b7c3d5 b9b7c3d load on device 'cuda:0' took 0.71 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_902b3c52 902b3c5 load on device 'cuda:0' took 0.68 ms  (cached)
+Module _update_gradient_grad__locals__kernel_90c32388 90c3238 load on device 'cuda:0' took 0.72 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_b7131d4d 5992514 load on device 'cuda:0' took 1.25 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_2f913d07 91cbbda load on device 'cuda:0' took 1.56 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_891c3cb3 c428b32 load on device 'cuda:0' took 0.93 ms  (cached)
+Module _update_constraint_efc__locals__kernel_d2749e36 d2749e3 load on device 'cuda:0' took 0.71 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_40f681aa 40f681a load on device 'cuda:0' took 0.72 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8f13b23 c8f13b2 load on device 'cuda:0' took 0.92 ms  (cached)
+Module _update_gradient_grad__locals__kernel_ee8f18e2 ee8f18e load on device 'cuda:0' took 0.71 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_c3f4c551 aef7091 load on device 'cuda:0' took 1.33 ms  (cached)
+Module _solve_done__locals__kernel_6032df01 6032df0 load on device 'cuda:0' took 0.71 ms  (cached)
+Module mujoco_warp._src.derivative fd3b718 load on device 'cuda:0' took 1.38 ms  (cached)
+Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_b15e99dd b15e99d load on device 'cuda:0' took 0.73 ms  (cached)
+Module _qderiv_actuator_passive__locals__kernel_fd4ba428 fd4ba42 load on device 'cuda:0' took 0.73 ms  (cached)
+Module _small_cholesky_factorize_solve_block__locals__kernel_68f73b84 8fcf3b3 load on device 'cuda:0' took 0.71 ms  (cached)
+Module _next_velocity__locals__kernel_956ee8f3 956ee8f load on device 'cuda:0' took 0.72 ms  (cached)
+Module _next_position__locals__kernel_cfe076c2 cfe076c load on device 'cuda:0' took 0.66 ms  (cached)
+Graph capture took: Last: 0.040979 s, Mean: 0.040979 s, Std: 0.000000 s, N: 1
+Module evaluate_65ec3144 65ec314 load on device 'cuda:0' took 10.45 ms  (cached)
+Module mdp2_episode_log_b4e60228 b4e6022 load on device 'cuda:0' took 1001.50 ms  (compiled)
+################################################################################
+[1m                            Learning iteration 0/10                             [0m 
+
+                            Total steps: 98304 
+                       Steps per second: 31194 
+                        Collection time: 2.875s 
+                          Learning time: 0.276s 
+                        Mean value loss: 0.0070
+                    Mean surrogate loss: -0.0027
+                      Mean entropy loss: -7.1050
+                            Mean reward: 0.02
+                    Mean episode length: 20.51
+                          Learning rate: 0.003375
+                        Mean policy std: 1.004
+Episode_Reward/end_effector_position_tracking: -0.0000
+                 Episode_Reward/success: 0.0003
+             Episode_Reward/action_rate: -0.0000
+        Episode_Reward/action_magnitude: -0.0000
+               Episode_Reward/joint_vel: -0.0000
+            Episode_Termination/success: 0.0093
+           Episode_Termination/time_out: 0.0305
+         Metrics/ee_pose/position_error: 0.0049
+      Metrics/ee_pose/orientation_error: 0.0913
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 3.15s
+                           Time elapsed: 0:00:03
+                                    ETA: 0:00:28
+
+################################################################################
+[1m                            Learning iteration 1/10                             [0m 
+
+                            Total steps: 196608 
+                       Steps per second: 310291 
+                        Collection time: 0.258s 
+                          Learning time: 0.059s 
+                        Mean value loss: 0.0023
+                    Mean surrogate loss: -0.0013
+                      Mean entropy loss: -7.1336
+                            Mean reward: -0.03
+                    Mean episode length: 43.51
+                          Learning rate: 0.01
+                        Mean policy std: 1.009
+Episode_Reward/end_effector_position_tracking: -0.0002
+                 Episode_Reward/success: 0.0006
+             Episode_Reward/action_rate: -0.0000
+        Episode_Reward/action_magnitude: -0.0002
+               Episode_Reward/joint_vel: -0.0000
+            Episode_Termination/success: 0.0216
+           Episode_Termination/time_out: 0.0931
+         Metrics/ee_pose/position_error: 0.0146
+      Metrics/ee_pose/orientation_error: 0.2590
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.32s
+                           Time elapsed: 0:00:03
+                                    ETA: 0:00:13
+
+################################################################################
+[1m                            Learning iteration 2/10                             [0m 
+
+                            Total steps: 294912 
+                       Steps per second: 312272 
+                        Collection time: 0.256s 
+                          Learning time: 0.059s 
+                        Mean value loss: 0.0012
+                    Mean surrogate loss: -0.0039
+                      Mean entropy loss: -7.1407
+                            Mean reward: -0.10
+                    Mean episode length: 66.13
+                          Learning rate: 0.01
+                        Mean policy std: 1.01
+Episode_Reward/end_effector_position_tracking: -0.0004
+                 Episode_Reward/success: 0.0008
+             Episode_Reward/action_rate: -0.0000
+        Episode_Reward/action_magnitude: -0.0004
+               Episode_Reward/joint_vel: -0.0000
+            Episode_Termination/success: 0.0297
+           Episode_Termination/time_out: 0.1564
+         Metrics/ee_pose/position_error: 0.0245
+      Metrics/ee_pose/orientation_error: 0.4174
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.31s
+                           Time elapsed: 0:00:03
+                                    ETA: 0:00:08
+
+################################################################################
+[1m                            Learning iteration 3/10                             [0m 
+
+                            Total steps: 393216 
+                       Steps per second: 312208 
+                        Collection time: 0.257s 
+                          Learning time: 0.058s 
+                        Mean value loss: 0.0007
+                    Mean surrogate loss: -0.0025
+                      Mean entropy loss: -7.1234
+                            Mean reward: -0.16
+                    Mean episode length: 91.57
+                          Learning rate: 0.01
+                        Mean policy std: 1.002
+Episode_Reward/end_effector_position_tracking: -0.0009
+                 Episode_Reward/success: 0.0010
+             Episode_Reward/action_rate: -0.0000
+        Episode_Reward/action_magnitude: -0.0008
+               Episode_Reward/joint_vel: -0.0000
+            Episode_Termination/success: 0.0352
+           Episode_Termination/time_out: 0.2174
+         Metrics/ee_pose/position_error: 0.0341
+      Metrics/ee_pose/orientation_error: 0.5657
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.31s
+                           Time elapsed: 0:00:04
+                                    ETA: 0:00:06
+
+################################################################################
+[1m                            Learning iteration 4/10                             [0m 
+
+                            Total steps: 491520 
+                       Steps per second: 311919 
+                        Collection time: 0.257s 
+                          Learning time: 0.059s 
+                        Mean value loss: 0.0005
+                    Mean surrogate loss: -0.0029
+                      Mean entropy loss: -7.0891
+                            Mean reward: -0.18
+                    Mean episode length: 111.88
+                          Learning rate: 0.01
+                        Mean policy std: 0.9971
+Episode_Reward/end_effector_position_tracking: -0.0014
+                 Episode_Reward/success: 0.0011
+             Episode_Reward/action_rate: -0.0000
+        Episode_Reward/action_magnitude: -0.0012
+               Episode_Reward/joint_vel: -0.0001
+            Episode_Termination/success: 0.0412
+           Episode_Termination/time_out: 0.2786
+         Metrics/ee_pose/position_error: 0.0436
+      Metrics/ee_pose/orientation_error: 0.7175
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.32s
+                           Time elapsed: 0:00:04
+                                    ETA: 0:00:04
+
+################################################################################
+[1m                            Learning iteration 5/10                             [0m 
+
+                            Total steps: 589824 
+                       Steps per second: 312709 
+                        Collection time: 0.256s 
+                          Learning time: 0.058s 
+                        Mean value loss: 0.0006
+                    Mean surrogate loss: -0.0013
+                      Mean entropy loss: -7.0607
+                            Mean reward: -0.22
+                    Mean episode length: 134.42
+                          Learning rate: 0.01
+                        Mean policy std: 0.9895
+Episode_Reward/end_effector_position_tracking: -0.0021
+                 Episode_Reward/success: 0.0014
+             Episode_Reward/action_rate: -0.0001
+        Episode_Reward/action_magnitude: -0.0018
+               Episode_Reward/joint_vel: -0.0001
+            Episode_Termination/success: 0.0507
+           Episode_Termination/time_out: 0.3416
+         Metrics/ee_pose/position_error: 0.0534
+      Metrics/ee_pose/orientation_error: 0.8783
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.31s
+                           Time elapsed: 0:00:04
+                                    ETA: 0:00:03
+
+################################################################################
+[1m                            Learning iteration 6/10                             [0m 
+
+                            Total steps: 688128 
+                       Steps per second: 311966 
+                        Collection time: 0.257s 
+                          Learning time: 0.058s 
+                        Mean value loss: 0.0005
+                    Mean surrogate loss: -0.0025
+                      Mean entropy loss: -7.0108
+                            Mean reward: -0.26
+                    Mean episode length: 158.55
+                          Learning rate: 0.01
+                        Mean policy std: 0.9776
+Episode_Reward/end_effector_position_tracking: -0.0030
+                 Episode_Reward/success: 0.0017
+             Episode_Reward/action_rate: -0.0001
+        Episode_Reward/action_magnitude: -0.0026
+               Episode_Reward/joint_vel: -0.0001
+            Episode_Termination/success: 0.0622
+           Episode_Termination/time_out: 0.3994
+         Metrics/ee_pose/position_error: 0.0618
+      Metrics/ee_pose/orientation_error: 1.0317
+                 Curriculum/action_rate: -0.0000
+                   Curriculum/joint_vel: -0.0000
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.32s
+                           Time elapsed: 0:00:05
+                                    ETA: 0:00:02
+
+################################################################################
+[1m                            Learning iteration 7/10                             [0m 
+
+                            Total steps: 786432 
+                       Steps per second: 312421 
+                        Collection time: 0.256s 
+                          Learning time: 0.058s 
+                        Mean value loss: 0.0006
+                    Mean surrogate loss: -0.0017
+                      Mean entropy loss: -6.9489
+                            Mean reward: -0.29
+                    Mean episode length: 178.69
+                          Learning rate: 0.01
+                        Mean policy std: 0.9657
+Episode_Reward/end_effector_position_tracking: -0.0039
+                 Episode_Reward/success: 0.0020
+             Episode_Reward/action_rate: -0.0001
+        Episode_Reward/action_magnitude: -0.0034
+               Episode_Reward/joint_vel: -0.0001
+            Episode_Termination/success: 0.0725
+           Episode_Termination/time_out: 0.4556
+         Metrics/ee_pose/position_error: 0.0701
+      Metrics/ee_pose/orientation_error: 1.1800
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.31s
+                           Time elapsed: 0:00:05
+                                    ETA: 0:00:01
+
+################################################################################
+[1m                            Learning iteration 8/10                             [0m 
+
+                            Total steps: 884736 
+                       Steps per second: 313339 
+                        Collection time: 0.256s 
+                          Learning time: 0.057s 
+                        Mean value loss: 0.0005
+                    Mean surrogate loss: -0.0014
+                      Mean entropy loss: -6.9179
+                            Mean reward: -0.34
+                    Mean episode length: 201.45
+                          Learning rate: 0.01
+                        Mean policy std: 0.9649
+Episode_Reward/end_effector_position_tracking: -0.0050
+                 Episode_Reward/success: 0.0023
+             Episode_Reward/action_rate: -0.0002
+        Episode_Reward/action_magnitude: -0.0042
+               Episode_Reward/joint_vel: -0.0002
+            Episode_Termination/success: 0.0821
+           Episode_Termination/time_out: 0.5106
+         Metrics/ee_pose/position_error: 0.0782
+      Metrics/ee_pose/orientation_error: 1.3229
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.31s
+                           Time elapsed: 0:00:05
+                                    ETA: 0:00:00
+
+################################################################################
+[1m                            Learning iteration 9/10                             [0m 
+
+                            Total steps: 983040 
+                       Steps per second: 310385 
+                        Collection time: 0.257s 
+                          Learning time: 0.060s 
+                        Mean value loss: 0.0007
+                    Mean surrogate loss: -0.0012
+                      Mean entropy loss: -6.9179
+                            Mean reward: -0.38
+                    Mean episode length: 226.53
+                          Learning rate: 0.01
+                        Mean policy std: 0.9651
+Episode_Reward/end_effector_position_tracking: -0.0061
+                 Episode_Reward/success: 0.0025
+             Episode_Reward/action_rate: -0.0002
+        Episode_Reward/action_magnitude: -0.0052
+               Episode_Reward/joint_vel: -0.0002
+            Episode_Termination/success: 0.0916
+           Episode_Termination/time_out: 0.5654
+         Metrics/ee_pose/position_error: 0.0859
+      Metrics/ee_pose/orientation_error: 1.4678
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.32s
+                           Time elapsed: 0:00:05
+                                    ETA: 0:00:00
+
+Training time: 6.36 seconds
+[INFO]: SimulationContext cleared

@@ -1,0 +1,151 @@
+[INFO]: Parsing configuration from: isaaclab_tasks.core.cartpole.cartpole_direct_env_cfg:CartpoleEnvCfg
+[INFO]: Parsing configuration from: isaaclab_tasks.core.cartpole.agents.rsl_rl_ppo_cfg:CartpoleDirectPPORunnerCfg
+/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/utils/hydra.py:551: FutureWarning: Selecting 'isaacsim_physx' runs on Isaac Sim (Kit), which is deprecated in 3.1 and removed in 3.2. Use 'ovphysx' or 'newton_mjwarp' instead.
+  env_cfg, agent_cfg, hydra_args = register_task(
+[1/3] Launching simulation
+/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/isaaclab_rl/entrypoints/backends/train_rsl_rl.py:100: FutureWarning: Running on Isaac Sim (Kit) is deprecated in 3.1 and will be removed in 3.2 (PhysxCfg). Use Newton or OvPhysX physics, the OVRTX or Newton Warp renderer, and the Newton GL visualizer.
+  with launch_simulation(env_cfg, args_cli), contextlib.ExitStack() as cleanup:
+[INFO]: Running headless because '--viz kit' was not requested. Pass it to open a viewport.
+[INFO]: Using device: cuda:0
+[INFO]: Loading experience file: /root/so101_isaacsim/IsaacLab/apps/isaaclab.python.headless.kit
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798263040.746100    7340 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798263040.746147    7340 message.cc:348] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-26T05:30:41Z [0ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-26T05:30:41Z [7ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-26T05:30:41Z [7ms] [Warning] [omni.platforminfo.plugin] failed to load XRAndR.
+2026-12-26T05:30:41Z [125ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderHw.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:30:41Z [126ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderGlsl.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:30:41Z [136ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libusd_usdBakeMtlx.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+Warning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2.
+[ISAACLAB] KitLauncher initialization complete
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.1
+
+╭─ Isaac Lab · train ────────────────────────────╮      [0m         [38;2;118;185;0m▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄[0m[0m
+│ Task          Isaac-Cartpole-Direct            │      [0m      [38;2;118;185;0m▄▄▄▛▀[0m[38;2;118;185;0;48;2;118;185;0m             [0m[0m
+│ Workflow      direct                           │      [0m  [38;2;118;185;0m▗▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▀▜[0m[38;2;118;185;0;48;2;118;185;0m   [0m[38;2;118;185;0m▄▄▀▜[0m[38;2;118;185;0;48;2;118;185;0m        [0m[0m
+│ RL library    rsl_rl                           │      [0m[38;2;118;185;0m▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▚▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▀▙▖[0m [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄[0m [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m      [0m[0m
+│ Physics       isaacsim_physx                   │      [0m[38;2;118;185;0m▝[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▖▝[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▙[0m  [38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▙▟[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▛▘▄[0m[38;2;118;185;0;48;2;118;185;0m       [0m[0m
+│ Renderer      n/a (no camera sensors)          │      [0m [38;2;118;185;0m▝[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄▝▜[0m[38;2;118;185;0;48;2;118;185;0m [0m[38;2;118;185;0m▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▛▀▚▄[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▛▘[0m [38;2;118;185;0m▝▜[0m[38;2;118;185;0;48;2;118;185;0m  [0m[0m
+│ Visualizer    headless                         │      [0m   [38;2;118;185;0m▀[0m[38;2;118;185;0;48;2;118;185;0m  [0m[38;2;118;185;0m▄▄[0m[38;2;118;185;0;48;2;118;185;0m     [0m[38;2;118;185;0m▛▀▀▗▄▄▟[0m[38;2;118;185;0;48;2;118;185;0m    [0m[0m
+│ Device        cuda:0                           │      [0m      [38;2;118;185;0m▀▀▀▙▄▄▄▟[0m[38;2;118;185;0;48;2;118;185;0m          [0m[0m
+│ Environments  64                               │      [0m         [38;2;118;185;0m▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀[0m[0m
+╰────────────────────────────────────────────────╯
+
+[INFO]: Logging experiment in directory: /root/so101_isaacsim/IsaacLab/logs/rsl_rl/cartpole_direct
+[INFO]: Exact experiment name requested from command line: 2026-12-26_13-30-43
+[2/3] Creating environment
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 42
+	Physics step-size     : 0.008333333333333333
+	Rendering step-size   : 0.016666666666666666
+	Environment step-size : 0.016666666666666666
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Time taken for scene creation Last: 5.486721 s, Mean: 5.486721 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager: <class InteractiveScene>
+	Number of environments: 64
+	Environment spacing   : 4.0
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+Module isaaclab_isaacsim.assets.articulation.kernels fb4bd9d load on device 'cuda:0' took 5963.16 ms  (compiled)
+Module map_scale_interval fc17224 load on device 'cuda:0' took 240.97 ms  (compiled)
+Module isaaclab_isaacsim.assets.articulation.kernels d343ea4 load on device 'cuda:0' took 6116.13 ms  (compiled)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/Robot:
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                  Simulation Joint Information (Prim path: /World/envs/env_[^/]+/Robot)                                                  |
++-------+----------------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name           | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+----------------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | slider_to_cart |   0.000   |  10.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-4.000, 4.000]   |     100.000     |    400.000    |
+|   1   | cart_to_pole   |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |      8.000      |    400.000    |
++-------+----------------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+[INFO]: Time taken for simulation start Last: 13.380176 s, Mean: 13.380176 s, Std: 0.000000 s, N: 1
+[INFO]: Completed setting up the environment...
+[3/3] Preparing agent
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:236: UserWarning: The observation configuration dictionary 'obs_groups' is empty and thus likely not configured. Consider configuring the 'obs_groups' dictionary explicitly
+  warnings.warn(
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'actor' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'actor' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'critic' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'critic' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+Module isaaclab_isaacsim.assets.kernels de3b2f3 load on device 'cuda:0' took 6099.81 ms  (compiled)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=4, out_features=32, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=32, out_features=32, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=32, out_features=1, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=4, out_features=32, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=32, out_features=32, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=32, out_features=1, bias=True)
+  )
+)
+Storing git diff for 'IsaacLab' in: /root/so101_isaacsim/IsaacLab/logs/rsl_rl/cartpole_direct/2026-12-26_13-30-43/git/IsaacLab.diff
+Module isaaclab.actuators.actuator_kernels f48cf31 load on device 'cuda:0' took 815.07 ms  (compiled)
+################################################################################
+[1m                             Learning iteration 0/2                             [0m 
+
+                            Total steps: 1024 
+                       Steps per second: 592 
+                        Collection time: 1.403s 
+                          Learning time: 0.326s 
+                        Mean value loss: 0.0212
+                    Mean surrogate loss: -0.0311
+                      Mean entropy loss: -1.4192
+                            Mean reward: 0.11
+                    Mean episode length: 8.50
+                          Learning rate: 1e-05
+                        Mean policy std: 0.9998
+                   Metrics/success_rate: 1.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 1.73s
+                           Time elapsed: 0:00:01
+                                    ETA: 0:00:01
+
+################################################################################
+[1m                             Learning iteration 1/2                             [0m 
+
+                            Total steps: 2048 
+                       Steps per second: 3562 
+                        Collection time: 0.145s 
+                          Learning time: 0.142s 
+                        Mean value loss: 0.1815
+                    Mean surrogate loss: -0.0039
+                      Mean entropy loss: -1.4214
+                            Mean reward: 0.14
+                    Mean episode length: 14.00
+                          Learning rate: 0.000865
+                        Mean policy std: 1.01
+                   Metrics/success_rate: 1.0000
+--------------------------------------------------------------------------------
+                         Iteration time: 0.29s
+                           Time elapsed: 0:00:02
+                                    ETA: 0:00:00
+
+Training time: 12.9 seconds
+[INFO]: SimulationContext cleared
+2026-12-26T05:30:50Z [8,875ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?

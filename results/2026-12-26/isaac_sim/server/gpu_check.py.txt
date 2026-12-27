@@ -1,0 +1,10 @@
+import torch
+import warp
+
+assert torch.cuda.is_available(), "torch does not see a GPU"
+product = (torch.randn(512, 512, device="cuda") @ torch.randn(512, 512, device="cuda")).sum().item()
+warp.config.quiet = True
+warp.init()
+assert warp.is_cuda_available(), "warp does not see a GPU"
+devices = [str(device) for device in warp.get_cuda_devices()]
+print("gpu ok | torch", torch.__version__, "cuda", torch.version.cuda, torch.cuda.get_device_name(0), "| warp", warp.config.version, devices, "| product", round(product, 1))

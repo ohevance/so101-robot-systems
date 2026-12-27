@@ -142,5 +142,190 @@
     ],
     "speed": 0.5,
     "rows_to_cut_at_the_bottom": 60
+  },
+  {
+    "source": "2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_closer.mp4",
+    "file": "2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4",
+    "heading": "Isaac Lab에서 학습한 SO-101의 팔 뻗기",
+    "look_at": "팔들이 떨지 않고 부드럽게 움직이는지",
+    "rows": [
+      [
+        "무엇",
+        "gray",
+        "로봇 4,096대로 동시에 학습한 정책을 로봇 16대에서 돌립니다."
+      ],
+      [
+        "정상이면",
+        "green",
+        "팔마다 다른 자세로 움직이고, 떨거나 뒤집히지 않음"
+      ],
+      [
+        "알 수 없는 것",
+        "red",
+        "목표가 그려지지 않은 영상이라, 닿았는지는 이 영상으로 알 수 없습니다. 기록의 숫자로 봅니다."
+      ]
+    ],
+    "legend": [
+      "노란 팔: SO-101. 가운데를 잘라 키워 일부만 보입니다.",
+      "회색 상자: 팔을 올려놓은 받침대",
+      "손끝이 목표 2cm 안에 들면 그 팔은 처음 자세로 돌아가 새 목표를 받습니다.",
+      "목표의 자리는 그려지지 않았습니다."
+    ],
+    "times": [
+      {
+        "start": 0,
+        "text": "목표에 닿았는지는 보이지 않음. 결과는 끝의 숫자로 봄",
+        "color": "blue"
+      }
+    ],
+    "results": [
+      [
+        "정상",
+        "green",
+        "학습 기록: 끝난 시도 가운데 목표에 닿아 끝난 것이 1.0000(시드 5개의 가운데값)."
+      ],
+      [
+        "빠르기",
+        "blue",
+        "빌린 GPU(T4) 하나로 1초에 315,253스텝, 학습 하나에 약 2분."
+      ]
+    ]
+  },
+  {
+    "source": "2026-12-26/isaac_sim/runs/so101_reach_video_from_kit/clip_model_299_0000.mp4",
+    "file": "2026-12-26/isaac_sim/runs/so101_reach_video_from_kit/so101_reach_explained.mp4",
+    "heading": "같은 SO-101의 정책을 Isaac Sim의 화면으로 그림",
+    "look_at": "팔들이 떨지 않고 부드럽게 움직이는지",
+    "rows": [
+      [
+        "무엇",
+        "gray",
+        "Isaac Lab에서 학습한 정책을 Isaac Sim의 RTX 화면으로 그렸습니다."
+      ],
+      [
+        "정상이면",
+        "green",
+        "Isaac Sim이 뜨고, 팔 16대가 떨지 않고 움직임"
+      ],
+      [
+        "알 수 없는 것",
+        "red",
+        "목표가 그려지지 않아, 닿았는지는 이 영상으로 알 수 없습니다."
+      ]
+    ],
+    "legend": [
+      "노란 팔: SO-101 16대",
+      "회색 상자: 팔을 올려놓은 받침대",
+      "목표의 자리는 그려지지 않았습니다."
+    ],
+    "times": [
+      {
+        "start": 0,
+        "text": "목표에 닿았는지는 보이지 않음. 이 영상은 Isaac Sim이 도는 것을 보이는 것",
+        "color": "blue"
+      }
+    ],
+    "results": [
+      [
+        "정상",
+        "green",
+        "Isaac Sim 6.3.0.0이 빌린 서버에서 떴고, 360장을 그렸습니다."
+      ]
+    ]
+  },
+  {
+    "source": "2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/clip_model_299_0000.mp4",
+    "file": "2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/franka_reach_explained.mp4",
+    "heading": "Isaac Sim의 물리로 학습한 Franka의 팔 뻗기",
+    "look_at": "손끝의 좌표축이 목표의 좌표축 쪽으로 다가가는지",
+    "rows": [
+      [
+        "무엇",
+        "gray",
+        "Isaac Sim의 PhysX로 학습한 정책이 Franka의 손끝을 목표 자세로 보냅니다."
+      ],
+      [
+        "정상이면",
+        "green",
+        "손끝이 목표 5cm 안에 들고 방향도 맞으면 성공. 그 순간 팔이 처음 자세로 돌아가므로 완전히 포개지지는 않음"
+      ],
+      [
+        "문제이면",
+        "red",
+        "손끝이 목표로 다가가지 않거나, 멀리서 멈춤"
+      ]
+    ],
+    "legend": [
+      "흰 팔: Franka",
+      "빨강, 초록, 파랑 화살표 묶음: 좌표축. 하나는 손끝, 하나는 목표입니다.",
+      "성공하면 팔이 처음 자세로 돌아가고 목표가 새 자리로 옮겨 갑니다."
+    ],
+    "times": [
+      {
+        "start": 0,
+        "text": "다가가면 성공으로 끝나고, 처음 자세에서 다시 시작함",
+        "color": "blue"
+      }
+    ],
+    "results": [
+      [
+        "정상",
+        "green",
+        "학습 기록: 끝난 시도 가운데 성공으로 끝난 것이 1.0000(300번째 반복)."
+      ],
+      [
+        "빠르기",
+        "blue",
+        "같은 과제에서 Newton이 Isaac Sim의 PhysX보다 1.87배 빨랐습니다."
+      ]
+    ]
+  },
+  {
+    "source": "2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/clip_0000.mp4",
+    "file": "2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/so101_stack_explained.mp4",
+    "heading": "블록 쌓기 장면이 도는지만 본 영상(학습 전)",
+    "look_at": "블록을 쌓지 못하는 것이 맞습니다. 장면이 제대로 뜨는지만 봅니다",
+    "rows": [
+      [
+        "무엇",
+        "gray",
+        "SO-101의 블록 쌓기 과제를 띄우고, 팔에 아무 행동이나 줍니다."
+      ],
+      [
+        "정상이면",
+        "green",
+        "작업대, 팔, 블록 셋이 보이고 팔이 아무렇게나 움직임. 쌓지 못하는 것이 정상"
+      ],
+      [
+        "문제이면",
+        "red",
+        "블록이 꺼지거나 튀어 나가거나, 장면이 뜨지 않음"
+      ]
+    ],
+    "legend": [
+      "노란 팔: SO-101",
+      "빨강, 초록, 파랑 상자: 쌓을 블록",
+      "검은 상자: 작업대",
+      "학습한 정책이 아닙니다. 행동은 무작위입니다."
+    ],
+    "times": [
+      {
+        "start": 0,
+        "text": "무작위 행동. 쌓기를 배운 정책이 아님",
+        "color": "blue"
+      }
+    ],
+    "results": [
+      [
+        "정상",
+        "green",
+        "장면이 떴고 360스텝이 끝까지 돌았습니다."
+      ],
+      [
+        "남은 일",
+        "blue",
+        "쌓기의 학습은 하지 않았습니다."
+      ]
+    ]
   }
 ]

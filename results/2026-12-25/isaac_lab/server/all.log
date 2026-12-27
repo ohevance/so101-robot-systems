@@ -1,0 +1,43 @@
+RESULT stage install started 2026-12-25T07:00:40Z
+RESULT os Ubuntu 24.04.4 LTS
+RESULT glibc 2.39
+RESULT gpu Tesla T4, 15360 MiB, 580.126.09
+RESULT gpu_count 1
+RESULT cpu_count 8 memory_mib 30959 home_free_gib 161
+RESULT user root ld_library_path empty
+RESULT driver_note 580.126.09 is older than 595.58.03 of the install guide and not older than 580.65 of cuda 13.0: the gpu check below decides
+RESULT uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 after_seconds 0
+RESULT isaac_lab v3.1.0 commit ea68a5b megabytes 116 after_seconds 5
+RESULT packages isaaclab 52.2.1; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 155
+RESULT environment_megabytes 6893 after_seconds 181
+RESULT gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product 2112.1
+RESULT install_done seconds 187
+RESULT stage check started 2026-12-25T07:03:47Z
+RESULT check check_64_envs_2_iterations | exit_code 0 seconds 168 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-03-58/ | Learning iteration 1/2 | steps_per_second 6914 | most_gpu_memory_mib 291 | Metrics/ee_pose/position_error: 0.0145 | ETA: 0:00:00
+RESULT check_done seconds 355
+RESULT stage speed started 2026-12-25T07:06:35Z
+RESULT speed speed_64_envs | exit_code 0 seconds 22 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-06-40/ | Learning iteration 9/10 | steps_per_second 10385 | most_gpu_memory_mib 291 | Metrics/ee_pose/position_error: 0.0920 | ETA: 0:00:00
+RESULT speed speed_256_envs | exit_code 0 seconds 24 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-02/ | Learning iteration 9/10 | steps_per_second 34043 | most_gpu_memory_mib 301 | Metrics/ee_pose/position_error: 0.0843 | ETA: 0:00:00
+RESULT speed speed_1024_envs | exit_code 0 seconds 23 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-26/ | Learning iteration 9/10 | steps_per_second 120897 | most_gpu_memory_mib 369 | Metrics/ee_pose/position_error: 0.0847 | ETA: 0:00:00
+RESULT speed speed_4096_envs | exit_code 0 seconds 28 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-49/ | Learning iteration 9/10 | steps_per_second 311945 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0859 | ETA: 0:00:00
+RESULT speed_done seconds 452
+RESULT one_training_would_take_seconds 94 (steps 29491200)
+RESULT stage train_seed_1 started 2026-12-25T07:08:12Z
+RESULT train train_envs_4096_iterations_300_seed_1 | exit_code 0 seconds 117 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-08-17/ | Learning iteration 299/300 | steps_per_second 315252 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:00
+RESULT train_done seconds 569
+RESULT stage train_seed_2 started 2026-12-25T07:10:09Z
+RESULT train train_envs_4096_iterations_300_seed_2 | exit_code 0 seconds 117 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-10-14/ | Learning iteration 299/300 | steps_per_second 315377 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0148 | ETA: 0:00:00
+RESULT train_done seconds 686
+RESULT stage train_seed_3 started 2026-12-25T07:12:06Z
+RESULT train train_envs_4096_iterations_300_seed_3 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-12-11/ | Learning iteration 299/300 | steps_per_second 315032 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0149 | ETA: 0:00:00
+RESULT train_done seconds 804
+RESULT stage train_seed_4 started 2026-12-25T07:14:04Z
+RESULT train train_envs_4096_iterations_300_seed_4 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-14-09/ | Learning iteration 299/300 | steps_per_second 314725 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:00
+RESULT train_done seconds 922
+RESULT stage train_seed_5 started 2026-12-25T07:16:02Z
+RESULT train train_envs_4096_iterations_300_seed_5 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-16-07/ | Learning iteration 299/300 | steps_per_second 315496 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0151 | ETA: 0:00:00
+RESULT train_done seconds 1040
+RESULT stage video started 2026-12-25T07:18:00Z
+RESULT video exit_code 0 video_files 1 exported_files 3 seconds 1092
+RESULT video_done seconds 1092
+RESULT all_done seconds 1092

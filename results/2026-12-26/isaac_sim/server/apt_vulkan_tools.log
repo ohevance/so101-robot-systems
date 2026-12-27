@@ -1,0 +1,83 @@
+Hit:1 http://mirrors.cloud.aliyuncs.com/ubuntu noble InRelease
+Get:2 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates InRelease [126 kB]
+Get:3 http://mirrors.cloud.aliyuncs.com/ubuntu noble-backports InRelease [126 kB]
+Get:4 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security InRelease [126 kB]
+Get:5 https://apt.grafana.com stable InRelease [7,661 B]
+Ign:6 http://mirrors.cloud.aliyuncs.com/alinux/aiext/1.0/ubuntu-24.04/x86_64  InRelease
+Get:7 https://aiext.mirrors.aliyuncs.com/1.0/ubuntu-24.04-booster/x86_64  InRelease [2,086 B]
+Get:8 http://mirrors.cloud.aliyuncs.com/docker-ce/linux/ubuntu noble InRelease [48.5 kB]
+Get:9 http://mirrors.cloud.aliyuncs.com/libnvidia-container/stable/deb/amd64  InRelease [1,477 B]
+Hit:10 http://mirrors.cloud.aliyuncs.com/alinux/aiext/1.0/ubuntu-24.04/x86_64  Release
+Get:11 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/main amd64 Packages [1,597 kB]
+Get:12 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/main Translation-en [336 kB]
+Get:13 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/main amd64 Components [189 kB]
+Get:14 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/restricted amd64 Packages [2,151 kB]
+Get:15 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+Get:16 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/universe amd64 Packages [1,760 kB]
+Get:17 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/universe Translation-en [365 kB]
+Get:18 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/universe amd64 Components [389 kB]
+Get:19 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:20 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+Get:21 https://apt.grafana.com stable/main amd64 Packages [401 kB]
+Get:22 https://aiext.mirrors.aliyuncs.com/1.0/ubuntu-24.04-booster/x86_64  Packages [6,210 B]
+Ign:23 http://mirrors.cloud.aliyuncs.com/alinux/aiext/1.0/ubuntu-24.04/x86_64  Release.gpg
+Get:24 http://mirrors.cloud.aliyuncs.com/ubuntu noble-updates/multiverse amd64 Components [940 B]
+Get:25 http://mirrors.cloud.aliyuncs.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+Get:26 http://mirrors.cloud.aliyuncs.com/ubuntu noble-backports/main amd64 Components [5,744 B]
+Get:27 http://mirrors.cloud.aliyuncs.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+Get:28 http://mirrors.cloud.aliyuncs.com/ubuntu noble-backports/universe amd64 Components [12.6 kB]
+Get:29 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/main amd64 Packages [1,318 kB]
+Get:30 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/main Translation-en [261 kB]
+Get:31 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/main amd64 Components [55.0 kB]
+Get:32 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/restricted amd64 Packages [1,983 kB]
+Get:33 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/restricted Translation-en [453 kB]
+Get:34 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/universe amd64 Packages [1,292 kB]
+Get:35 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/universe Translation-en [275 kB]
+Get:36 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/universe amd64 Components [76.9 kB]
+Get:37 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:38 http://mirrors.cloud.aliyuncs.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+Get:39 http://mirrors.cloud.aliyuncs.com/docker-ce/linux/ubuntu noble/stable amd64 Packages [77.6 kB]
+Get:40 http://mirrors.cloud.aliyuncs.com/libnvidia-container/stable/deb/amd64  Packages [29.9 kB]
+Fetched 14.2 MB in 3s (5,133 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libvulkan1 libwayland-client0
+Recommended packages:
+  mesa-vulkan-drivers | vulkan-icd
+The following NEW packages will be installed:
+  libvulkan1 libwayland-client0 vulkan-tools
+0 upgraded, 3 newly installed, 0 to remove and 262 not upgraded.
+Need to get 467 kB of archives.
+After this operation, 2,235 kB of additional disk space will be used.
+Get:1 http://mirrors.cloud.aliyuncs.com/ubuntu noble/main amd64 libvulkan1 amd64 1.3.275.0-1build1 [142 kB]
+Get:2 http://mirrors.cloud.aliyuncs.com/ubuntu noble/main amd64 libwayland-client0 amd64 1.22.0-2.1build1 [26.4 kB]
+Get:3 http://mirrors.cloud.aliyuncs.com/ubuntu noble/universe amd64 vulkan-tools amd64 1.3.275.0+dfsg1-1 [298 kB]
+Fetched 467 kB in 0s (2,682 kB/s)
+Selecting previously unselected package libvulkan1:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 94003 files and directories currently installed.)
+Preparing to unpack .../libvulkan1_1.3.275.0-1build1_amd64.deb ...
+Unpacking libvulkan1:amd64 (1.3.275.0-1build1) ...
+Selecting previously unselected package libwayland-client0:amd64.
+Preparing to unpack .../libwayland-client0_1.22.0-2.1build1_amd64.deb ...
+Unpacking libwayland-client0:amd64 (1.22.0-2.1build1) ...
+Selecting previously unselected package vulkan-tools.
+Preparing to unpack .../vulkan-tools_1.3.275.0+dfsg1-1_amd64.deb ...
+Unpacking vulkan-tools (1.3.275.0+dfsg1-1) ...
+Setting up libvulkan1:amd64 (1.3.275.0-1build1) ...
+Setting up libwayland-client0:amd64 (1.22.0-2.1build1) ...
+Setting up vulkan-tools (1.3.275.0+dfsg1-1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.8) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.

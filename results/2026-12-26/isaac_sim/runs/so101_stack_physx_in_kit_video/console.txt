@@ -1,0 +1,257 @@
+[INFO]: Parsing configuration from: isaaclab_tasks.contrib.stack.config.so101.stack_joint_pos_env_cfg:SO101CubeStackEnvCfg
+/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/utils/hydra.py:551: FutureWarning: Selecting 'isaacsim_physx' runs on Isaac Sim (Kit), which is deprecated in 3.1 and removed in 3.2. Use 'ovphysx' or 'newton_mjwarp' instead.
+  env_cfg, agent_cfg, hydra_args = register_task(
+/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/isaaclab_rl/entrypoints/simple_agents.py:87: FutureWarning: Running on Isaac Sim (Kit) is deprecated in 3.1 and will be removed in 3.2 (PhysxCfg, the Kit visualizer). Use Newton or OvPhysX physics, the OVRTX or Newton Warp renderer, and the Newton GL visualizer.
+  with launch_simulation(env_cfg, args_cli), contextlib.ExitStack() as cleanup:
+[INFO]: Running headless because '--viz kit' was not requested. Pass it to open a viewport.
+[INFO]: Using device: cuda:0
+[INFO]: Loading experience file: /root/so101_isaacsim/IsaacLab/apps/isaaclab.python.headless.rendering.kit
+Loading user config located at: '/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.1/user.config.json'
+2026-12-26T05:55:50Z [Info] [carb] Logging to file: /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/kit/logs/Kit/IsaacLab/3.1/kit_20261226_135550.log
+2026-12-26T05:55:50Z [8ms] [Warning] [omni.ext.plugin] [ext: isaaclab_ppisp] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_ppisp' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_ppisp/config'
+2026-12-26T05:55:50Z [8ms] [Warning] [omni.ext.plugin] [ext: isaaclab_tasks] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/config'
+2026-12-26T05:55:50Z [9ms] [Warning] [omni.ext.plugin] [ext: isaaclab] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab' or '/root/so101_isaacsim/IsaacLab/source/isaaclab/config'
+2026-12-26T05:55:50Z [9ms] [Warning] [omni.ext.plugin] [ext: isaaclab_tasks_experimental] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks_experimental' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks_experimental/config'
+2026-12-26T05:55:50Z [10ms] [Warning] [omni.ext.plugin] [ext: isaaclab_assets] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_assets' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_assets/config'
+2026-12-26T05:55:50Z [10ms] [Warning] [omni.ext.plugin] [ext: isaaclab_ov] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_ov' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_ov/config'
+2026-12-26T05:55:50Z [26ms] [Warning] [omni.ext.plugin] [ext: isaaclab_isaacsim] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_isaacsim' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_isaacsim/config'
+2026-12-26T05:55:50Z [26ms] [Warning] [omni.ext.plugin] [ext: isaaclab_rl] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_rl' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/config'
+2026-12-26T05:55:50Z [26ms] [Warning] [omni.ext.plugin] [ext: isaaclab_teleop] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_teleop' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_teleop/config'
+2026-12-26T05:55:50Z [33ms] [Warning] [omni.ext.plugin] [ext: _isaaclab_testing] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/_isaaclab_testing' or '/root/so101_isaacsim/IsaacLab/source/_isaaclab_testing/config'
+2026-12-26T05:55:50Z [36ms] [Warning] [omni.ext.plugin] [ext: isaaclab_contrib] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_contrib' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_contrib/config'
+2026-12-26T05:55:50Z [36ms] [Warning] [omni.ext.plugin] [ext: isaaclab_neural] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_neural' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_neural/config'
+2026-12-26T05:55:50Z [36ms] [Warning] [omni.ext.plugin] [ext: isaaclab_newton] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_newton' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_newton/config'
+2026-12-26T05:55:50Z [38ms] [Warning] [omni.ext.plugin] [ext: isaaclab_experimental] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_experimental' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_experimental/config'
+2026-12-26T05:55:50Z [39ms] [Warning] [omni.ext.plugin] [ext: isaaclab_fovi] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_fovi' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_fovi/config'
+2026-12-26T05:55:50Z [39ms] [Warning] [omni.ext.plugin] [ext: isaaclab_mimic] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_mimic' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_mimic/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798264550.651389   20746 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798264550.651439   20746 message.cc:348] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-26T05:55:50Z [39ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/root/so101_isaacsim/IsaacLab/source/isaaclab_visualizers' or '/root/so101_isaacsim/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-26T05:55:51Z [827ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.126.09    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | Tesla T4                         | Yes: 0 |     | 15360   MB | 10de      | 0          |
+|     |                                  |        |     |            | 1eb8      | bb522ab6.. |
+|     |                                  |        |     |            | 0         |            |
+|=============================================================================================|
+| OS: 24.04.4 LTS (Noble Numbat) ubuntu, Version: 24.04.4, Kernel: 6.8.0-138-generic
+| Processor: Intel(R) Xeon(R) Platinum 8163 CPU @ 2.50GHz
+| Cores: 4 | Logical Cores: 8
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 30959 | Free Memory: 27969
+| Total Page/Swap (MB): 0 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-26T05:55:52Z [1,796ms] [Warning] [omni.rtx] ECC is enabled on physical device 0
+2026-12-26T05:55:52Z [2,196ms] [Warning] [omni.platforminfo.plugin] failed to load XRAndR.
+2026-12-26T05:55:52Z [2,407ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderHw.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:55:52Z [2,408ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderGlsl.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:55:52Z [2,419ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libusd_usdBakeMtlx.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+Warning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2.
+2026-12-26T05:55:53Z [2,931ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-26T05:55:53Z [2,931ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-26T05:55:53Z [3,098ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+2026-12-26T05:55:53Z [3,165ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-26T05:55:53Z [3,165ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-26T05:55:53Z [3,168ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-26T05:55:53Z [3,168ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+[ISAACLAB] KitLauncher initialization complete
+[INFO]: Video recording enabled.
+/root/so101_isaacsim/IsaacLab/source/isaaclab/isaaclab/utils/string.py:219: FutureWarning: The Kit visualizer (KitBackendCfg, '--viz kit') is deprecated and will be removed in 3.2. Use the Newton GL visualizer (NewtonGLBackendCfg, '--viz newton_gl') for the interactive window, tracking cameras and RTX rendering.
+  return self._resolve()(*args, **kwargs)
+        source: viz:kit
+        output_dir: /root/so101_isaacsim/IsaacLab/logs/random_agent/IsaacContrib-Stack-Cube-SO101-v0/videos/play
+        video_length: 360
+        video_interval: 2000
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : None
+	Physics step-size     : 0.01
+	Rendering step-size   : 0.02
+	Environment step-size : 0.05
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png'.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/so101_new_calib.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/so101_new_calib.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/base.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/base.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/robot.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/robot.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/materials.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/materials.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/instances.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/instances.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/geometries.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/geometries.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physx.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physx.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physics.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/physics.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Physics/none.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/sensors.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/sensors.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/SO-101_camera_mount.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/SO-101_camera_mount.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/base.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/base.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/instances.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/instances.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/geometries.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/geometries.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/materials.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/so101-camera_mount/payloads/materials.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Sensor/none.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/robot.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/robot.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/none.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Robots_Multiphysics/RobotStudio/so101_new_calib_SysID/payloads/Robot/none.usda'.
+[INFO]: Setting variant selection 'robot' for variant set 'Robot' on prim '/World/envs/env_0/Robot'.
+[INFO]: Setting variant selection 'sensors' for variant set 'Sensor' on prim '/World/envs/env_0/Robot'.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_Normal.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_Normal.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_BaseColor.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_BaseColor.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_Roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_blue1_Roughness.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/basic_block.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/basic_block.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Materials.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Materials.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_BaseColor.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_BaseColor.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_Normal.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_Normal.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_Roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_yellow_Roughness.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_BaseColor.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_BaseColor.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_Normal.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_Normal.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_Roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_green1_Roughness.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_red1_BaseColor.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_red1_BaseColor.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_red1_Normal.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Blocks/Materials/Textures/basic_block_red1_Normal.png'.
+[INFO]: Registered backend 'physx' for factory FrameTransformer.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Time taken for scene creation Last: 38.688983 s, Mean: 38.688983 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager: <class InteractiveScene>
+	Number of environments: 16
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+Module isaaclab_isaacsim.assets.articulation.kernels fb4bd9d load on device 'cuda:0' took 3.19 ms  (cached)
+Module map_scale_interval fc17224 load on device 'cuda:0' took 1.51 ms  (cached)
+Module isaaclab_isaacsim.assets.articulation.kernels d343ea4 load on device 'cuda:0' took 3.42 ms  (cached)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/Robot:
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                               Simulation Joint Information (Prim path: /World/envs/env_[^/]+/Robot)                                                |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+| Index | Name          | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits | Velocity Limits | Effort Limits |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+|   0   | shoulder_pan  |   48.420  |  3.335  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.920, 1.920] |      30.000     |     3.350     |
+|   1   | shoulder_lift |   47.783  |  2.563  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.745, 1.745] |      30.000     |     3.350     |
+|   2   | elbow_flex    |   14.715  |  0.343  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.690, 1.690] |      30.000     |     3.350     |
+|   3   | wrist_flex    |   43.607  |  4.139  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.658, 1.658] |      30.000     |     3.350     |
+|   4   | wrist_roll    |   54.874  |  2.968  |  0.000   |      0.000      |      0.000       |      0.000       | [-2.744, 2.841] |      30.000     |     3.350     |
+|   5   | gripper       |   68.251  |  2.819  |  0.000   |      0.000      |      0.000       |      0.000       | [-0.175, 1.745] |      30.000     |     3.350     |
++-------+---------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+[INFO]: No offsets application needed from '/World/envs/env_[^/]+/Robot/base' to target frames as all are identity: ['end_effector', 'tool_jaw']
+Module isaaclab.sensors.kernels cb3d654 load on device 'cuda:0' took 988.63 ms  (compiled)
+[INFO]: Time taken for simulation start Last: 19.934390 s, Mean: 19.934390 s, Std: 0.000000 s, N: 1
+[INFO]: Command Manager: <CommandManager> contains 0 active terms.
++----------------------+
+| Active Command Terms |
++-------+------+-------+
+| Index | Name |  Type |
++-------+------+-------+
++-------+------+-------+
+
+[INFO]: Event Manager: <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++-------+-----------------------------+
+| Index | Name                        |
++-------+-----------------------------+
+|   0   | randomize_joint_state       |
+|   1   | randomize_cube_positions    |
++-------+-----------------------------+
+
+[INFO]: Recorder Manager: <RecorderManager> contains 0 active terms.
++-----------------------+
+| Active Recorder Terms |
++------------+----------+
+|   Index    | Name     |
++------------+----------+
++------------+----------+
+
+[INFO]: Resolved joint names for the action term JointPositionAction: ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll'] [tensor([0, 1, 2, 3, 4], device='cuda:0', dtype=torch.int32)]
+[INFO]: Resolved joint names for the action term BinaryJointPositionAction: ['gripper'] [[5]]
+[INFO]: Action Manager: <ActionManager> contains 2 active terms.
++------------------------------------+
+|   Active Action Terms (shape: 6)   |
++-------+----------------+-----------+
+| Index | Name           | Dimension |
++-------+----------------+-----------+
+|   0   | arm_action     |         5 |
+|   1   | gripper_action |         1 |
++-------+----------------+-----------+
+
+Module isaaclab.sensors.frame_transformer.kernels 0ec8fdc load on device 'cuda:0' took 616.66 ms  (compiled)
+[INFO]: Observation Manager: <ObservationManager> contains 3 groups.
++---------------------------------------------+
+| Active Observation Terms in Group: 'policy' |
++--------+-------------------------+----------+
+| Index  | Name                    |  Shape   |
++--------+-------------------------+----------+
+|   0    | actions                 |   (6,)   |
+|   1    | joint_pos               |   (6,)   |
+|   2    | joint_vel               |   (6,)   |
+|   3    | object                  |  (39,)   |
+|   4    | cube_positions          |   (9,)   |
+|   5    | cube_orientations       |  (12,)   |
+|   6    | eef_pos                 |   (3,)   |
+|   7    | eef_quat                |   (4,)   |
+|   8    | gripper_pos             |   (1,)   |
++--------+-------------------------+----------+
++-------------------------------------------------+
+| Active Observation Terms in Group: 'rgb_camera' |
++----------------+-------------+------------------+
+|     Index      | Name        |      Shape       |
++----------------+-------------+------------------+
++----------------+-------------+------------------+
++----------------------------------------------------+
+| Active Observation Terms in Group: 'subtask_terms' |
++--------------+--------------------+----------------+
+|    Index     | Name               |     Shape      |
++--------------+--------------------+----------------+
+|      0       | grasp_1            |       ()       |
+|      1       | stack_1            |       ()       |
+|      2       | grasp_2            |       ()       |
++--------------+--------------------+----------------+
+
+[INFO]: Termination Manager: <TerminationManager> contains 5 active terms.
++------------------------------------+
+|      Active Termination Terms      |
++-------+-----------------+----------+
+| Index | Name            | Time Out |
++-------+-----------------+----------+
+|   0   | time_out        |   True   |
+|   1   | cube_1_dropping |  False   |
+|   2   | cube_2_dropping |  False   |
+|   3   | cube_3_dropping |  False   |
+|   4   | success         |  False   |
++-------+-----------------+----------+
+
+[INFO]: Reward Manager: <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO]: Curriculum Manager: <CurriculumManager> contains 0 active terms.
++-------------------------+
+| Active Curriculum Terms |
++-------------+-----------+
+|    Index    | Name      |
++-------------+-----------+
++-------------+-----------+
+
+[INFO]: Completed setting up the environment...
+[INFO]: Gym observation space: Dict('policy': Dict('actions': Box(-inf, inf, (16, 6), float32), 'cube_orientations': Box(-inf, inf, (16, 12), float32), 'cube_positions': Box(-inf, inf, (16, 9), float32), 'eef_pos': Box(-inf, inf, (16, 3), float32), 'eef_quat': Box(-inf, inf, (16, 4), float32), 'gripper_pos': Box(-inf, inf, (16, 1), float32), 'joint_pos': Box(-inf, inf, (16, 6), float32), 'joint_vel': Box(-inf, inf, (16, 6), float32), 'object': Box(-inf, inf, (16, 39), float32)), 'rgb_camera': Dict(), 'subtask_terms': Dict('grasp_1': Box(-inf, inf, (16,), float32), 'grasp_2': Box(-inf, inf, (16,), float32), 'stack_1': Box(-inf, inf, (16,), float32)))
+[INFO]: Gym action space: Box(-inf, inf, (16, 6), float32)
+Module isaaclab.actuators.actuator_kernels f48cf31 load on device 'cuda:0' took 1.32 ms  (cached)
+Module isaaclab_isaacsim.assets.kernels de3b2f3 load on device 'cuda:0' took 2.83 ms  (cached)
+[INFO]: Random agent is running, press Ctrl+C to exit...
+[INFO]: [VideoRecorder] Wrote 360 frames to /root/so101_isaacsim/IsaacLab/logs/random_agent/IsaacContrib-Stack-Cube-SO101-v0/videos/play/clip_0000.mp4
+[INFO]: SimulationContext cleared
+2026-12-26T05:55:56Z [6,008ms] [Warning] [rtx.hydra] RenderDelegate : Warning /rtx/hydra/readTransformsFromFabricInRenderDelegate and geometry streaming are enabled together but this can cause issues with dynamic objects not streaming correctly due to problems in the transform update.
+2026-12-26T05:55:57Z [7,447ms] [Warning] [isaaclab.envs.manager_based_env] Seed not set for the environment. The environment creation may not be deterministic.
+2026-12-26T05:55:58Z [7,575ms] [Warning] [isaaclab.envs.manager_based_env] The render interval (2) is smaller than the decimation (5). Multiple render calls will happen for each environment step. If this is not intended, set the render interval to be equal to the decimation.
+2026-12-26T05:55:58Z [7,674ms] [Warning] [isaaclab.utils.assets] Serving remote assets from the local cache under '/tmp'. Each copy is checked against the server before use; delete the directory to force a full re-download.
+2026-12-26T05:56:37Z [46,785ms] [Warning] [omni.usd] Encountered USD Warnings but USD Diagnostics are currently muted. To view USD Warnings, please set the '/persistent/app/usd/muteUsdDiagnostics' setting to false in Preferences page.
+2026-12-26T05:56:58Z [67,685ms] [Warning] [omni.syntheticdata.plugin] OgnSdPostRenderVarToHost : rendervar copy from texture directly to host buffer is counter-performant. Please use copy from texture to device buffer first.
+2026-12-26T05:56:58Z [68,404ms] [Warning] [omni.kit.material.library.material_extensions] Could not initialize context menu integration: No module named 'omni.kit.context_menu'

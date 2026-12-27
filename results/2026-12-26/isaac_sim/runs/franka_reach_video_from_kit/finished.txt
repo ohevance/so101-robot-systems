@@ -1,0 +1,1 @@
+exit_code 0 seconds 107 videos 1 log_folder logs/rsl_rl/reach_franka/2026-12-26_13-47-05/

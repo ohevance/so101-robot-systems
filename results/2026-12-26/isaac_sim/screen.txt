@@ -1,0 +1,87 @@
+== Isaac Sim 6.3.0.0(Kit)을 빌린 RTX GPU 서버에: 서버 읽기, 설치, 첫 실행, 학습, RTX 화면의 영상 ==
+[1/9] 서버를 읽습니다: GPU, 드라이버, 메모리, 디스크, 그래픽 라이브러리(Vulkan). 안 될 서버면 여기서 멈춥니다.
+    14:21:23 시작
+    os Ubuntu 24.04.4 LTS
+    glibc 2.39
+    gpu 0, Tesla T4, 15360 MiB, 580.126.09
+    gpu_count 1
+    cpu_count 8 memory_mib 30959 home_free_gib 161
+    user root ld_library_path empty
+    container not_detected
+    driver_note 580.126.09 is older than 595.58.03 which isaac sim 6.3 was tested on: the first launch decides
+    graphics vulkan_icd_files /etc/vulkan/icd.d/nvidia_icd.json | libGLX_nvidia 3 | libEGL_nvidia 3 | libnvidia-rtcore 2 | libnvidia-glvkspirv 2 | libvulkan 0 | NVIDIA_DRIVER_CAPABILITIES not_set
+    vulkan devices Tesla T4; | lines_of_the_log 54
+    14:21:41 끝: 이 단계에 15초, 처음부터 15초
+[2/9] 설치합니다: uv, Isaac Lab v3.1.0, 패키지와 Isaac Sim 6.3.0.0(pypi.nvidia.com에서 서버가 받습니다. 크기는 끝나면 찍습니다), GPU 확인.
+    14:21:41 시작
+    uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 seconds_since_the_start 16
+    isaac_lab v3.1.0 commit ea68a5b megabytes 116 seconds_since_the_start 20
+      14:23:12 ... install: uv_cache_megabytes 5303 environment_megabytes 1
+      14:24:24 ... install: uv_cache_megabytes  environment_megabytes 1
+      14:25:43 ... install: uv_cache_megabytes 13359 environment_megabytes 1
+      14:26:56 ... install: uv_cache_megabytes 16253 environment_megabytes 1
+      14:28:10 ... install: uv_cache_megabytes 19712 environment_megabytes 1
+      14:29:23 ... install: uv_cache_megabytes 18522 environment_megabytes 1
+    uv_sync seconds 518 last_line  + zipp==4.1.0|
+    packages isaacsim 6.3.0.0; isaacsim-kernel 6.3.0.0; moviepy 1.0.3; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 252 of_them_isaacsim 24
+    sizes environment_megabytes 18884 uv_cache_megabytes 18900 home_free_gib 142
+    license_files_of_isaac_sim lib/python3.12/site-packages/hydra_core-1.4.0rc3.dist-info/licenses lib/python3.12/site-packages/hydra_core-1.4.0rc3.dist-info/licenses/LICENSE lib/python3.12/site-packages/certifi-2026.11.20.dist-info/licenses lib/python3.12/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE lib/python3.12/site-packages/msal_extensions-1.3.1.dist-info/LICENSE lib/python3.12/site-packages/psutil-7.1.1.dist-info/LICENSE 
+    gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product -2760.4
+    14:30:39 끝: 이 단계에 533초, 처음부터 548초
+[3/9] Isaac Sim(Kit)을 처음 띄웁니다: Cartpole을 PhysX로 환경 64개, 2번만 학습(설치 문서의 확인 명령). 처음에는 10분 넘게 걸릴 수 있다고 문서에 적혀 있습니다.
+    14:30:39 시작
+    first_launch first_launch_cartpole_physx_in_kit | exit_code 0 seconds 46 | Learning iteration 1/2 | steps_per_second 3562 | most_gpu_memory_mib 2261 | Mean reward: 0.14 | ETA: 0:00:00
+    first_launch_seconds_outside_the_learning 44 caches_megabytes 2
+    first_launch_lines_of_kit /root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/utils/hydra.py:551: FutureWarning: Selecting 'isaacsim_physx' runs on Isaac Sim (Kit), which is deprecated in 3.1 and removed in 3.2. Use 'ovphysx' or 'newton_mjwarp' instead.|/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/isaaclab_rl/entrypoints/backends/train_rsl_rl.py:100: FutureWarning: Running on Isaac Sim (Kit) is deprecated in 3.1 and will be removed in 3.2 (PhysxCfg). Use Newton or OvPhysX physics, the OVRTX or Newton Warp|
+    14:31:31 끝: 이 단계에 46초, 처음부터 594초
+[4/9] SO-101의 팔 뻗기(Isaac-Reach-SO101-MDP2)를 Newton으로 학습합니다: 환경 4096개, 반복 300번.
+    14:31:31 시작
+      14:32:44 ... so101_train: so101_reach_newton | lines_so_far 64 | caches_megabytes 1 | +-------+---------------+-----------+---------+----------+-----------------+-----------------+----------------
+      14:33:55 ... so101_train: so101_reach_newton | lines_so_far 83 | caches_megabytes 1 |   warnings.warn(|
+      14:35:06 ... so101_train: so101_reach_newton | Learning iteration 205/300 | steps_per_second 313928 | Mean reward: 0.31 | ETA: 0:00:46
+    train so101_reach_newton | exit_code 0 seconds 269 | Learning iteration 299/300 | steps_per_second 313260 | most_gpu_memory_mib 589 | Mean reward: 0.31 | ETA: 0:00:00
+    train_seconds_outside_the_learning so101_reach_newton 139 checkpoints 7
+    14:35:57 끝: 이 단계에 269초, 처음부터 863초
+[5/9] 그 정책을 돌려 Isaac Sim의 RTX 화면(Kit)으로 영상을 남깁니다: 환경 16개, 360스텝. RTX 화면을 처음 그릴 때는 오래 걸릴 수 있습니다.
+    14:35:57 시작
+      14:37:11 ... so101_video: so101_reach_video_from_kit | lines_so_far 70 | caches_megabytes 1 | 2026-12-26T05:35:54Z [3,609ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interface
+      14:38:23 ... (서버에서 계속 도는 중)
+      14:39:34 ... (서버에서 계속 도는 중)
+      14:40:47 ... (서버에서 계속 도는 중)
+      14:41:59 ... (서버에서 계속 도는 중)
+      14:43:13 ... so101_video: so101_reach_video_from_kit | lines_so_far 202 | caches_megabytes 1 | [INFO]: Policy playback is running, press Ctrl+C to exit...|
+    video so101_reach_video_from_kit exit_code 0 video_files 1 frames 360 megabytes 1.6 checkpoint model_299.pt most_gpu_memory_mib 2260 seconds 506
+    14:44:22 끝: 이 단계에 506초, 처음부터 1369초
+[6/9] Franka의 팔 뻗기(Isaac-Reach-Franka)를 Newton과 Isaac Sim의 PhysX로 10번씩 학습해 초당 스텝 수를 잽니다: 환경 4096개.
+    14:44:22 시작
+      14:45:34 ... franka_speed: speed_franka_newton_mjwarp | lines_so_far 180 | caches_megabytes 1 |   warnings.warn(|
+    speed speed_franka_newton_mjwarp | exit_code 0 seconds 103 | Learning iteration 9/10 | steps_per_second 149361 | most_gpu_memory_mib 797 | Mean reward: -1.94 | ETA: 0:00:00
+    speed speed_franka_isaacsim_physx | exit_code 0 seconds 64 | Learning iteration 9/10 | steps_per_second 79967 | most_gpu_memory_mib 3203 | Mean reward: -2.21 | ETA: 0:00:00
+    speed_prediction the training of 300 iterations in kit needs about 368 seconds of learning at 79967 steps per second
+    14:47:03 끝: 이 단계에 167초, 처음부터 1536초
+[7/9] Franka의 팔 뻗기를 Isaac Sim의 PhysX로 학습합니다: 환경 4096개, 반복 300번(걸릴 시간은 위의 speed_prediction 줄).
+    14:47:03 시작
+      14:48:17 ... franka_train: franka_reach_physx_in_kit | Learning iteration 22/300 | steps_per_second 80733 | Mean reward: -2.64 | ETA: 0:05:55
+      14:49:29 ... franka_train: franka_reach_physx_in_kit | Learning iteration 82/300 | steps_per_second 80684 | Mean reward: -0.59 | ETA: 0:04:28
+      14:50:40 ... franka_train: franka_reach_physx_in_kit | Learning iteration 136/300 | steps_per_second 80677 | Mean reward: 0.01 | ETA: 0:03:20
+      14:51:51 ... franka_train: franka_reach_physx_in_kit | Learning iteration 196/300 | steps_per_second 80605 | Mean reward: 0.20 | ETA: 0:02:06
+      14:53:02 ... franka_train: franka_reach_physx_in_kit | Learning iteration 250/300 | steps_per_second 80654 | Mean reward: 0.25 | ETA: 0:01:00
+    train franka_reach_physx_in_kit | exit_code 0 seconds 421 | Learning iteration 299/300 | steps_per_second 80788 | most_gpu_memory_mib 3203 | Mean reward: 0.27 | ETA: 0:00:00
+    train_seconds_outside_the_learning franka_reach_physx_in_kit 55 checkpoints 7
+    14:54:11 끝: 이 단계에 421초, 처음부터 1957초
+[8/9] 그 정책을 돌려 Isaac Sim의 RTX 화면으로 영상을 남깁니다.
+    14:54:11 시작
+      14:55:24 ... franka_video: franka_reach_video_from_kit | lines_so_far 259 | caches_megabytes 1 | [INFO]: Policy playback is running, press Ctrl+C to exit...|
+    video franka_reach_video_from_kit exit_code 0 video_files 1 frames 360 megabytes 2.1 checkpoint model_299.pt most_gpu_memory_mib 4102 seconds 107
+    14:55:57 끝: 이 단계에 107초, 처음부터 2065초
+[9/9] SO-101의 블록 쌓기 장면(IsaacContrib-Stack-Cube-SO101-v0)을 Isaac Sim의 PhysX로 돌려(무작위 행동) RTX 화면으로 영상을 남깁니다.
+    14:55:57 시작
+      14:57:10 ... so101_stack: so101_stack_physx_in_kit_video | lines_so_far 248 | caches_megabytes 1 | [INFO]: Random agent is running, press Ctrl+C to exit...|
+    video so101_stack_physx_in_kit_video exit_code 0 video_files 1 frames 360 megabytes 1.6 checkpoint none most_gpu_memory_mib 3672 seconds 146
+    14:58:20 끝: 이 단계에 146초, 처음부터 2211초
+    finished_stages first_launch franka_speed franka_train franka_video install look so101_stack so101_train so101_video 
+    all_done seconds 2211
+
+아홉 단계를 끝까지 돌았습니다(안 된 단계가 있으면 위에 all_note 줄로 적혀 있습니다).
+서버의 기록을 내려받습니다.
+    받은 파일 137개, 13MB, 그 가운데 영상 3개
