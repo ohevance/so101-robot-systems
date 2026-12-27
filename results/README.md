@@ -145,3 +145,16 @@
 | `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 돌린 화면과 설치의 기록 |
 | `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
 | `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 셋의 장면 네 개씩 |
+
+## 2026-12-27
+
+SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮긴 날이다(`teleop_eval/`). 데스크톱에서 다른 학습이 돌지 않을 때 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `retargeting/screen.txt` | 14:36\~14:40 | `pytest`, `look_at_the_arms_of_so101_and_allex.py`, `look_at_the_retargeting_from_so101_to_allex.py` | 화면의 원문: 테스트 37개, 두 팔의 길이, 방법과 상한마다의 표, 판정, 가장자리, 닿지 않는 목표 |
+| `retargeting/arms_in_the_zero_pose.png`, `retargeting/reach_of_the_two_arms.png` | 같은 실행 | `look_at_the_arms_of_so101_and_allex.py` | 관절이 모두 0인 자세의 네 점과, 손이 닿는 범위 |
+| `retargeting/retargeting_summary.csv`, `retargeting/retargeting_steps.csv` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 방법과 상한마다의 요약(16줄)과, 판정에 쓴 방법의 스텝마다의 기록(7,200줄) |
+| `retargeting/retargeting_errors_and_times.png`, `retargeting/retargeting_moments.png` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 오차, 계산 시간, 몸과의 거리의 그림과, 영상의 네 장면 |
+| `retargeting/retargeting_so101_to_allex.mp4` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 두 로봇을 나란히 그린 영상(에피소드 1개, 12초) |
+| `retargeting/retargeting_so101_to_allex_explained.mp4` | 결과를 받은 뒤 | `put_an_explanation_on_a_video.py` | 위의 영상에 설명을 붙인 것 |
