@@ -38,12 +38,13 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | SAC의 학습의 기록에서 오차가 다시 튄 구간, 행동 가치의 예측의 크기, 엔트로피를 읽고 그린다 |
 | `measure_the_arrival_and_the_stay_of_the_reach_policies.py` | 정책마다 목표 300개를 다시 돌려, 기준 안에 들어왔는지와 들어온 뒤에 머물렀는지를 잰다 |
 | `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눠 오차를 본다 |
+| `table_of_the_four_trainings.py`, `large_misses_of_the_evaluation.py` | 학습 묶음 여럿을 시드마다의 표와 가운데값으로 한 표에 놓고, 평가에서 크게 빗나간 목표(5cm를 넘게 남김)를 뽑는다 |
 
 테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
 
 팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 곳에서는 뒤의 둘을 건너뛴다. SAC의 테스트는 `test_sac.py`, `test_so101_reach_sac.py`에, 여러 시드로 돌리고 견주는 도구의 테스트는 `test_train_with_several_seeds.py`, `test_compare_the_reach_learning_of_ppo_and_sac.py`, `test_readings_of_the_trainings.py`에 있다.
 
-설정값을 하나씩 바꾸는 것의 테스트는 `test_settings_from_the_command.py`, `test_variants_of_the_trainings.py`, `test_settings_of_the_reach_task.py`, `test_compare_the_variants.py`에 있다. 그 결과를 읽는 도구의 테스트는 `test_look_inside_the_trainings_of_the_variants.py`, `test_look_inside_the_sac_trainings_of_the_variants.py`, `test_measure_the_arrival_and_the_stay.py`, `test_look_at_the_errors_by_when_the_curriculum_reached_a_target.py`에 있다.
+설정값을 하나씩 바꾸는 것의 테스트는 `test_settings_from_the_command.py`, `test_variants_of_the_trainings.py`, `test_settings_of_the_reach_task.py`, `test_compare_the_variants.py`에 있다. 그 결과를 읽는 도구의 테스트는 `test_look_inside_the_trainings_of_the_variants.py`, `test_look_inside_the_sac_trainings_of_the_variants.py`, `test_measure_the_arrival_and_the_stay.py`, `test_look_at_the_errors_by_when_the_curriculum_reached_a_target.py`, `test_table_of_the_four_trainings.py`, `test_large_misses_of_the_evaluation.py`에 있다.
 
 ## 쓰는 법
 
@@ -229,6 +230,7 @@ python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py out
 - 남는 차이는 시간과 튄 구간이다. 학습 하나에 SAC는 13,675초가 걸렸다. PPO는 12월 24일 저녁에 451초였고, 12월 25일 아침의 같은 계산은 353초였다. 어느 쪽으로 셈해도 30배가 넘는다.
 - 튄 구간 20개 가운데 12개는 307,200스텝 전에, 8개는 그 뒤에 나왔다. 가장 늦은 것은 776,192스텝까지다. 기준에 처음 이른 뒤의 평가에서 다시 기준을 넘은 것이 PPO는 205번 가운데 3번, SAC는 192번 가운데 17번이다(`ppo_and_sac.txt`의 '그 뒤에 다시 넘은 평가'). SAC는 언제 멈추느냐에 따라 저장되는 정책이 달라진다.
 - 시드 2는 목표 7개를 5cm 넘게 빗나갔고, 일곱 모두 팔이 책상에 닿아 있던 것이다(`misses_and_the_desk.txt`).
+- 튄 구간은 할인율을 0.9로 낮추면 없어지고, 같은 999,424스텝까지 학습해도 그랬다(튄 구간 0개, 평균 오차 0.27\~0.60cm). 아래의 '할인율 0.9의 SAC를 같은 스텝까지'에 있다.
 
 위에서 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 돌렸다. 목표는 같다. 목표 셋의 끝의 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm가 됐다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 앞과 뒤를 위아래로 놓은 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
 
@@ -324,6 +326,60 @@ python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first 
 - 차이를 말하는 규칙은 SAC에서 거의 아무것도 가르지 못했다. 기본값의 다섯 시드가 0.66\~7.94cm로 넓게 퍼져 있어서다.
 
 ![SAC의 학습마다 튄 구간에 든 비율(왼쪽)과 학습을 마친 정책의 오차(오른쪽). 채운 점이 통과한 학습](../results/2026-12-25/reach_variants/excursions_and_the_error_of_sac.png)
+
+### 할인율 0.9의 SAC를 같은 스텝까지
+
+위의 SAC 표는 307,200스텝까지 학습한 것이다. 할인율 0.9에서 튄 구간이 없었던 것이 덜 학습해서 아직 튀지 않은 것인지는 그 결과로 가릴 수 없다. 그래서 할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습했다(`--setting discount=0.9`, 시드 1\~5). 2026-12-26 19:31부터 데스크톱에서 4시간 2분이 걸렸다. 돌리기 전에 정한 물음은 '끝까지 학습해도 튀지 않는가'이고, 정한 비교는 PPO(할인율 0.99)와의 비교다.
+
+답: 튀지 않았다. 튄 구간이 다섯 시드 모두 0개다(기본값의 SAC는 같은 스텝에서 20개. 우연으로 이만큼 갈릴 비율 0.8%). 다섯 시드가 모두 판정을 통과했다(0.27, 0.32, 0.60, 0.38, 0.28cm). 처음 307,200스텝(학습의 기록 150줄)은 다섯 시드 모두 12월 25일의 학습과 같으므로([`screen.txt`](../results/2026-12-26/reach_variants_at_equal_steps/screen.txt)의 6단계), 달라진 것은 스텝뿐이다.
+
+999,424스텝까지 학습한 네 묶음이다([`four_trainings.txt`](../results/2026-12-26/reach_variants_at_equal_steps/four_trainings.txt)). 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+
+| 본 것 | PPO 0.99(기본값) | PPO 0.9 | SAC 0.99(기본값) | SAC 0.9 |
+|---|---|---|---|---|
+| 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 | 5개 | 5개 | 5개 |
+| 평균 오차의 가운데값(목표 300개) | 0.37cm(0.34\~0.44) | 0.18cm(0.12\~0.20) | 0.40cm(0.32\~0.88) | 0.32cm(0.27\~0.60) |
+| 기준에 처음 이른 스텝의 가운데값 | 184,320 | 102,400 | 225,280 | 81,920 |
+| 기준에 이른 뒤의 평가 가운데 기준을 다시 넘은 것 | 205번 가운데 3번 | 221번 가운데 0번 | 192번 가운데 17번 | 223번 가운데 6번 |
+| 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 0개 | 20개 | 0개 |
+| 5cm를 넘게 남긴 목표(1,500개 가운데) | 2개 | 0개 | 7개 | 12개 |
+| 마지막 1초에도 움직이던 목표(시드마다) | 4\~52개 | 0\~2개 | 0\~1개 | 6\~18개 |
+
+![PPO(할인율 0.99)와 할인율 0.9의 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-26/reach_variants_at_equal_steps/ppo_and_sac.png)
+
+- 돌리기 전에 정한 비교(PPO 0.99와 SAC 0.9): 오차로는 구별하지 못했다(0.37cm와 0.32cm, 42.1%). 기준에는 SAC 0.9가 더 적은 스텝에 이른다(184,320과 81,920, 2.4%). 튄 구간은 둘 다 0개다.
+- 돌린 뒤에 더한 비교 일곱은 결론으로 쓰지 않는다([`chance.txt`](../results/2026-12-26/reach_variants_at_equal_steps/chance.txt)에 나눠 적었다). 할인율을 같이 0.9로 놓으면 PPO가 더 정확했고(0.18cm와 0.32cm, 0.8%), SAC 0.9는 기본값의 SAC보다 마지막 1초에도 움직이던 목표가 많았다(0\~1개와 6\~18개, 0.8%). 앞의 비교에서 다시 확인할 것으로 남긴 'SAC가 목표 앞에서 더 잘 멈춘다'는 할인율 0.9에서는 보이지 않았다.
+- 크게 빗나간 목표(4초가 끝났을 때 5cm를 넘게 남김)는 네 묶음 가운데 SAC 0.9가 가장 많다. 12개이고 시드 2가 1개, 시드 3이 8개, 시드 4가 3개다. 307,200스텝까지 학습한 정책(23개)보다는 줄었다.
+- 12개를 하나씩 다시 돌려 봤다([`large_misses.txt`](../results/2026-12-26/reach_variants_at_equal_steps/large_misses.txt)). 10개는 팔이 접힌 채 아래팔이 제 어깨에 닿아 있었다(`lower_arm - shoulder`). 1개는 아무것에도 닿지 않고 어깨 관절(shoulder\_lift)이 범위의 끝에 있는 채 멈췄고, 1개는 손목의 카메라 받침이 책상에 닿아 있었다. 목표의 자리는 몸 가까운 곳이 8개, 옆으로 먼 낮은 곳이 4개다.
+- 고치지 않았다. 이 과제의 관측에는 팔이 제 몸에 닿았는지가 없고, 보상에도 그 항이 없다(책상에 닿는 것을 빼는 항은 있고 기본값의 가중치가 0이다). 할인율이 아니라 과제(관측과 보상) 쪽에서 볼 일로 남긴다. `misses_and_the_desk.txt`는 책상에 닿은 것만 세므로 이 12개 가운데 1개만 잡는다.
+- 시간은 견주지 않는다. 이 실행에서는 학습 프로그램이 시간을 재는 시계(`time.monotonic()`)가 빠르기를 바꾸지 않은 시계보다 4.14% 빨리 갔고(`screen.txt`의 3단계), 학습하는 동안 같은 데스크톱에서 다른 일들이 함께 돌았다.
+
+크게 빗나간 두 가지를 에피소드 하나씩 다시 돌렸다. 팔이 접힌 채 아무것에도 닿지 않고 멈춘 것은 시드 3의 에피소드 20의 첫째 목표다(기록 [`episode_20.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt), 영상 [`episode_20.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4)). 아래팔이 어깨에 닿은 채 9.6cm를 남긴 것은 시드 4의 에피소드 0의 셋째 목표다(기록 [`episode_0.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.txt), 영상 [`episode_0.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4)).
+
+![위는 시드 3의 에피소드 20의 1초와 3.5초, 아래는 시드 4의 에피소드 0의 9초와 12초. 초록 공이 목표](../results/2026-12-26/reach_variants_at_equal_steps/two_kinds_of_large_misses.png)
+
+999,424스텝까지 학습한 할인율 0.9의 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4)
+
+![시드 1의 첫 에피소드의 0.03초, 0.7초, 4초, 4.53초, 8초, 12초. 8초의 장면에는 다음 목표의 공이 이미 그려져 있다](../results/2026-12-26/reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png)
+
+![999,424스텝까지 학습한 SAC 둘(위가 할인율 0.9, 아래가 기본값)의 튄 구간에 든 학습의 비율과 평균 오차. 점 하나가 시드 하나](../results/2026-12-26/reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png)
+
+다시 돌리는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간쯤 걸린다.
+
+```bash
+python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac_at_equal_steps/discount_0.9 --steps 1000000 --seeds 1 2 3 4 5 --setting discount=0.9
+for folder in outputs/sac_at_equal_steps/discount_0.9/seed_*; do
+  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
+  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+done
+python reinforcement_learning/table_of_the_four_trainings.py --group 'PPO 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac/ppo' --group 'PPO 할인율 0.9=results/2026-12-25/reach_variants/ppo/discount_0.9' --group 'SAC 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac' --group 'SAC 할인율 0.9=outputs/sac_at_equal_steps/discount_0.9'
+python reinforcement_learning/count_the_excursions_of_the_error.py outputs/sac_at_equal_steps/discount_0.9
+python reinforcement_learning/large_misses_of_the_evaluation.py --folder outputs/sac_at_equal_steps/discount_0.9
+python reinforcement_learning/look_inside_the_sac_trainings_of_the_variants.py --default results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac --variants outputs/sac_at_equal_steps
+MUJOCO_GL=egl python reinforcement_learning/look_at_one_episode_of_the_reach_evaluation.py --folder outputs/sac_at_equal_steps/discount_0.9/seed_4 --episode 0 --video outputs/episode_0_of_seed_4.mp4
+```
+
+뒤의 다섯 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/sac_at_equal_steps` 대신 `results/2026-12-26/reach_variants_at_equal_steps/sac`을 준다.
 
 ### 과제의 14가지
 

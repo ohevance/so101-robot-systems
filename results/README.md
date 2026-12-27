@@ -108,3 +108,22 @@
 | `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 책상에 닿으면 벌점을 준 정책 다섯 개에서 책상에 닿은 목표 |
 | `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`, 마지막 파일은 평가 표를 `awk`로 셈 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 돌린 기록(0.5초마다 한 줄), 몇 번째 목표인가로 나눈 끝의 오차 |
 | `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 그림 셋 | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`(정책마다 `--video`), `ffmpeg`(넷을 2×2로 붙임) | 같은 목표 세 개(에피소드 0)를 네 정책이 하는 영상(12.0초씩)과 4초, 8초, 12초의 장면. 정책은 설정마다 오차가 가운데인 시드다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공에만 보상(시드 3), 행동의 벌점을 뺌(시드 5), 남은 시간을 더함(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |
+
+## 2026-12-26
+
+할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습한 날이다(`reinforcement_learning/`). `reach_variants_at_equal_steps/sac/discount_0.9/`의 `seed_1`\~`seed_5`는 학습과 평가가 저장한 폴더 그대로이고 `--folder`로 줄 수 있다. 폴더의 모양은 `2026-12-25/reach_variants/sac/discount_0.9/`와 같다. 견준 PPO와 기본값의 SAC는 `2026-12-24/`와 `2026-12-25/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "할인율 0.9의 SAC를 같은 스텝까지"에 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_variants_at_equal_steps/screen.txt` | 19:31\~23:33 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: 저장소와 시계의 확인, 학습 247.1분, 시계 넷이 간 시간, 시드마다의 평가, PPO와 나란히 놓은 표, 튄 구간, 책상에 닿아 있던 목표, 처음 150줄이 12월 25일의 학습과 같은지 |
+| `reach_variants_at_equal_steps/ppo_and_sac.txt`, `reach_variants_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_the_reach_learning_of_ppo_and_sac.py` | PPO(할인율 0.99)와 나란히 놓은 시드마다의 표와 학습 곡선. 시간의 열은 견주지 않는다(시계가 4.14% 빨리 간 실행이다) |
+| `reach_variants_at_equal_steps/excursions.txt` | 같은 실행 | `count_the_excursions_of_the_error.py` | 오차가 다시 튄 구간(다섯 시드 모두 0개) |
+| `reach_variants_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1` \~ `seed_5` | 같은 실행 | `train_so101_reach_with_sac.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py` | 시드마다: 바꾼 설정값(`settings.json`), 학습의 기록(`training_log.csv`, 488줄)과 화면(`training_screen.txt`), 정책(`policy.pt`), 목표 300개의 평가 표와 요약, 학습 곡선과 오차의 그림, 책상에 닿은 목표의 수 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상(36.0초, 1초에 30장) |
+| `reach_variants_at_equal_steps/four_trainings.txt` | 결과를 받은 뒤 | `table_of_the_four_trainings.py` | 999,424스텝까지 학습한 네 묶음(PPO와 SAC, 할인율 0.99와 0.9)의 시드마다의 표와 가운데값 |
+| `reach_variants_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 묶음 둘의 차이가 우연히도 얼마나 자주 나오는지 센 것. 돌리기 전에 정한 것과 돌린 뒤에 더한 것을 나눠 적었다 |
+| `reach_variants_at_equal_steps/large_misses.txt` | 결과를 받은 뒤 | `large_misses_of_the_evaluation.py`, `look_at_one_episode_of_the_reach_evaluation.py` | 5cm를 넘게 남긴 목표의 수(묶음 다섯), 할인율 0.9의 SAC의 12개, 그 12개를 다시 돌려 본 끝의 자세와 닿은 곳 |
+| `reach_variants_at_equal_steps/inside_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | 999,424스텝까지 학습한 SAC 둘(기본값과 할인율 0.9)의 튄 구간, 행동 가치의 예측, 평균 오차 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt`, `episode_20.mp4`와 `seed_4/episode_0.txt`, `episode_0.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 크게 빗나간 두 가지를 다시 돌린 기록(0.5초마다 한 줄)과 영상(12.0초). 시드 3의 에피소드 20은 팔이 접힌 채 멈추고(14.81cm), 시드 4의 에피소드 0은 셋째 목표에서 아래팔이 어깨에 닿은 채 9.55cm를 남긴다 |
+| `reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png`, `reach_variants_at_equal_steps/two_kinds_of_large_misses.png` | 결과를 받은 뒤 | `ffmpeg`(영상의 장면을 한 장에 놓음) | 시드 1의 영상의 여섯 장면, 크게 빗나간 두 에피소드의 두 장면씩 |

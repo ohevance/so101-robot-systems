@@ -1,0 +1,31 @@
+# 값은 four_trainings.txt의 '시드마다의 값을 한 줄로'와 excursions.txt에서 옮겼다(평균 오차는 네 자리까지).
+# 도구의 두 자리 이름은 --ppo와 --sac이지만, 값 다섯 개씩의 두 묶음이면 무엇이든 넣을 수 있다.
+#
+# 돌리기 전에 정한 물음: 할인율 0.9의 SAC도 끝까지 학습하면 튀는가. --ppo에 할인율 0.99의 SAC를, --sac에 0.9의 SAC를 넣었다.
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '튄 구간의 수: SAC 0.99와 SAC 0.9' --ppo 6 2 3 4 5 --sac 0 0 0 0 0
+튄 구간의 수: SAC 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+# 돌리기 전에 정한 비교: PPO(할인율 0.99)와 할인율 0.9의 SAC.
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '평균 오차: PPO 0.99와 SAC 0.9' --ppo 0.4389 0.3615 0.3909 0.3419 0.3671 --sac 0.2748 0.3188 0.5966 0.3798 0.2808
+평균 오차: PPO 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 106가지(42.1%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '기준에 처음 이른 스텝: PPO 0.99와 SAC 0.9' --ppo 204800 184320 204800 122880 102400 --sac 102400 81920 81920 81920 102400
+기준에 처음 이른 스텝: PPO 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 6가지(2.4%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '튄 구간의 수: PPO 0.99와 SAC 0.9' --ppo 0 0 0 0 0 --sac 0 0 0 0 0
+튄 구간의 수: PPO 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 252가지(100.0%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '마지막 1초에도 움직이던 목표의 수: PPO 0.99와 SAC 0.9' --ppo 52 6 4 24 22 --sac 6 9 18 12 13
+마지막 1초에도 움직이던 목표의 수: PPO 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 150가지(59.5%)
+# 돌린 뒤에 더한 비교 1: SAC끼리(할인율 0.99와 0.9). --ppo에 0.99의 값을, --sac에 0.9의 값을 넣었다.
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '평균 오차: SAC 0.99와 SAC 0.9' --ppo 0.3240 0.8780 0.4036 0.4500 0.3196 --sac 0.2748 0.3188 0.5966 0.3798 0.2808
+평균 오차: SAC 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 56가지(22.2%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '기준에 처음 이른 스텝: SAC 0.99와 SAC 0.9' --ppo 184320 184320 225280 245760 245760 --sac 102400 81920 81920 81920 102400
+기준에 처음 이른 스텝: SAC 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '기준에 이른 뒤에 다시 넘은 평가의 수: SAC 0.99와 SAC 0.9' --ppo 4 4 3 1 5 --sac 1 0 2 2 1
+기준에 이른 뒤에 다시 넘은 평가의 수: SAC 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 12가지(4.8%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '마지막 1초에도 움직이던 목표의 수: SAC 0.99와 SAC 0.9' --ppo 0 0 0 0 1 --sac 6 9 18 12 13
+마지막 1초에도 움직이던 목표의 수: SAC 0.99와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+# 돌린 뒤에 더한 비교 2: 할인율을 같이 0.9로 놓은 PPO와 SAC.
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '평균 오차: PPO 0.9와 SAC 0.9' --ppo 0.1192 0.1743 0.1795 0.1992 0.1848 --sac 0.2748 0.3188 0.5966 0.3798 0.2808
+평균 오차: PPO 0.9와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '기준에 처음 이른 스텝: PPO 0.9와 SAC 0.9' --ppo 81920 102400 102400 102400 102400 --sac 102400 81920 81920 81920 102400
+기준에 처음 이른 스텝: PPO 0.9와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 132가지(52.4%)
+$ python reinforcement_learning/how_often_chance_would_separate_them.py --title '마지막 1초에도 움직이던 목표의 수: PPO 0.9와 SAC 0.9' --ppo 0 0 0 2 2 --sac 6 9 18 12 13
+마지막 1초에도 움직이던 목표의 수: PPO 0.9와 SAC 0.9: 이름표를 섞는 방법 252가지 가운데, 지금만큼 또는 더 갈리는 것 2가지(0.8%)
