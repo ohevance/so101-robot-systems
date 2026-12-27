@@ -55,6 +55,7 @@ SO-101의 손이 간 길을 ALLEX 모델의 오른팔이 따라가게 한다(모
 | `motions_of_the_so101_hand.py` | 넣을 움직임을 만든다(학습한 정책의 손의 자리, 닿는 범위의 가장자리) |
 | `retargeting_of_the_hand.py` | 손의 자리를 옮기고 따라가며 스텝마다 잰다 |
 | `look_at_the_retargeting_from_so101_to_allex.py` | 위의 것을 모두 돌려 표, 그림, 영상을 저장한다 |
+| `so101_hand_follower.py`, `hand_command_from_keys.py` | 손을 움직이라는 명령(방향)을 받아 SO-101의 관절의 목표로 바꾼다. 블록 집어 넣기의 중간 상태를 만드는 데 쓴다 |
 
 ## 돌리는 법
 

@@ -169,3 +169,9 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 점수 10개, 영상 5개) |
 | `go2_locomotion/tables/` | 결과를 받은 뒤 | `look_at_the_locomotion_trainings.py` | 이틀의 학습 여덟 번의 표와, Go2의 학습 여섯 번의 그림 |
 | `go2_locomotion/go2_before_and_after.mp4`, `go2_before_and_after_explained.mp4`, `go2_before_and_after_moment.png` | 결과를 받은 뒤 | `ffmpeg`, `put_an_explanation_on_a_video.py` | 300번과 1,000번 학습한 정책의 영상을 나란히 놓은 것, 설명을 붙인 것과 그 한 장면 |
+| `pick_teacher/screen.txt` | 20:34\~21:22 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 21개, 학습 7개의 진행, 정책마다 300번의 평가와 판정 |
+| `pick_teacher/policies/` | 같은 실행 | `train_so101_pick_with_ppo.py` | 학습 7개의 정책 파일과 기록. `middle_`은 절반을 과제의 중간에서, `start_`는 언제나 처음부터 시작한 것 |
+| `pick_teacher/pick_policies.csv`, `pick_teacher/pick_trials.csv`, `pick_teacher/pick_learning_curves.png` | 같은 실행 | `look_at_the_pick_policies.py` | 정책마다의 결과(7줄), 시도마다의 결과(2,100줄), 학습 곡선 |
+| `pick_teacher/block_into_the_box.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies.py` | 설명이 들어간 영상. 왼쪽은 `start_seed_1`, 오른쪽은 `middle_seed_1` |
+| `pick_teacher/block_into_the_box_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 5번) |
+| `pick_teacher/actions_with_noise/` | 결과를 받은 뒤 | `look_at_the_pick_policies.py --noise-of-the-actions 0.3` | 행동에 잡음을 더해 다시 평가한 표와 화면. 다른 PC에서 돌렸다 |

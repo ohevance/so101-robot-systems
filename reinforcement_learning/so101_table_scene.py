@@ -208,8 +208,8 @@ def add_the_box(world: mujoco.MjsBody) -> None:
     )
 
 
-def build_the_table_scene() -> mujoco.MjModel:
-    """로봇 파일을 읽고 책상, 조명, 위쪽 카메라, 블록, 상자를 더해 MuJoCo 모델로 만든다.
+def specification_of_the_table_scene() -> mujoco.MjSpec:
+    """로봇 파일을 읽고 책상, 조명, 위쪽 카메라, 블록, 상자를 더한다. 모델로 만들기 전이라 더 붙일 수 있다.
 
     로봇 파일의 설정(계산 간격 0.005초, 적분 방법, 접촉 설정, 구동기의 게인)은 바꾸지 않는다.
     """
@@ -223,7 +223,12 @@ def build_the_table_scene() -> mujoco.MjModel:
     add_the_top_camera(world)
     add_the_block(world)
     add_the_box(world)
-    return specification.compile()
+    return specification
+
+
+def build_the_table_scene() -> mujoco.MjModel:
+    """책상 장면을 MuJoCo 모델로 만든다."""
+    return specification_of_the_table_scene().compile()
 
 
 def put_the_block_at(model: mujoco.MjModel, data: mujoco.MjData, position: tuple[float, float, float]) -> None:

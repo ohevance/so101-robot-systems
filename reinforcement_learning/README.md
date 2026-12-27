@@ -23,6 +23,10 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
 | `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
 | `put_an_explanation_on_a_video.py`, `explanations_of_other_videos.json` | 이미 있는 영상에 설명을 붙인다. json은 붙일 글이다 |
+| `so101_pick_environments.py` | 블록 집어 넣기를 배우는 환경 여러 벌을 `mujoco.rollout`으로 함께 돌린다. 관측, 행동, 보상 |
+| `starting_states_of_the_pick_task.py` | 과제의 중간 상태를 정해 둔 동작으로 만든다 |
+| `train_so101_pick_with_ppo.py`, `so101_pick_policy.py` | 블록 집어 넣기를 PPO로 학습한다. 정책을 저장하고 읽고 과제 환경에서 평가한다 |
+| `look_at_the_pick_policies.py`, `make_the_video_of_the_pick_policies.py` | 정책마다 300번 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
@@ -564,6 +568,66 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 - Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
 
 결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
+
+## 블록을 집어 상자에 넣기
+
+실제 과제를 사람의 시범 없이 PPO로 학습했다. 정책은 블록의 위치와 방향, 두 턱이 블록에 닿았는지를 시뮬레이터에서 직접 받는다. 실제 로봇에는 이런 값이 없으므로 이 정책을 그대로 옮길 수는 없다. 카메라만 보는 정책을 가르치는 선생으로 쓴다.
+
+![위는 자리 1번, 아래는 5번. 왼쪽은 언제나 처음부터 시작해 배운 정책, 오른쪽은 절반을 과제의 중간에서 시작해 배운 정책](../results/2026-12-27/pick_teacher/block_into_the_box_moments.png)
+
+영상: [두 정책을 나란히 돌린 것](../results/2026-12-27/pick_teacher/block_into_the_box.mp4)
+
+### 방법
+
+- 환경 256벌을 `mujoco.rollout`으로 CPU에서 함께 돌린다. 학습 하나는 600만 스텝이고, 셋을 함께 돌려 13\~17분이 걸렸다.
+- 관측은 38개다: 관절의 각도와 속도, 목표와의 차이, 집게와 블록의 자리, 블록의 방향, 상자까지의 거리, 두 턱의 접촉.
+- 행동은 관절 여섯 개의 목표 각도를 바꾸는 양이다. 1초에 30번, 한 번에 팔은 0.05rad, 집게는 0.15rad까지다.
+- 보상은 단계마다 더해진다: 다가가기 1, 오므리기 1, 쥐기 1, 들기 2, 옮기기 4, 놓기 3, 성공 15.
+- 에피소드의 절반은 과제의 중간 상태(블록 바로 위, 쥔 상태, 든 상태)에서 시작한다. 중간 상태는 역기구학으로 정해 둔 동작(`teleop_eval/so101_hand_follower.py`)으로 만든다. 평가는 언제나 처음부터 시작한다.
+
+### 결과
+
+기준은 재기 전에 정했다: 전체 85% 이상, 자리마다 70% 이상. 85%는 실제 팔의 모방학습 모델이 20번 가운데 17번 성공한 것에서 가져왔다. 시도는 정책마다 300번(다섯 자리에서 60번씩)이고, 블록은 자리에서 1cm, 15도 안에서 바꿔 놓는다.
+
+| 시작하는 곳 | 시드 | 성공 | 가장 낮은 자리 | 성공까지(가운데값) | 판정 |
+|---|---|---|---|---|---|
+| 절반은 과제의 중간 | 1 | 280 | 73% | 3.5초 | 통과 |
+| 절반은 과제의 중간 | 2 | 273 | 60% | 3.1초 | 떨어짐 |
+| 절반은 과제의 중간 | 3 | 299 | 98% | 2.7초 | 통과 |
+| 절반은 과제의 중간 | 4 | 298 | 97% | 3.2초 | 통과 |
+| 절반은 과제의 중간 | 5 | 298 | 97% | 2.8초 | 통과 |
+| 언제나 처음 | 1 | 0 | 0% | - | 떨어짐 |
+| 언제나 처음 | 2 | 0 | 0% | - | 떨어짐 |
+
+![학습하는 동안 처음부터 시작한 시도 50번의 성공 비율](../results/2026-12-27/pick_teacher/pick_learning_curves.png)
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 고친 것 |
+|---|---|
+| 집게를 벌린 채 블록을 감싸고 멈췄다 | 블록 둘레에서 집게를 오므리는 것에 보상을 준다 |
+| 쥔 뒤에도 더 오므리다 블록을 밀어냈다 | 두 턱이 닿으면 오므리는 보상을 다 준다 |
+| 팔을 뒤로 접어 높이만 얻고 멈췄다 | 높이의 보상은 책상에서 1.5cm까지만 준다 |
+| 블록을 든 채 상자 위에서 버티고 놓지 않았다 | 상자 위에서는 앞의 보상을 끊지 않고, 집게를 벌리는 것에 보상을 더한다 |
+| 처음부터만 시작하면 뒤의 단계를 겪지 못했다 | 에피소드의 절반을 과제의 중간에서 시작한다 |
+
+고치지 못한 것도 있다.
+
+- 시드 2는 자리 1번에서 60%로 떨어졌다. 실패한 시도 4개를 들여다보니 3개는 블록을 놓친 뒤 행동이 0에 가까워져 멈췄다.
+- 행동에 표준편차 0.3의 잡음을 더하면 시드 1과 2는 나아지고(280 → 291, 269 → 287), 3, 4, 5는 나빠진다(299 → 292, 295 → 279, 298 → 296). 그래서 넣지 않았다. 이 비교는 다른 PC에서 했다. 잡음이 없는 값이 위의 표와 조금 다른 것(시드 2와 4)은 그 때문이다.
+
+### 돌리는 법
+
+```bash
+pytest tests/test_so101_pick_environments.py tests/test_ppo.py
+export PYTHONPATH=reinforcement_learning:teleop_eval
+python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/pick/middle_seed_3 --seed 3
+python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/pick/start_seed_1 --seed 1 --share-of-the-starts-in-the-middle 0
+MUJOCO_GL=egl python reinforcement_learning/look_at_the_pick_policies.py --folder outputs/pick --output-folder outputs/pick_tables
+MUJOCO_GL=egl python reinforcement_learning/make_the_video_of_the_pick_policies.py --without-the-middle outputs/pick/start_seed_1 --with-the-middle outputs/pick/middle_seed_3 --table outputs/pick_tables/pick_policies.csv --output outputs/block_into_the_box.mp4
+```
+
+남은 것: 블록의 크기와 무게, 마찰은 하나로 고정돼 있다. 실제 팔로는 돌리지 않았다.
 
 ## 토크로 팔을 움직이기
 
