@@ -19,7 +19,7 @@
 ```bash
 ruff check .
 ruff format --check .
-python tools/check_code_rules.py so101 tests tools reinforcement_learning
+python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval
 pytest
 ```
 

@@ -20,5 +20,5 @@ jobs:
       - run: bash reinforcement_learning/fetch_so101_model.sh
       - run: ruff check .
       - run: ruff format --check .
-      - run: python tools/check_code_rules.py so101 tests tools reinforcement_learning
+      - run: python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval
       - run: pytest

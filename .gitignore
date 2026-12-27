@@ -23,4 +23,5 @@ so101/train_key.pem
 
 # 받아서 쓰는 로봇 모델과, MuJoCo가 그리기에 실패했을 때 실행한 폴더에 남기는 기록.
 reinforcement_learning/external/
+teleop_eval/external/
 MUJOCO_LOG.TXT

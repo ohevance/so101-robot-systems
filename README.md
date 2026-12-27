@@ -26,6 +26,8 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 빌린 GPU(NVIDIA T4) 한 대의 Isaac Lab에서는 SO-101 4,096대로 동시에 학습했다. 1초에 315,253스텝이고 학습 하나에 2분쯤 걸린다. Isaac Sim을 설치해 PhysX로 학습하고 RTX 화면으로 그리는 것도 돌렸다.
 
+SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기는 모션 리타겟팅도 시뮬레이션에서 돌렸다. 손끝 추적 오차는 스텝의 95%에서 0.040cm 이하다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md)에 있다.
+
 영상은 첫 화면에 무엇이 정상이고 무엇이 문제인지가 적혀 있고, 초록은 정상, 빨강은 문제다.
 
 ![설명이 들어간 영상의 네 화면: 첫 설명, 정상, 문제, 결과](results/how_to_read_the_videos.png)
@@ -43,6 +45,7 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 | 비교 | [PPO의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4) | 학습률 10배와 람다 0이 망가진다 |
 | 비교 | [과제를 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_task.mp4) | 성공에만 보상을 주면 배우지 못한다 |
 | 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
+| 정상 | [SO-101의 손 움직임을 ALLEX의 오른팔로 옮김](results/2026-12-27/retargeting/retargeting_so101_to_allex_explained.mp4) | 두 손이 같은 때 같은 쪽으로 움직인다 |
 | 확인 | [Isaac Lab에서 학습한 SO-101](results/2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4) | 팔 16대가 떨지 않고 움직인다. 목표가 그려지지 않아 닿았는지는 기록의 숫자로 본다 |
 | 확인 | [Isaac Sim의 PhysX로 학습한 Franka](results/2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/franka_reach_explained.mp4) | 손끝이 목표 5cm 안에 들면 성공으로 끝나고 처음 자세로 돌아간다 |
 | 확인 | [Isaac Sim의 블록 쌓기 장면](results/2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/so101_stack_explained.mp4) | 무작위 행동이다. 쌓지 못하는 것이 정상이다 |
@@ -57,6 +60,7 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
 | `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기 환경과 PPO·SAC 학습, 설정값을 하나씩 바꾼 비교. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
+| `teleop_eval/` | 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
@@ -94,5 +98,5 @@ pip install -e ".[robot,dev]"
 - 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 네 가지가 통과해야 한다.
 
 ```bash
-ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning && pytest
+ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval && pytest
 ```
