@@ -1,0 +1,476 @@
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.1
+[INFO]: Parsing configuration from: isaaclab_tasks.core.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg
+[INFO]: Parsing configuration from: isaaclab_tasks.core.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg
+[1/3] Launching simulation
+
+╭─ Isaac Lab · play ─────────────────────────────╮      [0m                        [0m
+│ Task          Isaac-Velocity-Flat-UnitreeGo2   │      [0m                        [0m
+│ Workflow      manager-based                    │      [0m          [38;2;118;185;0m\[0m   [38;2;118;185;0m/[0m         [0m
+│ RL library    rsl_rl                           │      [0m        [38;2;232;228;214m.-------.[0m       [0m
+│ Physics       newton_mjwarp                    │      [0m        [38;2;232;228;214m|[0m [38;2;77;217;232mo[0m   [38;2;77;217;232mo[0m [38;2;232;228;214m|[0m       [0m
+│ Renderer      n/a (no camera sensors)          │      [0m        [38;2;232;228;214m|[0m   [38;2;232;228;214m_[0m   [38;2;232;228;214m|[0m       [0m
+│ Visualizer    newton                           │      [0m        [38;2;232;228;214m'-------'[0m       [0m
+│ Device        cuda:0                           │      [0m                        [0m
+│ Environments  32                               │      [0m[38;2;150;154;160mWelcome[0m [38;2;150;154;160mto[0m [38;2;150;154;160mIsaac[0m [38;2;150;154;160mLab[0m [38;2;150;154;160m3![0m [0m
+╰────────────────────────────────────────────────╯      [0m                        [0m
+                                                        [0m                        [0m
+                                                        [0m                        [0m
+
+[INFO]: Loading experiment from directory: /root/so101_go2_height/IsaacLab/logs/rsl_rl/unitree_go2_flat
+[INFO]: Video recording enabled.
+        source: viz:newton
+        output_dir: /root/so101_go2_height/IsaacLab/logs/rsl_rl/unitree_go2_flat/2026-12-27_14-32-08/videos/play
+        video_length: 500
+        video_interval: 2000
+[2/3] Creating environment
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 42
+	Physics step-size     : 0.005
+	Rendering step-size   : 0.02
+	Environment step-size : 0.02
+[WARNING]: Visual material specified for ground plane but no diffuse color found. Preserving the ground plane's authored material.
+[WARNING]: Serving remote assets from the local cache under '/tmp'. Each copy is checked against the server before use; delete the directory to force a full re-download.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png'.
+[INFO]: Registered backend 'newton' for factory Articulation.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/go2_base.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/go2_base.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/Props/instanceable_meshes.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/Unitree/Go2/Props/instanceable_meshes.usd'.
+[INFO]: Setting variant selection 'minimal' for variant set 'Colliders' on prim '/World/envs/env_0/Robot'.
+[INFO]: Registered backend 'newton' for factory ContactSensor.
+/root/so101_go2_height/IsaacLab/source/isaaclab_newton/isaaclab_newton/cloner/newton_clone_utils.py:166: FutureWarning: Newton shape color replacement is enabled; this workaround will be deprecated in a future release.
+  replace_newton_builder_shape_colors(builder, stage)
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_2) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_3) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_4) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_2) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_3) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_4) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_2) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_3) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_4) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_2) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_3) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_4) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_2) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_3) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/base/visuals/mesh_0/material_4) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/FR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RL_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_hip/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_thigh/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_0) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_calf/visuals/mesh_0/material_1) but MaterialBindingAPI is not applied on the prim
+Warning: in BindingsAtPrim at line 669 of .conan2/data/b/openu6ff0a704ef94d/b/pxr/usd/usdShade/materialBindingAPI.cpp -- Found material bindings on prim at path (/World/envs/env_0/Robot/RR_foot/visuals/mesh_0) but MaterialBindingAPI is not applied on the prim
+[WARNING]: Newton cameras do not support textured dome /World/skyLight; it is ignored.
+Module newton._src.geometry.inertia 05b0324 load on device 'cuda:0' took 0.97 ms  (cached)
+[INFO]: Time taken for scene creation Last: 3.638089 s, Mean: 3.638089 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager: <class InteractiveScene>
+	Number of environments: 32
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : ['/World/ground']
+[INFO]: Dispatching MODEL_INIT callbacks
+[INFO]: Finalizing model on device: cuda:0
+Module validate_and_correct_inertia_kernel_2b7d4fc4 2b7d4fc load on device 'cuda:0' took 0.90 ms  (cached)
+Module compute_body_inverses_kernel_965d2aff 965d2af load on device 'cuda:0' took 0.73 ms  (cached)
+Module newton._src.geometry.bvh bbd9d24 load on device 'cuda:0' took 0.85 ms  (cached)
+Finalize builder took: Last: 0.380622 s, Mean: 0.380622 s, Std: 0.000000 s, N: 1
+[INFO]: Dispatching PHYSICS_READY callbacks
+Module newton._src.utils.selection f0be0db load on device 'cuda:0' took 2.46 ms  (cached)
+Module isaaclab_newton.assets.articulation.kernels 4e2bdbb load on device 'cuda:0' took 2.03 ms  (cached)
+Module map_scale_interval fc17224 load on device 'cuda:0' took 0.82 ms  (cached)
+Module _make_write_2d_user_to_backend_with_indices__locals__kernel_85ee1443 85ee144 load on device 'cuda:0' took 0.79 ms  (cached)
+Module isaaclab.assets.articulation.ordering_kernels c00f66b load on device 'cuda:0' took 2.47 ms  (cached)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/Robot:
++--------------------------------------------------------------------------------------------------------------------------------+
+|                             Simulation Joint Information (Prim path: /World/envs/env_[^/]+/Robot)                              |
++-------+----------------+-----------+---------+----------+-----------------+------------------+-----------------+---------------+
+| Index | Name           | Stiffness | Damping | Armature | Static Friction | Position Limits  | Velocity Limits | Effort Limits |
++-------+----------------+-----------+---------+----------+-----------------+------------------+-----------------+---------------+
+|   0   | FL_hip_joint   |   0.000   |  0.000  |  0.000   |      0.000      | [-1.047, 1.047]  |      30.100     |     23.700    |
+|   1   | FL_thigh_joint |   0.000   |  0.000  |  0.000   |      0.000      | [-1.571, 3.491]  |      30.100     |     23.700    |
+|   2   | FL_calf_joint  |   0.000   |  0.000  |  0.000   |      0.000      | [-2.723, -0.838] |      15.700     |     45.430    |
+|   3   | FR_hip_joint   |   0.000   |  0.000  |  0.000   |      0.000      | [-1.047, 1.047]  |      30.100     |     23.700    |
+|   4   | FR_thigh_joint |   0.000   |  0.000  |  0.000   |      0.000      | [-1.571, 3.491]  |      30.100     |     23.700    |
+|   5   | FR_calf_joint  |   0.000   |  0.000  |  0.000   |      0.000      | [-2.723, -0.838] |      15.700     |     45.430    |
+|   6   | RL_hip_joint   |   0.000   |  0.000  |  0.000   |      0.000      | [-1.047, 1.047]  |      30.100     |     23.700    |
+|   7   | RL_thigh_joint |   0.000   |  0.000  |  0.000   |      0.000      | [-0.524, 4.538]  |      30.100     |     23.700    |
+|   8   | RL_calf_joint  |   0.000   |  0.000  |  0.000   |      0.000      | [-2.723, -0.838] |      15.700     |     45.430    |
+|   9   | RR_hip_joint   |   0.000   |  0.000  |  0.000   |      0.000      | [-1.047, 1.047]  |      30.100     |     23.700    |
+|   10  | RR_thigh_joint |   0.000   |  0.000  |  0.000   |      0.000      | [-0.524, 4.538]  |      30.100     |     23.700    |
+|   11  | RR_calf_joint  |   0.000   |  0.000  |  0.000   |      0.000      | [-2.723, -0.838] |      15.700     |     45.430    |
++-------+----------------+-----------+---------+----------+-----------------+------------------+-----------------+---------------+
+Module newton._src.sensors.sensor_contact 92ae453 load on device 'cuda:0' took 0.95 ms  (cached)
+Contact sensor construction took: Last: 0.003935 s, Mean: 0.003935 s, Std: 0.000000 s, N: 1
+[INFO]: Contact sensor initialized with 19 sensors.
+[INFO]: Creating buffers for contact sensor data with num_envs: 32, num_sensors: 19, num_filter_objects: 0, history_length: 3, generate_force_matrix: False, track_contact_points: False, track_air_time: True, track_pose: False, device: cuda:0
+[INFO]: Creating buffers for contact sensor data with num_envs: 32, num_sensors: 19, num_filter_objects: 0, history_length: 3, generate_force_matrix: False, track_contact_points: False, track_air_time: True, track_pose: False, device: cuda:0
+Module newton._src.solvers.mujoco.kernels 06ac8d7 load on device 'cuda:0' took 2.93 ms  (cached)
+Module repeat_array_kernel_6a179b05 d7e42fb load on device 'cuda:0' took 0.73 ms  (cached)
+Module repeat_array_kernel_6a179b05 4d7e42c load on device 'cuda:0' took 0.69 ms  (cached)
+Module mujoco_warp._src.set_const d83aca8 load on device 'cuda:0' took 1.00 ms  (cached)
+Module mujoco_warp._src.smooth 49ee256 load on device 'cuda:0' took 1.22 ms  (cached)
+Module _crb_subtree__locals__kernel_bd9af3f7 bd9af3f load on device 'cuda:0' took 0.68 ms  (cached)
+Module _M__locals__kernel_b01af9d8 b01af9d load on device 'cuda:0' took 0.66 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_ee4a2db0 aa5ad49 load on device 'cuda:0' took 1.13 ms  (cached)
+Module _tile_cholesky_solve_block__locals__kernel_a929782a fe36141 load on device 'cuda:0' took 1.28 ms  (cached)
+Module create_eval_articulation_fk_tile__locals__eval_articulation_fk_tile_eb8c9ab2 a9e9dda load on device 'cuda:0' took 0.82 ms  (cached)
+Initialize solver took: Last: 1.977723 s, Mean: 1.977723 s, Std: 0.000000 s, N: 1
+Module newton._src.viewer.gl.opengl 614e1a3 load on device 'cuda:0' took 0.87 ms  (cached)
+Module newton._src.viewer.kernels 98db1aa load on device 'cuda:0' took 1.38 ms  (cached)
+Module isaaclab.sensors.kernels cb3d654 load on device 'cuda:0' took 0.83 ms  (cached)
+Module isaaclab_newton.sensors.contact_sensor.contact_sensor_kernels 7024f3a load on device 'cuda:0' took 1.17 ms  (cached)
+[INFO]: Time taken for simulation start Last: 3.085988 s, Mean: 3.085988 s, Std: 0.000000 s, N: 1
+[INFO]: Command Manager: <CommandManager> contains 1 active terms.
++------------------------------------------------+
+|              Active Command Terms              |
++-------+---------------+------------------------+
+| Index | Name          |          Type          |
++-------+---------------+------------------------+
+|   0   | base_velocity | UniformVelocityCommand |
++-------+---------------+------------------------+
+
+[INFO]: Event Manager: <EventManager> contains 2 active terms.
++---------------------------------------+
+| Active Event Terms in Mode: 'startup' |
++----------+----------------------------+
+|  Index   | Name                       |
++----------+----------------------------+
+|    0     | physics_material           |
+|    1     | add_base_mass              |
+|    2     | base_com                   |
++----------+----------------------------+
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++--------+----------------------------+
+| Index  | Name                       |
++--------+----------------------------+
+|   0    | reset_base                 |
+|   1    | reset_robot_joints         |
++--------+----------------------------+
+
+[INFO]: Recorder Manager: <RecorderManager> contains 0 active terms.
++-----------------------+
+| Active Recorder Terms |
++------------+----------+
+|   Index    | Name     |
++------------+----------+
++------------+----------+
+
+[INFO]: Resolved joint names for the action term JointPositionAction: ['FL_hip_joint', 'FL_thigh_joint', 'FL_calf_joint', 'FR_hip_joint', 'FR_thigh_joint', 'FR_calf_joint', 'RL_hip_joint', 'RL_thigh_joint', 'RL_calf_joint', 'RR_hip_joint', 'RR_thigh_joint', 'RR_calf_joint'] [tensor([ 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11], device='cuda:0',
+       dtype=torch.int32)]
+[INFO]: Action Manager: <ActionManager> contains 1 active terms.
++---------------------------------+
+| Active Action Terms (shape: 12) |
++-------+-----------+-------------+
+| Index | Name      |   Dimension |
++-------+-----------+-------------+
+|   0   | joint_pos |          12 |
++-------+-----------+-------------+
+
+Module map_quat_rotate_inv 1074dee load on device 'cuda:0' took 0.68 ms  (cached)
+Module isaaclab_newton.assets.kernels bfb2390 load on device 'cuda:0' took 4.01 ms  (cached)
+[INFO]: Observation Manager: <ObservationManager> contains 1 groups.
++------------------------------------------------------------+
+| Active Observation Terms in Group: 'policy' (shape: (48,)) |
++-----------+----------------------------------+-------------+
+|   Index   | Name                             |    Shape    |
++-----------+----------------------------------+-------------+
+|     0     | base_lin_vel                     |     (3,)    |
+|     1     | base_ang_vel                     |     (3,)    |
+|     2     | projected_gravity                |     (3,)    |
+|     3     | velocity_commands                |     (3,)    |
+|     4     | joint_pos                        |    (12,)    |
+|     5     | joint_vel                        |    (12,)    |
+|     6     | actions                          |    (12,)    |
++-----------+----------------------------------+-------------+
+
+[INFO]: Termination Manager: <TerminationManager> contains 2 active terms.
++---------------------------------+
+|     Active Termination Terms    |
++-------+--------------+----------+
+| Index | Name         | Time Out |
++-------+--------------+----------+
+|   0   | time_out     |   True   |
+|   1   | base_contact |  False   |
++-------+--------------+----------+
+
+[INFO]: Reward Manager: <RewardManager> contains 11 active terms.
++-----------------------------------------+
+|           Active Reward Terms           |
++-------+----------------------+----------+
+| Index | Name                 |   Weight |
++-------+----------------------+----------+
+|   0   | track_lin_vel_xy_exp |      1.5 |
+|   1   | track_ang_vel_z_exp  |     0.75 |
+|   2   | lin_vel_z_l2         |     -2.0 |
+|   3   | ang_vel_xy_l2        |    -0.05 |
+|   4   | dof_torques_l2       |  -0.0002 |
+|   5   | dof_acc_l2           | -2.5e-07 |
+|   6   | action_rate_l2       |   -0.005 |
+|   7   | feet_air_time        |     0.25 |
+|   8   | flat_orientation_l2  |     -2.5 |
+|   9   | dof_pos_limits       |      0.0 |
+|   10  | base_height_l2       |    -30.0 |
++-------+----------------------+----------+
+
+[INFO]: Curriculum Manager: <CurriculumManager> contains 0 active terms.
++-------------------------+
+| Active Curriculum Terms |
++-------------+-----------+
+|    Index    | Name      |
++-------------+-----------+
++-------------+-----------+
+
+/root/so101_go2_height/IsaacLab/source/isaaclab/isaaclab/envs/mdp/events.py:532: UserWarning: In Newton, body com pose always has unit quaternion. Consider using body_com_pos_b instead.Querying this property requires appending a unit quaternion to the position which is expensive.
+  self.default_com = self.asset.data.body_com_pose_b.torch.clone()
+Module _make_write_2d_user_to_backend_with_indices__locals__kernel_eb3f07cf eb3f07c load on device 'cuda:0' took 0.98 ms  (cached)
+[INFO]: Completed setting up the environment...
+[3/3] Loading policy
+Module _make_flag_worlds_and_articulations__locals__flag_worlds_and_articulations_32200590 3220059 load on device 'cuda:0' took 0.85 ms  (cached)
+[INFO]: Loading model checkpoint from: /root/so101_go2_height/IsaacLab/logs/rsl_rl/unitree_go2_flat/2026-12-27_14-32-08/model_299.pt
+/root/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=48, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=12, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=48, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+[INFO]: Policy playback is running, press Ctrl+C to exit...
+Module isaaclab.actuators.actuator_kernels f48cf31 load on device 'cuda:0' took 1.22 ms  (cached)
+Module compute_shape_aabbs_False 37056a2 load on device 'cuda:0' took 0.79 ms  (cached)
+Module newton._src.geometry.broad_phase_nxn e8c76db load on device 'cuda:0' took 0.86 ms  (cached)
+Module narrow_phase_primitive_write_contact_False_False_False 9eef1a5 load on device 'cuda:0' took 0.77 ms  (cached)
+Module newton._src.geometry.narrow_phase 0851050 load on device 'cuda:0' took 0.82 ms  (cached)
+Module isaaclab.actuators.newton.kernels ebeb4a3 load on device 'cuda:0' took 0.71 ms  (cached)
+Module newton._src.actuators.controls.control_pd 6e892f7 load on device 'cuda:0' took 0.74 ms  (cached)
+Module newton._src.actuators.clamping.clamping_effort_speed 1af375e load on device 'cuda:0' took 0.81 ms  (cached)
+Module newton._src.actuators.transmissions.transmission_direct f4ab93c load on device 'cuda:0' took 0.79 ms  (cached)
+Module convert_newton_contacts_to_mjwarp_kernel_4adc3f6e de55dda load on device 'cuda:0' took 1.22 ms  (cached)
+Module _comvel_branch__locals__kernel_6dd7a07b 6dd7a07 load on device 'cuda:0' took 0.71 ms  (cached)
+Module mujoco_warp._src.constraint dada579 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _equality_weld__locals__kernel_c588488c c588488 load on device 'cuda:0' took 0.73 ms  (cached)
+Module _friction_dof__locals__kernel_e84bd0eb e84bd0e load on device 'cuda:0' took 0.68 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_b34363ec b34363e load on device 'cuda:0' took 0.69 ms  (cached)
+Module _efc_contact_init__locals__kernel_2c36ebda 2c36ebd load on device 'cuda:0' took 0.68 ms  (cached)
+Module _efc_contact_jac_dense__locals__kernel_959dbba1 f21d7ad load on device 'cuda:0' took 0.79 ms  (cached)
+Module _efc_contact_update__locals__kernel_f3feed2d f3feed2 load on device 'cuda:0' took 0.66 ms  (cached)
+Module _check_overflow_builder__locals___check_overflow_a68a87f7 a68a87f load on device 'cuda:0' took 0.71 ms  (cached)
+Module mujoco_warp._src.passive 9fc1fe0 load on device 'cuda:0' took 1.61 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_d0f0984e d0f0984 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _qfrc_smooth__locals__kernel_a0589e4a a0589e4 load on device 'cuda:0' took 0.66 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_a081cbb9 a081cbb load on device 'cuda:0' took 0.68 ms  (cached)
+Module _solve_init_dof__locals__kernel_e809c6fd e809c6f load on device 'cuda:0' took 0.69 ms  (cached)
+Module _inertia_scale__locals__kernel_df223018 df22301 load on device 'cuda:0' took 0.72 ms  (cached)
+Module mujoco_warp._src.solver 8da1eba load on device 'cuda:0' took 1.18 ms  (cached)
+Module _mul_jac_vec_kernel__locals__kernel_7f9a436f 7f9a436 load on device 'cuda:0' took 0.66 ms  (cached)
+Module mul_m_kernel__locals___mul_m_743d2078 743d207 load on device 'cuda:0' took 0.73 ms  (cached)
+Module _update_constraint_efc__locals__kernel_b0d064da b0d064d load on device 'cuda:0' took 0.68 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_b9b7c3d5 b9b7c3d load on device 'cuda:0' took 0.72 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_902b3c52 902b3c5 load on device 'cuda:0' took 0.69 ms  (cached)
+Module _update_gradient_grad__locals__kernel_90c32388 90c3238 load on device 'cuda:0' took 0.70 ms  (cached)
+Module _update_gradient_JTDAJ_dense_tiled__locals__kernel_39c8f06e 7e37f28 load on device 'cuda:0' took 1.27 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_2f87a421 eae6c2d load on device 'cuda:0' took 1.61 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_891c3cb3 c428b32 load on device 'cuda:0' took 0.82 ms  (cached)
+Module _update_constraint_efc__locals__kernel_d2749e36 d2749e3 load on device 'cuda:0' took 0.67 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_dense__locals__kernel_40f681aa 40f681a load on device 'cuda:0' took 0.67 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_c8f13b23 c8f13b2 load on device 'cuda:0' took 0.88 ms  (cached)
+Module _update_gradient_grad__locals__kernel_ee8f18e2 ee8f18e load on device 'cuda:0' took 0.70 ms  (cached)
+Module _update_gradient_cholesky__locals__kernel_e7a66fec 0584273 load on device 'cuda:0' took 1.28 ms  (cached)
+Module _solve_done__locals__kernel_6032df01 6032df0 load on device 'cuda:0' took 0.68 ms  (cached)
+Module _qderiv_actuator_passive__locals__kernel_fd4ba428 fd4ba42 load on device 'cuda:0' took 0.71 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_fe00ac92 0e61495 load on device 'cuda:0' took 1.38 ms  (cached)
+Module _next_velocity__locals__kernel_956ee8f3 956ee8f load on device 'cuda:0' took 0.70 ms  (cached)
+Module _next_position__locals__kernel_cfe076c2 cfe076c load on device 'cuda:0' took 0.70 ms  (cached)
+Module mujoco_warp._src.forward 9ffd342 load on device 'cuda:0' took 1.50 ms  (cached)
+Module create_convert_mjw_contacts_to_newton_kernel__locals__convert_mjw_contacts_to_newton_kernel_671f3093 671f309 load on device 'cuda:0' took 0.88 ms  (cached)
+Graph capture took: Last: 0.081540 s, Mean: 0.081540 s, Std: 0.000000 s, N: 1
+Module map_heading_from_quat a554a74 load on device 'cuda:0' took 1.07 ms  (cached)
+Module newton._src.viewer.viewer_gl 752ed34 load on device 'cuda:0' took 0.96 ms  (cached)
+Module newton._src.utils.render 7240e39 load on device 'cuda:0' took 0.99 ms  (cached)
+Module isaaclab.actuators.newton.kernels aa25f90 load on device 'cuda:0' took 0.96 ms  (cached)
+Module _make_populate_mask__locals__populate_mask_a6126480 a612648 load on device 'cuda:0' took 0.82 ms  (cached)
+[INFO]: [VideoRecorder] Wrote 500 frames to /root/so101_go2_height/IsaacLab/logs/rsl_rl/unitree_go2_flat/2026-12-27_14-32-08/videos/play/clip_model_299_0000.mp4
+[INFO]: SimulationContext cleared

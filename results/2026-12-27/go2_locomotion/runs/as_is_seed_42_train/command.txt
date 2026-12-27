@@ -1,0 +1,1 @@
+uv run --extra video isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-UnitreeGo2 --num_envs 4096 --max_iterations 300 --seed 42 physics=newton_mjwarp

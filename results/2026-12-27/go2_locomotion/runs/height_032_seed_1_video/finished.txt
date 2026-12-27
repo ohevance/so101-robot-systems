@@ -1,0 +1,1 @@
+exit_code 0 seconds 70 videos 1 log_folder logs/rsl_rl/unitree_go2_flat/2026-12-27_14-15-45/

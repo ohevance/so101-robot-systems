@@ -1,0 +1,57 @@
+RESULT stage look started 2026-12-26T10:38:13Z
+RESULT os Ubuntu 24.04.4 LTS
+RESULT glibc 2.39
+RESULT gpu 0, Tesla T4, 15360 MiB, 580.126.09
+RESULT gpu_count 1
+RESULT cpu_count 8 memory_mib 30959 home_free_gib 161
+RESULT user root ld_library_path empty
+RESULT graphics libEGL_nvidia 3 | libGLX_nvidia 3
+RESULT driver_note 580.126.09 is older than 595.58.03 of the install guide and not older than 580.65 of cuda 13.0: the gpu check decides
+RESULT stage_done look took_seconds 0 seconds_since_the_start 0
+RESULT stage install started 2026-12-26T10:38:13Z
+RESULT uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 seconds_since_the_start 1
+RESULT isaac_lab v3.1.0 commit ea68a5b megabytes 116 seconds_since_the_start 5
+RESULT uv_sync seconds 172 last_line  + zipp==4.1.0|
+RESULT packages isaaclab 52.2.1; moviepy 1.0.3; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 160
+RESULT sizes environment_megabytes 6972 uv_cache_megabytes 6983 home_free_gib 153
+RESULT gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product 9516.9
+RESULT stage_done install took_seconds 184 seconds_since_the_start 184
+RESULT stage go2_train started 2026-12-26T10:41:17Z
+RESULT train go2_train | exit_code 0 seconds 441 | Learning iteration 299/300 | steps_per_second 111461 | most_gpu_memory_mib 813 | Mean reward: 9.51 | Mean episode length: 833.53 | ETA: 0:00:00
+RESULT train_seconds_outside_the_learning go2_train 127 checkpoints 7
+RESULT stage_done go2_train took_seconds 441 seconds_since_the_start 625
+RESULT stage go2_score started 2026-12-26T10:48:38Z
+RESULT score go2_score_without_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 6.147, mean duration 18.524 s | endings time_out: 80.86% base_contact: 19.14% | checkpoint model_299.pt
+RESULT score go2_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 7.150, mean duration 17.351 s | endings time_out: 65.33% base_contact: 34.67% | checkpoint model_299.pt
+RESULT stage_done go2_score took_seconds 63 seconds_since_the_start 688
+RESULT stage go2_video started 2026-12-26T10:49:41Z
+RESULT video go2_video exit_code 0 video_files 1 frames 500 megabytes 1.7 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 68
+RESULT stage_done go2_video took_seconds 68 seconds_since_the_start 756
+RESULT stage h1_train started 2026-12-26T10:50:49Z
+RESULT train h1_train | exit_code 0 seconds 675 | Learning iteration 499/500 | steps_per_second 86074 | most_gpu_memory_mib 1001 | Mean reward: 31.95 | Mean episode length: 990.87 | ETA: 0:00:00
+RESULT train_seconds_outside_the_learning h1_train 43 checkpoints 11
+RESULT stage_done h1_train took_seconds 675 seconds_since_the_start 1431
+RESULT stage h1_score started 2026-12-26T11:02:04Z
+RESULT score h1_score_without_pushes | exit_code 0 seconds 101 | 1024 episodes, mean reward 38.337, mean duration 19.983 s | endings time_out: 99.90% base_contact: 0.10% | checkpoint model_499.pt
+RESULT score h1_score_with_pushes | exit_code 0 seconds 34 | 1024 episodes, mean reward 37.081, mean duration 19.969 s | endings time_out: 99.71% base_contact: 0.29% | checkpoint model_499.pt
+RESULT stage_done h1_score took_seconds 135 seconds_since_the_start 1566
+RESULT stage h1_video started 2026-12-26T11:04:19Z
+RESULT video h1_video exit_code 0 video_files 1 frames 500 megabytes 6.0 exported_files 3 checkpoint model_499.pt most_gpu_memory_mib 829 seconds 118
+RESULT stage_done h1_video took_seconds 118 seconds_since_the_start 1684
+RESULT stage g1_speed started 2026-12-26T11:06:17Z
+RESULT speed g1_speed | exit_code 0 seconds 75 | Learning iteration 9/10 | steps_per_second 47864 | most_gpu_memory_mib 1507 | Mean reward: -6.08 | Mean episode length: 41.93 | ETA: 0:00:00
+RESULT speed_prediction the training of g1 (1500 iterations) needs about 3080 seconds of learning at 47864 steps per second
+RESULT stage_done g1_speed took_seconds 75 seconds_since_the_start 1759
+RESULT stage g1_train started 2026-12-26T11:07:32Z
+RESULT train g1_train | exit_code 0 seconds 3469 | Learning iteration 1499/1500 | steps_per_second 43128 | most_gpu_memory_mib 1507 | Mean reward: 28.04 | Mean episode length: 1000.00 | ETA: 0:00:00
+RESULT train_seconds_outside_the_learning g1_train 48 checkpoints 31
+RESULT stage_done g1_train took_seconds 3469 seconds_since_the_start 5228
+RESULT stage g1_score started 2026-12-26T12:05:21Z
+RESULT score g1_score_without_pushes | exit_code 0 seconds 44 | 1024 episodes, mean reward 37.264, mean duration 20.000 s | endings time_out: 100.00% base_contact: 0.00% | checkpoint model_1499.pt
+RESULT score g1_score_with_pushes | exit_code 0 seconds 45 | 1024 episodes, mean reward 36.383, mean duration 20.000 s | endings time_out: 100.00% base_contact: 0.00% | checkpoint model_1499.pt
+RESULT stage_done g1_score took_seconds 89 seconds_since_the_start 5317
+RESULT stage g1_video started 2026-12-26T12:06:50Z
+RESULT video g1_video exit_code 0 video_files 1 frames 500 megabytes 3.4 exported_files 3 checkpoint model_1499.pt most_gpu_memory_mib 742 seconds 53
+RESULT stage_done g1_video took_seconds 53 seconds_since_the_start 5370
+RESULT finished_stages g1_score g1_speed g1_train g1_video go2_score go2_train go2_video h1_score h1_train h1_video install look 
+RESULT all_done seconds 5370

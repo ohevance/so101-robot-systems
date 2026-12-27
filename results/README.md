@@ -145,6 +145,8 @@
 | `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 돌린 화면과 설치의 기록 |
 | `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
 | `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 셋의 장면 네 개씩 |
+| `locomotion/screen.txt`, `locomotion/server/` | 19:38\~21:08 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2, H1, G1의 평지 걷기를 학습하고 점수를 잰 화면과 설치의 기록 |
+| `locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 13개. 명령, 콘솔, GPU의 기록과, 학습의 설정(`params/`)과 마지막 체크포인트. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
 
 ## 2026-12-27
 
@@ -163,3 +165,7 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `torque_control/reach_policy_through_a_torque_controller.csv` | 같은 실행 | `run_the_reach_policy_through_a_torque_controller.py` | 제어기마다의 평가(14줄) |
 | `torque_control/torque_control_of_the_allex_arm.mp4`, `torque_control/reach_policy_through_a_torque_controller.mp4` | 같은 실행 | `make_the_videos_of_the_torque_control.py` | 설명이 들어간 영상 둘 |
 | `torque_control/torque_control_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 첫 영상의 두 장면(중력 보상, 벽에 닿기) |
+| `go2_locomotion/screen.txt`, `go2_locomotion/server/` | 15:12\~16:03 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2를 값 하나씩만 바꿔 다섯 번 학습하고 판정한 화면과 설치의 기록 |
+| `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 점수 10개, 영상 5개) |
+| `go2_locomotion/tables/` | 결과를 받은 뒤 | `look_at_the_locomotion_trainings.py` | 이틀의 학습 여덟 번의 표와, Go2의 학습 여섯 번의 그림 |
+| `go2_locomotion/go2_before_and_after.mp4`, `go2_before_and_after_explained.mp4`, `go2_before_and_after_moment.png` | 결과를 받은 뒤 | `ffmpeg`, `put_an_explanation_on_a_video.py` | 300번과 1,000번 학습한 정책의 영상을 나란히 놓은 것, 설명을 붙인 것과 그 한 장면 |

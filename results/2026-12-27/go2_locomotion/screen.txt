@@ -1,0 +1,160 @@
+== Go2가 걷지 못한 까닭을 빌린 GPU 서버에서 확인: 서버 읽기, 설치, 값을 하나씩 바꾼 다섯 번의 학습과 점수와 영상 ==
+   판정(돌리기 전에 정한 것): 밀지 않는 점수에서 넘어져 끝난 비율 5% 이하, 그리고 학습 기록의 선속도 오차(마지막 50번의 평균) 0.25m/s 이하이면 걷는다고 적습니다.
+[1/17] 서버를 읽습니다: GPU, 드라이버, 메모리, 디스크. 안 될 서버면 여기서 멈춥니다.
+    15:12:27 시작
+    os Ubuntu 24.04.4 LTS
+    glibc 2.39
+    gpu 0, Tesla T4, 15360 MiB, 580.126.09
+    gpu_count 1
+    cpu_count 8 memory_mib 30959 home_free_gib 161
+    user root ld_library_path empty
+    graphics libEGL_nvidia 3 | libGLX_nvidia 3
+    driver_note 580.126.09 is older than 595.58.03 of the install guide and not older than 580.65 of cuda 13.0: the gpu check decides
+    15:12:27 끝: 이 단계에 0초, 처음부터 0초
+[2/17] 설치합니다: uv, Isaac Lab v3.1.0, 패키지(Isaac Sim 없이. 12월 26일에 같은 설치가 184초였습니다), GPU 확인.
+    15:12:27 시작
+    uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 seconds_since_the_start 1
+    isaac_lab v3.1.0 commit ea68a5b megabytes 116 seconds_since_the_start 6
+      15:13:58 ... install: uv_cache_megabytes 4348 environment_megabytes 1
+      15:15:09 ... install: uv_cache_megabytes 7011 environment_megabytes 6972
+    uv_sync seconds 175 last_line  + zipp==4.1.0|
+    packages isaaclab 52.2.1; moviepy 1.0.3; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 160
+    sizes environment_megabytes 6972 uv_cache_megabytes 6983 home_free_gib 153
+    gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product -1097.0
+    15:15:42 끝: 이 단계에 189초, 처음부터 189초
+[3/17] 첫째 실행(height_032_seed_1): 몸통 높이의 목표를 0.4m에서 0.32m로 낮춰 Go2를 학습합니다. 시드 1, 환경 4096개, 반복 300번(12월 26일에 441초). 끝나면 값이 설정에 들어갔는지 봅니다.
+    15:15:42 시작
+      15:16:55 ... height_032_seed_1_train: height_032_seed_1_train | lines_so_far 81 | [INFO]: Creating buffers for contact sensor data with num_envs: 4096, num_sensors: 19, num_filter_objects: 0, history_le
+      15:18:03 ... height_032_seed_1_train: height_032_seed_1_train | lines_so_far 209 | [3/3] Preparing agent|
+      15:19:13 ... height_032_seed_1_train: height_032_seed_1_train | Learning iteration 55/300 | steps_per_second 113375 | Mean reward: 0.07 | Mean episode length: 47.64 | ETA: 0:07:12
+      15:20:22 ... height_032_seed_1_train: height_032_seed_1_train | Learning iteration 130/300 | steps_per_second 110841 | Mean reward: 11.26 | Mean episode length: 806.49 | ETA: 0:03:35
+      15:21:31 ... height_032_seed_1_train: height_032_seed_1_train | Learning iteration 205/300 | steps_per_second 109871 | Mean reward: 16.17 | Mean episode length: 892.51 | ETA: 0:01:47
+      15:22:41 ... height_032_seed_1_train: height_032_seed_1_train | Learning iteration 280/300 | steps_per_second 109611 | Mean reward: 22.94 | Mean episode length: 962.16 | ETA: 0:00:20
+    train height_032_seed_1_train | exit_code 0 seconds 451 | Learning iteration 299/300 | steps_per_second 109613 | most_gpu_memory_mib 811 | Mean reward: 24.66 | Mean episode length: 963.34 | ETA: 0:00:00
+    train_seconds_outside_the_learning height_032_seed_1_train 132 checkpoints 7
+    15:23:14 끝: 이 단계에 451초, 처음부터 640초
+    settings height_032_seed_1_train | seed 1 (asked 1) | max_iterations 300 (asked 300) | target_height 0.32 (asked 0.32) | weight -30.0 (asked -30.0) | as_asked yes
+    facts height_032_seed_1 | means_of_the_last_50_iterations | error_vel_xy 0.2558 | base_contact 0.1049 | track_lin_vel_xy_exp 1.0923 | base_height_l2 -0.0123 | mean_episode_length 951.3316
+[4/17] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번. 끝나면 판정을 적습니다.
+    15:23:14 시작
+    score height_032_seed_1_score_without_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 23.826, mean duration 17.304 s | endings time_out: 76.86% base_contact: 23.14% | checkpoint model_299.pt
+    score height_032_seed_1_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 24.843, mean duration 17.627 s | endings time_out: 78.42% base_contact: 21.58% | checkpoint model_299.pt
+    15:24:22 끝: 이 단계에 63초, 처음부터 703초
+    judgment height_032_seed_1 | falls_without_pushes 23.14% (limit 5.00%) | velocity_error 0.2558 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+[5/17] 그 정책의 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    15:24:22 시작
+    video height_032_seed_1_video exit_code 0 video_files 1 frames 500 megabytes 2.6 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 70
+    15:25:29 끝: 이 단계에 70초, 처음부터 773초
+[6/17] 둘째 실행(as_is_seed_42): 과제 그대로(목표 0.4m), 시드만 42로 바꿔 학습합니다. 반복 300번.
+    15:25:29 시작
+      15:26:42 ... as_is_seed_42_train: as_is_seed_42_train | Learning iteration 70/300 | steps_per_second 113550 | Mean reward: -0.11 | Mean episode length: 47.42 | ETA: 0:03:24
+      15:27:53 ... as_is_seed_42_train: as_is_seed_42_train | Learning iteration 150/300 | steps_per_second 111176 | Mean reward: 7.98 | Mean episode length: 816.55 | ETA: 0:02:13
+      15:29:02 ... as_is_seed_42_train: as_is_seed_42_train | Learning iteration 225/300 | steps_per_second 110218 | Mean reward: 8.59 | Mean episode length: 770.96 | ETA: 0:01:06
+      15:30:11 ... as_is_seed_42_train: as_is_seed_42_train | Learning iteration 299/300 | steps_per_second 109825 | Mean reward: 10.51 | Mean episode length: 867.13 | ETA: 0:00:00
+    train as_is_seed_42_train | exit_code 0 seconds 296 | Learning iteration 299/300 | steps_per_second 109825 | most_gpu_memory_mib 811 | Mean reward: 10.51 | Mean episode length: 867.13 | ETA: 0:00:00
+    train_seconds_outside_the_learning as_is_seed_42_train 26 checkpoints 7
+    15:30:27 끝: 이 단계에 296초, 처음부터 1069초
+    settings as_is_seed_42_train | seed 42 (asked 42) | max_iterations 300 (asked 300) | target_height 0.4 (asked 0.4) | weight -30.0 (asked -30.0) | as_asked yes
+    facts as_is_seed_42 | means_of_the_last_50_iterations | error_vel_xy 0.6933 | base_contact 0.2561 | track_lin_vel_xy_exp 0.3436 | base_height_l2 -0.0353 | mean_episode_length 855.9992
+[7/17] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번. 끝나면 판정을 적습니다.
+    15:30:27 시작
+    score as_is_seed_42_score_without_pushes | exit_code 0 seconds 30 | 1024 episodes, mean reward 5.830, mean duration 18.419 s | endings time_out: 83.40% base_contact: 16.60% | checkpoint model_299.pt
+    score as_is_seed_42_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 6.624, mean duration 16.878 s | endings time_out: 68.85% base_contact: 31.25% | checkpoint model_299.pt
+    15:31:19 끝: 이 단계에 63초, 처음부터 1132초
+    judgment as_is_seed_42 | falls_without_pushes 16.60% (limit 5.00%) | velocity_error 0.6933 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+[8/17] 그 정책의 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    15:31:19 시작
+    video as_is_seed_42_video exit_code 0 video_files 1 frames 500 megabytes 1.7 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 46
+    15:32:11 끝: 이 단계에 46초, 처음부터 1178초
+[9/17] 셋째 실행(height_032_seed_42): 목표 0.32m, 시드 42로 학습합니다. 반복 300번.
+    15:32:11 시작
+      15:33:24 ... height_032_seed_42_train: height_032_seed_42_train | Learning iteration 65/300 | steps_per_second 112543 | Mean reward: 0.22 | Mean episode length: 63.64 | ETA: 0:03:30
+      15:34:35 ... height_032_seed_42_train: height_032_seed_42_train | Learning iteration 145/300 | steps_per_second 110218 | Mean reward: 10.60 | Mean episode length: 869.21 | ETA: 0:02:19
+      15:35:50 ... height_032_seed_42_train: height_032_seed_42_train | Learning iteration 225/300 | steps_per_second 109821 | Mean reward: 16.05 | Mean episode length: 890.56 | ETA: 0:01:06
+      15:37:00 ... height_032_seed_42_score: height_032_seed_42_score_without_pushes | lines_so_far 0 | 
+    train height_032_seed_42_train | exit_code 0 seconds 296 | Learning iteration 299/300 | steps_per_second 109817 | most_gpu_memory_mib 813 | Mean reward: 25.57 | Mean episode length: 961.72 | ETA: 0:00:00
+    train_seconds_outside_the_learning height_032_seed_42_train 26 checkpoints 7
+    15:37:17 끝: 이 단계에 296초, 처음부터 1474초
+    settings height_032_seed_42_train | seed 42 (asked 42) | max_iterations 300 (asked 300) | target_height 0.32 (asked 0.32) | weight -30.0 (asked -30.0) | as_asked yes
+    facts height_032_seed_42 | means_of_the_last_50_iterations | error_vel_xy 0.2223 | base_contact 0.1138 | track_lin_vel_xy_exp 1.1502 | base_height_l2 -0.0155 | mean_episode_length 947.8500
+[10/17] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번. 끝나면 판정을 적습니다.
+    15:37:17 시작
+    score height_032_seed_42_score_without_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 24.934, mean duration 18.098 s | endings time_out: 83.30% base_contact: 16.70% | checkpoint model_299.pt
+    score height_032_seed_42_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 26.861, mean duration 18.213 s | endings time_out: 84.57% base_contact: 15.43% | checkpoint model_299.pt
+    15:38:08 끝: 이 단계에 63초, 처음부터 1537초
+    judgment height_032_seed_42 | falls_without_pushes 16.70% (limit 5.00%) | velocity_error 0.2223 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+[11/17] 그 정책의 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    15:38:08 시작
+    video height_032_seed_42_video exit_code 0 video_files 1 frames 500 megabytes 2.6 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 47
+    15:38:58 끝: 이 단계에 47초, 처음부터 1584초
+[12/17] 넷째 실행(no_height_seed_1): 몸통 높이 항을 사실상 끄고(가중치 -30 → -0.001) 학습합니다. 시드 1, 반복 300번.
+    15:38:58 시작
+      15:40:11 ... no_height_seed_1_train: no_height_seed_1_train | Learning iteration 70/300 | steps_per_second 111706 | Mean reward: 0.39 | Mean episode length: 63.22 | ETA: 0:03:26
+      15:41:23 ... no_height_seed_1_train: no_height_seed_1_train | Learning iteration 145/300 | steps_per_second 109226 | Mean reward: 11.18 | Mean episode length: 890.38 | ETA: 0:02:20
+      15:42:34 ... no_height_seed_1_train: no_height_seed_1_train | Learning iteration 220/300 | steps_per_second 108843 | Mean reward: 17.27 | Mean episode length: 935.00 | ETA: 0:01:11
+      15:43:45 ... no_height_seed_1_train: no_height_seed_1_train | Learning iteration 299/300 | steps_per_second 108876 | Mean reward: 26.35 | Mean episode length: 947.93 | ETA: 0:00:00
+    train no_height_seed_1_train | exit_code 0 seconds 298 | Learning iteration 299/300 | steps_per_second 108876 | most_gpu_memory_mib 813 | Mean reward: 26.35 | Mean episode length: 947.93 | ETA: 0:00:00
+    train_seconds_outside_the_learning no_height_seed_1_train 26 checkpoints 7
+    15:44:00 끝: 이 단계에 298초, 처음부터 1882초
+    settings no_height_seed_1_train | seed 1 (asked 1) | max_iterations 300 (asked 300) | target_height 0.4 (asked 0.4) | weight -0.001 (asked -0.001) | as_asked yes
+    facts no_height_seed_1 | means_of_the_last_50_iterations | error_vel_xy 0.2317 | base_contact 0.0685 | track_lin_vel_xy_exp 1.1530 | base_height_l2 0.0000 | mean_episode_length 966.5810
+[13/17] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번. 끝나면 판정을 적습니다.
+    15:44:00 시작
+    score no_height_seed_1_score_without_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 22.272, mean duration 18.371 s | endings time_out: 85.74% base_contact: 14.26% | checkpoint model_299.pt
+    score no_height_seed_1_score_with_pushes | exit_code 0 seconds 32 | 1024 episodes, mean reward 23.751, mean duration 18.165 s | endings time_out: 84.57% base_contact: 15.43% | checkpoint model_299.pt
+    15:44:53 끝: 이 단계에 63초, 처음부터 1945초
+    judgment no_height_seed_1 | falls_without_pushes 14.26% (limit 5.00%) | velocity_error 0.2317 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+[14/17] 그 정책의 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    15:44:53 시작
+    video no_height_seed_1_video exit_code 0 video_files 1 frames 500 megabytes 2.5 exported_files 3 checkpoint model_299.pt most_gpu_memory_mib 556 seconds 48
+    15:45:45 끝: 이 단계에 48초, 처음부터 1993초
+[15/17] 다섯째 실행(as_is_seed_1_longer): 과제 그대로, 시드 1, 반복만 1,000번으로 늘려 학습합니다(같은 속도라면 18분쯤).
+    15:45:45 시작
+      15:46:56 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 65/1000 | steps_per_second 113308 | Mean reward: -0.18 | Mean episode length: 40.57 | ETA: 0:13:52
+      15:48:09 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 145/1000 | steps_per_second 111018 | Mean reward: 6.32 | Mean episode length: 758.98 | ETA: 0:12:45
+      15:49:19 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 220/1000 | steps_per_second 110163 | Mean reward: 8.62 | Mean episode length: 782.00 | ETA: 0:11:40
+      15:50:32 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 300/1000 | steps_per_second 109787 | Mean reward: 10.17 | Mean episode length: 787.86 | ETA: 0:10:29
+      15:51:44 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 380/1000 | steps_per_second 109729 | Mean reward: 11.98 | Mean episode length: 806.94 | ETA: 0:09:17
+      15:52:58 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 460/1000 | steps_per_second 109764 | Mean reward: 16.60 | Mean episode length: 866.34 | ETA: 0:08:04
+      15:54:10 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 540/1000 | steps_per_second 109835 | Mean reward: 20.10 | Mean episode length: 938.46 | ETA: 0:06:52
+      15:55:21 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 620/1000 | steps_per_second 109949 | Mean reward: 24.36 | Mean episode length: 946.76 | ETA: 0:05:39
+      15:56:33 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 700/1000 | steps_per_second 110048 | Mean reward: 29.10 | Mean episode length: 958.11 | ETA: 0:04:27
+      15:57:43 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 780/1000 | steps_per_second 110134 | Mean reward: 29.80 | Mean episode length: 953.69 | ETA: 0:03:15
+      15:58:55 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 855/1000 | steps_per_second 110200 | Mean reward: 30.27 | Mean episode length: 962.72 | ETA: 0:02:08
+      16:00:04 ... as_is_seed_1_longer_train: as_is_seed_1_longer_train | Learning iteration 935/1000 | steps_per_second 110283 | Mean reward: 31.10 | Mean episode length: 971.19 | ETA: 0:00:57
+    train as_is_seed_1_longer_train | exit_code 0 seconds 927 | Learning iteration 999/1000 | steps_per_second 110328 | most_gpu_memory_mib 811 | Mean reward: 31.68 | Mean episode length: 969.63 | ETA: 0:00:00
+    train_seconds_outside_the_learning as_is_seed_1_longer_train 35 checkpoints 21
+    16:01:15 끝: 이 단계에 927초, 처음부터 2920초
+    settings as_is_seed_1_longer_train | seed 1 (asked 1) | max_iterations 1000 (asked 1000) | target_height 0.4 (asked 0.4) | weight -30.0 (asked -30.0) | as_asked yes
+    facts as_is_seed_1_longer | means_of_the_last_50_iterations | error_vel_xy 0.1220 | base_contact 0.0556 | track_lin_vel_xy_exp 1.3534 | base_height_l2 -0.0136 | mean_episode_length 974.1998
+[16/17] 그 정책을 환경 1024개에서 에피소드 하나(20초)씩 돌려, 끝까지 간 비율(time_out)과 넘어져 끝난 비율(base_contact)을 잽니다. 밀지 않고 한 번, 밀면서 한 번. 끝나면 판정을 적습니다.
+    16:01:15 시작
+    score as_is_seed_1_longer_score_without_pushes | exit_code 0 seconds 30 | 1024 episodes, mean reward 39.247, mean duration 19.552 s | endings time_out: 95.90% base_contact: 4.10% | checkpoint model_999.pt
+    score as_is_seed_1_longer_score_with_pushes | exit_code 0 seconds 31 | 1024 episodes, mean reward 38.943, mean duration 19.675 s | endings time_out: 97.07% base_contact: 2.93% | checkpoint model_999.pt
+    16:02:08 끝: 이 단계에 61초, 처음부터 2981초
+    judgment as_is_seed_1_longer | falls_without_pushes 4.10% (limit 5.00%) | velocity_error 0.1220 m/s (limit 0.25, mean of the last 50 iterations) | walks yes
+    → 판정: 걷습니다(넘어진 비율과 선속도 오차가 둘 다 정한 값 이하).
+[17/17] 그 정책의 영상을 남깁니다: 환경 32개, 500스텝(10초).
+    16:02:08 시작
+    video as_is_seed_1_longer_video exit_code 0 video_files 1 frames 500 megabytes 2.6 exported_files 3 checkpoint model_999.pt most_gpu_memory_mib 556 seconds 47
+    16:03:00 끝: 이 단계에 47초, 처음부터 3028초
+    judgment_in_the_end height_032_seed_1 | falls_without_pushes 23.14% (limit 5.00%) | velocity_error 0.2558 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+    judgment_in_the_end as_is_seed_42 | falls_without_pushes 16.60% (limit 5.00%) | velocity_error 0.6933 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+    judgment_in_the_end height_032_seed_42 | falls_without_pushes 16.70% (limit 5.00%) | velocity_error 0.2223 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+    judgment_in_the_end no_height_seed_1 | falls_without_pushes 14.26% (limit 5.00%) | velocity_error 0.2317 m/s (limit 0.25, mean of the last 50 iterations) | walks no
+    → 판정: 걷지 못합니다(위의 줄에서 limit을 넘은 값이 까닭입니다).
+    judgment_in_the_end as_is_seed_1_longer | falls_without_pushes 4.10% (limit 5.00%) | velocity_error 0.1220 m/s (limit 0.25, mean of the last 50 iterations) | walks yes
+    → 판정: 걷습니다(넘어진 비율과 선속도 오차가 둘 다 정한 값 이하).
+    finished_stages as_is_seed_1_longer_score as_is_seed_1_longer_train as_is_seed_1_longer_video as_is_seed_42_score as_is_seed_42_train as_is_seed_42_video height_032_seed_1_score height_032_seed_1_train height_032_seed_1_video height_032_seed_42_score height_032_seed_42_train height_032_seed_42_video install look no_height_seed_1_score no_height_seed_1_train no_height_seed_1_video 
+    all_done seconds 3028
+
+끝까지 돌았습니다(안 된 단계가 있으면 위에 all_note 줄로 적혀 있습니다). 다섯 실행의 판정은 위의 judgment_in_the_end 줄입니다.
+서버의 기록을 내려받습니다.
+    받은 파일 268개, 69MB, 그 가운데 영상 5개

@@ -1,0 +1,1 @@
+uv run --extra video isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-H1 --num_envs 4096 --max_iterations 500 --seed 1 physics=newton_mjwarp
