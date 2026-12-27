@@ -20,6 +20,9 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `train_so101_reach_with_ppo.py` | 팔 뻗기를 PPO로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
 | `look_at_the_reach_policy.py` | 학습한 정책을 목표 300개로 평가하고, 그림 두 장과 영상 하나, 표 하나를 저장한다 |
 | `look_at_one_episode_of_the_reach_evaluation.py` | 평가의 에피소드 하나를 다시 돌려 0.5초마다 손끝, 관절, 닿은 곳을 찍고 영상으로 저장한다 |
+| `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
+| `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
+| `put_an_explanation_on_a_video.py`, `explanations_of_other_videos.json` | 이미 있는 영상에 설명을 붙인다. json은 붙일 글이다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
 | `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
 | `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
@@ -232,7 +235,7 @@ python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py out
 - 시드 2는 목표 7개를 5cm 넘게 빗나갔고, 일곱 모두 팔이 책상에 닿아 있던 것이다(`misses_and_the_desk.txt`).
 - 튄 구간은 할인율을 0.9로 낮추면 없어지고, 같은 999,424스텝까지 학습해도 그랬다(튄 구간 0개, 평균 오차 0.27\~0.60cm). 아래의 '할인율 0.9의 SAC를 같은 스텝까지'에 있다.
 
-위에서 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 돌렸다. 목표는 같다. 목표 셋의 끝의 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm가 됐다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 앞과 뒤를 위아래로 놓은 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
+위에서 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 돌렸다. 목표는 같다. 목표 셋의 끝의 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm가 됐다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 앞과 뒤를 나란히 놓은 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
 
 ![시드 4의 에피소드 2의 1초, 4초, 8초, 12초. 두 줄씩 짝이고 위가 307,200스텝의 정책, 아래가 999,424스텝의 정책](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png)
 
@@ -426,9 +429,26 @@ MUJOCO_GL=egl python reinforcement_learning/look_at_one_episode_of_the_reach_eva
 
 307,200스텝의 SAC가 100만 스텝의 PPO만큼 가까이 간 설정은 할인율 0.9 하나다. 통과한 설정에서도 SAC는 PPO보다 다시 멀어지는 목표가 많다.
 
-### 영상
+### 영상을 읽는 법
 
-같은 목표 세 개(평가의 에피소드 0)를 네 정책이 하는 모습을 한 화면에 놓았다(12초씩). 정책은 설정마다 시드 다섯 개 가운데 오차가 가운데인 시드다. 영상에 쓸 시드와 에피소드는 보기 전에 정했다.
+| 화면에 보이는 것 | 뜻 |
+|---|---|
+| 초록 고리와 분홍 점 | 고리가 목표, 점이 손끝이다. 점이 고리 안에 들어가면 닿은 것이다 |
+| 초록 '정상' | 손끝이 목표에서 1.5cm 안에 있다(과제의 성공 기준) |
+| 빨강 '문제' | 1.5cm 밖인데 0.5초 동안 1cm도 가까워지지 않았다. 멈춘 것이다 |
+| 파랑 '가는 중' | 그 밖 |
+| 빨간 고리 '여기가 닿음' | 멈췄을 때 팔이 무엇에 닿아 있는 자리다. 이름이 아래에 적힌다 |
+
+목표 하나의 결과는 4초가 끝날 때의 거리로 정한다. 평가의 규칙과 같다. 닿으면 1초, 못 닿으면 3초 동안 화면을 멈춘다. 다시 만드는 명령은 아래와 같다(한글 글꼴이 있어야 한다. Ubuntu에서는 `fonts-noto-cjk`).
+
+```bash
+cd reinforcement_learning
+MUJOCO_GL=egl python make_the_explained_videos_of_the_reach_policies.py --list explained_videos_of_the_reach_policies.json --results ../results --only episode_88
+```
+
+### 여럿을 나란히 놓은 영상
+
+같은 목표 세 개(평가의 에피소드 0)를 네 정책이 하는 모습을 한 화면에 놓았다. 정책은 설정마다 시드 다섯 개 가운데 오차가 가운데인 시드다. 영상에 쓸 시드와 에피소드는 보기 전에 정했다.
 
 - PPO: [`reach_variants_of_ppo.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4)
 - 과제: [`reach_variants_of_task.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_task.mp4)

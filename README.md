@@ -24,19 +24,23 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
-관절을 하나씩 움직인 영상: [`results/2026-12-23/joints_one_by_one.mp4`](results/2026-12-23/joints_one_by_one.mp4)
+영상은 첫 화면에 무엇이 정상이고 무엇이 문제인지가 적혀 있고, 초록은 정상, 빨강은 문제다.
 
-자동 판정의 세 경우를 이은 영상: [`results/2026-12-23/judgment_of_the_block.mp4`](results/2026-12-23/judgment_of_the_block.mp4)
+![설명이 들어간 영상의 네 화면: 첫 설명, 정상, 문제, 결과](results/how_to_read_the_videos.png)
 
-팔 뻗기를 학습한 정책의 영상: PPO [`results/2026-12-24/reach_ppo/reach_policy.mp4`](results/2026-12-24/reach_ppo/reach_policy.mp4), SAC [`results/2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4`](results/2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4)
-
-안 된 것의 영상(책상에 걸린 SAC의 정책): [`results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4`](results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)
-
-같은 에피소드의 앞(307,200스텝)과 뒤(999,424스텝)를 위아래로 놓은 영상: [`results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4`](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)
-
-할인율 0.9의 SAC를 999,424스텝까지 학습한 정책의 영상: [`results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4`](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4), 안 된 것의 영상(아래팔이 제 어깨에 닿은 채 멈춤): [`results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4`](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4)
-
-설정값을 하나씩 바꾼 정책 넷을 한 화면에 놓은 영상: PPO [`results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4`](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4), 과제 [`results/2026-12-25/reach_variants/reach_variants_of_task.mp4`](results/2026-12-25/reach_variants/reach_variants_of_task.mp4), SAC [`results/2026-12-25/reach_variants/reach_variants_of_sac.mp4`](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4)
+| | 영상 | 볼 것 |
+|---|---|---|
+| 정상 | [관절을 하나씩 움직임](results/2026-12-23/joints_one_by_one.mp4) | 이름이 적힌 관절 하나만 움직인다 |
+| 정상 | [블록이 상자에 들어갔는지 자동으로 판정](results/2026-12-23/judgment_of_the_block.mp4) | 상자에 넣은 경우만 성공이 된다 |
+| 정상 | [PPO로 학습한 정책](results/2026-12-24/reach_ppo/reach_policy.mp4) | 목표 9개에 모두 닿는다 |
+| 정상 | [SAC로 학습한 정책(할인율 0.9)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4) | 목표 9개에 모두 닿는다 |
+| 문제 | [집게가 책상에 걸림(PPO)](results/2026-12-24/reach_ppo/episode_88.mp4) | 첫 목표에서 18.62cm를 남긴다 |
+| 문제 | [아래팔이 제 어깨에 걸림(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4) | 셋째 목표에서 9.55cm를 남긴다 |
+| 문제 | [팔이 접힌 채 멈춤(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4) | 첫 목표에서 14.81cm를 남긴다 |
+| 고침 | [학습을 더 하기 전과 뒤](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4) | 왼쪽은 책상을 누르고, 오른쪽은 닿는다 |
+| 비교 | [PPO의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4) | 학습률 10배와 람다 0이 망가진다 |
+| 비교 | [과제를 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_task.mp4) | 성공에만 보상을 주면 배우지 못한다 |
+| 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
 
 ![팔 뻗기의 학습 곡선: PPO와 SAC, 시드 다섯 개씩, 같은 999,424스텝](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
 
