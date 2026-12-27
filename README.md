@@ -20,7 +20,7 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 ## 시뮬레이션
 
-실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제로 팔 뻗기(손끝을 목표 좌표로 보내 머무는 과제)를 PPO로 학습했다. 정해 둔 목표 300개의 마지막 오차는 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해 PPO와 시드 다섯 개씩으로 견줬다. 스텝을 같게(999,424) 놓으면 평균 오차는 PPO 0.34\~0.44cm, SAC 0.32\~0.88cm로 구별되지 않는다. 남는 차이는 시간(SAC가 30배 넘게 걸림)과 오차가 다시 튀는 구간(PPO 0개, SAC 20개)이다. 처음에 SAC를 307,200스텝까지만 학습했을 때는 시드 둘이 판정에서 떨어졌고(0.66\~7.94cm), 그때 무슨 일이 있었는지도 적었다. 이어서 설정값과 과제를 한 번에 하나씩만 바꿔 다시 학습했다(PPO 16가지, SAC 10가지, 과제 14가지. 학습 200번). 두 알고리즘 모두 할인율 0.9가 가장 좋았고(PPO의 평균 오차가 0.37cm에서 0.18cm로), SAC의 오차가 다시 튀는 것은 할인율 0.9와 행동 가치의 학습률 3e-4에서 없어졌다. 틀린 예상과 안 된 것도 적었다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
+실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제로 팔 뻗기(손끝을 목표 좌표로 보내 머무는 과제)를 PPO로 학습했다. 정해 둔 목표 300개의 마지막 오차는 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해 PPO와 시드 다섯 개씩으로 견줬다. 스텝을 같게(999,424) 놓으면 평균 오차는 PPO 0.34\~0.44cm, SAC 0.32\~0.88cm로 구별되지 않는다. 남는 차이는 시간(SAC가 30배 넘게 걸림)과 오차가 다시 튀는 구간(PPO 0개, SAC 20개)이다. 처음에 SAC를 307,200스텝까지만 학습했을 때는 시드 둘이 판정에서 떨어졌고(0.66\~7.94cm), 그때 무슨 일이 있었는지도 적었다. 이어서 설정값과 과제를 한 번에 하나씩만 바꿔 다시 학습했다(PPO 16가지, SAC 10가지, 과제 14가지. 학습 200번). 두 알고리즘 모두 할인율 0.9가 가장 좋았고(PPO의 평균 오차가 0.37cm에서 0.18cm로), SAC의 오차가 다시 튀는 것은 할인율 0.9와 행동 가치의 학습률 3e-4에서 없어졌다. 할인율 0.9의 SAC는 PPO와 같은 999,424스텝까지 학습해도 튀지 않았고(튄 구간 0개), 평균 오차는 0.27\~0.60cm였다. 다만 크게 빗나간 목표(5cm를 넘게 남김)가 1,500개 가운데 12개로 네 묶음 가운데 가장 많았고, 그 가운데 10개는 팔이 접힌 채 아래팔이 제 어깨에 닿아 있었다. 틀린 예상과 안 된 것도 적었다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
@@ -33,6 +33,8 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 안 된 것의 영상(책상에 걸린 SAC의 정책): [`results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4`](results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)
 
 같은 에피소드의 앞(307,200스텝)과 뒤(999,424스텝)를 위아래로 놓은 영상: [`results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4`](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)
+
+할인율 0.9의 SAC를 999,424스텝까지 학습한 정책의 영상: [`results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4`](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4), 안 된 것의 영상(아래팔이 제 어깨에 닿은 채 멈춤): [`results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4`](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4)
 
 설정값을 하나씩 바꾼 정책 넷을 한 화면에 놓은 영상: PPO [`results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4`](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4), 과제 [`results/2026-12-25/reach_variants/reach_variants_of_task.mp4`](results/2026-12-25/reach_variants/reach_variants_of_task.mp4), SAC [`results/2026-12-25/reach_variants/reach_variants_of_sac.mp4`](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4)
 
