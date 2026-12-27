@@ -1,0 +1,8 @@
+name,seed,steps,share_of_the_starts_in_the_middle,seconds_of_the_training,share_of_successes,lowest_share_of_a_place,median_seconds_of_a_success,passes
+middle_seed_1,1,5996544,0.5,841.1,0.97,0.8833333333333333,3.6,True
+middle_seed_2,2,5996544,0.5,823.6,0.9566666666666667,0.8666666666666667,3.033333333333333,True
+middle_seed_3,3,5996544,0.5,776.9,0.9733333333333334,0.9166666666666666,2.7333333333333334,True
+middle_seed_4,4,5996544,0.5,829.6,0.93,0.7833333333333333,3.3,True
+middle_seed_5,5,5996544,0.5,918.3,0.9866666666666667,0.95,2.9,True
+start_seed_1,1,5996544,0.0,1023.1,0.0,0.0,,False
+start_seed_2,2,5996544,0.0,818.8,0.0,0.0,,False

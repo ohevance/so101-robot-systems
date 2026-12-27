@@ -98,14 +98,16 @@ def layer_with_orthogonal_weights(number_of_inputs: int, number_of_outputs: int,
     return layer
 
 
-def network_of_two_hidden_layers(number_of_inputs: int, number_of_outputs: int, scale: float) -> torch.nn.Sequential:
-    """은닉층 둘(64개씩, tanh)을 지나 값을 내는 신경망. 마지막 층의 가중치 크기만 따로 정한다."""
+def network_of_two_hidden_layers(
+    number_of_inputs: int, number_of_outputs: int, scale: float, number_of_hidden_units: int
+) -> torch.nn.Sequential:
+    """은닉층 둘(tanh)을 지나 값을 내는 신경망. 마지막 층의 가중치 크기만 따로 정한다."""
     return torch.nn.Sequential(
-        layer_with_orthogonal_weights(number_of_inputs, NUMBER_OF_HIDDEN_UNITS, SCALE_OF_THE_HIDDEN_WEIGHTS),
+        layer_with_orthogonal_weights(number_of_inputs, number_of_hidden_units, SCALE_OF_THE_HIDDEN_WEIGHTS),
         torch.nn.Tanh(),
-        layer_with_orthogonal_weights(NUMBER_OF_HIDDEN_UNITS, NUMBER_OF_HIDDEN_UNITS, SCALE_OF_THE_HIDDEN_WEIGHTS),
+        layer_with_orthogonal_weights(number_of_hidden_units, number_of_hidden_units, SCALE_OF_THE_HIDDEN_WEIGHTS),
         torch.nn.Tanh(),
-        layer_with_orthogonal_weights(NUMBER_OF_HIDDEN_UNITS, number_of_outputs, scale),
+        layer_with_orthogonal_weights(number_of_hidden_units, number_of_outputs, scale),
     )
 
 
@@ -115,15 +117,24 @@ class PolicyAndValueNetworks(torch.nn.Module):
     정책은 관측을 받아 행동의 평균을 낸다. 표준편차는 관측과 상관없는 값(행동마다 하나)이고 학습으로 바뀐다.
     """
 
-    def __init__(self, number_of_observed_values: int, number_of_action_values: int) -> None:
+    def __init__(
+        self,
+        number_of_observed_values: int,
+        number_of_action_values: int,
+        number_of_hidden_units: int = NUMBER_OF_HIDDEN_UNITS,
+        first_logarithm_of_the_standard_deviation: float = FIRST_LOGARITHM_OF_THE_STANDARD_DEVIATION,
+    ) -> None:
         super().__init__()
         self.network_of_the_value = network_of_two_hidden_layers(
-            number_of_observed_values, 1, SCALE_OF_THE_WEIGHTS_OF_THE_VALUE
+            number_of_observed_values, 1, SCALE_OF_THE_WEIGHTS_OF_THE_VALUE, number_of_hidden_units
         )
         self.network_of_the_action_mean = network_of_two_hidden_layers(
-            number_of_observed_values, number_of_action_values, SCALE_OF_THE_WEIGHTS_OF_THE_ACTION_MEAN
+            number_of_observed_values,
+            number_of_action_values,
+            SCALE_OF_THE_WEIGHTS_OF_THE_ACTION_MEAN,
+            number_of_hidden_units,
         )
-        first_logarithms = torch.full((1, number_of_action_values), FIRST_LOGARITHM_OF_THE_STANDARD_DEVIATION)
+        first_logarithms = torch.full((1, number_of_action_values), first_logarithm_of_the_standard_deviation)
         self.logarithm_of_the_standard_deviation = torch.nn.Parameter(first_logarithms)
 
     def value_of(self, observations: torch.Tensor) -> torch.Tensor:

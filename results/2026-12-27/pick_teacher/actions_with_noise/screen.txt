@@ -1,0 +1,37 @@
+[기준] 재기 전에 정한 것: 전체 85% 이상, 자리마다 70% 이상
+[middle_seed_1] 중간 상태의 몫 0.5 | 6.0M 스텝, 학습 841초
+  성공 291 / 300 (97.0%): 통과
+  자리마다: 1번 97%, 2번 100%, 3번 100%, 4번 100%, 5번 88%
+  성공까지: 가운데값 3.6초(상자 안에 1초 있던 것까지)
+  어디까지: in the box 291, grasped, never lifted 4, lifted, not in the box 4, never grasped 1
+[middle_seed_2] 중간 상태의 몫 0.5 | 6.0M 스텝, 학습 824초
+  성공 287 / 300 (95.7%): 통과
+  자리마다: 1번 87%, 2번 98%, 3번 97%, 4번 98%, 5번 98%
+  성공까지: 가운데값 3.0초(상자 안에 1초 있던 것까지)
+  어디까지: in the box 287, lifted, not in the box 9, grasped, never lifted 3, never grasped 1
+[middle_seed_3] 중간 상태의 몫 0.5 | 6.0M 스텝, 학습 777초
+  성공 292 / 300 (97.3%): 통과
+  자리마다: 1번 92%, 2번 100%, 3번 100%, 4번 100%, 5번 95%
+  성공까지: 가운데값 2.7초(상자 안에 1초 있던 것까지)
+  어디까지: in the box 292, lifted, not in the box 5, grasped, never lifted 3
+[middle_seed_4] 중간 상태의 몫 0.5 | 6.0M 스텝, 학습 830초
+  성공 279 / 300 (93.0%): 통과
+  자리마다: 1번 98%, 2번 98%, 3번 93%, 4번 97%, 5번 78%
+  성공까지: 가운데값 3.3초(상자 안에 1초 있던 것까지)
+  어디까지: in the box 279, lifted, not in the box 13, grasped, never lifted 7, never grasped 1
+[middle_seed_5] 중간 상태의 몫 0.5 | 6.0M 스텝, 학습 918초
+  성공 296 / 300 (98.7%): 통과
+  자리마다: 1번 100%, 2번 100%, 3번 98%, 4번 100%, 5번 95%
+  성공까지: 가운데값 2.9초(상자 안에 1초 있던 것까지)
+  어디까지: in the box 296, grasped, never lifted 3, lifted, not in the box 1
+[start_seed_1] 중간 상태의 몫 0.0 | 6.0M 스텝, 학습 1023초
+  성공 0 / 300 (0.0%): 떨어짐
+  자리마다: 1번 0%, 2번 0%, 3번 0%, 4번 0%, 5번 0%
+  어디까지: lifted, not in the box 244, grasped, never lifted 40, never grasped 16
+[start_seed_2] 중간 상태의 몫 0.0 | 6.0M 스텝, 학습 819초
+  성공 0 / 300 (0.0%): 떨어짐
+  자리마다: 1번 0%, 2번 0%, 3번 0%, 4번 0%, 5번 0%
+  어디까지: never grasped 296, grasped, never lifted 4
+[표] 저장: output/actions_with_noise/pick_policies.csv
+[표] 저장: output/actions_with_noise/pick_trials.csv
+[그림] 저장: output/actions_with_noise/pick_learning_curves.png
