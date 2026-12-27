@@ -1,0 +1,1 @@
+OMNI_KIT_ACCEPT_EULA=YES uv run --extra isaacsim --extra video isaaclab play --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 16 --checkpoint latest --video kit --video_length 360 physics=newton_mjwarp

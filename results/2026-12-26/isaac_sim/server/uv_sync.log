@@ -1,0 +1,467 @@
+Downloading cpython-3.12.16-linux-x86_64-gnu (download) (29.6MiB)
+ Downloaded cpython-3.12.16-linux-x86_64-gnu (download)
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 434 packages in 11ms
+   Building isaaclab @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab
+   Building isaaclab-assets @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_assets
+   Building isaaclab-experimental @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_experimental
+   Building isaaclab-isaacsim @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_isaacsim
+   Building isaaclab-contrib @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_contrib
+   Building isaaclab-neural @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_neural
+   Building isaaclab-newton @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_newton
+   Building isaaclab-ov @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ov
+   Building isaaclab-rl @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_rl
+   Building isaaclab-ppisp @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ppisp
+   Building isaaclab-tasks @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks
+   Building isaaclab-tasks-experimental @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks_experimental
+   Building isaaclab-visualizers @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_visualizers
+Downloading triton (179.5MiB)
+Downloading ovstorage (63.3MiB)
+Downloading hf-xet (61.9MiB)
+Downloading nvidia-cuda-runtime (2.1MiB)
+Downloading torchvision (7.2MiB)
+Downloading torch (506.5MiB)
+Downloading nvidia-cuda-nvrtc (86.0MiB)
+Downloading nvidia-cufile (1.2MiB)
+Downloading llvmlite (53.7MiB)
+ Downloaded nvidia-cuda-runtime
+Downloading nvidia-nvshmem-cu13 (57.6MiB)
+Downloading isaacsim-kernel (72.4MiB)
+Downloading isaacsim-core (15.3MiB)
+Downloading nvidia-nccl-cu13 (187.4MiB)
+Downloading warp-lang (143.2MiB)
+Downloading isaacsim-asset (53.4MiB)
+Downloading isaacsim-robot-setup (10.2MiB)
+Downloading isaacsim-test (18.3MiB)
+Downloading isaacsim-robot-motion (127.6MiB)
+Downloading isaacsim-sensor (24.6MiB)
+Downloading isaacsim-extscache-kit (5.0GiB)
+Downloading isaacsim-gui (3.6MiB)
+Downloading isaacsim-replicator (86.5MiB)
+Downloading isaacsim-ros2 (161.7MiB)
+Downloading isaacsim-code-editor (1.7MiB)
+Downloading isaacsim-example (3.0MiB)
+Downloading isaacsim-app (2.2MiB)
+Downloading isaacsim-robot (13.2MiB)
+Downloading isaacsim-extscache-kit-sdk (1.5GiB)
+Downloading isaacsim-utils (181.4MiB)
+Downloading usd-exchange (25.3MiB)
+Downloading cmeel-boost (34.5MiB)
+Downloading ovstage (59.5MiB)
+Downloading scipy (33.7MiB)
+Downloading imageio-ffmpeg (28.1MiB)
+Downloading onnx (18.2MiB)
+ Downloaded torchvision
+Downloading onnxruntime (17.3MiB)
+ Downloaded nvidia-cufile
+Downloading numpy (15.9MiB)
+Downloading cmeel-assimp (14.2MiB)
+Downloading imgui-bundle (14.1MiB)
+Downloading botocore (13.7MiB)
+ Downloaded isaacsim-code-editor
+ Downloaded isaacsim-app
+ Downloaded isaacsim-gui
+Downloading transformers (11.7MiB)
+Downloading pin (9.5MiB)
+Downloading mujoco-core (9.3MiB)
+ Downloaded isaacsim-example
+Downloading newton (9.2MiB)
+Downloading nvidia-cudnn-cu13 (349.1MiB)
+ Downloaded isaacsim-robot-setup
+Downloading awscrt (8.3MiB)
+ Downloaded isaacsim-core
+Downloading matplotlib (8.3MiB)
+ Downloaded isaacsim-test
+   Building idna-ssl==1.1.0
+ Downloaded isaacsim-sensor
+ Downloaded isaacsim-robot
+Downloading nvidia-cuda-cupti (10.2MiB)
+Downloading opencv-python-headless-noffmpeg (18.2MiB)
+Downloading isaacsim-extscache-physics (246.7MiB)
+Downloading nvidia-cusparse (139.2MiB)
+Downloading nvidia-cusolver (191.6MiB)
+Downloading nvidia-curand (56.8MiB)
+Downloading nvidia-cusparselt-cu13 (162.0MiB)
+Downloading pillow (6.8MiB)
+Downloading grpcio (6.7MiB)
+Downloading cuda-bindings (6.3MiB)
+Downloading tensorboard-data-server (6.3MiB)
+Downloading sympy (6.0MiB)
+ Downloaded isaacsim-asset
+Downloading nvidia-cufft (204.2MiB)
+Downloading nvidia-cublas (403.5MiB)
+Downloading nvidia-nvjitlink (38.8MiB)
+Downloading eigenpy (5.8MiB)
+ Downloaded nvidia-nvshmem-cu13
+Downloading tensorboard (5.3MiB)
+ Downloaded torch
+ Downloaded isaacsim-kernel
+ Downloaded mujoco-core
+Downloading h5py (5.2MiB)
+ Downloaded newton
+Downloading ml-dtypes (4.8MiB)
+Downloading fonttools (4.7MiB)
+Downloading cryptography (4.5MiB)
+ Downloaded pin
+Downloading libpinocchio (3.6MiB)
+ Downloaded nvidia-nccl-cu13
+Downloading numba (3.6MiB)
+ Downloaded awscrt
+Downloading tokenizers (3.2MiB)
+ Downloaded warp-lang
+ Downloaded isaacsim-robot-motion
+Downloading pyopengl-accelerate (3.1MiB)
+Downloading cmeel-qhull (3.1MiB)
+ Downloaded isaacsim-replicator
+Downloading shapely (3.0MiB)
+ Downloaded matplotlib
+Downloading coacd (2.5MiB)
+ Downloaded transformers
+Downloading mujoco-warp (2.5MiB)
+ Downloaded nvidia-cuda-nvrtc
+Downloading libcoal (2.2MiB)
+ Downloaded botocore
+Downloading coal (2.1MiB)
+ Downloaded cmeel-assimp
+ Downloaded libpinocchio
+ Downloaded imgui-bundle
+Downloading pydantic-core (2.0MiB)
+Downloading networkx (2.0MiB)
+Downloading aiohttp (1.8MiB)
+ Downloaded tokenizers
+Downloading torchaudio (1.7MiB)
+ Downloaded isaacsim-ros2
+ Downloaded cryptography
+ Downloaded numba
+Downloading fast-simplification (1.6MiB)
+Downloading kiwisolver (1.4MiB)
+Downloading pygments (1.2MiB)
+ Downloaded pyopengl-accelerate
+Downloading qdldl (1.1MiB)
+ Downloaded cmeel-qhull
+ Downloaded shapely
+ Downloaded ml-dtypes
+Downloading cmeel-octomap (1.1MiB)
+Downloading setuptools (1.0MiB)
+ Downloaded fonttools
+ Downloaded coacd
+Downloading cmeel-zlib (1.0MiB)
+ Downloaded mujoco-warp
+ Downloaded nvidia-cuda-cupti
+ Downloaded tensorboard
+ Downloaded h5py
+ Downloaded sympy
+ Downloaded libcoal
+ Downloaded eigenpy
+ Downloaded numpy
+ Downloaded tensorboard-data-server
+ Downloaded cuda-bindings
+ Downloaded grpcio
+ Downloaded pillow
+ Downloaded cmeel-zlib
+ Downloaded pygments
+ Downloaded setuptools
+ Downloaded qdldl
+ Downloaded coal
+ Downloaded cmeel-octomap
+ Downloaded usd-exchange
+ Downloaded kiwisolver
+ Downloaded torchaudio
+ Downloaded fast-simplification
+ Downloaded aiohttp
+ Downloaded networkx
+ Downloaded pydantic-core
+   Building moviepy==1.0.3
+ Downloaded onnxruntime
+ Downloaded onnx
+      Built isaaclab-neural @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_neural
+      Built isaaclab-ppisp @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ppisp
+      Built isaaclab-assets @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_assets
+      Built isaaclab-isaacsim @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_isaacsim
+      Built isaaclab-tasks-experimental @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks_experimental
+      Built isaaclab-experimental @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_experimental
+      Built isaaclab-rl @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_rl
+      Built isaaclab-contrib @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_contrib
+      Built isaaclab-newton @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_newton
+      Built isaaclab-ov @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ov
+      Built idna-ssl==1.1.0
+      Built isaaclab @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab
+      Built isaaclab-visualizers @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_visualizers
+      Built moviepy==1.0.3
+      Built isaaclab-tasks @ file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks
+ Downloaded imageio-ffmpeg
+ Downloaded scipy
+ Downloaded opencv-python-headless-noffmpeg
+ Downloaded llvmlite
+ Downloaded ovstorage
+ Downloaded hf-xet
+ Downloaded cmeel-boost
+ Downloaded ovstage
+ Downloaded triton
+ Downloaded isaacsim-utils
+ Downloaded nvidia-curand
+ Downloaded nvidia-nvjitlink
+ Downloaded nvidia-cusparse
+ Downloaded nvidia-cudnn-cu13
+ Downloaded nvidia-cusolver
+ Downloaded isaacsim-extscache-kit-sdk
+ Downloaded isaacsim-extscache-physics
+ Downloaded nvidia-cusparselt-cu13
+ Downloaded isaacsim-extscache-kit
+ Downloaded nvidia-cufft
+ Downloaded nvidia-cublas
+Prepared 252 packages in 7m 54s
+Installed 252 packages in 15.80s
+ + absl-py==2.5.1
+ + aiobotocore==2.26.0
+ + aiodns==3.1.1
+ + aiofiles==23.2.1
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.5
+ + aioitertools==0.11.0
+ + aiosignal==1.4.0
+ + alphashape==1.3.1
+ + annotated-doc==0.0.4
+ + annotated-types==0.8.0
+ + anyio==4.14.2
+ + asteval==1.0.6
+ + async-timeout==5.0.1
+ + attrs==26.1.0
+ + awscrt==0.23.8
+ + azure-core==1.38.0
+ + azure-identity==1.13.0
+ + azure-storage-blob==12.17.0
+ + boto3==1.41.5
+ + botocore==1.41.5
+ + cbor2==6.3.0
+ + certifi==2026.11.20
+ + cffi==2.1.0
+ + charset-normalizer==3.5.2
+ + click==8.3.3
+ + click-log==0.4.0
+ + cloudpickle==3.1.2
+ + cmeel==0.60.1
+ + cmeel-assimp==6.0.5
+ + cmeel-boost==1.90.0
+ + cmeel-console-bridge==1.0.2.3
+ + cmeel-octomap==1.10.0
+ + cmeel-qhull==8.0.2.1
+ + cmeel-tinyxml2==11.0.0
+ + cmeel-urdfdom==6.0.0
+ + cmeel-zlib==1.3.2
+ + coacd==1.0.14
+ + coal==3.0.3
+ + contourpy==1.3.3
+ + coverage==7.15.2
+ + cryptography==50.0.1
+ + cuda-bindings==13.3.1
+ + cuda-pathfinder==1.6.0
+ + cuda-toolkit==13.0.2
+ + cycler==0.12.1
+ + daqp==0.8.5
+ + decorator==4.4.2
+ + eigenpy==3.13.0
+ + einops==0.9.0.dev0
+ + etils==1.15.0
+ + farama-notifications==0.0.6
+ + fast-simplification==0.1.13
+ + fastapi==0.139.2
+ + filelock==4.2.10
+ + flatbuffers==25.12.19
+ + fonttools==4.61.1
+ + frozenlist==1.8.0
+ + fsspec==2026.6.0
+ + gitdb==4.0.12
+ + gitpython==3.2.1
+ + glfw==2.11.1
+ + grpcio==1.83.0
+ + gymnasium==1.3.0
+ + h11==0.16.0
+ + h5py==3.16.0
+ + hf-xet==1.6.0.dev0
+ + httpcore==1.0.9
+ + httptools==0.6.1
+ + httpx==0.28.1
+ + huggingface-hub==1.16.1
+ + hydra-core==1.4.0rc3
+ + idna==3.20
+ + idna-ssl==1.1.0
+ + imageio==2.37.2
+ + imageio-ffmpeg==0.6.0
+ + imgui-bundle==1.93.101
+ + isaaclab==52.2.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab)
+ + isaaclab-assets==3.0.3 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_assets)
+ + isaaclab-contrib==7.1.0 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_contrib)
+ + isaaclab-experimental==4.1.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_experimental)
+ + isaaclab-isaacsim==15.2.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_isaacsim)
+ + isaaclab-neural==0.1.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_neural)
+ + isaaclab-newton==21.1.2 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_newton)
+ + isaaclab-ov==12.4.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ov)
+ + isaaclab-ppisp==0.4.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_ppisp)
+ + isaaclab-rl==5.7.2 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_rl)
+ + isaaclab-tasks==33.0.5 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks)
+ + isaaclab-tasks-experimental==1.2.1 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_tasks_experimental)
+ + isaaclab-visualizers==5.0.0 (from file:///root/so101_isaacsim/IsaacLab/source/isaaclab_visualizers)
+ + isaacsim==6.3.0.0
+ + isaacsim-app==6.3.0.0
+ + isaacsim-asset==6.3.0.0
+ + isaacsim-benchmark==6.3.0.0
+ + isaacsim-code-editor==6.3.0.0
+ + isaacsim-core==6.3.0.0
+ + isaacsim-example==6.3.0.0
+ + isaacsim-extscache-kit==6.3.0.0
+ + isaacsim-extscache-kit-sdk==6.3.0.0
+ + isaacsim-extscache-physics==6.3.0.0
+ + isaacsim-gui==6.3.0.0
+ + isaacsim-kernel==6.3.0.0
+ + isaacsim-replicator==6.3.0.0
+ + isaacsim-rl==6.3.0.0
+ + isaacsim-robot==6.3.0.0
+ + isaacsim-robot-motion==6.3.0.0
+ + isaacsim-robot-setup==6.3.0.0
+ + isaacsim-ros1==6.3.0.0
+ + isaacsim-ros2==6.3.0.0
+ + isaacsim-sensor==6.3.0.0
+ + isaacsim-storage==6.3.0.0
+ + isaacsim-template==6.3.0.0
+ + isaacsim-test==6.3.0.0
+ + isaacsim-utils==6.3.0.0
+ + isodate==0.6.1
+ + jinja2==3.1.6
+ + jmespath==1.0.1
+ + joblib==1.5.3
+ + kiwisolver==1.4.9
+ + lazy-loader==0.5
+ + libcoal==3.0.3
+ + libpinocchio==4.1.0
+ + llvmlite==0.46.0
+ + loop-rate-limiters==1.2.0
+ + markdown==3.10.2
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.3
+ + matplotlib==3.10.8
+ + mdurl==0.1.2
+ + meshio==5.3.5
+ + ml-dtypes==0.5.4
+ + moviepy==1.0.3
+ + mpmath==1.3.0
+ + msal==1.38.0
+ + msal-extensions==1.3.1
+ + mujoco-core==4.1.0
+ + mujoco-usd-converter==0.11.0
+ + mujoco-warp==4.1.0
+ + multidict==6.7.0
+ + nest-asyncio==1.6.0
+ + networkx==3.6.1
+ + newton==1.9.0
+ + newton-usd-schemas==0.9.0
+ + numba==0.64.0
+ + numpy==2.5.1
+ + numpy-stl==4.1.4
+ + nvidia-cublas==13.1.0.3
+ + nvidia-cuda-cupti==13.0.85
+ + nvidia-cuda-nvrtc==13.0.88
+ + nvidia-cuda-runtime==13.0.96
+ + nvidia-cudnn-cu13==9.19.0.56
+ + nvidia-cufft==12.0.0.61
+ + nvidia-cufile==1.15.1.6
+ + nvidia-curand==10.4.0.35
+ + nvidia-cusolver==12.0.4.66
+ + nvidia-cusparse==12.6.3.3
+ + nvidia-cusparselt-cu13==0.8.0
+ + nvidia-nccl-cu13==2.28.9
+ + nvidia-nvjitlink==13.0.88
+ + nvidia-nvshmem-cu13==3.4.5
+ + nvidia-nvtx==13.0.85
+ + oauthlib==4.0.1
+ + omegaconf==2.4.1rc1
+ + onnx==1.22.0
+ + onnx-ir==0.2.1
+ + onnxruntime==1.26.0
+ + onnxscript==0.7.1
+ + opencv-python-headless-noffmpeg==4.14.0.94rc4
+ + osqp==1.0.5
+ + ovstage==0.4.0.1794520352
+ + ovstorage==0.3.0
+ + packaging==26.4
+ + pillow==13.0.0
+ + pin==4.1.0
+ + pin-pink==3.3.0
+ + portalocker==2.7.0
+ + prettytable==3.18.0
+ + proglog==0.1.12
+ + propcache==0.5.4
+ + protobuf==7.36.0rc1
+ + psutil==7.1.1
+ + py-trees==2.4.0
+ + pycares==5.2.1
+ + pycollada==0.9.3
+ + pycparser==3.0
+ + pydantic==2.14.0a1
+ + pydantic-core==2.47.0
+ + pydot==4.0.1
+ + pyglet==2.1.15
+ + pygments==2.20.0
+ + pyjwt==2.15.1
+ + pyopengl-accelerate==3.1.10
+ + pyparsing==3.3.2
+ + pyperclip==1.11.0
+ + pypng==0.20220715.0
+ + python-dateutil==2.9.0.post0
+ + python-multipart==0.0.32
+ + python-utils==5.0.0
+ + pytz==2024.1
+ + pyvers==0.2.3
+ + pyyaml==6.0.3
+ + qdldl==0.1.7.post5
+ + qpsolvers==4.13.0
+ + qrcode==7.4.2
+ + regex==2026.7.19
+ + requests==2.32.3
+ + requests-oauthlib==1.3.1
+ + resolve-robotics-uri-py==0.5.1
+ + rich==14.3.4
+ + rsl-rl-lib-extras==6.0.0.2
+ + rtree==1.4.1
+ + s3transfer==0.15.0
+ + safetensors==0.8.0
+ + scipy==1.18.1
+ + sentry-sdk==2.42.1
+ + setuptools==81.0.0
+ + shapely==2.1.2
+ + shellingham==1.5.4
+ + six==1.17.0
+ + smmap==5.0.3
+ + starlette==1.6.0
+ + sympy==1.14.0
+ + tensorboard==2.21.0
+ + tensorboard-data-server==0.7.2
+ + tensordict==0.15.7
+ + tinyobjloader==2.0.0rc13
+ + tokenizers==0.23.3
+ + toml==0.10.2
+ + torch==2.11.0+cu130
+ + torchaudio==2.11.0
+ + torchvision==0.26.0+cu130
+ + tqdm==4.70.0
+ + transformers==5.17.0
+ + transitions==0.9.3
+ + trimesh==4.11.1
+ + triton==3.6.0
+ + typer==0.27.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.2
+ + urdf-usd-converter==0.3.4
+ + urllib3==2.8.0
+ + usd-exchange==3.0.1
+ + uvicorn==0.29.0
+ + warp-lang==1.20.1
+ + warp-nn==0.5.0
+ + watchdog==6.0.0
+ + wcwidth==0.8.2
+ + websockets==17.4
+ + werkzeug==3.1.8
+ + wrapt==1.17.2
+ + yarl==1.25.1
+ + zipp==4.1.0

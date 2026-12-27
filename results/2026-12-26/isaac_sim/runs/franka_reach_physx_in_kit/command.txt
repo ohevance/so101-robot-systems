@@ -1,0 +1,1 @@
+OMNI_KIT_ACCEPT_EULA=YES uv run --extra isaacsim --extra video isaaclab train --rl_library rsl_rl --task Isaac-Reach-Franka --num_envs 4096 --max_iterations 300 --seed 1 physics=isaacsim_physx

@@ -118,6 +118,11 @@
 | `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 책상에 닿으면 벌점을 준 정책 다섯 개에서 책상에 닿은 목표 |
 | `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`, 마지막 파일은 평가 표를 `awk`로 셈 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 돌린 기록(0.5초마다 한 줄), 몇 번째 목표인가로 나눈 끝의 오차 |
 | `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 그림 셋 | 결과를 받은 뒤 | `make_the_explained_videos_of_the_reach_policies.py`(영상), `ffmpeg`(그림) | 같은 목표 세 개(에피소드 0)를 네 정책이 하는 영상과 4초, 8초, 12초의 장면. 정책은 설정마다 오차가 가운데인 시드다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공에만 보상(시드 3), 행동의 벌점을 뺌(시드 5), 남은 시간을 더함(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |
+| `isaac_lab/screen.txt`, `isaac_lab/screen_2.txt` | 16:00\~17:15 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Isaac Lab을 설치하고 돌린 두 번의 화면 |
+| `isaac_lab/server/` | 같은 실행 | `uv sync` 따위 | 설치의 기록, 패키지의 목록, GPU의 확인 |
+| `isaac_lab/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 32개. 명령, 콘솔, GPU의 기록과, 학습 31개의 설정(`params/`)과 마지막 체크포인트. 중간 체크포인트와 TensorBoard 파일은 넣지 않았다 |
+| `isaac_lab/runs/video/` | 같은 실행 | `isaaclab play --video`, `ffmpeg`, `put_an_explanation_on_a_video.py` | 서버가 만든 영상, 가운데를 자른 영상, 설명을 붙인 영상(`isaaclab_reach_policy_explained.mp4`) |
+| `isaac_lab/tables/` | 결과를 받은 뒤 | `look_at_the_isaaclab_trainings.py` | 실행 31개의 표와 그림 |
 
 ## 2026-12-26
 
@@ -137,3 +142,6 @@
 | `reach_variants_at_equal_steps/inside_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | 999,424스텝까지 학습한 SAC 둘(기본값과 할인율 0.9)의 튄 구간, 행동 가치의 예측, 평균 오차 |
 | `reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt`, `episode_20.mp4`와 `seed_4/episode_0.txt`, `episode_0.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 크게 빗나간 두 가지를 다시 돌린 기록(0.5초마다 한 줄)과 영상. 시드 3의 에피소드 20은 팔이 접힌 채 멈추고(14.81cm), 시드 4의 에피소드 0은 셋째 목표에서 아래팔이 어깨에 닿은 채 9.55cm를 남긴다 |
 | `reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png`, `reach_variants_at_equal_steps/two_kinds_of_large_misses.png` | 결과를 받은 뒤 | `ffmpeg`(영상의 장면을 한 장에 놓음) | 시드 1의 영상의 여섯 장면, 크게 빗나간 두 에피소드의 두 장면씩 |
+| `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 돌린 화면과 설치의 기록 |
+| `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
+| `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 셋의 장면 네 개씩 |

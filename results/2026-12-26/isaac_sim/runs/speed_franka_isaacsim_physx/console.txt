@@ -1,0 +1,539 @@
+[INFO]: Parsing configuration from: isaaclab_tasks.core.reach.config.franka.franka_reach_env_cfg:FrankaReachEnvCfg
+[INFO]: Parsing configuration from: isaaclab_tasks.core.reach.config.franka.agents.rsl_rl_ppo_cfg:FrankaReachPPORunnerCfg
+/root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/utils/hydra.py:551: FutureWarning: Selecting 'isaacsim_physx' runs on Isaac Sim (Kit), which is deprecated in 3.1 and removed in 3.2. Use 'ovphysx' or 'newton_mjwarp' instead.
+  env_cfg, agent_cfg, hydra_args = register_task(
+[1/3] Launching simulation
+/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/isaaclab_rl/entrypoints/backends/train_rsl_rl.py:100: FutureWarning: Running on Isaac Sim (Kit) is deprecated in 3.1 and will be removed in 3.2 (PhysxCfg). Use Newton or OvPhysX physics, the OVRTX or Newton Warp renderer, and the Newton GL visualizer.
+  with launch_simulation(env_cfg, args_cli), contextlib.ExitStack() as cleanup:
+[INFO]: Running headless because '--viz kit' was not requested. Pass it to open a viewport.
+[INFO]: Using device: cuda:0
+[INFO]: Loading experience file: /root/so101_isaacsim/IsaacLab/apps/isaaclab.python.headless.kit
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798263959.204409   15453 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798263959.204466   15453 message.cc:348] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+Loading user config located at: '/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.1/user.config.json'
+2026-12-26T05:45:59Z [0ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-26T05:45:59Z [9ms] [Warning] [omni.platforminfo.plugin] failed to load XRAndR.
+2026-12-26T05:45:59Z [17ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-26T05:46:00Z [145ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderHw.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:46:00Z [146ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libMaterialXRenderGlsl.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+2026-12-26T05:46:00Z [155ms] [Error] [omni.ext.plugin] Could not load the dynamic library from /root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/isaacsim/extscache/omni.usd.libs-1.0.3+36ca6bbb.lx64.r.cp312/bin/libusd_usdBakeMtlx.so. Error: libXt.so.6: cannot open shared object file: No such file or directory (note that this may be caused by a dependent library)
+Warning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2.
+[ISAACLAB] KitLauncher initialization complete
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.0
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "Tesla T4" (15 GiB, sm_75, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.1
+
+╭─ Isaac Lab · train ────────────────────────────╮      [0m                        [0m
+│ Task          Isaac-Reach-Franka               │      [0m                        [0m
+│ Workflow      manager-based                    │      [0m          [38;2;118;185;0m\[0m   [38;2;118;185;0m/[0m         [0m
+│ RL library    rsl_rl                           │      [0m        [38;2;232;228;214m.-------.[0m       [0m
+│ Physics       isaacsim_physx                   │      [0m        [38;2;232;228;214m|[0m [38;2;77;217;232mo[0m   [38;2;77;217;232mo[0m [38;2;232;228;214m|[0m       [0m
+│ Renderer      n/a (no camera sensors)          │      [0m        [38;2;232;228;214m|[0m   [38;2;232;228;214m_[0m   [38;2;232;228;214m|[0m       [0m
+│ Visualizer    headless                         │      [0m        [38;2;232;228;214m'-------'[0m       [0m
+│ Device        cuda:0                           │      [0m                        [0m
+│ Environments  4096                             │      [0m[38;2;150;154;160mWelcome[0m [38;2;150;154;160mto[0m [38;2;150;154;160mIsaac[0m [38;2;150;154;160mLab[0m [38;2;150;154;160m3![0m [0m
+╰────────────────────────────────────────────────╯      [0m                        [0m
+                                                        [0m                        [0m
+                                                        [0m                        [0m
+
+[INFO]: Logging experiment in directory: /root/so101_isaacsim/IsaacLab/logs/rsl_rl/reach_franka
+[INFO]: Exact experiment name requested from command line: 2026-12-26_13-46-01
+[2/3] Creating environment
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 1
+	Physics step-size     : 0.008333333333333333
+	Rendering step-size   : 0.03333333333333333
+	Environment step-size : 0.03333333333333333
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/default_ground_plane.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_albedo.png'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Environments/Grid/default_ground_plane_checker_v1/Materials/Textures/default_ground_plane_roughness.png'.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/franka_panda.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/franka_panda.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/robot.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/robot.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/instances.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/instances.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/geometries.usd' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/geometries.usd'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/materials.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/materials.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/physx.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/physx.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/physics.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/physics.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/mujoco.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/Physics/mujoco.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base_flat_primitives.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base_flat_primitives.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base_flat_hulls.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/base_flat_hulls.usda'.
+[INFO]: Loading local copy of remote asset 'https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/instances_physx_hulls_clean.usda' from '/tmp/https/omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/Robots/FrankaEmika/payloads/instances_physx_hulls_clean.usda'.
+[INFO]: Setting variant selection 'primitives' for variant set 'Colliders' on prim '/World/envs/env_0/Robot'.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Time taken for scene creation Last: 13.280559 s, Mean: 13.280559 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager: <class InteractiveScene>
+	Number of environments: 4096
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+Module isaaclab_isaacsim.assets.articulation.kernels fb4bd9d load on device 'cuda:0' took 3.22 ms  (cached)
+Module map_scale_interval fc17224 load on device 'cuda:0' took 0.90 ms  (cached)
+Module isaaclab_isaacsim.assets.articulation.kernels d343ea4 load on device 'cuda:0' took 3.36 ms  (cached)
+[INFO]: Simulation parameters for joints in /World/envs/env_[^/]+/Robot:
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                   Simulation Joint Information (Prim path: /World/envs/env_[^/]+/Robot)                                                   |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+| Index | Name                | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits  | Velocity Limits | Effort Limits |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+|   0   | panda_joint1        |  1.0e+03  |  40.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      20.000     |     87.000    |
+|   1   | panda_joint2        |  1.0e+03  |  60.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-1.763, 1.763]  |      20.000     |     87.000    |
+|   2   | panda_joint3        |  750.000  |  35.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      20.000     |     87.000    |
+|   3   | panda_joint4        |  750.000  |  60.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-3.072, -0.070] |      20.000     |     87.000    |
+|   4   | panda_joint5        |  300.000  |  15.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      25.000     |     12.000    |
+|   5   | panda_joint6        |  300.000  |  15.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-0.018, 3.753]  |      25.000     |     12.000    |
+|   6   | panda_joint7        |  300.000  |  12.000 |  0.100   |      0.000      |      0.000       |      0.000       | [-2.897, 2.897]  |      25.000     |     12.000    |
+|   7   | panda_finger_joint1 |  350.000  |  10.000 |  0.100   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |     3.4e+38     |    200.000    |
+|   8   | panda_finger_joint2 |   0.000   |  0.000  |  0.100   |      0.000      |      0.000       |      0.000       |  [0.000, 0.040]  |     3.4e+38     |    200.000    |
++-------+---------------------+-----------+---------+----------+-----------------+------------------+------------------+------------------+-----------------+---------------+
+[INFO]: Time taken for simulation start Last: 23.627370 s, Mean: 23.627370 s, Std: 0.000000 s, N: 1
+[INFO]: Command Manager: <CommandManager> contains 1 active terms.
++--------------------------------------+
+|         Active Command Terms         |
++-------+---------+--------------------+
+| Index | Name    |        Type        |
++-------+---------+--------------------+
+|   0   | ee_pose | UniformPoseCommand |
++-------+---------+--------------------+
+
+[INFO]: Event Manager: <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++--------+----------------------------+
+| Index  | Name                       |
++--------+----------------------------+
+|   0    | reset_robot_joints         |
+|   1    | reset_robot_fingers        |
++--------+----------------------------+
+
+[INFO]: Recorder Manager: <RecorderManager> contains 0 active terms.
++-----------------------+
+| Active Recorder Terms |
++------------+----------+
+|   Index    | Name     |
++------------+----------+
++------------+----------+
+
+[INFO]: Resolved joint names for the action term JointPositionAction: ['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5', 'panda_joint6', 'panda_joint7'] [tensor([0, 1, 2, 3, 4, 5, 6], device='cuda:0', dtype=torch.int32)]
+[INFO]: Action Manager: <ActionManager> contains 1 active terms.
++--------------------------------+
+| Active Action Terms (shape: 7) |
++-------+------------+-----------+
+| Index | Name       | Dimension |
++-------+------------+-----------+
+|   0   | arm_action |         7 |
++-------+------------+-----------+
+
+[INFO]: Observation Manager: <ObservationManager> contains 1 groups.
++------------------------------------------------------------+
+| Active Observation Terms in Group: 'policy' (shape: (32,)) |
++-------------+------------------------------+---------------+
+|    Index    | Name                         |     Shape     |
++-------------+------------------------------+---------------+
+|      0      | joint_pos                    |      (9,)     |
+|      1      | joint_vel                    |      (9,)     |
+|      2      | pose_command                 |      (7,)     |
+|      3      | actions                      |      (7,)     |
++-------------+------------------------------+---------------+
+
+[INFO]: Termination Manager: <TerminationManager> contains 2 active terms.
++-----------------------------+
+|   Active Termination Terms  |
++-------+----------+----------+
+| Index | Name     | Time Out |
++-------+----------+----------+
+|   0   | success  |  False   |
+|   1   | time_out |   True   |
++-------+----------+----------+
+
+[INFO]: Reward Manager: <RewardManager> contains 6 active terms.
++-----------------------------------------------------+
+|                 Active Reward Terms                 |
++-------+-----------------------------------+---------+
+| Index | Name                              |  Weight |
++-------+-----------------------------------+---------+
+|   0   | end_effector_position_tracking    |    -0.2 |
+|   1   | end_effector_orientation_tracking |    -0.1 |
+|   2   | success                           |    10.0 |
+|   3   | action_rate                       | -0.0001 |
+|   4   | action_magnitude                  |  -0.005 |
+|   5   | joint_vel                         | -0.0001 |
++-------+-----------------------------------+---------+
+
+[INFO]: Curriculum Manager: <CurriculumManager> contains 2 active terms.
++-------------------------+
+| Active Curriculum Terms |
++--------+----------------+
+| Index  | Name           |
++--------+----------------+
+|   0    | action_rate    |
+|   1    | joint_vel      |
++--------+----------------+
+
+[INFO]: Completed setting up the environment...
+[3/3] Preparing agent
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:236: UserWarning: The observation configuration dictionary 'obs_groups' is empty and thus likely not configured. Consider configuring the 'obs_groups' dictionary explicitly
+  warnings.warn(
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'actor' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'actor' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+/root/so101_isaacsim/IsaacLab/.venv/lib/python3.12/site-packages/rsl_rl/utils/utils.py:267: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'critic' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'critic' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=32, out_features=64, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=64, out_features=64, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=64, out_features=7, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=32, out_features=64, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=64, out_features=64, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=64, out_features=1, bias=True)
+  )
+)
+Storing git diff for 'IsaacLab' in: /root/so101_isaacsim/IsaacLab/logs/rsl_rl/reach_franka/2026-12-26_13-46-01/git/IsaacLab.diff
+Module isaaclab.actuators.actuator_kernels f48cf31 load on device 'cuda:0' took 1.40 ms  (cached)
+################################################################################
+[1m                            Learning iteration 0/10                             [0m 
+
+                            Total steps: 98304 
+                       Steps per second: 34726 
+                        Collection time: 2.412s 
+                          Learning time: 0.419s 
+                        Mean value loss: 0.0621
+                    Mean surrogate loss: -0.0032
+                      Mean entropy loss: -9.9352
+                            Mean reward: -0.19
+                    Mean episode length: 19.61
+                          Learning rate: 0.005063
+                        Mean policy std: 1.001
+Episode_Reward/end_effector_position_tracking: -0.0020
+Episode_Reward/end_effector_orientation_tracking: -0.0061
+                 Episode_Reward/success: 0.0000
+             Episode_Reward/action_rate: -0.0001
+        Episode_Reward/action_magnitude: -0.0013
+               Episode_Reward/joint_vel: -0.0004
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+         Metrics/ee_pose/position_error: 0.2882
+      Metrics/ee_pose/orientation_error: 1.7211
+            Episode_Termination/success: 0.0000
+           Episode_Termination/time_out: 0.0363
+--------------------------------------------------------------------------------
+                         Iteration time: 2.83s
+                           Time elapsed: 0:00:02
+                                    ETA: 0:00:25
+
+################################################################################
+[1m                            Learning iteration 1/10                             [0m 
+
+                            Total steps: 196608 
+                       Steps per second: 80769 
+                        Collection time: 0.976s 
+                          Learning time: 0.241s 
+                        Mean value loss: 0.0070
+                    Mean surrogate loss: -0.0038
+                      Mean entropy loss: -9.9449
+                            Mean reward: -0.40
+                    Mean episode length: 43.99
+                          Learning rate: 0.007594
+                        Mean policy std: 1.002
+Episode_Reward/end_effector_position_tracking: -0.0061
+Episode_Reward/end_effector_orientation_tracking: -0.0169
+                 Episode_Reward/success: 0.0002
+             Episode_Reward/action_rate: -0.0002
+        Episode_Reward/action_magnitude: -0.0038
+               Episode_Reward/joint_vel: -0.0013
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0067
+         Metrics/ee_pose/position_error: 0.2988
+      Metrics/ee_pose/orientation_error: 1.5720
+            Episode_Termination/success: 0.0002
+           Episode_Termination/time_out: 0.1015
+--------------------------------------------------------------------------------
+                         Iteration time: 1.22s
+                           Time elapsed: 0:00:04
+                                    ETA: 0:00:16
+
+################################################################################
+[1m                            Learning iteration 2/10                             [0m 
+
+                            Total steps: 294912 
+                       Steps per second: 80510 
+                        Collection time: 0.978s 
+                          Learning time: 0.243s 
+                        Mean value loss: 0.0024
+                    Mean surrogate loss: -0.0045
+                      Mean entropy loss: -9.9234
+                            Mean reward: -0.67
+                    Mean episode length: 68.94
+                          Learning rate: 0.01
+                        Mean policy std: 0.9995
+Episode_Reward/end_effector_position_tracking: -0.0103
+Episode_Reward/end_effector_orientation_tracking: -0.0291
+                 Episode_Reward/success: 0.0003
+             Episode_Reward/action_rate: -0.0003
+        Episode_Reward/action_magnitude: -0.0063
+               Episode_Reward/joint_vel: -0.0023
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0094
+         Metrics/ee_pose/position_error: 0.3064
+      Metrics/ee_pose/orientation_error: 1.6636
+            Episode_Termination/success: 0.0007
+           Episode_Termination/time_out: 0.1715
+--------------------------------------------------------------------------------
+                         Iteration time: 1.22s
+                           Time elapsed: 0:00:05
+                                    ETA: 0:00:12
+
+################################################################################
+[1m                            Learning iteration 3/10                             [0m 
+
+                            Total steps: 393216 
+                       Steps per second: 79573 
+                        Collection time: 0.988s 
+                          Learning time: 0.248s 
+                        Mean value loss: 0.0018
+                    Mean surrogate loss: -0.0042
+                      Mean entropy loss: -9.8927
+                            Mean reward: -0.88
+                    Mean episode length: 91.79
+                          Learning rate: 0.01
+                        Mean policy std: 0.9945
+Episode_Reward/end_effector_position_tracking: -0.0143
+Episode_Reward/end_effector_orientation_tracking: -0.0408
+                 Episode_Reward/success: 0.0003
+             Episode_Reward/action_rate: -0.0004
+        Episode_Reward/action_magnitude: -0.0089
+               Episode_Reward/joint_vel: -0.0032
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0101
+         Metrics/ee_pose/position_error: 0.3141
+      Metrics/ee_pose/orientation_error: 1.7289
+            Episode_Termination/success: 0.0017
+           Episode_Termination/time_out: 0.2432
+--------------------------------------------------------------------------------
+                         Iteration time: 1.24s
+                           Time elapsed: 0:00:06
+                                    ETA: 0:00:09
+
+################################################################################
+[1m                            Learning iteration 4/10                             [0m 
+
+                            Total steps: 491520 
+                       Steps per second: 80545 
+                        Collection time: 0.983s 
+                          Learning time: 0.237s 
+                        Mean value loss: 0.0014
+                    Mean surrogate loss: -0.0060
+                      Mean entropy loss: -9.8409
+                            Mean reward: -1.12
+                    Mean episode length: 116.65
+                          Learning rate: 0.01
+                        Mean policy std: 0.9882
+Episode_Reward/end_effector_position_tracking: -0.0184
+Episode_Reward/end_effector_orientation_tracking: -0.0525
+                 Episode_Reward/success: 0.0000
+             Episode_Reward/action_rate: -0.0005
+        Episode_Reward/action_magnitude: -0.0114
+               Episode_Reward/joint_vel: -0.0042
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+         Metrics/ee_pose/position_error: 0.2927
+      Metrics/ee_pose/orientation_error: 1.6950
+            Episode_Termination/success: 0.0020
+           Episode_Termination/time_out: 0.3137
+--------------------------------------------------------------------------------
+                         Iteration time: 1.22s
+                           Time elapsed: 0:00:07
+                                    ETA: 0:00:07
+
+################################################################################
+[1m                            Learning iteration 5/10                             [0m 
+
+                            Total steps: 589824 
+                       Steps per second: 79237 
+                        Collection time: 0.992s 
+                          Learning time: 0.249s 
+                        Mean value loss: 0.0015
+                    Mean surrogate loss: -0.0054
+                      Mean entropy loss: -9.8014
+                            Mean reward: -1.38
+                    Mean episode length: 139.08
+                          Learning rate: 0.01
+                        Mean policy std: 0.9817
+Episode_Reward/end_effector_position_tracking: -0.0226
+Episode_Reward/end_effector_orientation_tracking: -0.0631
+                 Episode_Reward/success: 0.0002
+             Episode_Reward/action_rate: -0.0006
+        Episode_Reward/action_magnitude: -0.0139
+               Episode_Reward/joint_vel: -0.0051
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0081
+         Metrics/ee_pose/position_error: 0.2856
+      Metrics/ee_pose/orientation_error: 1.6076
+            Episode_Termination/success: 0.0023
+           Episode_Termination/time_out: 0.3831
+--------------------------------------------------------------------------------
+                         Iteration time: 1.24s
+                           Time elapsed: 0:00:08
+                                    ETA: 0:00:05
+
+################################################################################
+[1m                            Learning iteration 6/10                             [0m 
+
+                            Total steps: 688128 
+                       Steps per second: 79157 
+                        Collection time: 1.000s 
+                          Learning time: 0.242s 
+                        Mean value loss: 0.0011
+                    Mean surrogate loss: -0.0061
+                      Mean entropy loss: -9.7508
+                            Mean reward: -1.58
+                    Mean episode length: 163.54
+                          Learning rate: 0.01
+                        Mean policy std: 0.9754
+Episode_Reward/end_effector_position_tracking: -0.0264
+Episode_Reward/end_effector_orientation_tracking: -0.0753
+                 Episode_Reward/success: 0.0000
+             Episode_Reward/action_rate: -0.0007
+        Episode_Reward/action_magnitude: -0.0164
+               Episode_Reward/joint_vel: -0.0060
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0000
+         Metrics/ee_pose/position_error: 0.2776
+      Metrics/ee_pose/orientation_error: 1.7224
+            Episode_Termination/success: 0.0024
+           Episode_Termination/time_out: 0.4451
+--------------------------------------------------------------------------------
+                         Iteration time: 1.24s
+                           Time elapsed: 0:00:10
+                                    ETA: 0:00:04
+
+################################################################################
+[1m                            Learning iteration 7/10                             [0m 
+
+                            Total steps: 786432 
+                       Steps per second: 80238 
+                        Collection time: 0.988s 
+                          Learning time: 0.237s 
+                        Mean value loss: 0.0011
+                    Mean surrogate loss: -0.0064
+                      Mean entropy loss: -9.7117
+                            Mean reward: -1.75
+                    Mean episode length: 187.92
+                          Learning rate: 0.01
+                        Mean policy std: 0.9694
+Episode_Reward/end_effector_position_tracking: -0.0294
+Episode_Reward/end_effector_orientation_tracking: -0.0852
+                 Episode_Reward/success: 0.0004
+             Episode_Reward/action_rate: -0.0008
+        Episode_Reward/action_magnitude: -0.0189
+               Episode_Reward/joint_vel: -0.0068
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0151
+         Metrics/ee_pose/position_error: 0.2769
+      Metrics/ee_pose/orientation_error: 1.5216
+            Episode_Termination/success: 0.0029
+           Episode_Termination/time_out: 0.5043
+--------------------------------------------------------------------------------
+                         Iteration time: 1.23s
+                           Time elapsed: 0:00:11
+                                    ETA: 0:00:02
+
+################################################################################
+[1m                            Learning iteration 8/10                             [0m 
+
+                            Total steps: 884736 
+                       Steps per second: 79384 
+                        Collection time: 0.993s 
+                          Learning time: 0.246s 
+                        Mean value loss: 0.0011
+                    Mean surrogate loss: -0.0065
+                      Mean entropy loss: -9.6354
+                            Mean reward: -1.89
+                    Mean episode length: 211.99
+                          Learning rate: 0.01
+                        Mean policy std: 0.959
+Episode_Reward/end_effector_position_tracking: -0.0330
+Episode_Reward/end_effector_orientation_tracking: -0.0911
+                 Episode_Reward/success: 0.0006
+             Episode_Reward/action_rate: -0.0009
+        Episode_Reward/action_magnitude: -0.0212
+               Episode_Reward/joint_vel: -0.0076
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0232
+         Metrics/ee_pose/position_error: 0.2618
+      Metrics/ee_pose/orientation_error: 1.4542
+            Episode_Termination/success: 0.0042
+           Episode_Termination/time_out: 0.5683
+--------------------------------------------------------------------------------
+                         Iteration time: 1.24s
+                           Time elapsed: 0:00:12
+                                    ETA: 0:00:01
+
+################################################################################
+[1m                            Learning iteration 9/10                             [0m 
+
+                            Total steps: 983040 
+                       Steps per second: 80294 
+                        Collection time: 0.985s 
+                          Learning time: 0.239s 
+                        Mean value loss: 0.0010
+                    Mean surrogate loss: -0.0064
+                      Mean entropy loss: -9.5655
+                            Mean reward: -2.21
+                    Mean episode length: 235.63
+                          Learning rate: 0.01
+                        Mean policy std: 0.9506
+Episode_Reward/end_effector_position_tracking: -0.0366
+Episode_Reward/end_effector_orientation_tracking: -0.1065
+                 Episode_Reward/success: 0.0003
+             Episode_Reward/action_rate: -0.0010
+        Episode_Reward/action_magnitude: -0.0238
+               Episode_Reward/joint_vel: -0.0086
+                 Curriculum/action_rate: -0.0001
+                   Curriculum/joint_vel: -0.0001
+                   Metrics/success_rate: 0.0090
+         Metrics/ee_pose/position_error: 0.2615
+      Metrics/ee_pose/orientation_error: 1.5287
+            Episode_Termination/success: 0.0052
+           Episode_Termination/time_out: 0.6341
+--------------------------------------------------------------------------------
+                         Iteration time: 1.22s
+                           Time elapsed: 0:00:13
+                                    ETA: 0:00:00
+
+Training time: 15.94 seconds
+[INFO]: SimulationContext cleared
+2026-12-26T05:46:01Z [1,800ms] [Warning] [isaaclab.utils.assets] Serving remote assets from the local cache under '/tmp'. Each copy is checked against the server before use; delete the directory to force a full re-download.
+2026-12-26T05:46:17Z [17,658ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?

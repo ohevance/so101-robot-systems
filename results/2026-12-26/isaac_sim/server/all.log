@@ -1,0 +1,50 @@
+RESULT stage look started 2026-12-26T05:21:22Z
+RESULT os Ubuntu 24.04.4 LTS
+RESULT glibc 2.39
+RESULT gpu 0, Tesla T4, 15360 MiB, 580.126.09
+RESULT gpu_count 1
+RESULT cpu_count 8 memory_mib 30959 home_free_gib 161
+RESULT user root ld_library_path empty
+RESULT container not_detected
+RESULT driver_note 580.126.09 is older than 595.58.03 which isaac sim 6.3 was tested on: the first launch decides
+RESULT graphics vulkan_icd_files /etc/vulkan/icd.d/nvidia_icd.json | libGLX_nvidia 3 | libEGL_nvidia 3 | libnvidia-rtcore 2 | libnvidia-glvkspirv 2 | libvulkan 0 | NVIDIA_DRIVER_CAPABILITIES not_set
+RESULT vulkan devices Tesla T4; | lines_of_the_log 54
+RESULT stage_done look took_seconds 15 seconds_since_the_start 15
+RESULT stage install started 2026-12-26T05:21:37Z
+RESULT uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 seconds_since_the_start 16
+RESULT isaac_lab v3.1.0 commit ea68a5b megabytes 116 seconds_since_the_start 20
+RESULT uv_sync seconds 518 last_line  + zipp==4.1.0|
+RESULT packages isaacsim 6.3.0.0; isaacsim-kernel 6.3.0.0; moviepy 1.0.3; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 252 of_them_isaacsim 24
+RESULT sizes environment_megabytes 18884 uv_cache_megabytes 18900 home_free_gib 142
+RESULT license_files_of_isaac_sim lib/python3.12/site-packages/hydra_core-1.4.0rc3.dist-info/licenses lib/python3.12/site-packages/hydra_core-1.4.0rc3.dist-info/licenses/LICENSE lib/python3.12/site-packages/certifi-2026.11.20.dist-info/licenses lib/python3.12/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE lib/python3.12/site-packages/msal_extensions-1.3.1.dist-info/LICENSE lib/python3.12/site-packages/psutil-7.1.1.dist-info/LICENSE 
+RESULT gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product -2760.4
+RESULT stage_done install took_seconds 533 seconds_since_the_start 548
+RESULT stage first_launch started 2026-12-26T05:30:30Z
+RESULT first_launch first_launch_cartpole_physx_in_kit | exit_code 0 seconds 46 | Learning iteration 1/2 | steps_per_second 3562 | most_gpu_memory_mib 2261 | Mean reward: 0.14 | ETA: 0:00:00
+RESULT first_launch_seconds_outside_the_learning 44 caches_megabytes 2
+RESULT first_launch_lines_of_kit /root/so101_isaacsim/IsaacLab/source/isaaclab_tasks/isaaclab_tasks/utils/hydra.py:551: FutureWarning: Selecting 'isaacsim_physx' runs on Isaac Sim (Kit), which is deprecated in 3.1 and removed in 3.2. Use 'ovphysx' or 'newton_mjwarp' instead.|/root/so101_isaacsim/IsaacLab/source/isaaclab_rl/isaaclab_rl/entrypoints/backends/train_rsl_rl.py:100: FutureWarning: Running on Isaac Sim (Kit) is deprecated in 3.1 and will be removed in 3.2 (PhysxCfg). Use Newton or OvPhysX physics, the OVRTX or Newton Warp|
+RESULT stage_done first_launch took_seconds 46 seconds_since_the_start 594
+RESULT stage so101_train started 2026-12-26T05:31:16Z
+RESULT train so101_reach_newton | exit_code 0 seconds 269 | Learning iteration 299/300 | steps_per_second 313260 | most_gpu_memory_mib 589 | Mean reward: 0.31 | ETA: 0:00:00
+RESULT train_seconds_outside_the_learning so101_reach_newton 139 checkpoints 7
+RESULT stage_done so101_train took_seconds 269 seconds_since_the_start 863
+RESULT stage so101_video started 2026-12-26T05:35:45Z
+RESULT video so101_reach_video_from_kit exit_code 0 video_files 1 frames 360 megabytes 1.6 checkpoint model_299.pt most_gpu_memory_mib 2260 seconds 506
+RESULT stage_done so101_video took_seconds 506 seconds_since_the_start 1369
+RESULT stage franka_speed started 2026-12-26T05:44:11Z
+RESULT speed speed_franka_newton_mjwarp | exit_code 0 seconds 103 | Learning iteration 9/10 | steps_per_second 149361 | most_gpu_memory_mib 797 | Mean reward: -1.94 | ETA: 0:00:00
+RESULT speed speed_franka_isaacsim_physx | exit_code 0 seconds 64 | Learning iteration 9/10 | steps_per_second 79967 | most_gpu_memory_mib 3203 | Mean reward: -2.21 | ETA: 0:00:00
+RESULT speed_prediction the training of 300 iterations in kit needs about 368 seconds of learning at 79967 steps per second
+RESULT stage_done franka_speed took_seconds 167 seconds_since_the_start 1536
+RESULT stage franka_train started 2026-12-26T05:46:58Z
+RESULT train franka_reach_physx_in_kit | exit_code 0 seconds 421 | Learning iteration 299/300 | steps_per_second 80788 | most_gpu_memory_mib 3203 | Mean reward: 0.27 | ETA: 0:00:00
+RESULT train_seconds_outside_the_learning franka_reach_physx_in_kit 55 checkpoints 7
+RESULT stage_done franka_train took_seconds 421 seconds_since_the_start 1957
+RESULT stage franka_video started 2026-12-26T05:54:00Z
+RESULT video franka_reach_video_from_kit exit_code 0 video_files 1 frames 360 megabytes 2.1 checkpoint model_299.pt most_gpu_memory_mib 4102 seconds 107
+RESULT stage_done franka_video took_seconds 107 seconds_since_the_start 2065
+RESULT stage so101_stack started 2026-12-26T05:55:47Z
+RESULT video so101_stack_physx_in_kit_video exit_code 0 video_files 1 frames 360 megabytes 1.6 checkpoint none most_gpu_memory_mib 3672 seconds 146
+RESULT stage_done so101_stack took_seconds 146 seconds_since_the_start 2211
+RESULT finished_stages first_launch franka_speed franka_train franka_video install look so101_stack so101_train so101_video 
+RESULT all_done seconds 2211

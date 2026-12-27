@@ -1,0 +1,1 @@
+OMNI_KIT_ACCEPT_EULA=YES uv run --extra isaacsim --extra video isaaclab random_agent --task IsaacContrib-Stack-Cube-SO101-v0 --num_envs 16 --max_steps 360 --video kit --video_length 360 physics=isaacsim_physx

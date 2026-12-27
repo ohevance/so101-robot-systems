@@ -1,0 +1,66 @@
+== Isaac Lab v3.1.0을 빌린 GPU 서버에: 설치, 확인, 속도 재기, 학습, 영상 ==
+[1/5] 서버를 읽고 설치합니다: uv, Isaac Lab v3.1.0(약 117MB), 패키지(약 3.4GB), GPU 확인.
+    16:00:41 시작
+    os Ubuntu 24.04.4 LTS
+    glibc 2.39
+    gpu Tesla T4, 15360 MiB, 580.126.09
+    gpu_count 1
+    cpu_count 8 memory_mib 30959 home_free_gib 161
+    user root ld_library_path empty
+    driver_note 580.126.09 is older than 595.58.03 of the install guide and not older than 580.65 of cuda 13.0: the gpu check below decides
+    uv uv 0.14.0 (x86_64-unknown-linux-gnu) git 2.43.0 after_seconds 0
+    isaac_lab v3.1.0 commit ea68a5b megabytes 116 after_seconds 5
+      16:02:04 ... install: downloaded_megabytes 3787 environment_megabytes 1
+      16:03:12 ... install: downloaded_megabytes 6937 environment_megabytes 6737
+    packages isaaclab 52.2.1; mujoco-warp 4.1.0; newton 1.9.0; numpy 2.5.1; rsl-rl-lib-extras 6.0.0.2; torch 2.11.0+cu130; torchvision 0.26.0+cu130; warp-lang 1.20.1; in_all 155
+    environment_megabytes 6893 after_seconds 181
+    gpu_check as_is passed: gpu ok | torch 2.11.0+cu130 cuda 13.0 Tesla T4 | warp 1.20.1 ['cuda:0'] | product 2112.1
+    install_done seconds 187
+[2/5] 들어 있는 과제(Isaac-Reach-SO101-MDP2)를 환경 64개로 2번만 학습해 봅니다. 처음에는 로봇 파일을 받고 계산 코드를 GPU용으로 바꿉니다.
+    16:04:01 시작
+      16:05:08 ... check: check_64_envs_2_iterations | no iteration yet | steps_per_second 0 | no position error yet | no ETA yet
+      16:06:14 ... (서버에서 계속 도는 중)
+    check check_64_envs_2_iterations | exit_code 0 seconds 168 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-03-58/ | Learning iteration 1/2 | steps_per_second 6914 | most_gpu_memory_mib 291 | Metrics/ee_pose/position_error: 0.0145 | ETA: 0:00:00
+    check_done seconds 355
+[3/5] 환경 수 64, 256, 1024, 4096으로 10번씩 학습해 초당 스텝 수와 GPU 메모리를 잽니다.
+    16:07:17 시작
+    speed speed_64_envs | exit_code 0 seconds 22 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-06-40/ | Learning iteration 9/10 | steps_per_second 10385 | most_gpu_memory_mib 291 | Metrics/ee_pose/position_error: 0.0920 | ETA: 0:00:00
+    speed speed_256_envs | exit_code 0 seconds 24 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-02/ | Learning iteration 9/10 | steps_per_second 34043 | most_gpu_memory_mib 301 | Metrics/ee_pose/position_error: 0.0843 | ETA: 0:00:00
+    speed speed_1024_envs | exit_code 0 seconds 23 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-26/ | Learning iteration 9/10 | steps_per_second 120897 | most_gpu_memory_mib 369 | Metrics/ee_pose/position_error: 0.0847 | ETA: 0:00:00
+    speed speed_4096_envs | exit_code 0 seconds 28 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-07-49/ | Learning iteration 9/10 | steps_per_second 311945 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0859 | ETA: 0:00:00
+    speed_done seconds 452
+    one_training_would_take_seconds 94 (steps 29491200)
+[4/5] 과제의 기본 설정(환경 4096개, 반복 300번, 29,491,200스텝)으로 학습합니다. 시드 1.
+    16:08:24 시작
+      16:09:30 ... train_seed_1: train_envs_4096_iterations_300_seed_1 | Learning iteration 193/300 | steps_per_second 314970 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:34
+    train train_envs_4096_iterations_300_seed_1 | exit_code 0 seconds 117 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-08-17/ | Learning iteration 299/300 | steps_per_second 315252 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:00
+    train_done seconds 569
+[4/5] 과제의 기본 설정(환경 4096개, 반복 300번, 29,491,200스텝)으로 학습합니다. 시드 2.
+    16:10:20 시작
+      16:11:28 ... train_seed_2: train_envs_4096_iterations_300_seed_2 | Learning iteration 193/300 | steps_per_second 315769 | Metrics/ee_pose/position_error: 0.0144 | ETA: 0:00:34
+    train train_envs_4096_iterations_300_seed_2 | exit_code 0 seconds 117 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-10-14/ | Learning iteration 299/300 | steps_per_second 315377 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0148 | ETA: 0:00:00
+    train_done seconds 686
+[4/5] 과제의 기본 설정(환경 4096개, 반복 300번, 29,491,200스텝)으로 학습합니다. 시드 3.
+    16:12:18 시작
+      16:13:24 ... train_seed_3: train_envs_4096_iterations_300_seed_3 | Learning iteration 187/300 | steps_per_second 315104 | Metrics/ee_pose/position_error: 0.0146 | ETA: 0:00:36
+    train train_envs_4096_iterations_300_seed_3 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-12-11/ | Learning iteration 299/300 | steps_per_second 315032 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0149 | ETA: 0:00:00
+    train_done seconds 804
+[4/5] 과제의 기본 설정(환경 4096개, 반복 300번, 29,491,200스텝)으로 학습합니다. 시드 4.
+    16:14:14 시작
+      16:15:22 ... train_seed_4: train_envs_4096_iterations_300_seed_4 | Learning iteration 187/300 | steps_per_second 314978 | Metrics/ee_pose/position_error: 0.0146 | ETA: 0:00:36
+    train train_envs_4096_iterations_300_seed_4 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-14-09/ | Learning iteration 299/300 | steps_per_second 314725 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:00
+    train_done seconds 922
+[4/5] 과제의 기본 설정(환경 4096개, 반복 300번, 29,491,200스텝)으로 학습합니다. 시드 5.
+    16:16:14 시작
+      16:17:23 ... train_seed_5: train_envs_4096_iterations_300_seed_5 | Learning iteration 199/300 | steps_per_second 315552 | Metrics/ee_pose/position_error: 0.0147 | ETA: 0:00:32
+    train train_envs_4096_iterations_300_seed_5 | exit_code 0 seconds 118 log_folder logs/rsl_rl/reach_so101/2026-12-25_15-16-07/ | Learning iteration 299/300 | steps_per_second 315496 | most_gpu_memory_mib 589 | Metrics/ee_pose/position_error: 0.0151 | ETA: 0:00:00
+    train_done seconds 1040
+[5/5] 학습한 정책을 돌려 영상으로 남기고 정책을 파일로 내보냅니다(안 돼도 앞의 결과는 남습니다).
+    16:18:13 시작
+    video exit_code 0 video_files 1 exported_files 3 seconds 1092
+    video_done seconds 1092
+    all_done seconds 1092
+
+다섯 단계가 끝났습니다.
+서버의 기록을 내려받습니다.
+    받은 파일 170개, 15MB

@@ -1,0 +1,1 @@
+uv run isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 1024 --max_iterations 300 --seed 1 physics=newton_mjwarp
