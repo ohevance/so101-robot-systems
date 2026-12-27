@@ -1,0 +1,53 @@
+experiment,condition,measured,unit,expected,criterion,passed
+1 gravity,share 0.0,52.60079928850717,cm moved,,>= 10.0 cm,yes
+1 gravity,share 0.5,47.716263034305484,cm moved,,,
+1 gravity,share 0.8,63.520751462477065,cm moved,,,
+1 gravity,share 1.0,1.7316862729948175e-10,cm moved,,<= 0.1 cm,yes
+1 gravity,share 1.2,45.02863433493565,cm moved,,,
+2 stiffness,"200 N/m, no friction",9.999892859539905,cm back,10.0,within 1.0%,yes
+2 stiffness,"500 N/m, no friction",3.9999999793181695,cm back,4.0,within 1.0%,yes
+2 stiffness,"1000 N/m, no friction",1.9999999999970874,cm back,2.0,within 1.0%,yes
+2 stiffness,"2000 N/m, no friction",0.9999999999999898,cm back,1.0,within 1.0%,yes
+2 stiffness,"200 N/m, friction",7.5342906993996985,cm back,10.0,,
+2 stiffness,"200 N/m, friction, released",2.5536036239012185,cm left,0.0,,
+2 stiffness,"500 N/m, friction",3.1094243118946654,cm back,4.0,,
+2 stiffness,"500 N/m, friction, released",0.8960065403592288,cm left,0.0,,
+2 stiffness,"1000 N/m, friction",1.631759128190885,cm back,2.0,,
+2 stiffness,"1000 N/m, friction, released",0.3643188638988437,cm left,0.0,,
+2 stiffness,"2000 N/m, friction",0.8810420675086583,cm back,1.0,,
+2 stiffness,"2000 N/m, friction, released",0.11661982713470076,cm left,0.0,,
+3 damping,damping ratio 0.2,51.79373786293685,% overshoot,52.66205993303031,within 5.0 points,yes
+3 damping,damping ratio 0.4,24.89978417424753,% overshoot,25.38267219801087,within 5.0 points,yes
+3 damping,damping ratio 0.7,4.390034708029296,% overshoot,4.598791026026775,within 5.0 points,yes
+3 damping,damping ratio 1.0,0.0,% overshoot,0.0,within 5.0 points,yes
+4 unknown load,"0.5 kg, 500 N/m",0.9809999999642383,cm sag,0.9810000000000001,within 1.0%,yes
+4 unknown load,"1.0 kg, 500 N/m",1.9619999998923277,cm sag,1.9620000000000002,within 1.0%,yes
+4 unknown load,"2.0 kg, 500 N/m",3.923999999591221,cm sag,3.9240000000000004,within 1.0%,yes
+5 wall,"200 N/m, target 3 cm inside",5.97266562221919,N on the wall,5.9726635387579385,within 5.0%,yes
+5 wall,"200 N/m, target 3 cm inside",30.446194659588247,N at most,,,
+5 wall,"500 N/m, target 3 cm inside",14.849310287331788,N on the wall,14.84876199436258,within 5.0%,yes
+5 wall,"500 N/m, target 3 cm inside",36.527645798958524,N at most,,,
+5 wall,"1000 N/m, target 3 cm inside",29.422941516923608,N on the wall,29.416762044469856,within 5.0%,yes
+5 wall,"1000 N/m, target 3 cm inside",45.26739188565503,N at most,,,
+5 wall,"5000 N/m, target 3 cm inside",134.8519430021053,N on the wall,133.33721134153376,within 5.0%,yes
+5 wall,"5000 N/m, target 3 cm inside",148.21295038358045,N at most,,,
+6 force control,"5 N, no sum of the error",5.017973537869322,N on the wall,5.0,,
+6 force control,"5 N, sum of the error",4.999804831693509,N on the wall,5.0,within 5.0%,yes
+6 force control,"10 N, no sum of the error",10.010590544291292,N on the wall,10.0,,
+6 force control,"10 N, sum of the error",9.99959988443598,N on the wall,10.0,within 5.0%,yes
+6 force control,"20 N, no sum of the error",19.993986329490994,N on the wall,20.0,,
+6 force control,"20 N, sum of the error",19.999009300457953,N on the wall,20.0,within 5.0%,yes
+7 circle,"200 N/m, no gravity help",17.039069101547646,cm RMS,,,
+7 circle,"200 N/m, gravity help",4.780172327836523,cm RMS,,smaller,yes
+7 circle,"1000 N/m, no gravity help",3.775607174560678,cm RMS,,,
+7 circle,"1000 N/m, gravity help",1.824936225785378,cm RMS,,smaller,yes
+8 rate,"500 N/m, 500 times a second",2.2554825358719766e-05,cm/s left after 3 s,0.0,,
+8 rate,"500 N/m, 250 times a second",2.728327510216681e-05,cm/s left after 3 s,0.0,,
+8 rate,"500 N/m, 125 times a second",3.711457493063946e-05,cm/s left after 3 s,0.0,,
+8 rate,"500 N/m, 62 times a second",5.8139186331207964e-05,cm/s left after 3 s,0.0,,
+8 rate,"500 N/m, 31 times a second",270.681691187591,cm/s left after 3 s,0.0,,
+8 rate,"2000 N/m, 500 times a second",2.1720398901634536e-11,cm/s left after 3 s,0.0,,
+8 rate,"2000 N/m, 250 times a second",3.9146764959071596e-11,cm/s left after 3 s,0.0,,
+8 rate,"2000 N/m, 125 times a second",9.076652129732665e-11,cm/s left after 3 s,0.0,,
+8 rate,"2000 N/m, 62 times a second",2.655175288946918e-10,cm/s left after 3 s,0.0,,
+8 rate,"2000 N/m, 31 times a second",316.32001756312513,cm/s left after 3 s,0.0,,
