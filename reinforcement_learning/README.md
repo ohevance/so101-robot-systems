@@ -23,6 +23,10 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
 | `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
 | `put_an_explanation_on_a_video.py`, `explanations_of_other_videos.json` | 이미 있는 영상에 설명을 붙인다. json은 붙일 글이다 |
+| `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
+| `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
+| `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
+| `make_the_videos_of_the_torque_control.py` | 토크 제어의 설명이 들어간 영상 둘을 만든다 |
 | `isaaclab_runs.py`, `look_at_the_isaaclab_trainings.py` | Isaac Lab으로 돌린 실행의 기록을 읽어 표와 그림으로 정리한다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
 | `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
@@ -516,6 +520,70 @@ Isaac Sim 6.3.0.0을 함께 설치해 여덟 가지를 돌렸다(36분 51초). �
 - Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
 
 결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
+
+## 토크로 팔을 움직이기
+
+모터에 각도가 아니라 토크를 주어 팔을 움직인다. 두 가지를 쟀다. 모두 MuJoCo 시뮬레이션이다.
+
+![중력 보상을 끈 팔과 켠 팔, 벽을 딱딱하게 누르는 팔과 부드럽게 누르는 팔](../results/2026-12-27/torque_control/torque_control_moments.png)
+
+### ALLEX 모델의 오른팔
+
+오른팔의 관절 7개에 토크만 건다. 기준은 재기 전에 정했고, 식에서 나온 값과 견준다. 기준을 둔 22개가 모두 통과했다.
+
+| 재는 것 | 결과 | 식의 값이나 기준 |
+|---|---|---|
+| 중력 보상(팔의 무게만큼 토크로 받치기) | 끄면 손이 2초에 52.6cm 움직이고, 켜면 0.000cm | 끄면 10cm 이상, 켜면 0.1cm 이하 |
+| 임피던스 제어(손에 가상의 용수철을 단 것처럼): 20N으로 밀 때 | 200N/m에서 10.0cm, 2,000N/m에서 1.0cm 물러남(마찰 없음) | 힘 ÷ 강성: 10.0cm, 1.0cm |
+| 감쇠비 0.2와 1.0에서 놓았을 때 넘어간 양 | 51.8%, 0.0% | 52.7%, 0.0% |
+| 모델에 없는 2kg의 짐(500N/m) | 3.924cm 처짐 | 3.924cm |
+| 벽 속 3cm를 목표로 줄 때 벽을 누르는 힘 | 200N/m에서 6.0N, 5,000N/m에서 134.9N | 6.0N, 133.3N |
+| 힘 제어: 10N으로 벽 밀기 | 10.000N | 10N |
+
+- 모델에 든 관절 마찰(1Nm)을 켜면 200N/m의 팔은 10.0cm가 아니라 7.5cm 물러나고, 놓은 뒤 2.6cm를 덜 돌아온다.
+- 토크를 1초에 62번 이상 계산하면 팔이 멈춘다. 31번이면 멈추지 못하고 흔들린다.
+
+영상: [`torque_control_of_the_allex_arm.mp4`](../results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4)(영상은 마찰을 켠 것이라 표의 값과 조금 다르다)
+
+### 학습한 정책과 모터 사이의 토크 제어기
+
+팔 뻗기 정책(PPO, 시드 1)은 1초에 30번 관절 목표를 낸다. 모델의 위치 구동기 대신 토크 제어기가 그 목표를 따라가게 하고, 같은 목표 300개로 평가했다. 정책은 다시 학습하지 않았다.
+
+| 제어기 | 평균 오차 | 기준 오차(1.5cm) 안 |
+|---|---|---|
+| 모델의 위치 구동기 | 0.44cm | 99.7% |
+| 같은 값의 토크 제어기(1초에 300번) | 0.43cm | 99.7% |
+| 강성 100분의 1 | 1.95cm | 43.7% |
+| 강성 100분의 1과 중력 보상 | 0.50cm | 98.3% |
+| 1초에 100번 | 0.68cm | 98.3% |
+| 1초에 60번 | 1.44cm | 62.0% |
+| 1초에 30번 | 3.09cm | 15.0% |
+
+- 같은 값의 토크 제어기는 평균 오차의 차이가 0.011cm(기준 0.1cm 이하), 성공의 차이가 0.0%포인트(기준 1%포인트 이하)다.
+- 팔을 100배 부드럽게 해도 중력을 보상하면 정책이 거의 그대로 된다.
+- 하위 제어를 드물게 계산하면 같은 정책이 나빠진다. 1초에 60번이면 62.0%, 30번이면 15.0%만 닿는다.
+
+영상: [`reach_policy_through_a_torque_controller.mp4`](../results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4)
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 고친 것 |
+|---|---|
+| 처음 밀었을 때 10cm가 아니라 1.2cm만 물러났다. 허리를 고정하자 몸통과 어깨의 접촉이 새로 세어져 팔이 걸려 있었다 | 그 짝을 접촉에서 뺀다 |
+| 보이기만 하는 모양을 지우니 중력 토크가 21.39Nm에서 21.33Nm로 달라졌다. 무게가 적혀 있지 않은 마디는 모양에서 무게를 셈한다 | 그런 마디의 모양은 남긴다 |
+| 팔을 거의 편 자세에서는 손이 벽에 닿지 못했고, 감쇠비 0.2가 기준에 들지 못했다(47.6%, 식은 52.7%) | 팔꿈치를 더 굽힌 자세로 바꿔 모두 다시 쟀다 |
+
+실제 팔에서는 아직 확인하지 않았다. 이 모델에는 모터의 지연과 힘 측정의 잡음이 없다.
+
+### 돌리는 법
+
+```bash
+bash teleop_eval/fetch_allex_model.sh
+export MUJOCO_GL=egl
+python reinforcement_learning/measure_the_torque_control_of_the_allex_arm.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --output-folder outputs/torque_control
+python reinforcement_learning/run_the_reach_policy_through_a_torque_controller.py --policy-folder results/2026-12-24/reach_ppo --output-folder outputs/torque_control
+python reinforcement_learning/make_the_videos_of_the_torque_control.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --policy-folder results/2026-12-24/reach_ppo --output-folder outputs/torque_control
+```
 
 ## 장면과 과제 환경의 결과
 

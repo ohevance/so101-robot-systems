@@ -148,7 +148,7 @@
 
 ## 2026-12-27
 
-SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮긴 날이다(`teleop_eval/`). 데스크톱에서 다른 학습이 돌지 않을 때 돌렸다.
+SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`), 토크로 팔을 움직인(`reinforcement_learning/`) 날이다. 데스크톱에서 다른 학습이 돌지 않을 때 돌렸다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
@@ -158,3 +158,8 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮긴 날이다(`teleop
 | `retargeting/retargeting_errors_and_times.png`, `retargeting/retargeting_moments.png` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 오차, 계산 시간, 몸과의 거리의 그림과, 영상의 네 장면 |
 | `retargeting/retargeting_so101_to_allex.mp4` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 두 로봇을 나란히 그린 영상(에피소드 1개, 12초) |
 | `retargeting/retargeting_so101_to_allex_explained.mp4` | 결과를 받은 뒤 | `put_an_explanation_on_a_video.py` | 위의 영상에 설명을 붙인 것 |
+| `torque_control/screen.txt` | 13:12\~13:24 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 8개, 여덟 가지의 값과 판정, 제어기 14가지의 평가 |
+| `torque_control/torque_control_of_the_allex_arm.csv` | 같은 실행 | `measure_the_torque_control_of_the_allex_arm.py` | ALLEX의 오른팔에서 잰 값(52줄) |
+| `torque_control/reach_policy_through_a_torque_controller.csv` | 같은 실행 | `run_the_reach_policy_through_a_torque_controller.py` | 제어기마다의 평가(14줄) |
+| `torque_control/torque_control_of_the_allex_arm.mp4`, `torque_control/reach_policy_through_a_torque_controller.mp4` | 같은 실행 | `make_the_videos_of_the_torque_control.py` | 설명이 들어간 영상 둘 |
+| `torque_control/torque_control_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 첫 영상의 두 장면(중력 보상, 벽에 닿기) |

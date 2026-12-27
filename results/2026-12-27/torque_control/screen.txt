@@ -1,0 +1,101 @@
+== 단계 4-1의 첫 일: 시뮬레이션에서 토크로 팔을 움직이기 ==
+[1/6] 저장소의 가상 환경, SO-101 모델, 학습한 정책, 메모리를 읽습니다(바꾸지 않습니다).
+    저장소의 커밋: 938f7d7 docs(rl): show in every video what is normal and what went wrong
+    MuJoCo: 4.2.0
+    CPU 코어: 12개, 쓸 수 있는 메모리: 14902MB
+    다른 창에서 도는 학습: 0개(그대로 둡니다)
+    걸린 시간: 4초
+[2/6] ALLEX 모델을 찾습니다.
+    앞의 준비물이 받아 둔 것을 씁니다(받지 않음): <홈>/so101_two_arms_20261225_1
+    걸린 시간: 0초
+[3/6] 테스트를 돌립니다.
+    8 passed in 2.77s
+    걸린 시간: 3초
+[4/6] ALLEX의 오른팔을 토크로 움직이며 여덟 가지를 잽니다. 시험한 PC에서는 40초쯤 걸렸습니다.
+      1 gravity | share 0.0 | 52.601 cm moved | 식의 값  | 기준 >= 10.0 cm | yes
+      1 gravity | share 0.5 | 47.716 cm moved | 식의 값  | 기준  | 
+      1 gravity | share 0.8 | 63.521 cm moved | 식의 값  | 기준  | 
+      1 gravity | share 1.0 | 0.000 cm moved | 식의 값  | 기준 <= 0.1 cm | yes
+      1 gravity | share 1.2 | 45.029 cm moved | 식의 값  | 기준  | 
+      2 stiffness | 200 N/m, no friction | 10.000 cm back | 식의 값 10.000 | 기준 within 1.0% | yes
+      2 stiffness | 500 N/m, no friction | 4.000 cm back | 식의 값 4.000 | 기준 within 1.0% | yes
+      2 stiffness | 1000 N/m, no friction | 2.000 cm back | 식의 값 2.000 | 기준 within 1.0% | yes
+      2 stiffness | 2000 N/m, no friction | 1.000 cm back | 식의 값 1.000 | 기준 within 1.0% | yes
+      2 stiffness | 200 N/m, friction | 7.534 cm back | 식의 값 10.000 | 기준  | 
+      2 stiffness | 200 N/m, friction, released | 2.554 cm left | 식의 값 0.000 | 기준  | 
+      2 stiffness | 500 N/m, friction | 3.109 cm back | 식의 값 4.000 | 기준  | 
+      2 stiffness | 500 N/m, friction, released | 0.896 cm left | 식의 값 0.000 | 기준  | 
+      2 stiffness | 1000 N/m, friction | 1.632 cm back | 식의 값 2.000 | 기준  | 
+      2 stiffness | 1000 N/m, friction, released | 0.364 cm left | 식의 값 0.000 | 기준  | 
+      2 stiffness | 2000 N/m, friction | 0.881 cm back | 식의 값 1.000 | 기준  | 
+      2 stiffness | 2000 N/m, friction, released | 0.117 cm left | 식의 값 0.000 | 기준  | 
+      3 damping | damping ratio 0.2 | 51.794 % overshoot | 식의 값 52.662 | 기준 within 5.0 points | yes
+      3 damping | damping ratio 0.4 | 24.900 % overshoot | 식의 값 25.383 | 기준 within 5.0 points | yes
+      3 damping | damping ratio 0.7 | 4.390 % overshoot | 식의 값 4.599 | 기준 within 5.0 points | yes
+      3 damping | damping ratio 1.0 | 0.000 % overshoot | 식의 값 0.000 | 기준 within 5.0 points | yes
+      4 unknown load | 0.5 kg, 500 N/m | 0.981 cm sag | 식의 값 0.981 | 기준 within 1.0% | yes
+      4 unknown load | 1.0 kg, 500 N/m | 1.962 cm sag | 식의 값 1.962 | 기준 within 1.0% | yes
+      4 unknown load | 2.0 kg, 500 N/m | 3.924 cm sag | 식의 값 3.924 | 기준 within 1.0% | yes
+      5 wall | 200 N/m, target 3 cm inside | 5.973 N on the wall | 식의 값 5.973 | 기준 within 5.0% | yes
+      5 wall | 200 N/m, target 3 cm inside | 30.446 N at most | 식의 값  | 기준  | 
+      5 wall | 500 N/m, target 3 cm inside | 14.849 N on the wall | 식의 값 14.849 | 기준 within 5.0% | yes
+      5 wall | 500 N/m, target 3 cm inside | 36.528 N at most | 식의 값  | 기준  | 
+      5 wall | 1000 N/m, target 3 cm inside | 29.423 N on the wall | 식의 값 29.417 | 기준 within 5.0% | yes
+      5 wall | 1000 N/m, target 3 cm inside | 45.267 N at most | 식의 값  | 기준  | 
+      5 wall | 5000 N/m, target 3 cm inside | 134.852 N on the wall | 식의 값 133.337 | 기준 within 5.0% | yes
+      5 wall | 5000 N/m, target 3 cm inside | 148.213 N at most | 식의 값  | 기준  | 
+      6 force control | 5 N, no sum of the error | 5.018 N on the wall | 식의 값 5.000 | 기준  | 
+      6 force control | 5 N, sum of the error | 5.000 N on the wall | 식의 값 5.000 | 기준 within 5.0% | yes
+      6 force control | 10 N, no sum of the error | 10.011 N on the wall | 식의 값 10.000 | 기준  | 
+      6 force control | 10 N, sum of the error | 10.000 N on the wall | 식의 값 10.000 | 기준 within 5.0% | yes
+      6 force control | 20 N, no sum of the error | 19.994 N on the wall | 식의 값 20.000 | 기준  | 
+      6 force control | 20 N, sum of the error | 19.999 N on the wall | 식의 값 20.000 | 기준 within 5.0% | yes
+      7 circle | 200 N/m, no gravity help | 17.039 cm RMS | 식의 값  | 기준  | 
+      7 circle | 200 N/m, gravity help | 4.780 cm RMS | 식의 값  | 기준 smaller | yes
+      7 circle | 1000 N/m, no gravity help | 3.776 cm RMS | 식의 값  | 기준  | 
+      7 circle | 1000 N/m, gravity help | 1.825 cm RMS | 식의 값  | 기준 smaller | yes
+      8 rate | 500 N/m, 500 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 500 N/m, 250 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 500 N/m, 125 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 500 N/m, 62 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 500 N/m, 31 times a second | 270.682 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 2000 N/m, 500 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 2000 N/m, 250 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 2000 N/m, 125 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 2000 N/m, 62 times a second | 0.000 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+      8 rate | 2000 N/m, 31 times a second | 316.320 cm/s left after 3 s | 식의 값 0.000 | 기준  | 
+    [판정] 기준이 있는 것 22개 가운데 통과 22개. 표: output/torque_control_of_the_allex_arm.csv
+    걸린 시간: 29초
+[5/6] 학습한 정책과 모터 사이에 토크 제어기를 끼워 평가합니다. 시험한 PC에서는 2분 40초쯤 걸렸습니다.
+      position servo of the model  | 평균   0.44 cm | 가운데   0.33 cm | 가장 큼  18.62 cm | 1.5cm 안  99.7% | 끝 1초의 관절 속도  0.02 rad/s
+      same as the servo            | 평균   0.43 cm | 가운데   0.32 cm | 가장 큼  18.67 cm | 1.5cm 안  99.7% | 끝 1초의 관절 속도  0.02 rad/s
+      stiffness x 0.5              | 평균   0.45 cm | 가운데   0.33 cm | 가장 큼  18.75 cm | 1.5cm 안  99.3% | 끝 1초의 관절 속도  0.00 rad/s
+      stiffness x 0.1              | 평균   0.39 cm | 가운데   0.23 cm | 가장 큼  19.18 cm | 1.5cm 안  99.3% | 끝 1초의 관절 속도  0.00 rad/s
+      stiffness x 0.05             | 평균   0.44 cm | 가운데   0.27 cm | 가장 큼  16.16 cm | 1.5cm 안  98.7% | 끝 1초의 관절 속도  0.01 rad/s
+      stiffness x 0.02             | 평균   1.00 cm | 가운데   0.73 cm | 가장 큼  24.13 cm | 1.5cm 안  91.7% | 끝 1초의 관절 속도  0.01 rad/s
+      stiffness x 0.01             | 평균   1.95 cm | 가운데   1.56 cm | 가장 큼  22.88 cm | 1.5cm 안  43.7% | 끝 1초의 관절 속도  0.04 rad/s
+      stiffness x 0.05, gravity    | 평균   0.40 cm | 가운데   0.33 cm | 가장 큼   2.15 cm | 1.5cm 안  99.0% | 끝 1초의 관절 속도  0.01 rad/s
+      stiffness x 0.02, gravity    | 평균   0.43 cm | 가운데   0.34 cm | 가장 큼   4.59 cm | 1.5cm 안  99.0% | 끝 1초의 관절 속도  0.01 rad/s
+      stiffness x 0.01, gravity    | 평균   0.50 cm | 가운데   0.39 cm | 가장 큼   7.68 cm | 1.5cm 안  98.3% | 끝 1초의 관절 속도  0.02 rad/s
+      150 times a second           | 평균   0.54 cm | 가운데   0.43 cm | 가장 큼  18.61 cm | 1.5cm 안  99.3% | 끝 1초의 관절 속도  1.90 rad/s
+      100 times a second           | 평균   0.68 cm | 가운데   0.55 cm | 가장 큼  18.60 cm | 1.5cm 안  98.3% | 끝 1초의 관절 속도  2.28 rad/s
+      60 times a second            | 평균   1.44 cm | 가운데   1.27 cm | 가장 큼  17.36 cm | 1.5cm 안  62.0% | 끝 1초의 관절 속도  3.33 rad/s
+      30 times a second            | 평균   3.09 cm | 가운데   2.78 cm | 가장 큼  13.05 cm | 1.5cm 안  15.0% | 끝 1초의 관절 속도  4.26 rad/s
+    [판정] 같은 값의 토크 제어기와 원래의 구동기: 평균 오차의 차이 0.011 cm, 성공의 차이 0.0%포인트 -> 통과
+    걸린 시간: 109초
+[6/6] 설명이 들어간 영상 둘을 만듭니다. 시험한 PC에서는 15분쯤 걸렸습니다. 그동안 몇 분씩 새 글이 없을 수 있습니다.
+    그리는 방식(MUJOCO_GL): egl
+    [영상] 저장: output/reach_policy_through_a_torque_controller.mp4 (30.0초)
+      끝의 거리(cm) [2.61, 2.39, 1.21]
+      끝의 거리(cm) [0.41, 0.55, 0.65]
+      1. 중력 보상: 팔의 무게를 토크로 받치기 | 중력 보상 끔 | 문제: 팔이 떨어짐 (46cm) | 끝: 문제: 팔이 떨어짐 (46cm)
+      1. 중력 보상: 팔의 무게를 토크로 받치기 | 중력 보상 켬 | 정상: 버팀 (0.0cm 움직임) | 끝: 정상: 버팀 (0.0cm 움직임)
+      2. 임피던스 제어: 손에 가상의 용수철 달기 | 약한 용수철 (200N/m) | 20N으로 미는 중: 7.7cm 물러남 | 끝: 놓음: 3.0cm 떨어진 곳
+      2. 임피던스 제어: 손에 가상의 용수철 달기 | 강한 용수철 (2,000N/m) | 20N으로 미는 중: 0.9cm 물러남 | 끝: 놓음: 0.2cm 떨어진 곳
+      3. 벽에 닿기: 왜 부드러운 제어가 필요한가 | 딱딱한 제어 (5,000N/m) | 세게 누름: 131N (13.3kg의 무게) | 끝: 세게 누름: 131N (13.3kg의 무게)
+      3. 벽에 닿기: 왜 부드러운 제어가 필요한가 | 부드러운 제어 (200N/m) | 부드럽게 닿음: 10N (1.0kg의 무게) | 끝: 부드럽게 닿음: 10N (1.0kg의 무게)
+    [영상] 저장: output/torque_control_of_the_allex_arm.mp4 (46.5초)
+    걸린 시간: 604초
+
+끝났습니다.
+  GitHub에 올라간 것: 없음. 저장소 폴더에서 바뀐 것: 없음.

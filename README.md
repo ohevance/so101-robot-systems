@@ -28,6 +28,8 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기는 모션 리타겟팅도 시뮬레이션에서 돌렸다. 손끝 추적 오차는 스텝의 95%에서 0.040cm 이하다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md)에 있다.
 
+토크로 팔을 움직이는 제어(중력 보상, 임피던스 제어, 힘 제어)도 넣었다. 학습한 정책의 팔을 100배 부드럽게 해도, 중력을 보상하면 목표의 98.3%에 닿는다(보상하지 않으면 43.7%).
+
 영상은 첫 화면에 무엇이 정상이고 무엇이 문제인지가 적혀 있고, 초록은 정상, 빨강은 문제다.
 
 ![설명이 들어간 영상의 네 화면: 첫 설명, 정상, 문제, 결과](results/how_to_read_the_videos.png)
@@ -46,6 +48,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 비교 | [과제를 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_task.mp4) | 성공에만 보상을 주면 배우지 못한다 |
 | 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
 | 정상 | [SO-101의 손 움직임을 ALLEX의 오른팔로 옮김](results/2026-12-27/retargeting/retargeting_so101_to_allex_explained.mp4) | 두 손이 같은 때 같은 쪽으로 움직인다 |
+| 비교 | [토크로 움직이는 ALLEX의 오른팔](results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4) | 중력 보상을 끄면 떨어지고 켜면 버틴다. 부드러운 제어는 벽을 약하게 누른다 |
+| 비교 | [같은 정책, 강성 100분의 1](results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4) | 중력을 보상한 쪽만 목표에 닿는다 |
 | 확인 | [Isaac Lab에서 학습한 SO-101](results/2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4) | 팔 16대가 떨지 않고 움직인다. 목표가 그려지지 않아 닿았는지는 기록의 숫자로 본다 |
 | 확인 | [Isaac Sim의 PhysX로 학습한 Franka](results/2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/franka_reach_explained.mp4) | 손끝이 목표 5cm 안에 들면 성공으로 끝나고 처음 자세로 돌아간다 |
 | 확인 | [Isaac Sim의 블록 쌓기 장면](results/2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/so101_stack_explained.mp4) | 무작위 행동이다. 쌓지 못하는 것이 정상이다 |
