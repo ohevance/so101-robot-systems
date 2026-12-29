@@ -22,3 +22,4 @@ jobs:
       - run: ruff format --check .
       - run: python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval
       - run: pytest
+      - run: PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the_simulation.py
