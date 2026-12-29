@@ -1,0 +1,8 @@
+{
+  "number_of_attempts": 5,
+  "number_of_successes": 5,
+  "number_of_successes_wanted": 5,
+  "operator": "script",
+  "seconds_on_the_clock": 1.52,
+  "with_a_window": false
+}

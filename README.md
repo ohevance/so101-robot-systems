@@ -30,6 +30,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 시뮬레이션의 SO-101을 키보드로 조종해 시범을 모으는 도구도 만들었다. 시도마다 기록을 남기고, 기록을 검사하고, 남긴 행동을 다시 돌려 같은 결과가 나오는지 본다. 정해 둔 동작대로 키를 누르는 조종자가 블록 자리 다섯 곳에서 모두 블록을 상자에 넣었고, 데스크톱에서 남긴 시도를 다른 PC에서 다시 돌린 값의 차이는 0이다. 사람이 조종한 기록은 아직 없다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#키보드-조종)에 있다.
 
+코드를 고친 뒤에도 시뮬레이션의 결과가 그대로인지를 PR마다 자동으로 견주는 회귀 시험도 넣었다. 남겨 둔 시도 다섯 개를 다시 돌리고, 같은 조종자로 처음부터 새로 조종하고, 저장된 팔 뻗기 정책을 다시 평가해 지난 결과와 견준다. 데스크톱과 다른 PC에서 열두 가지가 모두 통과했다. 모터의 이득을 0.1%만 바꿔도 알아챈다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#시뮬레이션-회귀-시험)에 있다.
+
 실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 재기 전에 정한 기준(300번 가운데 85% 이상, 자리마다 70% 이상)을 시드 다섯 개 가운데 네 개가 통과했다. 정책은 블록의 위치를 시뮬레이터에서 직접 받는다.
 
 토크로 팔을 움직이는 제어(중력 보상, 임피던스 제어, 힘 제어)도 넣었다. 학습한 정책의 팔을 100배 부드럽게 해도, 중력을 보상하면 목표의 98.3%에 닿는다(보상하지 않으면 43.7%).
@@ -76,7 +78,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
 | `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
-| `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
+| `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
@@ -111,8 +113,9 @@ pip install -e ".[robot,dev]"
 
 - 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`가 통과한 뒤 병합한다.
 - main에는 직접 push할 수 없다. 규칙은 `.github/rulesets/main-protection.json`에 있다.
-- 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 네 가지가 통과해야 한다.
+- 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 다섯 가지가 통과해야 한다. 마지막 것은 시뮬레이션 회귀 시험이다.
 
 ```bash
-ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval && pytest
+ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval && pytest \
+  && PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the_simulation.py
 ```

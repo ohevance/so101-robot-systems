@@ -131,6 +131,8 @@
 
 같은 날 시뮬레이션의 SO-101을 키보드로 조종하는 도구(`teleop_eval/`)를 데스크톱에서 처음 돌렸다. `keyboard_teleop/`의 `screen.txt`, `script/`, `window_script/`가 그 실행이고, 길잡이를 넣기 전의 코드다. `keyboard_teleop/on_another_pc/`는 그 결과를 받은 뒤에 이 저장소의 코드로 다른 PC(CPU 코어 2개, GPU 없음)에서 돌린 것이다. 사람이 조종한 기록은 없다.
 
+같은 날 시뮬레이션 회귀 시험(`teleop_eval/`)도 데스크톱에서 돌렸다. `sim_regression/screen.txt`가 그 실행이고, 그날의 코드다. `sim_regression/on_another_pc/`는 그 결과를 받은 뒤에 이 저장소의 코드로 다른 PC에서 돌린 것이다(2026-12-29).
+
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
 | `reach_variants_at_equal_steps/screen.txt` | 19:31\~23:33 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: 저장소와 시계의 확인, 학습 247.1분, 시계 넷이 간 시간, 시드마다의 평가, PPO와 나란히 놓은 표, 튄 구간, 책상에 닿아 있던 목표, 처음 150줄이 12월 25일의 학습과 같은지 |
@@ -158,6 +160,8 @@
 | `keyboard_teleop/on_another_pc/guide_in_the_window_moments.png` | 그 뒤 | `ffmpeg` | 위의 영상의 네 장면(블록 위로 가기, 그리퍼 닫기, 상자 위로 가기, 성공) |
 | `keyboard_teleop/on_another_pc/recorded_attempts.mp4` | 결과를 받은 뒤 | `look_at_the_recorded_attempts.py` | 데스크톱의 `script/`의 시도 다섯 개를 기록만으로 다시 그린 영상(54초). 띠의 글은 영어다 |
 | `keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4` | 그 뒤 | `put_an_explanation_on_a_video.py --list teleop_eval/explanations_of_the_videos.json` | 위의 영상에 설명을 붙인 것 |
+| `sim_regression/screen.txt` | 20:17 전(2분 10초) | `pytest`, `check_the_regression_of_the_simulation.py`, 조사 도구(저장소에 넣지 않았다) | 데스크톱의 화면의 원문: 테스트 32개, 견준 것 12개가 모두 통과, MKL이 쓰는 명령어 집합을 바꿔 다시 한 평가 세 번, 가장 작은 차이를 넣었을 때 자란 크기, 시작할 때의 접촉, 접촉의 마찰, 한 곳을 일부러 바꿨을 때 어느 묶음이 알아채는지. 화면의 `<준비물 폴더>`는 도구들을 풀어 둔 폴더다 |
+| `sim_regression/on_another_pc/screen.txt` | 결과를 받은 뒤 | `pytest`, `check_the_regression_of_the_simulation.py`(세 번: 그대로, `MKL_ENABLE_INSTRUCTIONS=AVX2`, `MKL_ENABLE_INSTRUCTIONS=SSE4_2`) | 다른 PC의 화면의 원문: 회귀 시험의 테스트 26개, 견준 것 12개가 세 번 모두 통과, 저장된 정책의 평균 오차 0.4406cm, 0.4389cm, 0.4372cm |
 
 ## 2026-12-27
 

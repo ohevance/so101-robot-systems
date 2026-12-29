@@ -14,13 +14,14 @@
 
 ## 검사를 돌리는 방법
 
-저장소의 맨 위 폴더에서 실행합니다. CI(`.github/workflows/ci.yml`)가 PR마다 같은 네 가지를 돌리고, main 브랜치는 CI가 통과해야 병합됩니다.
+저장소의 맨 위 폴더에서 실행합니다. CI(`.github/workflows/ci.yml`)가 PR마다 같은 다섯 가지를 돌리고, main 브랜치는 CI가 통과해야 병합됩니다.
 
 ```bash
 ruff check .
 ruff format --check .
 python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval
 pytest
+PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the_simulation.py
 ```
 
 | 검사 | 보는 것 |
@@ -35,6 +36,7 @@ pytest
 | ruff format | 서식(줄 길이 120) |
 | `tools/check_code_rules.py` | ruff에 검사가 없는 규칙 7가지: 조건식, 식 안의 대입(`:=`), lambda, 반복이 둘 이상인 컴프리헨션, 값을 고르는 `or`와 `and`, 세 글자보다 짧은 이름, `time.time()` |
 | pytest | 판단 함수의 동작, 그리고 위 검사 스크립트가 규칙마다 나쁜 예를 잡는지(`tests/test_code_rules.py`) |
+| `teleop_eval/check_the_regression_of_the_simulation.py` | 시뮬레이션의 결과가 저장소에 남겨 둔 지난 결과와 같은지(시뮬레이션 회귀 시험). 달라진 것이 있으면 종료 코드 1로 끝납니다. 설명은 `teleop_eval/README.md`에 있습니다 |
 
 줄여 쓰기를 권하는 ruff 규칙 묶음(`SIM`)은 켜지 않습니다. 예를 들어 `SIM108`은 if와 else를 조건식으로 줄이라고 권하는데, 이 저장소의 규칙 8-11과 반대입니다.
 검사를 끌 때(`# noqa`)는 이유를 같은 줄에 적습니다.
