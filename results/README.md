@@ -29,6 +29,7 @@
 | `14_fetch_checkpoint_010000.txt` | 20:19 | `so101_train_run.sh fetch` | 10,000스텝 체크포인트 내려받기와 sha256 비교 |
 | `15_practice_trial_with_a_failed_start.txt` | 20:23 | `so101_eval_run.sh last 1` | 실제 팔 연습 실행 1번의 화면 원문. 첫 시작은 팔이 움직이기 전에 끝났고(토크 켜기 시간 초과), 다시 해서 성공 |
 | `16_eval_010000_20_trials.txt` | 21:03 | `so101_eval_run.sh` | 10,000스텝 모델의 실제 팔 평가 20번(10/20) |
+| `joint_records/so101_block_in_box_v1_joints.npz` | 2026-12-29에 뽑음 | `take_the_joint_records_out_of_a_dataset.py` | 이날 수집한 데이터셋(시범 56개, 31,411프레임)에서 관절의 명령과 잰 각도만 꺼낸 것. 영상은 들어 있지 않다. 실제 팔의 모터의 값을 찾는 데 쓴다 |
 
 ## 2026-12-13
 
@@ -193,7 +194,7 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 
 ## 2026-12-29
 
-카메라만 보는 student 정책을 가르치고 평가한 날이다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+카메라만 보는 student 정책을 가르치고 평가했다. 실제 팔의 기록에서 모터의 값을 찾고, 그 팔에서 블록 집어 넣기를 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
@@ -202,3 +203,12 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `pick_student/students.csv`, `pick_student/student_trials.csv`, `pick_student/students.png` | 같은 실행 | `look_at_the_students_of_the_pick_task.py` | 정책마다의 결과(8줄, 첫 줄은 teacher), 시도마다의 결과(2,400줄), 성공 비율의 그림 |
 | `pick_student/student_with_and_without_its_cameras.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_student.py` | 설명이 들어간 영상(`both_seed_1`). 넣은 횟수가 바로 올라가게 고친 뒤 다른 PC에서 다시 그렸다 |
 | `pick_student/student_with_and_without_its_cameras_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 3번) |
+| `real_motors/screen.txt` | 16:38\~17:42 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 46개, 모터의 값 찾기와 판정, 정책 9개를 배우는 진행, 정책 14개를 세 팔에서 300번씩 시험한 결과와 판정 |
+| `real_motors/motors/` | 같은 실행 | `identify_the_motors_of_the_so101.py` | 찾은 모터의 값(배울 때 쓰는 것과 시험할 때 쓰는 것), 오차의 표(24줄), 그림 둘 |
+| `real_motors/real_arm_and_two_simulations.mp4` | 같은 실행 | `make_the_video_of_the_replays.py` | 설명이 들어간 영상. 실제 팔의 기록(초록)에 로봇 파일의 모터와 찾은 모터의 팔(노랑)을 겹쳤다. 확인하는 쪽의 에피소드 하나 |
+| `real_motors/policies/` | 같은 실행 | `train_so101_pick_with_ppo.py` | 정책 9개의 파일과 학습의 기록. `records_`는 찾은 모터, `robot_file_`은 로봇 파일의 모터로 배웠고, `shaken_`이 붙은 것은 에피소드마다 값을 바꿨다 |
+| `real_motors/policies_on_three_arms.csv`, `real_motors/trials_on_three_arms.csv` | 같은 실행 | `try_the_pick_policies_on_three_arms.py` | 정책과 팔마다의 결과(42줄), 시도마다의 결과(12,600줄). 로봇 파일의 모터로 배운 다섯은 `2026-12-27/pick_teacher/`의 `middle_`이다 |
+| `real_motors/policies_on_three_arms.png` | 결과를 받은 뒤 | 같은 도구 | 위의 표의 그림. 숫자가 점에 가려 자리를 옮겨 다시 그렸다 |
+| `real_motors/the_same_policy_on_two_arms.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies_on_two_arms.py` | 설명이 들어간 영상. 앞의 반은 `middle_seed_3`을 두 팔에서, 뒤의 반은 기록의 팔에서 `middle_seed_3`과 `records_shaken_seed_2`를 돌린 것 |
+| `real_motors/real_arm_and_two_simulations_moment.png`, `real_motors/the_same_policy_on_two_arms_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 장면(22초, 13초와 84초) |
+| `real_motors/on_another_pc/` | 결과를 받은 뒤 | 위의 도구 둘 | 다른 PC에서 다시 한 것. 모터의 값을 다시 찾으며 MuJoCo Playground의 파일을 더해 쟀다(25줄. 다른 24줄의 오차는 소수 넷째 자리까지 같다). 정책 셋도 다시 시험했다(9줄. 기록의 팔에서 성공한 횟수가 같다) |

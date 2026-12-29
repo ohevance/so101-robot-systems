@@ -16,11 +16,13 @@
   넣은 뒤에는 스텝마다 가장 큰 보상을 받으므로, 블록을 든 채 버티는 것보다 빨리 넣는 것이 언제나 낫다.
 """
 
+import copy
 import os
 from dataclasses import dataclass
 
 import mujoco
 import numpy
+from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, MotorsOfTheTraining, put_the_motors_into
 from mujoco import rollout
 from so101_table_environment import (
     CONTROL_STEPS_PER_SECOND,
@@ -165,9 +167,14 @@ def add_a_sensor_of_the_contacts_with_the_block(
     sensor.intprm[2] = ONE_CONTACT
 
 
-def build_the_model_of_the_pick_environments() -> mujoco.MjModel:
-    """책상 장면에 센서를 더해 모델로 만든다. 계산 간격은 과제 환경과 같은 1/300초다."""
+def build_the_model_of_the_pick_environments(*, without_the_looks: bool = False) -> mujoco.MjModel:
+    """책상 장면에 센서를 더해 모델로 만든다. 계산 간격은 과제 환경과 같은 1/300초다.
+
+    without_the_looks가 참이면 보이기만 하고 닿지 않는 모양을 뺀다. 모델 하나가 63MB에서 2MB로 줄어, 벌마다 모델을
+    따로 둘 수 있다. 물리 계산은 달라지지 않는다.
+    """
     specification = specification_of_the_table_scene()
+    specification.compiler.discardvisual = without_the_looks
     objects = mujoco.mjtObj
     add_a_sensor_of_a_place(
         specification,
@@ -229,8 +236,19 @@ class So101PickEnvironments:
         seed: int,
         rewards: RewardsOfThePickTask = DEFAULT_REWARDS,
         number_of_threads: int | None = None,
+        motors: MotorsOfTheTraining | None = None,
     ) -> None:
-        self.model = build_the_model_of_the_pick_environments()
+        if motors is None:
+            motors = MotorsOfTheTraining(MOTORS_OF_THE_ROBOT_FILE)
+        self.motors = motors
+        self.model = build_the_model_of_the_pick_environments(without_the_looks=motors.are_random())
+        if motors.center != MOTORS_OF_THE_ROBOT_FILE:
+            put_the_motors_into(self.model, motors.center)
+        # 모터가 에피소드마다 다르면 벌마다 모델을 따로 둔다. 같으면 모델 하나를 함께 쓴다.
+        self.models: mujoco.MjModel | list[mujoco.MjModel] = self.model
+        if motors.are_random():
+            self.models = [copy.copy(self.model) for _ in range(number_of_environments)]
+        self.physics_steps_of_the_delays = numpy.full(number_of_environments, motors.center.physics_steps_of_the_delay)
         self.number_of_environments = number_of_environments
         self.rewards = rewards
         self.random_numbers = numpy.random.default_rng(seed)
@@ -299,8 +317,17 @@ class So101PickEnvironments:
         self.states[indices, first + 3] = numpy.cos(turns / 2)
         self.states[indices, first + 6] = numpy.sin(turns / 2)
 
+    def change_the_motors(self, indices: numpy.ndarray) -> None:
+        """그 벌들의 모터를 새로 뽑는다."""
+        for index in indices:
+            motors = self.motors.random_motors(self.random_numbers)
+            put_the_motors_into(self.models[index], motors)
+            self.physics_steps_of_the_delays[index] = motors.physics_steps_of_the_delay
+
     def start_again(self, indices: numpy.ndarray) -> WhatTheSensorsSaw:
         """그 벌들의 새 에피소드를 시작한다. 센서의 값은 모든 벌의 것을 돌려준다."""
+        if self.motors.are_random():
+            self.change_the_motors(indices)
         places, turns = self.random_places_of_the_block(len(indices))
         self.put_the_blocks(indices, places, turns)
         if self.starting_states is not None:
@@ -313,7 +340,7 @@ class So101PickEnvironments:
     def sensors_without_moving(self) -> WhatTheSensorsSaw:
         """상태는 그대로 두고, 지금 상태에서의 센서의 값만 읽는다."""
         _, sensors = rollout.rollout(
-            self.model,
+            self.models,
             self.scratch_of_the_threads,
             self.states,
             self.targets_of_the_joints[:, None, :],
@@ -372,17 +399,24 @@ class So101PickEnvironments:
         below_the_rim = seen.places_of_the_block[:, 2] < HEIGHT_OF_THE_RIM_OF_THE_BOX
         return self.blocks_between_the_walls(seen) & below_the_rim & ~seen.arm_touches
 
+    def controls_with_the_delays(self, targets_before: numpy.ndarray) -> numpy.ndarray:
+        """물리 계산마다 모터가 따라가는 목표. 새 목표는 벌마다의 지연만큼 늦게 닿는다."""
+        physics_steps = numpy.arange(PHYSICS_STEPS_PER_CONTROL_STEP)
+        has_arrived = physics_steps[None, :] >= self.physics_steps_of_the_delays[:, None]
+        return numpy.where(has_arrived[:, :, None], self.targets_of_the_joints[:, None, :], targets_before[:, None, :])
+
     def step(self, actions: numpy.ndarray) -> StepOfAllEnvironments:
         """벌마다 행동 하나를 주고 1/30초를 계산한다."""
         actions_inside = numpy.clip(actions, LOWEST_ACTION, HIGHEST_ACTION)
+        targets_before = self.targets_of_the_joints
         self.targets_of_the_joints = numpy.clip(
             self.targets_of_the_joints + actions_inside * LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP,
             self.lowest_targets,
             self.highest_targets,
         )
-        controls = numpy.repeat(self.targets_of_the_joints[:, None, :], PHYSICS_STEPS_PER_CONTROL_STEP, axis=1)
+        controls = self.controls_with_the_delays(targets_before)
         states, sensors = rollout.rollout(
-            self.model, self.scratch_of_the_threads, self.states, controls, persistent_pool=True
+            self.models, self.scratch_of_the_threads, self.states, controls, persistent_pool=True
         )
         self.states = states[:, -1].copy()
         self.seen = self.what_the_sensors_saw(sensors[:, -1])

@@ -30,6 +30,11 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `pictures_of_the_pick_task.py`, `so101_student_policy.py` | 카메라 두 대의 작은 그림을 그린다. 그 그림과 관절의 값만 받는 student 정책이다 |
 | `train_the_student_of_the_pick_task.py` | PPO로 학습한 정책을 teacher로 삼아 student를 가르친다(DAgger) |
 | `look_at_the_students_of_the_pick_task.py`, `make_the_video_of_the_student.py` | teacher와 같은 시도 300번으로 student를 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
+| `motors_of_the_so101.py` | 모터의 값(버티는 힘, 늦추는 힘, 마찰, 회전자의 관성, 지연)과 그 값을 모델에 넣는 함수다. 에피소드마다 값을 바꾸는 것도 여기에 있다 |
+| `joint_records_of_the_follower.py`, `take_the_joint_records_out_of_a_dataset.py` | 실제 팔의 관절 기록을 읽는다. 뒤의 것은 LeRobot 데이터셋에서 숫자만 꺼내 그 기록을 만든다(`pyarrow`가 있어야 한다) |
+| `replay_of_the_joint_records.py`, `identify_the_motors_of_the_so101.py` | 기록의 명령으로 시뮬레이션의 팔을 다시 돌려 오차를 재고, 오차가 가장 작은 모터의 값을 찾아 판정한다 |
+| `try_the_pick_policies_on_three_arms.py` | 블록 집어 넣기 정책을 모터가 다른 세 팔에서 300번씩 시험해 판정한다 |
+| `make_the_video_of_the_replays.py`, `make_the_video_of_the_pick_policies_on_two_arms.py` | 위의 둘의 설명이 들어간 영상을 만든다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
@@ -61,6 +66,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 곳에서는 뒤의 둘을 건너뛴다. SAC의 테스트는 `test_sac.py`, `test_so101_reach_sac.py`에, 여러 시드로 돌리고 견주는 도구의 테스트는 `test_train_with_several_seeds.py`, `test_compare_the_reach_learning_of_ppo_and_sac.py`, `test_readings_of_the_trainings.py`에 있다.
 
 설정값을 하나씩 바꾸는 것의 테스트는 `test_settings_from_the_command.py`, `test_variants_of_the_trainings.py`, `test_settings_of_the_reach_task.py`, `test_compare_the_variants.py`에 있다. 그 결과를 읽는 도구의 테스트는 `test_look_inside_the_trainings_of_the_variants.py`, `test_look_inside_the_sac_trainings_of_the_variants.py`, `test_measure_the_arrival_and_the_stay.py`, `test_look_at_the_errors_by_when_the_curriculum_reached_a_target.py`, `test_table_of_the_four_trainings.py`, `test_large_misses_of_the_evaluation.py`에 있다.
+
+모터의 값과 그 값을 찾는 것의 테스트는 `test_motors_of_the_so101.py`, `test_identification_of_the_motors.py`, `test_policies_on_three_arms.py`에 있다.
 
 ## 쓰는 법
 
@@ -685,6 +692,94 @@ python reinforcement_learning/make_the_video_of_the_student.py --teacher results
 
 `--workers`는 장면을 모으는 프로세스의 수다. 가르치는 일은 GPU가 있으면 GPU에서 한다.
 
+## 실제 팔의 모터에 맞춰 다시 배우기
+
+시뮬레이션에서 배운 정책을 실제 팔로 옮기려면(Sim2Real) 두 팔이 같은 명령에 비슷하게 움직여야 한다. 지금까지 쓴 팔은 그렇지 않다. 로봇 파일의 모터가 실제 모터보다 훨씬 세게 제자리를 버틴다. 그래서 실제 팔의 기록에서 모터의 값을 찾아 시뮬레이션에 넣고(시스템 식별, System ID. 실제에서 시뮬레이션으로 옮기는 것이라 Real2Sim이라고도 한다), 그 팔로 블록 집어 넣기를 다시 배웠다. 배울 때 값을 조금씩 바꾸는 것(도메인 랜덤화, domain randomization)이 도움이 되는지도 견줬다.
+
+기록은 실제 팔의 것이지만, 배우고 시험한 것은 모두 시뮬레이션이다.
+
+![초록은 실제 팔의 기록, 노랑은 같은 명령을 받은 시뮬레이션의 팔. 왼쪽은 로봇 파일의 모터라 3.0cm 벌어졌고, 오른쪽은 기록에서 찾은 모터라 0.3cm 안에서 겹친다](../results/2026-12-29/real_motors/real_arm_and_two_simulations_moment.png)
+
+영상: [실제 팔의 기록과 두 시뮬레이션을 겹친 것](../results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4), [앞의 정책과 다시 배운 정책을 나란히 돌린 것](../results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4)
+
+### 모터의 값 찾기
+
+- 기록은 2026-12-12에 사람이 조종한 시범 49개(15분)다. 팔이 받은 명령과 그때 잰 각도가 1초에 30번씩 들어 있다. 팔을 새로 움직이지는 않았다.
+- 기록의 첫 각도에서 시작해 기록된 명령만 시뮬레이션의 팔에 준다. 나온 각도가 실제 각도와 가장 가까워지는 값을 찾는다(레벤버그-마쿼트 방법).
+- 시범을 번갈아 둘로 나눠 25개로 찾고 24개로 확인한다.
+- 기준은 재기 전에 정했다. 확인하는 쪽에서 각도 오차가 로봇 파일일 때의 절반 이하이고, 손끝의 자리 오차가 1.0cm 이하일 것. 둘 다 통과했다.
+
+오차는 확인하는 쪽에서 잰 RMS다. 버티는 힘은 강성(stiffness)이라고도 하고, 제자리에서 벗어난 만큼 되돌리는 힘의 세기다.
+
+| 모터의 값 | 버티는 힘(Nm/rad) | 각도 오차 | 손끝의 자리 오차 |
+|---|---|---|---|
+| 지금 쓰는 로봇 파일(MuJoCo Menagerie) | 998 | 2.46도 | 1.78cm |
+| 제작사의 앞선 파일 | 17.8 | 1.82도 | 1.03cm |
+| Isaac Lab의 파일 | 14.7\~54.9 | 1.40도 | 1.05cm |
+| MuJoCo Playground의 파일 | 218\~265 | 1.03도 | 1.36cm |
+| **기록에서 찾은 값** | **15.9** | **0.36도** | **0.34cm** |
+
+MuJoCo Playground의 줄은 나중에 더해 다른 PC에서 쟀다. 다른 줄은 두 PC의 값이 소수 넷째 자리까지 같다.
+
+![왼쪽은 모터의 값마다의 각도 오차, 오른쪽은 버티는 힘을 정해 두고 나머지를 찾았을 때의 오차. 16 근처에서 가장 작다](../results/2026-12-29/real_motors/on_another_pc/errors_and_stiffness.png)
+
+- 로봇 파일의 998은 잰 값이 아니라 계산한 값이다. 파일이 출처로 적은 [계산](https://github.com/Gregory119/RBE501-RL-arm-project/blob/main/gymnasium_env/calc_actuator_model.py)에 P 이득 16을 넣으면 그대로 나온다. 그 계산은 코일의 저항을 1Ω으로 두고, P 이득 16을 '1도 벗어나면 16V'로 읽는다. 저항만 바로잡으면(12V ÷ 2.7A = 4.4Ω) 225가 되지만 오차는 2.48도로 줄지 않는다.
+- 찾은 값을 쓰지 않고 따로 셈해도 비슷하다. 팔이 멈춰 있던 34번에서 팔꿈치는 평균 0.43Nm를 받치며 1.5도 처져 있었다. 나누면 16.4Nm/rad다. 어깨는 24.2, 손목은 6.6으로 흩어진다. 멈춘 관절은 마찰에도 걸려 있어 이 셈은 어림이다.
+- 정책이 목표를 옮길 수 있는 가장 빠른 속도는 1초에 86도다. 기록에는 그보다 빠른 움직임도 들어 있다(어깨와 팔꿈치는 1초에 195도가 넘는다).
+
+### 네 조건으로 배우기
+
+정책마다 600만 스텝을 배웠다. '바꿔 가며'는 에피소드마다, 관절마다, 값마다 절반에서 두 배 사이로 새로 뽑고 지연을 0\~26.7ms에서 뽑은 것이다. 시험은 세 팔에서 정책마다 300번(다섯 자리에서 60번씩)이다.
+
+- 로봇 파일의 팔: 지금까지 배우고 시험한 팔이다.
+- 기록의 팔: 기록에서 찾은 모터의 팔이다. 배울 때와 시험할 때의 값은 서로 다른 절반의 기록에서 찾았다.
+- 시도마다 다른 팔: 기록의 값을 시도마다 1.5배 안에서 바꾼 팔이다. 실제 팔의 값을 정확히 알 수 없는 것을 대신한다.
+
+기준은 학습을 시작하기 전에 정했다. 기록의 팔에서 전체 85% 이상, 자리마다 70% 이상이면 정책 하나가 통과다. 정책의 절반보다 많이 통과하면 그 조건은 된 것이다.
+
+| 배운 팔 | 로봇 파일의 팔 | 기록의 팔 | 시도마다 다른 팔 | 통과한 정책 |
+|---|---|---|---|---|
+| 로봇 파일 | 96.5% | 6.3% | 10.8% | 0 / 5 |
+| 로봇 파일, 바꿔 가며(랜덤화만) | 93.7% | 8.0% | 16.2% | 0 / 3 |
+| 기록(System ID만) | 39.0% | 96.4% | 75.7% | 3 / 3 |
+| **기록, 바꿔 가며(둘 다)** | 38.4% | **97.3%** | **94.8%** | 3 / 3 |
+
+![막대는 평균, 점은 정책 하나하나, 점선은 기준 85%](../results/2026-12-29/real_motors/policies_on_three_arms.png)
+
+![위는 같은 정책을 두 팔에서 돌린 것, 아래는 기록의 팔에서 앞의 정책과 다시 배운 정책](../results/2026-12-29/real_motors/the_same_policy_on_two_arms_moments.png)
+
+- 로봇 파일의 팔로 배운 정책은 기록의 팔에서 1,500번 가운데 973번은 블록을 쥐지 못했고, 348번은 쥐고도 들지 못했다.
+- 값을 맞추지 않고 바꾸기만 해서는 되지 않는다. 998을 절반에서 두 배로 바꾸면 499\~1,996이고, 실제에 가까운 16은 그 안에 없다.
+- 값을 맞춘 뒤에 바꾸면 조금 다른 팔에서도 된다(75.7% → 94.8%). 시드마다 보면 67.0%, 84.7%, 75.3%와 89.7%, 98.3%, 96.3%로 겹치지 않는다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 고친 것 |
+|---|---|
+| 멈춰 있어야 할 관절이 조금씩 흘렀다. MuJoCo의 마찰은 조금 밀리는 제약이다 | 마찰의 제약을 단단하게 한다 |
+| 에피소드마다 모터가 다르면 벌마다 모델이 있어야 하는데, 하나가 63MB라 256벌이면 16GB다 | 보이기만 하는 모양을 빼서 하나를 2MB로 줄인다. 물리 계산은 같다 |
+
+정할 수 없었거나 남은 것도 있다.
+
+- 명령이 모터에 닿기까지의 지연은 이 기록으로 정할 수 없었다. 0\~26.7ms에서 오차의 차이가 0.0013도로, 각도 센서의 반올림 오차(0.025도)보다 작다. 가운데 값(13.3ms)을 썼다.
+- 모든 값을 관절마다 따로 찾으면 오차는 0.35도로 비슷한데, 버티는 힘이 손목을 돌리는 관절에서만 73이 나온다(나머지는 15.2\~19.0). 여섯 개가 같은 모터라 쓰지 않았다.
+- 집게의 모터는 따로 찾지 않고 팔의 값을 썼다. 블록과 책상의 마찰도 맞추지 않았다.
+- 다시 배운 정책을 실제 팔에서 돌려 보지 않았다.
+
+### 돌리는 법
+
+```bash
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+pytest tests/test_motors_of_the_so101.py tests/test_identification_of_the_motors.py tests/test_policies_on_three_arms.py
+python reinforcement_learning/identify_the_motors_of_the_so101.py --output-folder outputs/motors
+python reinforcement_learning/make_the_video_of_the_replays.py --motors outputs/motors/motors_of_the_real_arm.json --table outputs/motors/errors_of_the_replays.csv --output outputs/real_arm_and_two_simulations.mp4
+python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/policies/records_shaken_seed_1 --seed 1 --motors outputs/motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0
+python reinforcement_learning/try_the_pick_policies_on_three_arms.py --policies results/2026-12-27/pick_teacher/policies/middle_seed_* outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
+python reinforcement_learning/make_the_video_of_the_pick_policies_on_two_arms.py --before results/2026-12-27/pick_teacher/policies/middle_seed_3 --after outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --table outputs/policies_on_three_arms.csv --output outputs/the_same_policy_on_two_arms.mp4
+```
+
+`--motors`를 주지 않으면 로봇 파일의 모터이고, `--spread-of-the-motors`를 주지 않으면 값을 바꾸지 않는다. 기록은 [`results/2026-12-12/joint_records/`](../results/2026-12-12/joint_records)에 있다.
+
 ## 토크로 팔을 움직이기
 
 모터에 각도가 아니라 토크를 주어 팔을 움직인다. 두 가지를 쟀다. 모두 MuJoCo 시뮬레이션이다.
@@ -725,6 +820,7 @@ python reinforcement_learning/make_the_video_of_the_student.py --teacher results
 
 - 같은 값의 토크 제어기는 평균 오차의 차이가 0.011cm(기준 0.1cm 이하), 성공의 차이가 0.0%포인트(기준 1%포인트 이하)다.
 - 팔을 100배 부드럽게 해도 중력을 보상하면 정책이 거의 그대로 된다.
+- 강성은 제자리를 버티는 힘의 세기다. 실제 팔에서는 이 모델의 63분의 1이었다([위의 절](#실제-팔의-모터에-맞춰-다시-배우기)). 표의 '강성 100분의 1'에 가깝고, 실제 팔에는 중력 보상이 없다.
 - 하위 제어를 드물게 계산하면 같은 정책이 나빠진다. 1초에 60번이면 62.0%, 30번이면 15.0%만 닿는다.
 
 영상: [`reach_policy_through_a_torque_controller.mp4`](../results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4)

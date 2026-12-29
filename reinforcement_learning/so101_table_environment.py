@@ -16,6 +16,7 @@ so101_table_scene.py의 장면 위에서, 실제 평가와 같은 규칙으로 �
 import gymnasium
 import mujoco
 import numpy
+from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, MotorValues, move_with_a_delay, put_the_motors_into
 from so101_table_judgment import JudgmentOfTheBlock, judge_the_block
 from so101_table_scene import (
     NAME_OF_THE_BLOCK,
@@ -111,11 +112,16 @@ def action_for_the_targets(
 
 
 class So101TableEnvironment(gymnasium.Env):
-    """블록을 집어 상자에 넣는 과제의 한 시도를 돌린다. 모델은 build_the_model_of_the_environment로 만들어 넣어 준다."""
+    """블록을 집어 상자에 넣는 과제의 한 시도를 돌린다. 모델은 build_the_model_of_the_environment로 만들어 넣어 준다.
+
+    motors를 주면 팔의 모터를 그 값으로 바꾼다(실제 팔의 기록에서 찾은 값 등). 주지 않으면 로봇 파일의 모터 그대로다.
+    """
 
     metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
 
-    def __init__(self, model: mujoco.MjModel, render_mode: str | None = None) -> None:
+    def __init__(
+        self, model: mujoco.MjModel, render_mode: str | None = None, motors: MotorValues | None = None
+    ) -> None:
         super().__init__()
         difference_of_the_physics_step = abs(model.opt.timestep - SECONDS_OF_ONE_PHYSICS_STEP)
         if difference_of_the_physics_step > LARGEST_DIFFERENCE_OF_THE_PHYSICS_STEP_IN_SECONDS:
@@ -123,6 +129,9 @@ class So101TableEnvironment(gymnasium.Env):
             raise ValueError(message)
 
         self.model = model
+        self.physics_steps_of_the_delay = MOTORS_OF_THE_ROBOT_FILE.physics_steps_of_the_delay
+        if motors is not None:
+            self.use_the_motors(motors)
         self.data = mujoco.MjData(model)
         self.render_mode = render_mode
         self.renderer: mujoco.Renderer | None = None
@@ -146,6 +155,11 @@ class So101TableEnvironment(gymnasium.Env):
         self.number_of_control_steps_done = 0
         self.number_of_control_steps_in_the_box = 0
         self.start_a_trial_on(self.number_of_the_place)
+
+    def use_the_motors(self, motors: MotorValues) -> None:
+        """팔의 모터를 그 값으로 바꾼다. 다음 스텝부터 그 값으로 움직인다."""
+        put_the_motors_into(self.model, motors)
+        self.physics_steps_of_the_delay = motors.physics_steps_of_the_delay
 
     def start_a_trial_on(self, number_of_the_place: int) -> None:
         """팔을 시작 자세로, 블록을 그 자리에 놓고, 센 스텝 수를 0으로 돌린다."""
@@ -177,8 +191,14 @@ class So101TableEnvironment(gymnasium.Env):
     def step(self, action: numpy.ndarray) -> tuple[numpy.ndarray, float, bool, bool, dict[str, object]]:
         """명령 하나를 주고 1/30초를 계산한 뒤 관측, 보상, 끝났는지를 돌려준다."""
         targets = targets_of_the_joints_for(action, self.lowest_targets, self.highest_targets)
-        self.data.ctrl[self.indices_of_the_actuators] = targets
-        mujoco.mj_step(self.model, self.data, nstep=PHYSICS_STEPS_PER_CONTROL_STEP)
+        move_with_a_delay(
+            self.model,
+            self.data,
+            self.indices_of_the_actuators,
+            targets,
+            self.physics_steps_of_the_delay,
+            PHYSICS_STEPS_PER_CONTROL_STEP,
+        )
         self.number_of_control_steps_done += 1
 
         judgment = self.judgment_of_the_block()
