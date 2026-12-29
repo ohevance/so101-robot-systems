@@ -190,3 +190,15 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `pick_teacher/block_into_the_box.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies.py` | 설명이 들어간 영상. 왼쪽은 `start_seed_1`, 오른쪽은 `middle_seed_1` |
 | `pick_teacher/block_into_the_box_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 5번) |
 | `pick_teacher/actions_with_noise/` | 결과를 받은 뒤 | `look_at_the_pick_policies.py --noise-of-the-actions 0.3` | 행동에 잡음을 더해 다시 평가한 표와 화면. 다른 PC에서 돌렸다 |
+
+## 2026-12-29
+
+카메라만 보는 student 정책을 가르치고 평가한 날이다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `pick_student/screen.txt` | 12:10\~12:51 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 24개, student 7개를 가르친 진행, teacher와 student마다 300번의 평가와 판정 |
+| `pick_student/students/` | 같은 실행 | `train_the_student_of_the_pick_task.py` | student 7개의 정책 파일과 회마다의 기록. `both_`는 카메라 둘, `wrist_`는 손목 카메라만, `top_`은 위쪽 카메라만 본다 |
+| `pick_student/students.csv`, `pick_student/student_trials.csv`, `pick_student/students.png` | 같은 실행 | `look_at_the_students_of_the_pick_task.py` | 정책마다의 결과(8줄, 첫 줄은 teacher), 시도마다의 결과(2,400줄), 성공 비율의 그림 |
+| `pick_student/student_with_and_without_its_cameras.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_student.py` | 설명이 들어간 영상(`both_seed_1`). 넣은 횟수가 바로 올라가게 고친 뒤 다른 PC에서 다시 그렸다 |
+| `pick_student/student_with_and_without_its_cameras_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 3번) |

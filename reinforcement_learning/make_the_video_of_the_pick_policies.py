@@ -11,6 +11,7 @@
 
 import argparse
 import csv
+from collections.abc import Sequence
 from pathlib import Path
 
 import mujoco
@@ -101,11 +102,15 @@ class PanelOfAPolicy:
         self.steps_in_the_stage = 0
         self.is_over = False
 
+    def move(self) -> tuple[bool, dict[str, object]]:
+        """정책이 낸 행동 하나로 움직인다. 시도가 끝났는지와 환경의 판정을 돌려준다."""
+        return self.runner.step()
+
     def step(self) -> None:
         """한 스텝 돌린다. 끝난 시도는 마지막 장면에 멈춰 둔다."""
         if self.is_over:
             return
-        self.is_over, information = self.runner.step()
+        self.is_over, information = self.move()
         stage = STAGE_COMING_NEAR
         if self.runner.was_grasped:
             stage = STAGE_GRASPED
@@ -115,9 +120,11 @@ class PanelOfAPolicy:
             stage = STAGE_DONE
         if stage == self.stage:
             self.steps_in_the_stage += 1
-        else:
-            self.stage = stage
-            self.steps_in_the_stage = 0
+            return
+        self.stage = stage
+        self.steps_in_the_stage = 0
+        if stage == STAGE_DONE:
+            self.number_of_successes += 1
 
     def words_and_color(self) -> tuple[str, tuple[int, int, int]]:
         if self.stage == STAGE_DONE:
@@ -131,10 +138,10 @@ class PanelOfAPolicy:
         return self.renderer.render()
 
 
-def frame_of(panels: list[PanelOfAPolicy], number_of_the_place: int) -> numpy.ndarray:
+def frame_of(panels: Sequence[PanelOfAPolicy], number_of_the_place: int, heading: str = HEADING) -> numpy.ndarray:
     picture = Image.new("RGB", (WIDTH_OF_THE_VIDEO, HEIGHT_OF_THE_VIDEO), DARK)
     pen = ImageDraw.Draw(picture)
-    pen.text((14, 8), HEADING, fill=WHITE, font=bold_font(27))
+    pen.text((14, 8), heading, fill=WHITE, font=bold_font(27))
     words = (
         f"블록 자리 {number_of_the_place}번(다섯 곳 가운데) | 볼 곳: 빨간 블록이 초록 상자에 들어가는지 | 절반 빠르기"
     )
@@ -149,6 +156,21 @@ def frame_of(panels: list[PanelOfAPolicy], number_of_the_place: int) -> numpy.nd
         draw_a_filled_label(pen, box, words_of_the_state, color, bold_font(27))
         pen.text((left + 14, top + 66), f"넣은 횟수: {panel.number_of_successes}번", fill=WHITE, font=regular_font(23))
     return numpy.asarray(picture)
+
+
+def add_one_trial_on_each_place(video: ExplainedVideo, panels: Sequence[PanelOfAPolicy], heading: str) -> None:
+    """다섯 자리에서 한 번씩, 두 정책을 같은 블록으로 나란히 돌려 영상에 더한다."""
+    for trial in trials_of_the_evaluation(TRIALS_ON_EACH_PLACE)[::TRIALS_ON_EACH_PLACE]:
+        for panel in panels:
+            panel.start(trial)
+        for _ in range(MOST_SECONDS_OF_A_TRIAL * CONTROL_STEPS_PER_SECOND):
+            for panel in panels:
+                panel.step()
+            frame = frame_of(panels, trial.number_of_the_place, heading)
+            video.add(frame, seconds=FRAMES_FOR_ONE_STEP / CONTROL_STEPS_PER_SECOND)
+            if all(panel.is_over for panel in panels):
+                break
+        video.add(frame_of(panels, trial.number_of_the_place, heading), seconds=SECONDS_TO_HOLD_THE_END)
 
 
 def words_of_the_evaluation(table: Path, name: str) -> tuple[str, bool]:
@@ -198,22 +220,7 @@ def main() -> None:
     ]
     video.add(card(HEADING, first_rows), seconds=SECONDS_OF_THE_FIRST_CARD)
 
-    for trial in trials_of_the_evaluation(TRIALS_ON_EACH_PLACE)[::TRIALS_ON_EACH_PLACE]:
-        for panel in panels:
-            panel.start(trial)
-        for _ in range(MOST_SECONDS_OF_A_TRIAL * CONTROL_STEPS_PER_SECOND):
-            for panel in panels:
-                panel.step()
-            video.add(
-                frame_of(panels, trial.number_of_the_place), seconds=FRAMES_FOR_ONE_STEP / CONTROL_STEPS_PER_SECOND
-            )
-            if all(panel.is_over for panel in panels):
-                break
-        for panel in panels:
-            if panel.stage == STAGE_DONE:
-                panel.number_of_successes += 1
-        video.add(frame_of(panels, trial.number_of_the_place), seconds=SECONDS_TO_HOLD_THE_END)
-
+    add_one_trial_on_each_place(video, panels, HEADING)
     last_rows = rows_of_the_last_card((arguments.without_the_middle, arguments.with_the_middle), arguments.table)
     video.add(card("결과: 블록을 집어 상자에 넣기", last_rows), seconds=SECONDS_OF_THE_LAST_CARD)
     video.close()

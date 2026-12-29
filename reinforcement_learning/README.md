@@ -27,6 +27,9 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `starting_states_of_the_pick_task.py` | 과제의 중간 상태를 정해 둔 동작으로 만든다 |
 | `train_so101_pick_with_ppo.py`, `so101_pick_policy.py` | 블록 집어 넣기를 PPO로 학습한다. 정책을 저장하고 읽고 과제 환경에서 평가한다 |
 | `look_at_the_pick_policies.py`, `make_the_video_of_the_pick_policies.py` | 정책마다 300번 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
+| `pictures_of_the_pick_task.py`, `so101_student_policy.py` | 카메라 두 대의 작은 그림을 그린다. 그 그림과 관절의 값만 받는 student 정책이다 |
+| `train_the_student_of_the_pick_task.py` | PPO로 학습한 정책을 teacher로 삼아 student를 가르친다(DAgger) |
+| `look_at_the_students_of_the_pick_task.py`, `make_the_video_of_the_student.py` | teacher와 같은 시도 300번으로 student를 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
@@ -571,7 +574,7 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 
 ## 블록을 집어 상자에 넣기
 
-실제 과제를 사람의 시범 없이 PPO로 학습했다. 정책은 블록의 위치와 방향, 두 턱이 블록에 닿았는지를 시뮬레이터에서 직접 받는다. 실제 로봇에는 이런 값이 없으므로 이 정책을 그대로 옮길 수는 없다. 카메라만 보는 정책을 가르치는 선생으로 쓴다.
+실제 과제를 사람의 시범 없이 PPO로 학습했다. 정책은 블록의 위치와 방향, 두 턱이 블록에 닿았는지를 시뮬레이터에서 직접 받는다. 실제 로봇에는 이런 값이 없으므로 이 정책을 그대로 옮길 수는 없다. 카메라만 보는 정책을 가르치는 [teacher](#카메라만-보고-블록을-집어-상자에-넣기)로 쓴다.
 
 ![위는 자리 1번, 아래는 5번. 왼쪽은 언제나 처음부터 시작해 배운 정책, 오른쪽은 절반을 과제의 중간에서 시작해 배운 정책](../results/2026-12-27/pick_teacher/block_into_the_box_moments.png)
 
@@ -628,6 +631,59 @@ MUJOCO_GL=egl python reinforcement_learning/make_the_video_of_the_pick_policies.
 ```
 
 남은 것: 블록의 크기와 무게, 마찰은 하나로 고정돼 있다. 실제 팔로는 돌리지 않았다.
+
+## 카메라만 보고 블록을 집어 상자에 넣기
+
+위의 정책은 시뮬레이터만 아는 값(블록의 위치와 방향, 접촉)을 받는다. 이런 값을 특권 정보라고 한다. 실제 로봇에는 없으므로, 그 정책을 teacher로 삼아 카메라와 관절의 값만 받는 student 정책을 가르쳤다. 이렇게 teacher의 행동을 student에게 옮기는 것을 정책 증류(policy distillation)라고 한다.
+
+![위는 자리 1번, 아래는 3번. 왼쪽은 카메라로 보며 하는 student, 오른쪽은 같은 student의 카메라를 가린 것](../results/2026-12-29/pick_student/student_with_and_without_its_cameras_moments.png)
+
+영상: [카메라로 볼 때와 가렸을 때](../results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4)
+
+### 방법
+
+- student가 받는 것은 위쪽 카메라의 그림(96×96), 손목 카메라의 그림(64×64), 관절의 각도와 속도와 목표와의 차이(18개)다. 행동과 주기는 teacher와 같다.
+- 그림에서 팔은 충돌용 도형으로 노랗게 그린다. 보이는 모양의 메시로 그리면 CPU에서 11배쯤 느리다(두 카메라 한 번에 45ms와 4ms). 그림자는 끈다.
+- 가르치는 방법은 DAgger다. 첫 회는 teacher가 움직이고(시도 300번. 행동에 잡음을 더한다), 2회부터는 student가 움직인다(회마다 150번). teacher는 그때그때 자기가 낼 행동을 적기만 한다. student는 자기가 만든 상태에서 답을 배우므로 실수를 고치는 법도 배운다. 2\~4회에는 teacher가 가끔(50%, 25%, 10%) 대신 움직인다.
+- 6회 동안 모은 장면은 student마다 5만 5천\~6만 개다. student 하나를 가르치는 데 152\~252초가 걸렸다(RTX 5070 Laptop GPU, CPU 코어 12개).
+
+### 결과
+
+기준은 재기 전에 정했다: 성공이 teacher보다 10%포인트 넘게 낮지 않을 것. teacher(위의 시드 3)와 student 모두 같은 시도 300번을 했다.
+
+| 받는 것 | 시드 | 성공 | 가장 낮은 자리 | 판정 |
+|---|---|---|---|---|
+| 특권 정보(teacher) | 3 | 299 | 98% | - |
+| 카메라 둘 | 1 | 298 | 98% | 통과 |
+| 카메라 둘 | 2 | 296 | 93% | 통과 |
+| 카메라 둘 | 3 | 296 | 97% | 통과 |
+| 손목 카메라만 | 1 | 296 | 95% | 통과 |
+| 손목 카메라만 | 2 | 298 | 98% | 통과 |
+| 위쪽 카메라만 | 1 | 288 | 90% | 통과 |
+| 위쪽 카메라만 | 2 | 280 | 80% | 통과 |
+
+- 카메라를 가리면(그림이 모두 검정) 일곱 모두 50번 가운데 한 번도 넣지 못했다. 관절의 값만으로 외워서 하는 것이 아니다.
+- 손목 카메라 하나만으로도 둘을 볼 때와 비슷하다. 위쪽 카메라만 보면 조금 떨어진다. 시드가 둘이나 셋뿐이라 차이의 크기는 말하지 않는다.
+- 카메라 둘이나 손목 카메라를 보는 student는 1회(teacher가 움직인 장면만 본 것) 뒤에 이미 50번 가운데 48\~50번 넣었다. 뒤의 다섯 회가 도움이 된 것이 보이는 것은 위쪽 카메라만 보는 둘이다(34번에서 48번, 46번에서 48번).
+
+![왼쪽은 300번 평가의 성공 비율, 오른쪽은 회마다 시도 50번의 성공 비율](../results/2026-12-29/pick_student/students.png)
+
+### 안 된 것
+
+- 위쪽 카메라만 보는 student의 실패는 거의 다 블록을 쥐지 못하거나 쥐고도 들지 못한 것이다(시드 1은 실패 12번 가운데 11번, 시드 2는 20번 가운데 17번). 시드 2는 자리 2번에서 80%다. 고치지 않았다.
+- 그림이 단순해 실제 카메라의 사진과 다르다. 실제 팔에는 이대로 쓸 수 없다. 색과 빛과 카메라의 자리를 바꿔 가며 가르치는 일이 남았다.
+
+### 돌리는 법
+
+```bash
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+pytest tests/test_student_of_the_pick_task.py
+python reinforcement_learning/train_the_student_of_the_pick_task.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --output outputs/students/both_seed_1 --cameras both --seed 1 --workers 10
+python reinforcement_learning/look_at_the_students_of_the_pick_task.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --folder outputs/students --output-folder outputs/student_tables --workers 10
+python reinforcement_learning/make_the_video_of_the_student.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --student outputs/students/both_seed_1 --table outputs/student_tables/students.csv --output outputs/student_with_and_without_its_cameras.mp4
+```
+
+`--workers`는 장면을 모으는 프로세스의 수다. 가르치는 일은 GPU가 있으면 GPU에서 한다.
 
 ## 토크로 팔을 움직이기
 
