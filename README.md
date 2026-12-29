@@ -84,7 +84,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
 | `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교, 실제 팔의 기록에서 모터의 값 찾기. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
-| `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
+| `tools/` | 코드 규칙 검사기(`check_code_rules.py`), 변경 기록에서 릴리즈의 글을 꺼내는 도구(`notes_of_a_release.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
 | `results/` | 실행 결과의 원문 |
@@ -116,7 +116,8 @@ pip install -e ".[robot,dev]"
 
 ## 개발 규칙
 
-- 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`가 통과한 뒤 병합한다.
+- 변경을 넣는 차례(브랜치, PR, 리뷰, 릴리즈)는 [`CONTRIBUTING.md`](CONTRIBUTING.md)에, 판마다 바뀐 것은 [`CHANGELOG.md`](CHANGELOG.md)에 있다.
+- 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`가 통과한 뒤 squash로 병합한다.
 - main에는 직접 push할 수 없다. 규칙은 `.github/rulesets/main-protection.json`에 있다.
 - 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 다섯 가지가 통과해야 한다. 마지막 것은 시뮬레이션 회귀 시험이다.
 

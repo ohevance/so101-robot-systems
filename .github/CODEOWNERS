@@ -1,0 +1,17 @@
+# 폴더마다 리뷰할 사람(코드 주인)을 정한다. 아래로 갈수록 우선한다(마지막에 맞는 줄이 이긴다).
+# 지금은 모든 폴더의 주인이 한 사람이다. 사람이 늘면 역할의 폴더마다 주인을 나눠 적고,
+# main을 지키는 규칙에서 코드 주인의 승인을 요구한다(CONTRIBUTING.md의 '리뷰').
+
+*                         @ohevance
+
+# 역할의 폴더
+/so101/                   @ohevance
+/reinforcement_learning/  @ohevance
+/teleop_eval/             @ohevance
+
+# 모든 역할이 함께 쓰는 것: 검사, CI, 문서와 결과의 목록
+/tools/                   @ohevance
+/tests/                   @ohevance
+/.github/                 @ohevance
+/docs/                    @ohevance
+/results/                 @ohevance
