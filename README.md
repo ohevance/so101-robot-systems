@@ -34,6 +34,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 재기 전에 정한 기준(300번 가운데 85% 이상, 자리마다 70% 이상)을 시드 다섯 개 가운데 네 개가 통과했다. 정책은 블록의 위치를 시뮬레이터에서 직접 받는다. 이 정책을 teacher로 삼아, 카메라와 관절의 값만 받는 student 정책도 가르쳤다(DAgger). 300번 가운데 teacher는 299번, 카메라 둘을 보는 student는 296\~298번 성공했다.
 
+실제 팔로 옮기기 전에 시뮬레이션의 팔을 실제 팔에 맞췄다(Sim2Real). 사람이 조종한 시범의 기록에서 모터의 값을 찾았더니(System ID), 제자리를 버티는 힘(강성)이 로봇 파일에 적힌 값의 63분의 1이었다. 값을 맞추면 같은 명령을 받은 두 손끝의 차이가 1.78cm에서 0.34cm로 준다. 로봇 파일의 팔로 배운 정책은 맞춘 팔에서 6.3%만 성공했다. 맞춘 팔로 다시 배우면 96.4%, 배울 때 값을 조금씩 바꾸면(도메인 랜덤화) 97.3%다. 맞추지 않고 바꾸기만 하면 8.0%다. 실제 팔에서는 아직 돌려 보지 않았다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔의-모터에-맞춰-다시-배우기)에 있다.
+
 토크로 팔을 움직이는 제어(중력 보상, 임피던스 제어, 힘 제어)도 넣었다. 학습한 정책의 팔을 100배 부드럽게 해도, 중력을 보상하면 목표의 98.3%에 닿는다(보상하지 않으면 43.7%).
 
 휴머노이드 H1과 G1, 네 발 로봇 Go2의 평지 걷기도 Isaac Lab에서 학습했다. Go2는 처음에 걷지 못했다. 값을 하나씩 바꾼 다섯 번의 학습으로 까닭(학습의 부족)을 가려 걷게 했다.
@@ -57,6 +59,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
 | 비교 | [블록을 집어 상자에 넣기(PPO)](results/2026-12-27/pick_teacher/block_into_the_box.mp4) | 왼쪽은 들고 멈춘다. 오른쪽은 네 번 넣고, 다섯째 자리에서는 들지 못한다 |
 | 비교 | [카메라만 보고 블록을 집어 상자에 넣기](results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4) | 왼쪽은 카메라로 보며 넣는다. 오른쪽은 카메라를 가려 넣지 못한다 |
+| 비교 | [실제 팔의 기록과 두 시뮬레이션을 겹침](results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4) | 초록이 실제 팔이다. 로봇 파일의 모터(왼쪽)는 벌어지고, 기록에서 찾은 모터(오른쪽)는 겹친다 |
+| 고침 | [실제 팔에 맞춘 팔에서 다시 배움](results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4) | 앞의 정책은 맞춘 팔에서 블록을 넣지 못한다. 다시 배운 정책은 다섯 자리에서 모두 넣는다 |
 | 정상 | [SO-101의 손 움직임을 ALLEX의 오른팔로 옮김](results/2026-12-27/retargeting/retargeting_so101_to_allex_explained.mp4) | 두 손이 같은 때 같은 쪽으로 움직인다 |
 | 정상 | [키보드 조종의 창과 길잡이](results/2026-12-26/keyboard_teleop/on_another_pc/guide_in_the_window.mp4) | 손이 노란 공(갈 자리)으로 가고, 블록이 상자에 들어가면 아래 띠가 초록이 된다. 키는 사람의 모형이 누른다 |
 | 정상 | [남긴 기록만으로 다시 그린 시도](results/2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4) | 다섯 자리 모두 빨간 블록이 초록 상자에 들어간다 |
@@ -78,7 +82,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 폴더 | 내용 |
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
-| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
+| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교, 실제 팔의 기록에서 모터의 값 찾기. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |

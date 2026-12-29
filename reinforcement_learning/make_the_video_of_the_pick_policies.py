@@ -36,6 +36,7 @@ from explained_video import (
     draw_a_filled_label,
     regular_font,
 )
+from motors_of_the_so101 import MotorValues
 from PIL import Image, ImageDraw
 from so101_pick_policy import (
     NAME_OF_THE_POLICY_FILE,
@@ -46,6 +47,7 @@ from so101_pick_policy import (
     trials_of_the_evaluation,
 )
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
+from so101_table_scene import places_of_the_block
 
 HEADING = "블록을 집어 상자에 넣기: 강화학습으로 배운 두 정책"
 WIDTH_OF_A_VIEW = 640
@@ -60,6 +62,8 @@ SECONDS_TO_SEE_A_STOP = 2
 FRAMES_FOR_ONE_STEP = 2
 SECONDS_TO_HOLD_THE_END = 1.5
 PERCENT = 100.0
+
+NUMBERS_OF_THE_PLACES = tuple(places_of_the_block())
 
 STAGE_COMING_NEAR = 0
 STAGE_GRASPED = 1
@@ -81,9 +85,9 @@ WORDS_OF_A_STOP = {
 class PanelOfAPolicy:
     """영상의 반쪽: 정책 하나의 장면과 지금의 상태."""
 
-    def __init__(self, folder_of_the_policy: Path, title: str) -> None:
+    def __init__(self, folder_of_the_policy: Path, title: str, motors: MotorValues | None = None) -> None:
         policy, _ = load_the_policy(folder_of_the_policy / NAME_OF_THE_POLICY_FILE)
-        self.runner = PolicyInTheTableEnvironment(policy)
+        self.runner = PolicyInTheTableEnvironment(policy, motors=motors)
         self.title = title
         self.renderer = mujoco.Renderer(self.runner.environment.model, height=HEIGHT_OF_A_VIEW, width=WIDTH_OF_A_VIEW)
         self.camera = mujoco.MjvCamera()
@@ -158,9 +162,16 @@ def frame_of(panels: Sequence[PanelOfAPolicy], number_of_the_place: int, heading
     return numpy.asarray(picture)
 
 
-def add_one_trial_on_each_place(video: ExplainedVideo, panels: Sequence[PanelOfAPolicy], heading: str) -> None:
-    """다섯 자리에서 한 번씩, 두 정책을 같은 블록으로 나란히 돌려 영상에 더한다."""
+def add_one_trial_on_each_place(
+    video: ExplainedVideo,
+    panels: Sequence[PanelOfAPolicy],
+    heading: str,
+    numbers_of_the_places: Sequence[int] = NUMBERS_OF_THE_PLACES,
+) -> None:
+    """고른 자리에서 한 번씩, 두 정책을 같은 블록으로 나란히 돌려 영상에 더한다."""
     for trial in trials_of_the_evaluation(TRIALS_ON_EACH_PLACE)[::TRIALS_ON_EACH_PLACE]:
+        if trial.number_of_the_place not in numbers_of_the_places:
+            continue
         for panel in panels:
             panel.start(trial)
         for _ in range(MOST_SECONDS_OF_A_TRIAL * CONTROL_STEPS_PER_SECOND):

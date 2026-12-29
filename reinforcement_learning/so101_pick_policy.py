@@ -12,6 +12,7 @@ from pathlib import Path
 import mujoco
 import numpy
 import torch
+from motors_of_the_so101 import MotorValues
 from ppo import PolicyAndValueNetworks, RunningAverage
 from so101_pick_environments import (
     HEIGHT_OF_A_LIFTED_BLOCK,
@@ -144,11 +145,13 @@ class PolicyInTheTableEnvironment:
     noise_of_the_actions가 0보다 크면 행동마다 그 표준편차의 잡음을 더한다. 멈춘 정책이 흔들면 벗어나는지 볼 때 쓴다.
     """
 
-    def __init__(self, policy: PickPolicy, noise_of_the_actions: float = 0.0) -> None:
+    def __init__(
+        self, policy: PickPolicy, noise_of_the_actions: float = 0.0, motors: MotorValues | None = None
+    ) -> None:
         self.policy = policy
         self.noise_of_the_actions = noise_of_the_actions
         self.random_numbers = numpy.random.default_rng(SEED_OF_THE_NOISE)
-        self.environment = So101TableEnvironment(build_the_model_of_the_environment())
+        self.environment = So101TableEnvironment(build_the_model_of_the_environment(), motors=motors)
         model = self.environment.model
         self.id_of_the_fixed_jaw = int(model.body(NAME_OF_THE_BODY_WITH_THE_FIXED_JAW).id)
         self.id_of_the_moving_jaw = int(model.body(NAME_OF_THE_BODY_WITH_THE_MOVING_JAW).id)

@@ -12,6 +12,7 @@
 import math
 
 import numpy
+from motors_of_the_so101 import MotorsOfTheTraining
 from so101_hand_follower import SettingsOfTheHandFollower, So101HandFollower
 from so101_pick_environments import (
     HIGHEST_ACTION,
@@ -87,9 +88,11 @@ def path_of_one_attempt(follower: So101HandFollower, place: numpy.ndarray, turn:
     return numpy.asarray(path)
 
 
-def make_the_starting_states(number_of_attempts: int, seed: int) -> tuple[StartingStates, float]:
+def make_the_starting_states(
+    number_of_attempts: int, seed: int, motors: MotorsOfTheTraining | None = None
+) -> tuple[StartingStates, float]:
     """정해 둔 동작을 여러 번 돌려, 성공한 시도가 지나간 상태들과 성공한 비율을 돌려준다."""
-    environments = So101PickEnvironments(number_of_attempts, seed)
+    environments = So101PickEnvironments(number_of_attempts, seed, motors=motors)
     places, turns = environments.random_places_of_the_block(number_of_attempts)
     everything = numpy.arange(number_of_attempts)
     environments.put_the_blocks(everything, places, turns)

@@ -1,0 +1,43 @@
+trained_on,policy,arm,share_of_successes,lowest_share_of_a_place,median_seconds_of_a_success,passes
+robot file,middle_seed_1,robot file,0.9333333333333333,0.7333333333333333,3.4833333333333334,True
+robot file,middle_seed_1,records,0.07666666666666666,0.0,23.7,False
+robot file,middle_seed_1,varied,0.09,0.016666666666666666,12.166666666666666,False
+robot file,middle_seed_2,robot file,0.91,0.6,3.1333333333333333,False
+robot file,middle_seed_2,records,0.06333333333333334,0.0,5.033333333333333,False
+robot file,middle_seed_2,varied,0.08,0.0,4.016666666666667,False
+robot file,middle_seed_3,robot file,0.9966666666666667,0.9833333333333333,2.7,True
+robot file,middle_seed_3,records,0.0,0.0,,False
+robot file,middle_seed_3,varied,0.01,0.0,12.966666666666667,False
+robot file,middle_seed_4,robot file,0.9933333333333333,0.9666666666666667,3.2333333333333334,True
+robot file,middle_seed_4,records,0.17333333333333334,0.03333333333333333,5.683333333333334,False
+robot file,middle_seed_4,varied,0.3566666666666667,0.21666666666666667,5.966666666666667,False
+robot file,middle_seed_5,robot file,0.9933333333333333,0.9666666666666667,2.7666666666666666,True
+robot file,middle_seed_5,records,0.0,0.0,,False
+robot file,middle_seed_5,varied,0.0033333333333333335,0.0,17.6,False
+records,records_seed_1,robot file,0.30666666666666664,0.05,3.4,False
+records,records_seed_1,records,0.9666666666666667,0.9166666666666666,3.3,True
+records,records_seed_1,varied,0.67,0.55,3.433333333333333,False
+records,records_seed_2,robot file,0.2866666666666667,0.0,2.7333333333333334,False
+records,records_seed_2,records,0.9633333333333334,0.8333333333333334,2.933333333333333,True
+records,records_seed_2,varied,0.8466666666666667,0.65,2.966666666666667,False
+records,records_seed_3,robot file,0.5766666666666667,0.25,3.033333333333333,False
+records,records_seed_3,records,0.9633333333333334,0.8833333333333333,2.8666666666666667,True
+records,records_seed_3,varied,0.7533333333333333,0.5333333333333333,2.8833333333333333,False
+"records, randomized",records_shaken_seed_1,robot file,0.41,0.06666666666666667,3.966666666666667,False
+"records, randomized",records_shaken_seed_1,records,0.9333333333333333,0.8166666666666667,3.1666666666666665,True
+"records, randomized",records_shaken_seed_1,varied,0.8966666666666666,0.8333333333333334,3.2333333333333334,True
+"records, randomized",records_shaken_seed_2,robot file,0.41333333333333333,0.2,3.7,False
+"records, randomized",records_shaken_seed_2,records,0.9966666666666667,0.9833333333333333,2.966666666666667,True
+"records, randomized",records_shaken_seed_2,varied,0.9833333333333333,0.9166666666666666,3.033333333333333,True
+"records, randomized",records_shaken_seed_3,robot file,0.33,0.03333333333333333,3.7333333333333334,False
+"records, randomized",records_shaken_seed_3,records,0.99,0.95,2.966666666666667,True
+"records, randomized",records_shaken_seed_3,varied,0.9633333333333334,0.85,2.966666666666667,True
+"robot file, randomized",robot_file_shaken_seed_1,robot file,0.9433333333333334,0.8833333333333333,3.3,True
+"robot file, randomized",robot_file_shaken_seed_1,records,0.23333333333333334,0.0,5.266666666666667,False
+"robot file, randomized",robot_file_shaken_seed_1,varied,0.4166666666666667,0.03333333333333333,5.033333333333333,False
+"robot file, randomized",robot_file_shaken_seed_2,robot file,0.88,0.6833333333333333,4.05,False
+"robot file, randomized",robot_file_shaken_seed_2,records,0.006666666666666667,0.0,24.733333333333334,False
+"robot file, randomized",robot_file_shaken_seed_2,varied,0.023333333333333334,0.0,9.0,False
+"robot file, randomized",robot_file_shaken_seed_3,robot file,0.9866666666666667,0.9333333333333333,2.933333333333333,True
+"robot file, randomized",robot_file_shaken_seed_3,records,0.0,0.0,,False
+"robot file, randomized",robot_file_shaken_seed_3,varied,0.04666666666666667,0.0,3.6333333333333333,False
