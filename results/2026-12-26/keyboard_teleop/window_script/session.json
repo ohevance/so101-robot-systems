@@ -1,0 +1,11 @@
+{
+  "number_of_attempts": 2,
+  "number_of_late_steps_of_the_window": 624,
+  "number_of_steps_of_the_window": 624,
+  "number_of_successes": 2,
+  "number_of_successes_wanted": 2,
+  "operator": "script",
+  "renderer_of_the_window": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "seconds_on_the_clock": 50.698,
+  "with_a_window": true
+}

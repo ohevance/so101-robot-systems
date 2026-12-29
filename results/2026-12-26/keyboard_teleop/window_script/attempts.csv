@@ -1,0 +1,3 @@
+number_of_the_attempt,number_of_the_place,outcome,number_of_steps,seconds_of_the_trial,clock_when_the_first_step_ended,clock_when_the_last_step_ended,file
+1,1,success,259,8.633,0.0044,18.8829,attempt_0001.npz
+2,2,success,275,9.167,22.3376,43.9626,attempt_0002.npz

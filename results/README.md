@@ -11,6 +11,7 @@
 - 마지막 화면에 결과가 적혀 있다.
 - 팔 뻗기의 영상은 저장된 정책을 `make_the_explained_videos_of_the_reach_policies.py`로 다시 돌려 그렸다. 책상에 닿은 채 버티는 에피소드는 끝의 거리가 아래의 기록과 조금 다르다(SAC 시드 4의 에피소드 2에서 27.30cm와 27.25cm, 22.73cm와 22.53cm). 판정은 같다.
 - 2026-12-23의 영상 둘은 처음 영상에 `put_an_explanation_on_a_video.py`로 설명을 붙였다.
+- 그 뒤에 넣는 영상도 같은 규칙으로 만든다. `2026-12-26/keyboard_teleop/`의 영상은 2026-12-29에 만들었다.
 
 ## 2026-12-12
 
@@ -128,6 +129,8 @@
 
 할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습한 날이다(`reinforcement_learning/`). `reach_variants_at_equal_steps/sac/discount_0.9/`의 `seed_1`\~`seed_5`는 학습과 평가가 저장한 폴더 그대로이고 `--folder`로 줄 수 있다. 폴더의 모양은 `2026-12-25/reach_variants/sac/discount_0.9/`와 같다. 견준 PPO와 기본값의 SAC는 `2026-12-24/`와 `2026-12-25/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "할인율 0.9의 SAC를 같은 스텝까지"에 있다.
 
+같은 날 시뮬레이션의 SO-101을 키보드로 조종하는 도구(`teleop_eval/`)를 데스크톱에서 처음 돌렸다. `keyboard_teleop/`의 `screen.txt`, `script/`, `window_script/`가 그 실행이고, 길잡이를 넣기 전의 코드다. `keyboard_teleop/on_another_pc/`는 그 결과를 받은 뒤에 이 저장소의 코드로 다른 PC(CPU 코어 2개, GPU 없음)에서 돌린 것이다. 사람이 조종한 기록은 없다.
+
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
 | `reach_variants_at_equal_steps/screen.txt` | 19:31\~23:33 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: 저장소와 시계의 확인, 학습 247.1분, 시계 넷이 간 시간, 시드마다의 평가, PPO와 나란히 놓은 표, 튄 구간, 책상에 닿아 있던 목표, 처음 150줄이 12월 25일의 학습과 같은지 |
@@ -147,6 +150,14 @@
 | `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 셋의 장면 네 개씩 |
 | `locomotion/screen.txt`, `locomotion/server/` | 19:38\~21:08 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2, H1, G1의 평지 걷기를 학습하고 점수를 잰 화면과 설치의 기록 |
 | `locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 13개. 명령, 콘솔, GPU의 기록과, 학습의 설정(`params/`)과 마지막 체크포인트. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
+| `keyboard_teleop/screen.txt` | 20:14 전(37분 28초) | `teleoperate_the_table_task.py`, `check_the_recorded_attempts.py`, `replay_the_recorded_attempts.py` | 데스크톱의 화면의 원문: 테스트 68개, 정해 둔 동작의 조종자가 창 없이 5번과 창에서 2번 블록을 상자에 넣음, 창 없이 남긴 시도의 검사와 다시 돌리기(차이 0), 창을 그리는 장치와 시간. 5단계(사람의 조종)는 이 실행에서 하지 않았다. 1단계의 "CPU 코어 1개"는 그 PC의 코어 수가 아니다. 코어 수를 읽은 명령(`nproc`)이 스레드 수의 설정(`OMP_NUM_THREADS=1`)을 따랐다. 그 PC의 코어는 12개다 |
+| `keyboard_teleop/script/`, `keyboard_teleop/window_script/` | 같은 실행 | `teleoperate_the_table_task.py --operator script`(뒤의 것은 `--window`) | 남긴 시도 5개와 2개(`attempt_*.npz`), 시도마다 한 줄인 표(`attempts.csv`), 세션의 기록(`session.json`) |
+| `keyboard_teleop/on_another_pc/screen.txt` | 결과를 받은 뒤 | `check_the_recorded_attempts.py`, `replay_the_recorded_attempts.py`, `how_far_off_the_hand_may_be.py`, `try_the_grasps_of_the_scripted_operator.py`, `make_the_video_of_the_guide_in_the_window.py` | 다른 PC의 화면의 원문: 데스크톱이 남긴 시도 7개의 검사와 다시 돌리기(차이 0), 집는 자리를 옮긴 표, 턱의 방향과 잡는 높이를 바꾼 표, 길잡이를 켠 창의 실행 |
+| `keyboard_teleop/on_another_pc/model_of_a_person/` | 같은 실행 | `make_the_video_of_the_guide_in_the_window.py` | 길잡이를 따르는 사람의 모형이 남긴 시도 5개와 표. 사람이 조종한 기록이 아니다. 스텝마다 창을 읽느라 실제 시간에 맞춰 돌지 않았으므로, 이 시도들의 실제 시간은 조종의 박자가 아니다 |
+| `keyboard_teleop/on_another_pc/guide_in_the_window.mp4` | 같은 실행 | `make_the_video_of_the_guide_in_the_window.py` | 설명이 들어간 영상(67초). 길잡이를 켠 창을 스텝마다 그대로 읽은 것이다 |
+| `keyboard_teleop/on_another_pc/guide_in_the_window_moments.png` | 그 뒤 | `ffmpeg` | 위의 영상의 네 장면(블록 위로 가기, 그리퍼 닫기, 상자 위로 가기, 성공) |
+| `keyboard_teleop/on_another_pc/recorded_attempts.mp4` | 결과를 받은 뒤 | `look_at_the_recorded_attempts.py` | 데스크톱의 `script/`의 시도 다섯 개를 기록만으로 다시 그린 영상(54초). 띠의 글은 영어다 |
+| `keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4` | 그 뒤 | `put_an_explanation_on_a_video.py --list teleop_eval/explanations_of_the_videos.json` | 위의 영상에 설명을 붙인 것 |
 
 ## 2026-12-27
 

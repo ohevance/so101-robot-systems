@@ -26,7 +26,9 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 빌린 GPU(NVIDIA T4) 한 대의 Isaac Lab에서는 SO-101 4,096대로 동시에 학습했다. 1초에 315,253스텝이고 학습 하나에 2분쯤 걸린다. Isaac Sim을 설치해 PhysX로 학습하고 RTX 화면으로 그리는 것도 돌렸다.
 
-SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기는 모션 리타겟팅도 시뮬레이션에서 돌렸다. 손끝 추적 오차는 스텝의 95%에서 0.040cm 이하다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md)에 있다.
+SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기는 모션 리타겟팅도 시뮬레이션에서 돌렸다. 손끝 추적 오차는 스텝의 95%에서 0.040cm 이하다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#모션-리타겟팅)에 있다.
+
+시뮬레이션의 SO-101을 키보드로 조종해 시범을 모으는 도구도 만들었다. 시도마다 기록을 남기고, 기록을 검사하고, 남긴 행동을 다시 돌려 같은 결과가 나오는지 본다. 정해 둔 동작대로 키를 누르는 조종자가 블록 자리 다섯 곳에서 모두 블록을 상자에 넣었고, 데스크톱에서 남긴 시도를 다른 PC에서 다시 돌린 값의 차이는 0이다. 사람이 조종한 기록은 아직 없다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#키보드-조종)에 있다.
 
 실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 재기 전에 정한 기준(300번 가운데 85% 이상, 자리마다 70% 이상)을 시드 다섯 개 가운데 네 개가 통과했다. 정책은 블록의 위치를 시뮬레이터에서 직접 받는다.
 
@@ -53,6 +55,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
 | 비교 | [블록을 집어 상자에 넣기(PPO)](results/2026-12-27/pick_teacher/block_into_the_box.mp4) | 왼쪽은 들고 멈춘다. 오른쪽은 네 번 넣고, 다섯째 자리에서는 들지 못한다 |
 | 정상 | [SO-101의 손 움직임을 ALLEX의 오른팔로 옮김](results/2026-12-27/retargeting/retargeting_so101_to_allex_explained.mp4) | 두 손이 같은 때 같은 쪽으로 움직인다 |
+| 정상 | [키보드 조종의 창과 길잡이](results/2026-12-26/keyboard_teleop/on_another_pc/guide_in_the_window.mp4) | 손이 노란 공(갈 자리)으로 가고, 블록이 상자에 들어가면 아래 띠가 초록이 된다. 키는 사람의 모형이 누른다 |
+| 정상 | [남긴 기록만으로 다시 그린 시도](results/2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4) | 다섯 자리 모두 빨간 블록이 초록 상자에 들어간다 |
 | 정상 | [휴머노이드 H1의 평지 걷기](results/2026-12-26/locomotion/runs/h1_video/h1_explained.mp4) | 명령한 속도(초록)와 실제 속도(파랑)의 화살표가 겹친다 |
 | 정상 | [휴머노이드 G1의 평지 걷기](results/2026-12-26/locomotion/runs/g1_video/g1_explained.mp4) | 위와 같다 |
 | 고침 | [네 발 로봇 Go2의 학습 300번과 1,000번](results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4) | 왼쪽은 제자리에 서 있고, 오른쪽은 명령대로 걷는다 |
@@ -72,7 +76,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
 | `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
-| `teleop_eval/` | 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
+| `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
