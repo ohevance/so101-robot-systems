@@ -212,6 +212,10 @@ class PolicyInTheTableEnvironment:
         action = self.policy.actions_without_noise(self.observation()[None, :])[0]
         if self.noise_of_the_actions > 0.0:
             action = action + self.noise_of_the_actions * self.random_numbers.normal(size=NUMBER_OF_JOINTS)
+        return self.step_with(action)
+
+    def step_with(self, action: numpy.ndarray) -> tuple[bool, dict[str, object]]:
+        """밖에서 정한 행동 하나를 준다. 카메라를 보는 정책도 이 길로 같은 환경을 움직인다."""
         action_inside = numpy.clip(action, LOWEST_ACTION, HIGHEST_ACTION)
         environment = self.environment
         self.targets_of_the_joints = numpy.clip(
