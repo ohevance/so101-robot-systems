@@ -21,6 +21,13 @@ INDEX_OF_THE_JAW = NUMBER_OF_MOTORS - 1
 NUMBER_OF_ARM_JOINTS = NUMBER_OF_MOTORS - 1
 LARGEST_VALUE_OF_THE_JAW = 100.0
 
+# 실제 집게가 다 닫힌 각도와 다 벌린 각도(로봇 파일의 각도, rad).
+# 닫은 자리는 로봇 파일에서 두 턱의 끝이 맞닿는 각도다. 폭은 실제 집게를 다 닫은 자리에서 다 벌린 자리까지 모터가 도는
+# 각도다(모터의 눈금 2032에서 3497까지, 한 바퀴가 4096눈금. results/2026-12-12/의 01번 파일).
+ANGLE_OF_THE_CLOSED_JAW = float(numpy.deg2rad(-11.0))
+WIDTH_OF_THE_REAL_JAW = 2.0 * float(numpy.pi) * (3497 - 2032) / 4096
+LIMITS_OF_THE_REAL_JAW = (ANGLE_OF_THE_CLOSED_JAW, ANGLE_OF_THE_CLOSED_JAW + WIDTH_OF_THE_REAL_JAW)
+
 
 @dataclass(frozen=True)
 class JointRecord:

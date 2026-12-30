@@ -1,0 +1,15 @@
+value,answer,found,difference
+zero of shoulder_pan (degrees),0.0,0.0,0.0
+zero of shoulder_lift (degrees),5.674,5.695,0.021
+zero of elbow_flex (degrees),-3.537,-3.561,0.024
+zero of wrist_flex (degrees),3.628,3.602,0.026
+zero of wrist_roll (degrees),-87.76,-87.697,0.063
+zero of gripper (degrees),1.499,1.3,0.199
+place of the camera (mm),0.0,0.194,0.194
+direction of the camera (degrees),0.0,0.013,0.013
+focal length (pixels),617.55,618.201,0.651
+delay (steps),1.732,1.733,0.001
+place of the box (mm),0.0,0.379,0.379
+"places of the blocks, median (mm)",0.0,0.282,0.282
+"places of the blocks, largest (mm)",0.0,1.892,1.892
+"turns of the blocks, median (degrees)",0.0,0.662,0.662

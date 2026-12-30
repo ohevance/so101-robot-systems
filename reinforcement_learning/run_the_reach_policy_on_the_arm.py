@@ -10,10 +10,12 @@
 
 --arm simulation이면 실제 팔의 기록에서 찾은 모터를 단 시뮬레이션의 팔을, --arm real이면 LeRobot의 SO-101 팔로워를 쓴다.
 실제 팔에서는 Enter를 누르면 그 자리에 멈춘다.
+실제 팔의 각도 0은 로봇 파일의 각도 0과 다르다. 그래서 실제 팔에는 사진에서 찾은 영점(--scene)이 꼭 있어야 한다.
 
 실행: python run_the_reach_policy_on_the_arm.py --policy <policy.onnx> --motors <모터 값의 json> --arm simulation
       python run_the_reach_policy_on_the_arm.py --policy <policy.onnx> --motors <모터 값의 json> --arm real
-      --port <포트> --id <팔의 이름> [--number-of-targets 6] [--record <기록 파일.npz>]
+      --scene <scene_of_the_pictures.json> --port <포트> --id <팔의 이름>
+      [--number-of-targets 6] [--record <기록 파일.npz>]
 """
 
 import argparse
@@ -28,9 +30,11 @@ from typing import Protocol
 import numpy
 from follower_of_the_so101 import Follower, FollowerInTheSimulation, UnitsOfTheFollower
 from guard_of_the_arm import GuardOfTheArm, Judgment
+from joint_records_of_the_follower import LIMITS_OF_THE_REAL_JAW
 from limits_of_the_guard import ASKED_BY_THE_PERSON, GOES_AS_ASKED, LimitsOfTheGuard
 from motors_of_the_so101 import load_the_motors
 from policies_in_onnx import PolicyInOnnx
+from scene_in_the_pictures import load_the_scene
 from shape_of_the_arm import WIDEST_GAP_TO_LOOK_AT_IN_METERS, ShapeOfTheArm
 from so101_reach_environment import (
     CONTROL_STEPS_FOR_ONE_TARGET,
@@ -124,13 +128,16 @@ class RunnerOfTheReachPolicy:
         guard: GuardOfTheArm,
         clock: Clock,
         person_wants_to_stop: Callable[[], bool] = nobody_wants_to_stop,
+        units: UnitsOfTheFollower | None = None,
     ) -> None:
         self.policy = policy
         self.follower = follower
         self.guard = guard
         self.clock = clock
         self.person_wants_to_stop = person_wants_to_stop
-        self.units = UnitsOfTheFollower(guard.shape.model)
+        if units is None:
+            units = UnitsOfTheFollower(guard.shape.model)
+        self.units = units
         self.start_from_here()
 
     def start_from_here(self) -> None:
@@ -227,8 +234,12 @@ def runner_asked_by(arguments: argparse.Namespace) -> RunnerOfTheReachPolicy:
     shape = ShapeOfTheArm(WIDEST_GAP_TO_LOOK_AT_IN_METERS, motors.stiffness)
     guard = GuardOfTheArm(LimitsOfTheGuard(), shape)
     if arguments.arm == REAL_ARM:
+        if arguments.scene is None:
+            message = "실제 팔에는 사진에서 찾은 영점이 있어야 합니다(--scene). 없으면 손끝이 몇 cm 어긋납니다."
+            raise ValueError(message)
+        units = UnitsOfTheFollower(shape.model, load_the_scene(arguments.scene).zeros, LIMITS_OF_THE_REAL_JAW)
         follower = real_follower(arguments.port, arguments.id)
-        return RunnerOfTheReachPolicy(policy, follower, guard, ClockOnTheWall(), the_person_pressed_enter)
+        return RunnerOfTheReachPolicy(policy, follower, guard, ClockOnTheWall(), the_person_pressed_enter, units)
     return RunnerOfTheReachPolicy(policy, FollowerInTheSimulation(motors), guard, ClockOfTheSimulation())
 
 
@@ -266,6 +277,7 @@ def main() -> None:
     parser.add_argument("--policy", type=Path, required=True, help="정책의 ONNX 파일")
     parser.add_argument("--arm", choices=[ARM_IN_THE_SIMULATION, REAL_ARM], default=ARM_IN_THE_SIMULATION)
     parser.add_argument("--motors", type=Path, required=True, help="실제 팔의 기록에서 찾은 모터 값의 json")
+    parser.add_argument("--scene", type=Path, default=None, help="영점이 적힌 scene_of_the_pictures.json")
     parser.add_argument("--port", default="", help="실제 팔이 이어진 포트")
     parser.add_argument("--id", default="", help="LeRobot에 저장해 둔 팔의 이름(영점의 파일 이름)")
     parser.add_argument("--number-of-targets", type=int, default=2 * NUMBER_OF_TARGETS_IN_ONE_EPISODE)
