@@ -13,6 +13,8 @@ dependencies = []
 robot = ["lerobot[core_scripts,feetech]==0.7.0"]
 rl = ["gymnasium==1.4.0", "matplotlib==3.11.2", "mujoco==4.2.0", "numpy==2.2.6", "pillow==13.0.0", "torch==2.15.0"]
 dev = ["pytest==9.1.1", "ruff==0.16.9"]
+# C++ 코드의 빌드 도구와 검사 도구. 컴파일러(g++)는 운영체제의 것을 쓴다.
+cpp = ["clang-format==18.1.8", "clang-tidy==18.1.8", "cmake==4.5.2", "ninja==1.13.2", "numpy==2.2.6"]
 
 [tool.setuptools]
 # 설치할 패키지는 없다. pip install -e 는 위의 의존성만 설치한다. 실행 도구는 so101/ 에 파일로 있다.

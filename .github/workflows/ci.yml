@@ -23,3 +23,18 @@ jobs:
       - run: python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval
       - run: pytest
       - run: PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the_simulation.py
+
+  cpp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[cpp,dev]"
+      - run: bash tools/check_the_cpp_code.sh format
+      - run: bash tools/check_the_cpp_code.sh tests
+      - run: bash tools/check_the_cpp_code.sh static-checks
+      - run: bash tools/check_the_cpp_code.sh address-and-undefined
+      - run: bash tools/check_the_cpp_code.sh thread
+      - run: bash tools/check_the_cpp_code.sh python

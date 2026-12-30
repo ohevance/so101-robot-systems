@@ -32,6 +32,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 코드를 고친 뒤에도 시뮬레이션의 결과가 그대로인지를 PR마다 자동으로 견주는 회귀 시험도 넣었다. 남겨 둔 시도 다섯 개를 다시 돌리고, 같은 조종자로 처음부터 새로 조종하고, 저장된 팔 뻗기 정책을 다시 평가해 지난 결과와 견준다. 데스크톱과 다른 PC에서 열두 가지가 모두 통과했다. 모터의 이득을 0.1%만 바꿔도 알아챈다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#시뮬레이션-회귀-시험)에 있다.
 
+카메라 장면을 복사하지 않고 다른 프로세스로 넘기는 C++ 라이브러리도 만들었다(공유 메모리의 링). 카메라를 읽는 일, 정책을 계산하는 일, 모터에 명령을 보내는 일을 프로세스로 나누려는 것이다. 1920x1080 장면을 다 쓴 때부터 다른 프로세스가 읽을 수 있을 때까지의 p99는 0.41ms이고, 복사하면 4.39ms, 소켓으로 보내면 5.98ms다(데스크톱). 읽는 쪽이 느려도 카메라는 밀리지 않는다(300장 가운데 0장. 소켓은 296장). 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#프로세스-사이의-통신)에 있다.
+
 실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 재기 전에 정한 기준(300번 가운데 85% 이상, 자리마다 70% 이상)을 시드 다섯 개 가운데 네 개가 통과했다. 정책은 블록의 위치를 시뮬레이터에서 직접 받는다. 이 정책을 teacher로 삼아, 카메라와 관절의 값만 받는 student 정책도 가르쳤다(DAgger). 300번 가운데 teacher는 299번, 카메라 둘을 보는 student는 296\~298번 성공했다.
 
 실제 팔로 옮기기 전에 시뮬레이션의 팔을 실제 팔에 맞췄다(Sim2Real). 사람이 조종한 시범의 기록에서 모터의 값을 찾았더니(System ID), 제자리를 버티는 힘(강성)이 로봇 파일에 적힌 값의 63분의 1이었다. 값을 맞추면 같은 명령을 받은 두 손끝의 차이가 1.78cm에서 0.34cm로 준다. 로봇 파일의 팔로 배운 정책은 맞춘 팔에서 6.3%만 성공했다. 맞춘 팔로 다시 배우면 96.4%, 배울 때 값을 조금씩 바꾸면(도메인 랜덤화) 97.3%다. 맞추지 않고 바꾸기만 하면 8.0%다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔의-모터에-맞춰-다시-배우기)에 있다.
@@ -67,6 +69,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 정상 | [SO-101의 손 움직임을 ALLEX의 오른팔로 옮김](results/2026-12-27/retargeting/retargeting_so101_to_allex_explained.mp4) | 두 손이 같은 때 같은 쪽으로 움직인다 |
 | 정상 | [키보드 조종의 창과 길잡이](results/2026-12-26/keyboard_teleop/on_another_pc/guide_in_the_window.mp4) | 손이 노란 공(갈 자리)으로 가고, 블록이 상자에 들어가면 아래 띠가 초록이 된다. 키는 사람의 모형이 누른다 |
 | 정상 | [남긴 기록만으로 다시 그린 시도](results/2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4) | 다섯 자리 모두 빨간 블록이 초록 상자에 들어간다 |
+| 비교 | [카메라 장면을 복사하지 않고 다른 프로세스로 넘기기](results/2026-12-29/passing_of_pictures/passed_pictures.mp4) | 그냥 읽은 그림은 팔이 어긋나고, 빌려 읽은 그림은 이어져 있다. 읽는 쪽이 느릴 때 링의 카메라는 제때 내고, 소켓의 카메라는 밀린다 |
 | 정상 | [휴머노이드 H1의 평지 걷기](results/2026-12-26/locomotion/runs/h1_video/h1_explained.mp4) | 명령한 속도(초록)와 실제 속도(파랑)의 화살표가 겹친다 |
 | 정상 | [휴머노이드 G1의 평지 걷기](results/2026-12-26/locomotion/runs/g1_video/g1_explained.mp4) | 위와 같다 |
 | 고침 | [네 발 로봇 Go2의 학습 300번과 1,000번](results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4) | 왼쪽은 제자리에 서 있고, 오른쪽은 명령대로 걷는다 |
@@ -86,8 +89,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 |---|---|
 | `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
 | `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교, 실제 팔의 기록에서 모터의 값 찾기. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
-| `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
-| `tools/` | 코드 규칙 검사기(`check_code_rules.py`), 변경 기록에서 릴리즈의 글을 꺼내는 도구(`notes_of_a_release.py`) |
+| `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 프로세스 사이의 통신: 카메라 장면을 복사하지 않고 다른 프로세스로 넘기는 C++ 라이브러리([`picture_ring/`](teleop_eval/picture_ring/README.md)). 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
+| `tools/` | 코드 규칙 검사기(`check_code_rules.py`), C++ 코드의 검사를 차례로 돌리는 스크립트(`check_the_cpp_code.sh`), 변경 기록에서 릴리즈의 글을 꺼내는 도구(`notes_of_a_release.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
 | `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
 | `results/` | 실행 결과의 원문 |
@@ -120,9 +123,9 @@ pip install -e ".[robot,dev]"
 ## 개발 규칙
 
 - 변경을 넣는 차례(브랜치, PR, 리뷰, 릴리즈)는 [`CONTRIBUTING.md`](CONTRIBUTING.md)에, 판마다 바뀐 것은 [`CHANGELOG.md`](CHANGELOG.md)에 있다.
-- 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`가 통과한 뒤 squash로 병합한다.
+- 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`(Python)와 `cpp`(C++)가 통과한 뒤 squash로 병합한다.
 - main에는 직접 push할 수 없다. 규칙은 `.github/rulesets/main-protection.json`에 있다.
-- 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 다섯 가지가 통과해야 한다. 마지막 것은 시뮬레이션 회귀 시험이다.
+- 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 다섯 가지가 통과해야 한다. 마지막 것은 시뮬레이션 회귀 시험이다. C++ 코드를 고쳤으면 `bash tools/check_the_cpp_code.sh`도 돌린다.
 
 ```bash
 ruff check . && ruff format --check . && python tools/check_code_rules.py so101 tests tools reinforcement_learning teleop_eval && pytest \

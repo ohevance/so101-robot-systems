@@ -1,0 +1,4 @@
+way,height,pictures_sent,pictures_received,until_it_may_read_p50_ms,until_it_may_read_p99_ms,until_it_may_read_longest_ms,until_it_has_read_p50_ms,until_it_has_read_p99_ms,until_it_has_read_longest_ms,processor_time_for_a_picture_ms,torn_pictures,pictures_out_of_order
+borrowing,1080,1000,1000,0.0310515,4.67676042,8.859227,1.461634,6.0150639099999985,10.157972,2.05190722,0,0
+copying,1080,1000,1000,3.0164055000000003,9.131778099999998,17.35704,4.4904655,12.299730199999997,19.535678,3.697245484,0,0
+socket,1080,1000,1000,2.911197,11.33349535,18.482325,4.3685285,12.707866159999996,19.829019,3.902093181,0,0

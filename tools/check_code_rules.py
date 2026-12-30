@@ -1,8 +1,9 @@
-"""Checks the Python files of this repository against the code rules that ruff cannot check.
+"""Checks the Python and C++ files of this repository against the code rules that the other tools cannot check.
 
 The rule sheet (docs/coding-rules.md) asks for code that is written out in full. ruff checks the form of names, type
 annotations, boolean arguments, unnamed numbers in comparisons, complexity and one statement per line. The rules
-below have no ruff check, so this script reads the syntax tree of every file and reports each place that breaks one.
+below have no ruff check, so this script reads the syntax tree of every Python file and reports each place that breaks
+one. The C++ files are read by cpp_code_rules.py for the rules that clang-tidy has no check for.
 
 Usage: python3 tools/check_code_rules.py <folder> [<folder> ...]
 Prints one line for every finding (file:line: rule) and ends with exit code 1 when there is a finding.
@@ -14,12 +15,18 @@ import ast
 import sys
 from pathlib import Path
 
+from cpp_code_rules import findings_in_cpp_source
+
 SHORTEST_NAME_LENGTH = 3
 SHORT_NAMES_ALLOWED = frozenset({"i", "j", "k", "id"})
 NAME_FOR_A_VALUE_THAT_IS_NOT_USED = "_"
 EXIT_CODE_WHEN_A_RULE_IS_BROKEN = 1
 COMPREHENSION_TYPES = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 LITERAL_TYPES = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Dict, ast.Set)
+SUFFIX_OF_PYTHON = ".py"
+SUFFIXES_OF_CPP = (".cpp", ".hpp", ".h")
+# CMake puts what it builds and downloads into folders of this name.
+FOLDER_OF_A_BUILD = "build"
 
 RULE_CONDITIONAL_EXPRESSION = "conditional expression (write an if statement)"
 RULE_ASSIGNMENT_EXPRESSION = "assignment inside an expression (write the assignment on its own line)"
@@ -113,18 +120,26 @@ def findings_in_source(source: str, file_name: str) -> list[str]:
     return findings
 
 
-def python_files_under(folders: list[str]) -> list[Path]:
+def files_to_check_under(folders: list[str]) -> list[Path]:
+    """The Python and C++ files, without what was built or downloaded."""
     files: list[Path] = []
     for folder in folders:
-        files.extend(sorted(Path(folder).rglob("*.py")))
+        for file in sorted(Path(folder).rglob("*")):
+            is_source = file.suffix == SUFFIX_OF_PYTHON or file.suffix in SUFFIXES_OF_CPP
+            is_built = FOLDER_OF_A_BUILD in file.relative_to(folder).parts
+            if is_source and not is_built:
+                files.append(file)
     return files
 
 
 def findings_in_folders(folders: list[str]) -> list[str]:
     findings = []
-    for file in python_files_under(folders):
+    for file in files_to_check_under(folders):
         source = file.read_text(encoding="utf-8")
-        findings.extend(findings_in_source(source, str(file)))
+        if file.suffix == SUFFIX_OF_PYTHON:
+            findings.extend(findings_in_source(source, str(file)))
+        else:
+            findings.extend(findings_in_cpp_source(source, str(file)))
     return findings
 
 
@@ -136,7 +151,7 @@ def main() -> None:
     findings = findings_in_folders(folders)
     for finding in findings:
         print(finding)
-    print(f"code rules: {len(python_files_under(folders))} files, {len(findings)} findings")
+    print(f"code rules: {len(files_to_check_under(folders))} files, {len(findings)} findings")
     if len(findings) > 0:
         sys.exit(EXIT_CODE_WHEN_A_RULE_IS_BROKEN)
 

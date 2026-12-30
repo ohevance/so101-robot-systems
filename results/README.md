@@ -213,6 +213,18 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `real_motors/real_arm_and_two_simulations_moment.png`, `real_motors/the_same_policy_on_two_arms_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 장면(22초, 13초와 84초) |
 | `real_motors/on_another_pc/` | 결과를 받은 뒤 | 위의 도구 둘 | 다른 PC에서 다시 한 것. 모터의 값을 다시 찾으며 MuJoCo Playground의 파일을 더해 쟀다(25줄. 다른 24줄의 오차는 소수 넷째 자리까지 같다). 정책 셋도 다시 시험했다(9줄. 기록의 팔에서 성공한 횟수가 같다) |
 
+카메라 장면을 다른 프로세스로 넘기는 시간을 쟀다(`teleop_eval/picture_ring/`). 데스크톱과 다른 PC에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `passing_of_pictures/screen.txt` | 21:51\~22:01 | `check_the_cpp_code.sh`, 아래의 도구 둘 | 화면의 원문: C++ 테스트 86개를 보통 빌드와 검사기 둘을 넣은 빌드에서 돌린 것, 재는 진행, 표와 판정 |
+| `passing_of_pictures/latency.csv`, `passing_of_pictures/latency_on_a_busy_computer.csv`, `passing_of_pictures/throughput.csv`, `passing_of_pictures/slow_receiver.csv` | 같은 실행 | `summary_of_the_passing_of_pictures.py` | 방법과 크기마다의 지연, 바쁜 PC에서의 지연, 처리량, 읽는 쪽이 느릴 때 카메라가 밀린 장면 |
+| `passing_of_pictures/judgements.csv` | 같은 실행 | 같은 도구 | 재기 전에 정한 기준 여섯 개와 잰 값 |
+| `passing_of_pictures/runs_of_the_measurement.zip` | 같은 실행 | `measure_the_passing_of_pictures.py` | 장면마다 한 줄씩 적은 판마다의 기록. 풀어서 위의 도구에 주면 같은 표가 나온다 |
+| `passing_of_pictures/time_to_pass_a_picture.png`, `passing_of_pictures/camera_with_a_slow_reader.png` | 결과를 받은 뒤 | `draw_the_passing_of_pictures.py` | 크기에 따른 넘기는 시간, 읽는 쪽이 느릴 때 카메라가 낸 장면의 수 |
+| `passing_of_pictures/passed_pictures.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_passed_pictures.py` | 설명이 들어간 영상: 읽는 도중에 덮이는 것, 넘기는 시간, 읽는 쪽이 느릴 때의 카메라 |
+| `passing_of_pictures/on_another_pc/` | 21:45\~21:55 | 위의 도구들, `read_pictures_with_and_without_borrowing.py` | 다른 PC에서 잰 표와 판정. 그냥 읽은 그림과 빌려 읽은 그림의 표(`pictures_seen.csv`)와 그림(`pictures_the_readers_saw.png`) |
+
 ## 2026-12-30
 
 실제 팔에서 처음 돌릴 팔 뻗기를 맞춘 팔에서 다시 배우고, 정책을 ONNX로 바꿨다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
