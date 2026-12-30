@@ -16,6 +16,9 @@
 
 보상의 가중치, 행동의 뜻, 관측에 넣는 것은 SettingsOfTheReachTask로 바꿀 수 있다(학습을 견줄 때 쓴다). 위에 적은 것이
 기본값이다. 목표의 범위와 성공의 기준은 바꾸지 않으므로, 무엇을 바꿔 학습해도 같은 평가로 견줄 수 있다.
+
+실제 팔로 옮길 정책은 두 가지를 더 바꿔 배운다. 팔의 모터(motors)를 실제 팔의 기록에서 찾은 값으로 하고 에피소드마다
+조금씩 바꾼다. 관절의 값(joints_are_measured_as_on_the_real_arm)은 실제 팔에서 읽을 수 있는 것만 준다.
 """
 
 from dataclasses import dataclass
@@ -23,6 +26,14 @@ from dataclasses import dataclass
 import gymnasium
 import mujoco
 import numpy
+from motors_of_the_so101 import (
+    MOTORS_OF_THE_ROBOT_FILE,
+    RADIANS_OF_ONE_TICK_OF_THE_ANGLE_SENSOR,
+    MotorsOfTheTraining,
+    MotorValues,
+    move_with_a_delay,
+    put_the_motors_into,
+)
 from so101_table_environment import (
     CONTROL_STEPS_PER_SECOND,
     HIGHEST_ACTION,
@@ -107,6 +118,9 @@ class SettingsOfTheReachTask:
     observation_has_the_vector_to_the_target: bool = True
     # 지금 목표에 남은 시간(1이면 방금 바뀜, 0이면 곧 바뀜).
     observation_has_the_time_left: bool = False
+    # 참이면 관측의 관절 값을 실제 팔에서 읽을 수 있는 것으로 바꾼다. 각도는 센서의 한 칸(0.088도)으로 반올림하고,
+    # 속도는 앞 스텝에서 잰 각도와의 차이로 셈하고, 손끝의 자리는 잰 각도로 셈한다. 거짓이면 시뮬레이터의 값 그대로다.
+    joints_are_measured_as_on_the_real_arm: bool = False
     # 학습의 이 비율까지 목표의 범위를 시작 자세의 손끝 가까이에서 전체로 넓혀 간다. 0이면 처음부터 전체다.
     fraction_of_the_training_that_widens_the_targets: float = 0.0
 
@@ -210,7 +224,11 @@ def reward_of_a_step(
 
 
 class So101ReachEnvironment(gymnasium.Env):
-    """팔 뻗기의 한 에피소드를 돌린다. 모델은 build_the_model_of_the_reach_environment로 만들어 넣어 준다."""
+    """팔 뻗기의 한 에피소드를 돌린다. 모델은 build_the_model_of_the_reach_environment로 만들어 넣어 준다.
+
+    motors를 주면 팔의 모터를 그 값으로 바꾼다. 폭이 1보다 크면 에피소드마다 새로 뽑는다.
+    주지 않으면 로봇 파일의 모터 그대로다.
+    """
 
     metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
 
@@ -219,6 +237,7 @@ class So101ReachEnvironment(gymnasium.Env):
         model: mujoco.MjModel,
         render_mode: str | None = None,
         settings: SettingsOfTheReachTask = DEFAULT_TASK,
+        motors: MotorsOfTheTraining | None = None,
     ) -> None:
         super().__init__()
         self.settings = settings
@@ -228,7 +247,13 @@ class So101ReachEnvironment(gymnasium.Env):
             raise ValueError(message)
 
         self.model = model
+        self.motors = motors
+        self.physics_steps_of_the_delay = MOTORS_OF_THE_ROBOT_FILE.physics_steps_of_the_delay
+        if motors is not None:
+            self.use_the_motors(motors.center)
         self.data = mujoco.MjData(model)
+        # 잰 각도로 손끝의 자리를 셈할 때 쓴다. 물리 계산의 상태는 건드리지 않는다.
+        self.data_of_the_measured_arm = mujoco.MjData(model)
         self.render_mode = render_mode
         self.renderer: mujoco.Renderer | None = None
 
@@ -267,6 +292,11 @@ class So101ReachEnvironment(gymnasium.Env):
         self.start_an_episode_with(self.positions_of_the_targets)
         self.position_of_the_gripper_at_the_start = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos.copy()
 
+    def use_the_motors(self, motors: MotorValues) -> None:
+        """팔의 모터를 그 값으로 바꾼다. 다음 스텝부터 그 값으로 움직인다."""
+        put_the_motors_into(self.model, motors)
+        self.physics_steps_of_the_delay = motors.physics_steps_of_the_delay
+
     def start_an_episode_with(self, positions_of_the_targets: numpy.ndarray) -> None:
         """팔을 시작 자세로 되돌리고, 주어진 목표들로 새 에피소드를 시작한다."""
         targets = numpy.asarray(positions_of_the_targets, dtype=numpy.float64)
@@ -281,6 +311,7 @@ class So101ReachEnvironment(gymnasium.Env):
         self.targets_of_the_joints = self.start_pose_of_the_reaching_joints.copy()
         self.show_the_target_ball()
         mujoco.mj_forward(self.model, self.data)
+        self.angles_measured_one_step_before = self.measured_angles_of_the_joints()
 
     def targets_asked_by(self, options: dict[str, object] | None) -> numpy.ndarray:
         """reset의 options에 목표들이 있으면 그것을, 없으면 무작위로 뽑은 목표 3개를 돌려준다."""
@@ -299,6 +330,8 @@ class So101ReachEnvironment(gymnasium.Env):
     ) -> tuple[numpy.ndarray, dict[str, object]]:
         """새 에피소드를 시작한다. options의 positions_of_the_targets로 목표 3개를 정할 수 있고, 없으면 무작위다."""
         super().reset(seed=seed)
+        if self.motors is not None and self.motors.are_random():
+            self.use_the_motors(self.motors.random_motors(self.np_random))
         self.start_an_episode_with(self.targets_asked_by(options))
         return self.observation(), self.information()
 
@@ -355,9 +388,16 @@ class So101ReachEnvironment(gymnasium.Env):
 
     def step(self, action: numpy.ndarray) -> tuple[numpy.ndarray, float, bool, bool, dict[str, object]]:
         """팔 관절 5개의 목표를 행동만큼 옮기고 1/30초를 계산한다."""
+        self.angles_measured_one_step_before = self.measured_angles_of_the_joints()
         self.move_the_targets_of_the_joints(action)
-        self.data.ctrl[self.indices_of_the_actuators] = self.targets_of_the_joints
-        mujoco.mj_step(self.model, self.data, nstep=PHYSICS_STEPS_PER_CONTROL_STEP)
+        move_with_a_delay(
+            self.model,
+            self.data,
+            self.indices_of_the_actuators,
+            self.targets_of_the_joints,
+            self.physics_steps_of_the_delay,
+            PHYSICS_STEPS_PER_CONTROL_STEP,
+        )
 
         # 보상과 오차는 이 스텝이 향하던 목표로 잰다. 스텝 수를 올리는 것은 그 뒤다.
         distance_in_meters = self.distance_to_the_current_target()
@@ -382,22 +422,45 @@ class So101ReachEnvironment(gymnasium.Env):
         terminated = False
         return self.observation(), reward, terminated, truncated, information
 
+    def measured_angles_of_the_joints(self) -> numpy.ndarray:
+        """관측에 넣을 관절 각도. 실제 팔처럼 재는 설정이면 센서의 한 칸으로 반올림한다."""
+        angles = self.data.qpos[self.addresses_of_the_joint_positions]
+        if not self.settings.joints_are_measured_as_on_the_real_arm:
+            return angles.copy()
+        ticks = numpy.round(angles / RADIANS_OF_ONE_TICK_OF_THE_ANGLE_SENSOR)
+        return ticks * RADIANS_OF_ONE_TICK_OF_THE_ANGLE_SENSOR
+
+    def measured_speeds_of_the_joints(self) -> numpy.ndarray:
+        """관측에 넣을 관절 속도. 실제 팔처럼 재는 설정이면 앞 스텝에서 잰 각도와의 차이로 셈한다."""
+        if not self.settings.joints_are_measured_as_on_the_real_arm:
+            return self.data.qvel[self.addresses_of_the_joint_velocities]
+        change = self.measured_angles_of_the_joints() - self.angles_measured_one_step_before
+        return change * CONTROL_STEPS_PER_SECOND
+
+    def measured_position_of_the_gripper(self) -> numpy.ndarray:
+        """관측에 넣을 손끝의 자리. 실제 팔처럼 재는 설정이면 잰 각도로 셈한다(정기구학)."""
+        if not self.settings.joints_are_measured_as_on_the_real_arm:
+            return self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
+        self.data_of_the_measured_arm.qpos[:] = self.data.qpos
+        self.data_of_the_measured_arm.qpos[self.addresses_of_the_joint_positions] = self.measured_angles_of_the_joints()
+        mujoco.mj_kinematics(self.model, self.data_of_the_measured_arm)
+        return self.data_of_the_measured_arm.site(NAME_OF_THE_GRIPPER_SITE).xpos
+
     def observation(self) -> numpy.ndarray:
         """값 21개를 돌려준다(설정에 따라 빼거나 더한다).
 
         순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3,
         (더하는 설정이면) 지금 목표에 남은 시간 1.
         """
-        angles_of_the_joints = self.data.qpos[self.addresses_of_the_joint_positions]
+        angles_of_the_joints = self.measured_angles_of_the_joints()
         position_of_the_target = self.position_of_the_current_target()
-        position_of_the_gripper = self.data.site(NAME_OF_THE_GRIPPER_SITE).xpos
         parts = [angles_of_the_joints]
         if self.settings.observation_has_the_joint_speeds:
-            parts.append(self.data.qvel[self.addresses_of_the_joint_velocities])
+            parts.append(self.measured_speeds_of_the_joints())
         parts.append(self.targets_of_the_joints - angles_of_the_joints)
         parts.append(position_of_the_target)
         if self.settings.observation_has_the_vector_to_the_target:
-            parts.append(position_of_the_target - position_of_the_gripper)
+            parts.append(position_of_the_target - self.measured_position_of_the_gripper())
         if self.settings.observation_has_the_time_left:
             steps_with_this_target = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET
             parts.append(numpy.array([1.0 - steps_with_this_target / CONTROL_STEPS_FOR_ONE_TARGET]))

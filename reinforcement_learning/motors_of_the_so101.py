@@ -17,6 +17,7 @@ SO-101 팔로워의 모터 여섯 개는 모두 STS3215다. 목표 각도를 받
 로봇 파일(MuJoCo Menagerie)에 든 값과, 실제 팔의 기록에서 찾은 값을 모두 이 모양으로 다룬다.
 """
 
+import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -26,6 +27,14 @@ import numpy
 from so101_table_scene import NAMES_OF_THE_ARM_JOINTS
 
 NUMBER_OF_MOTORS = len(NAMES_OF_THE_ARM_JOINTS)
+
+# 모터는 한 바퀴를 4,096칸으로 읽는다. 한 칸은 0.088도다.
+TICKS_OF_THE_ANGLE_SENSOR_IN_ONE_TURN = 4096
+RADIANS_OF_ONE_TICK_OF_THE_ANGLE_SENSOR = 2.0 * numpy.pi / TICKS_OF_THE_ANGLE_SENSOR_IN_ONE_TURN
+
+KEY_OF_THE_MOTORS_IN_THE_FACTS = "center_of_the_motors"
+DEFAULT_SPREAD_OF_THE_MOTORS = 1.0
+DEFAULT_LONGEST_DELAY_IN_PHYSICS_STEPS = 8
 
 # MuJoCo의 위치 구동기에서 값이 놓이는 칸: 힘 = gain[0] × 명령 + bias[1] × 각도 + bias[2] × 속도.
 COLUMN_OF_THE_STIFFNESS_IN_THE_GAIN = 0
@@ -161,6 +170,9 @@ class MotorsOfTheTraining:
         return MotorValues(**values, physics_steps_of_the_delay=delay)
 
 
+TRAINING_WITH_THE_ROBOT_FILE = MotorsOfTheTraining(MOTORS_OF_THE_ROBOT_FILE)
+
+
 def save_the_motors(motors: MotorValues, path: Path, facts: dict[str, object]) -> None:
     contents = {"joints": NAMES_OF_THE_ARM_JOINTS, "motors": asdict(motors), "facts": facts}
     path.write_text(json.dumps(contents, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -171,6 +183,54 @@ def load_the_motors(path: Path) -> MotorValues:
     for name in NAMES_OF_THE_VALUES:
         values[name] = tuple(values[name])
     return MotorValues(**values)
+
+
+def add_the_arguments_of_the_motors(parser: argparse.ArgumentParser) -> None:
+    """학습 스크립트의 명령에 모터의 값을 고르는 인자 셋을 더한다."""
+    parser.add_argument("--motors", type=Path, default=None, help="모터 값의 json. 없으면 로봇 파일의 모터")
+    parser.add_argument(
+        "--spread-of-the-motors",
+        type=float,
+        default=DEFAULT_SPREAD_OF_THE_MOTORS,
+        help="에피소드마다 값을 바꾸는 폭. 1이면 바꾸지 않고, 2이면 절반에서 두 배 사이다",
+    )
+    parser.add_argument(
+        "--longest-delay",
+        type=int,
+        default=DEFAULT_LONGEST_DELAY_IN_PHYSICS_STEPS,
+        help="값을 바꿀 때 가장 긴 지연(물리 계산의 수, 한 번이 1/300초)",
+    )
+
+
+def motors_asked_by(arguments: argparse.Namespace) -> MotorsOfTheTraining:
+    center = MOTORS_OF_THE_ROBOT_FILE
+    if arguments.motors is not None:
+        center = load_the_motors(arguments.motors)
+    return MotorsOfTheTraining(center, arguments.spread_of_the_motors, arguments.longest_delay)
+
+
+def longest_delay_of(motors: MotorsOfTheTraining) -> int:
+    """이 학습에서 나올 수 있는 가장 긴 지연. 모터를 바꾸지 않으면 가운데 값의 지연 하나뿐이다."""
+    if motors.are_random():
+        return motors.longest_delay_in_physics_steps
+    return motors.center.physics_steps_of_the_delay
+
+
+def facts_about_the_motors(motors: MotorsOfTheTraining) -> dict[str, object]:
+    """정책 파일에 함께 적어 둘 것: 어느 모터로 배웠는가."""
+    return {
+        KEY_OF_THE_MOTORS_IN_THE_FACTS: asdict(motors.center),
+        "stiffness_of_the_motors": list(motors.center.stiffness),
+        "spread_of_the_motors": motors.spread,
+        "longest_delay_in_physics_steps": longest_delay_of(motors),
+    }
+
+
+def motors_that_the_policy_learned_with(facts_of_the_training: dict[str, object]) -> MotorsOfTheTraining:
+    """정책이 배운 팔의 모터(가운데 값). 적혀 있지 않으면 로봇 파일의 모터로 배운 것이다."""
+    if KEY_OF_THE_MOTORS_IN_THE_FACTS not in facts_of_the_training:
+        return TRAINING_WITH_THE_ROBOT_FILE
+    return MotorsOfTheTraining(MotorValues(**facts_of_the_training[KEY_OF_THE_MOTORS_IN_THE_FACTS]))
 
 
 def move_with_a_delay(

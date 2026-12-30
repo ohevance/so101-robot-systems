@@ -22,12 +22,9 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as pyplot
 import numpy
 import torch
+from bars_of_the_arms import GroupOfBars, draw_the_bars
 from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, MotorsOfTheTraining, MotorValues, load_the_motors
 from so101_pick_policy import (
     HOW_FAR_DONE,
@@ -234,37 +231,15 @@ def save_the_rows(rows: list[dict[str, object]], path: Path) -> None:
     print(f"[표] 저장: {path}")
 
 
-def draw(rows: list[RowOfTheTable], path: Path) -> None:
-    """팔마다, 학습한 팔 넷의 평균(막대)과 정책 하나하나(점)."""
-    figure, panel = pyplot.subplots(figsize=(10.0, 4.8))
-    width = 0.8 / len(CONDITIONS)
-    for index, (condition, color) in enumerate(zip(CONDITIONS, COLORS_OF_THE_CONDITIONS, strict=True)):
-        for place, arm in enumerate(ARMS):
-            percents = [row.share_of_successes * PERCENT for row in rows_of(rows, condition, arm)]
-            if not percents:
-                continue
-            label = "_nolegend_"
-            if place == 0:
-                label = f"trained on: {condition}"
-            middle = place + (index - (len(CONDITIONS) - 1) / 2) * width
-            panel.bar(middle, numpy.mean(percents), width * 0.92, color=color, label=label)
-            panel.scatter([middle] * len(percents), percents, s=16, color="#191919", zorder=3)
-            # 숫자는 막대가 아니라 가장 높은 점의 위에 적는다. 그래야 점에 가리지 않는다.
-            panel.text(middle, max(percents) + 2.5, f"{numpy.mean(percents):.0f}", ha="center", fontsize=9)
-    panel.axhline(LEAST_SHARE_OF_SUCCESSES * PERCENT, color="#191919", linewidth=1.0, linestyle="--")
-    panel.set_xticks(
-        range(len(ARMS)), ["arm of the robot file", "arm from the real records", "a different arm in every trial"]
-    )
-    panel.set_ylim(0.0, 112.0)
-    panel.set_ylabel("success in 300 trials (%)")
-    panel.grid(axis="y", color="#dddddd", linewidth=0.6)
-    panel.set_axisbelow(True)
-    panel.spines[["top", "right"]].set_visible(False)
-    figure.legend(frameon=False, loc="upper center", ncol=4, fontsize=9)
-    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
-    figure.savefig(path, dpi=140)
-    pyplot.close(figure)
-    print(f"[그림] 저장: {path}")
+def bars_of(rows: list[RowOfTheTable]) -> list[GroupOfBars]:
+    """배운 팔마다 막대 한 벌: 세 팔에서의 성공 비율(정책 하나에 값 하나)."""
+    bars = []
+    for condition, color in zip(CONDITIONS, COLORS_OF_THE_CONDITIONS, strict=True):
+        percents_of_the_arms = []
+        for arm in ARMS:
+            percents_of_the_arms.append([row.share_of_successes * PERCENT for row in rows_of(rows, condition, arm)])
+        bars.append(GroupOfBars(f"trained on: {condition}", color, percents_of_the_arms))
+    return bars
 
 
 def main() -> None:
@@ -296,7 +271,12 @@ def main() -> None:
     say_the_judgment(rows)
     save_the_rows([asdict(row) for row in rows], arguments.output_folder / NAME_OF_THE_TABLE)
     save_the_rows(rows_of_the_trials, arguments.output_folder / NAME_OF_THE_TABLE_OF_THE_TRIALS)
-    draw(rows, arguments.output_folder / NAME_OF_THE_PICTURE)
+    draw_the_bars(
+        bars_of(rows),
+        "success in 300 trials (%)",
+        LEAST_SHARE_OF_SUCCESSES * PERCENT,
+        arguments.output_folder / NAME_OF_THE_PICTURE,
+    )
 
 
 if __name__ == "__main__":

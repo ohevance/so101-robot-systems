@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy
 import torch
-from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, MotorsOfTheTraining, load_the_motors
+from motors_of_the_so101 import add_the_arguments_of_the_motors, facts_about_the_motors, motors_asked_by
 from ppo import (
     CollectedExperience,
     ScaleOfTheRewards,
@@ -47,8 +47,6 @@ STEPS_PER_COLLECTION = 48
 STEPS_OF_ONE_UPDATE = NUMBER_OF_ENVIRONMENTS * STEPS_PER_COLLECTION
 DEFAULT_NUMBER_OF_STEPS = 6_000_000
 DEFAULT_SHARE_OF_THE_STARTS_IN_THE_MIDDLE = 0.5
-DEFAULT_SPREAD_OF_THE_MOTORS = 1.0
-DEFAULT_LONGEST_DELAY_IN_PHYSICS_STEPS = 8
 ATTEMPTS_THAT_MAKE_THE_STARTING_STATES = 128
 SEED_OF_THE_STARTING_STATES = 5
 SETTINGS = SettingsOfPpo(number_of_minibatches=6, number_of_epochs=5, weight_of_the_entropy=0.002)
@@ -166,20 +164,6 @@ def print_the_row(row: RowOfTheLog) -> None:
     print(line, flush=True)
 
 
-def motors_asked_by(arguments: argparse.Namespace) -> MotorsOfTheTraining:
-    center = MOTORS_OF_THE_ROBOT_FILE
-    if arguments.motors is not None:
-        center = load_the_motors(arguments.motors)
-    return MotorsOfTheTraining(center, arguments.spread_of_the_motors, arguments.longest_delay)
-
-
-def longest_delay_of(motors: MotorsOfTheTraining) -> int:
-    """이 학습에서 나올 수 있는 가장 긴 지연. 모터를 바꾸지 않으면 가운데 값의 지연 하나뿐이다."""
-    if motors.are_random():
-        return motors.longest_delay_in_physics_steps
-    return motors.center.physics_steps_of_the_delay
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="블록 집어 넣기를 PPO로 학습한다.")
     parser.add_argument("--output", type=Path, required=True)
@@ -189,9 +173,7 @@ def main() -> None:
         "--share-of-the-starts-in-the-middle", type=float, default=DEFAULT_SHARE_OF_THE_STARTS_IN_THE_MIDDLE
     )
     parser.add_argument("--threads", type=int, default=None, help="물리를 계산할 CPU 스레드의 수")
-    parser.add_argument("--motors", type=Path, default=None, help="모터 값의 json. 없으면 로봇 파일의 모터")
-    parser.add_argument("--spread-of-the-motors", type=float, default=DEFAULT_SPREAD_OF_THE_MOTORS)
-    parser.add_argument("--longest-delay", type=int, default=DEFAULT_LONGEST_DELAY_IN_PHYSICS_STEPS)
+    add_the_arguments_of_the_motors(parser)
     arguments = parser.parse_args()
     arguments.output.mkdir(parents=True, exist_ok=True)
 
@@ -253,9 +235,7 @@ def main() -> None:
         "seed": arguments.seed,
         "steps": number_of_updates * STEPS_OF_ONE_UPDATE,
         "share_of_the_starts_in_the_middle": share_in_the_middle,
-        "stiffness_of_the_motors": list(motors.center.stiffness),
-        "spread_of_the_motors": motors.spread,
-        "longest_delay_in_physics_steps": longest_delay_of(motors),
+        **facts_about_the_motors(motors),
         "seconds": rows[-1].seconds,
     }
     save_the_policy(policy, arguments.output / NAME_OF_THE_POLICY_FILE, facts_of_the_training)

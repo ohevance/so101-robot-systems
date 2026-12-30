@@ -40,6 +40,7 @@ from motors_of_the_so101 import (
     MOTORS_OF_THE_EARLIER_FILE_OF_THE_MAKER,
     MOTORS_OF_THE_ROBOT_FILE,
     NAMES_OF_THE_VALUES,
+    TICKS_OF_THE_ANGLE_SENSOR_IN_ONE_TURN,
     MotorValues,
     save_the_motors,
     the_same_motor_six_times,
@@ -68,8 +69,7 @@ MOTORS_TO_START_FROM = the_same_motor_six_times(
 )
 DELAYS_TO_TRY = tuple(range(9))
 STIFFNESSES_TO_TRY = (6.0, 9.0, 12.0, 16.0, 22.0, 30.0, 60.0, 120.0, 250.0)
-# 모터는 한 바퀴를 4,096칸으로 읽는다. 한 칸은 0.088도이고, 반올림하며 생기는 오차(RMS)는 한 칸 ÷ √12 = 0.025도다.
-TICKS_OF_THE_ANGLE_SENSOR_IN_ONE_TURN = 4096
+# 각도 센서의 한 칸은 0.088도이고, 반올림하며 생기는 오차(RMS)는 한 칸 ÷ √12 = 0.025도다.
 ROUNDING_ERROR_OF_THE_ANGLE_SENSOR_IN_DEGREES = 360.0 / TICKS_OF_THE_ANGLE_SENSOR_IN_ONE_TURN / numpy.sqrt(12.0)
 
 # 가장 작은 제곱합을 찾는 방법(레벤버그-마쿼트)의 설정. 값은 로그로 다루므로 변화는 비율이다.

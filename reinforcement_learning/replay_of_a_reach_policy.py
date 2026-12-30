@@ -15,11 +15,13 @@ import mujoco
 import numpy
 from explained_video import BLUE, GREEN, LIGHT_GREEN, LIGHT_RED, RED, WHITE, bold_font
 from look_at_one_episode_of_the_reach_evaluation import joints_at_the_end_of_their_range, pairs_in_contact
+from motors_of_the_so101 import MotorsOfTheTraining, load_the_motors
 from PIL import Image, ImageDraw
 from so101_reach_environment import KEY_OF_THE_TARGETS_IN_THE_OPTIONS
 from so101_reach_policy import (
     NAME_OF_THE_POLICY_FILE,
     environment_for_the_policy_of,
+    environment_on_another_arm,
     load_the_policy,
     targets_of_the_evaluation,
 )
@@ -124,9 +126,13 @@ def korean_name_of_a_pair(pair: str) -> str:
 class ReplayOfAPolicy:
     """정책 하나의 에피소드를 한 스텝씩 돌린다. 지금의 판정과 목표마다의 결과를 갖고 있다."""
 
-    def __init__(self, folder_of_the_policy: Path) -> None:
+    def __init__(self, folder_of_the_policy: Path, file_of_the_motors: Path | None = None) -> None:
+        """file_of_the_motors를 주면 정책이 배운 팔이 아니라, 그 모터를 단 팔에서 돌린다(실제 팔을 흉내 낸 시험)."""
         self.policy, self.facts_of_the_training = load_the_policy(folder_of_the_policy / NAME_OF_THE_POLICY_FILE)
         self.environment = environment_for_the_policy_of(self.facts_of_the_training)
+        if file_of_the_motors is not None:
+            motors = MotorsOfTheTraining(load_the_motors(file_of_the_motors))
+            self.environment = environment_on_another_arm(self.facts_of_the_training, motors, joints_are_measured=True)
         self.data_to_draw = mujoco.MjData(self.environment.model)
         self.renderer = mujoco.Renderer(self.environment.model, height=HEIGHT_OF_A_VIEW, width=WIDTH_OF_A_VIEW)
         self.results: list[ResultOfATarget] = []

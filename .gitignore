@@ -8,6 +8,8 @@ build/
 dist/
 outputs/
 *.onnx
+# 결과로 남기는 정책의 파일(수십 KB)은 넣는다.
+!results/**/*.onnx
 *.engine
 *.mcap
 

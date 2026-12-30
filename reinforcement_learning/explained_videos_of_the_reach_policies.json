@@ -280,5 +280,31 @@
         "folder": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4"
       }
     ]
+  },
+  {
+    "file": "2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4",
+    "heading": "같은 팔에서: 다시 배우기 전과 뒤",
+    "what": "두 화면의 팔은 같습니다. 모터의 값을 실제 팔의 기록에서 찾아 넣은 시뮬레이션의 팔입니다. 정책만 다릅니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가 머물고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
+    "problem": "손끝이 고리에 못 미친 채 멈추거나 떨고, 아래 판정이 빨강(문제)이 됨",
+    "look_at": "목표가 바뀌기 직전, 왼쪽(앞의 정책)과 오른쪽(다시 배운 정책)의 판정",
+    "conclusion": "로봇 파일의 팔로만 배운 정책은 실제 팔에 맞춘 팔에서 목표를 놓칩니다. 그 팔로 다시 배우면 닿습니다.",
+    "episodes": [
+      0,
+      1,
+      2
+    ],
+    "policies": [
+      {
+        "name": "로봇 파일의 팔로 배운 정책",
+        "folder": "2026-12-25/reach_variants/ppo/discount_0.9/seed_1",
+        "motors": "2026-12-29/real_motors/motors/motors_of_the_real_arm_from_the_other_half.json"
+      },
+      {
+        "name": "실제 팔에 맞춘 팔로 다시 배운 정책",
+        "folder": "2026-12-30/reach_on_the_real_motors/policies/records_shaken_measured/seed_1",
+        "motors": "2026-12-29/real_motors/motors/motors_of_the_real_arm_from_the_other_half.json"
+      }
+    ]
   }
 ]
