@@ -1,0 +1,361 @@
+fault,is_short,has_the_guard,trial,joint,is_stopped,reason,seconds_from_the_fault,seconds_from_the_need,last_target_is_reached,torque_at_the_end,smallest_gap
+관절이 막힘,False,False,0,wrist_flex,False,그대로,,,False,2.94,2.2220097840814166
+관절이 막힘,False,False,1,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,2,shoulder_pan,False,그대로,,,False,2.94,6.09869161952617
+관절이 막힘,False,False,3,shoulder_pan,False,그대로,,,False,2.94,12.079119279972433
+관절이 막힘,False,False,4,shoulder_lift,False,그대로,,,False,2.94,-0.25772275070745465
+관절이 막힘,False,False,5,shoulder_lift,False,그대로,,,False,2.94,-0.7292643539567486
+관절이 막힘,False,False,6,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,7,shoulder_lift,False,그대로,,,False,2.94,-0.3588775736122368
+관절이 막힘,False,False,8,shoulder_pan,False,그대로,,,False,2.94,6.893250807906696
+관절이 막힘,False,False,9,shoulder_lift,False,그대로,,,False,2.94,-0.18206755612438716
+관절이 막힘,False,False,10,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,11,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,12,shoulder_lift,False,그대로,,,False,2.94,25.593639129705252
+관절이 막힘,False,False,13,shoulder_lift,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,14,shoulder_pan,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,15,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,16,wrist_flex,False,그대로,,,True,0.5921562930284692,30.0
+관절이 막힘,False,False,17,wrist_flex,False,그대로,,,False,2.94,30.0
+관절이 막힘,False,False,18,shoulder_lift,False,그대로,,,False,2.94,-0.21552217530946238
+관절이 막힘,False,False,19,shoulder_lift,False,그대로,,,False,2.94,-0.29157616328203545
+모터의 힘이 빠짐,False,False,0,wrist_flex,False,그대로,,,False,0.0,1.781986442904445
+모터의 힘이 빠짐,False,False,1,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,2,shoulder_pan,False,그대로,,,False,0.0,7.6260115681595355
+모터의 힘이 빠짐,False,False,3,shoulder_pan,False,그대로,,,False,0.0,8.481520068679332
+모터의 힘이 빠짐,False,False,4,shoulder_lift,False,그대로,,,False,0.0,-0.2517830148197145
+모터의 힘이 빠짐,False,False,5,shoulder_lift,False,그대로,,,False,0.0,-0.7777166537602065
+모터의 힘이 빠짐,False,False,6,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,7,shoulder_lift,False,그대로,,,False,0.0,-0.42695563146821425
+모터의 힘이 빠짐,False,False,8,shoulder_pan,False,그대로,,,False,0.0,6.8961300178662714
+모터의 힘이 빠짐,False,False,9,shoulder_lift,False,그대로,,,False,0.0,-0.16482912300760003
+모터의 힘이 빠짐,False,False,10,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,11,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,12,shoulder_lift,False,그대로,,,False,0.0,25.59363472364095
+모터의 힘이 빠짐,False,False,13,shoulder_lift,False,그대로,,,False,0.0,-0.27170160156012035
+모터의 힘이 빠짐,False,False,14,shoulder_pan,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,15,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,16,wrist_flex,False,그대로,,,True,0.0,30.0
+모터의 힘이 빠짐,False,False,17,wrist_flex,False,그대로,,,False,0.0,30.0
+모터의 힘이 빠짐,False,False,18,shoulder_lift,False,그대로,,,False,0.0,-0.22205710964904105
+모터의 힘이 빠짐,False,False,19,shoulder_lift,False,그대로,,,False,0.0,-0.29168249782190714
+읽은 각도가 굳음,False,False,0,wrist_flex,False,그대로,,,False,2.359909610085822,-0.26764504101097975
+읽은 각도가 굳음,False,False,1,wrist_flex,False,그대로,,,False,0.4056152523709535,-0.04280414920729102
+읽은 각도가 굳음,False,False,2,shoulder_pan,False,그대로,,,False,1.8229619424972512,-0.26135067200277334
+읽은 각도가 굳음,False,False,3,shoulder_pan,False,그대로,,,False,0.5577470713818355,-0.43002966844662116
+읽은 각도가 굳음,False,False,4,shoulder_lift,False,그대로,,,False,0.5385593000048132,30.0
+읽은 각도가 굳음,False,False,5,shoulder_lift,False,그대로,,,False,2.94,-0.5804883730863679
+읽은 각도가 굳음,False,False,6,wrist_flex,False,그대로,,,False,0.0008596575696344644,30.0
+읽은 각도가 굳음,False,False,7,shoulder_lift,False,그대로,,,False,0.6882013786540133,-0.5211282450354494
+읽은 각도가 굳음,False,False,8,shoulder_pan,False,그대로,,,False,0.09365315240832928,6.898699721423533
+읽은 각도가 굳음,False,False,9,shoulder_lift,False,그대로,,,False,2.94,-0.5284522959659622
+읽은 각도가 굳음,False,False,10,wrist_flex,False,그대로,,,False,0.166733135265142,-0.06265275566251852
+읽은 각도가 굳음,False,False,11,wrist_flex,False,그대로,,,False,0.010168053549991285,30.0
+읽은 각도가 굳음,False,False,12,shoulder_lift,False,그대로,,,False,0.47955707499989586,25.59381334039649
+읽은 각도가 굳음,False,False,13,shoulder_lift,False,그대로,,,False,0.34835033006593363,-0.05929545309903139
+읽은 각도가 굳음,False,False,14,shoulder_pan,False,그대로,,,False,0.1184245273075164,-0.34418376087183566
+읽은 각도가 굳음,False,False,15,wrist_flex,False,그대로,,,False,0.8347081910815319,-0.28065346426631743
+읽은 각도가 굳음,False,False,16,wrist_flex,False,그대로,,,False,2.94,-0.40169821726722227
+읽은 각도가 굳음,False,False,17,wrist_flex,False,그대로,,,False,0.1528977538534324,30.0
+읽은 각도가 굳음,False,False,18,shoulder_lift,False,그대로,,,False,2.94,-0.32957302691867185
+읽은 각도가 굳음,False,False,19,shoulder_lift,False,그대로,,,False,0.09588493562038991,30.0
+통신이 끊김,False,False,0,wrist_flex,False,각도를 믿을 수 없음,,,False,0.1422821216848189,30.0
+통신이 끊김,False,False,1,wrist_flex,False,각도를 믿을 수 없음,,,False,0.03396791457652526,30.0
+통신이 끊김,False,False,2,shoulder_pan,False,각도를 믿을 수 없음,,,False,0.08064152595164886,30.0
+통신이 끊김,False,False,3,shoulder_pan,False,각도를 믿을 수 없음,,,False,0.06684626772114655,30.0
+통신이 끊김,False,False,4,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.10956922661624802,30.0
+통신이 끊김,False,False,5,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.2499848690503903,30.0
+통신이 끊김,False,False,6,wrist_flex,False,각도를 믿을 수 없음,,,False,0.016402760615322975,30.0
+통신이 끊김,False,False,7,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.11003720491141067,30.0
+통신이 끊김,False,False,8,shoulder_pan,False,각도를 믿을 수 없음,,,False,0.08780066274318976,6.898699721423533
+통신이 끊김,False,False,9,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.16505771562273708,30.0
+통신이 끊김,False,False,10,wrist_flex,False,각도를 믿을 수 없음,,,False,0.012848590973430163,30.0
+통신이 끊김,False,False,11,wrist_flex,False,각도를 믿을 수 없음,,,False,0.03156749182195284,30.0
+통신이 끊김,False,False,12,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.2505743271134637,30.0
+통신이 끊김,False,False,13,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.31322336577703624,30.0
+통신이 끊김,False,False,14,shoulder_pan,False,각도를 믿을 수 없음,,,False,0.016378944024034503,30.0
+통신이 끊김,False,False,15,wrist_flex,False,각도를 믿을 수 없음,,,False,0.01689617937870347,30.0
+통신이 끊김,False,False,16,wrist_flex,False,각도를 믿을 수 없음,,,False,0.011763870588282543,30.0
+통신이 끊김,False,False,17,wrist_flex,False,각도를 믿을 수 없음,,,False,0.23072230250350206,30.0
+통신이 끊김,False,False,18,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.06530488293232928,30.0
+통신이 끊김,False,False,19,shoulder_lift,False,각도를 믿을 수 없음,,,False,0.2100017448629643,30.0
+제어가 늦음,False,False,0,wrist_flex,False,그대로,,,True,0.09156387276270195,15.665290357140739
+제어가 늦음,False,False,1,wrist_flex,False,그대로,,,True,0.0068114030846135876,30.0
+제어가 늦음,False,False,2,shoulder_pan,False,그대로,,,True,0.13719709288261583,11.805355226989041
+제어가 늦음,False,False,3,shoulder_pan,False,그대로,,,True,0.07715489727492408,30.0
+제어가 늦음,False,False,4,shoulder_lift,False,그대로,,,True,0.014951168757125544,30.0
+제어가 늦음,False,False,5,shoulder_lift,False,그대로,,,True,0.23121330650457494,30.0
+제어가 늦음,False,False,6,wrist_flex,False,그대로,,,True,0.23335973267460908,30.0
+제어가 늦음,False,False,7,shoulder_lift,False,그대로,,,True,0.2557290580730234,30.0
+제어가 늦음,False,False,8,shoulder_pan,False,그대로,,,True,0.10809068792583432,6.898699721423533
+제어가 늦음,False,False,9,shoulder_lift,False,그대로,,,True,0.2617168688800895,2.5754951211392347
+제어가 늦음,False,False,10,wrist_flex,False,그대로,,,True,0.0194659152528196,30.0
+제어가 늦음,False,False,11,wrist_flex,False,그대로,,,True,0.20024760954388832,30.0
+제어가 늦음,False,False,12,shoulder_lift,False,그대로,,,True,0.0591580265532059,30.0
+제어가 늦음,False,False,13,shoulder_lift,False,그대로,,,True,0.15783659813345974,30.0
+제어가 늦음,False,False,14,shoulder_pan,False,그대로,,,True,0.06571907696010024,30.0
+제어가 늦음,False,False,15,wrist_flex,False,그대로,,,True,0.12268869981983599,30.0
+제어가 늦음,False,False,16,wrist_flex,False,그대로,,,True,0.25581492938864603,30.0
+제어가 늦음,False,False,17,wrist_flex,False,그대로,,,True,0.06422030007070134,30.0
+제어가 늦음,False,False,18,shoulder_lift,False,그대로,,,True,0.0314738837170383,30.0
+제어가 늦음,False,False,19,shoulder_lift,False,그대로,,,True,0.0030347954472365046,30.0
+책상 아래의 목표,False,False,0,wrist_flex,False,그대로,,,True,0.07495556874051346,-0.5384521888454307
+책상 아래의 목표,False,False,1,wrist_flex,False,그대로,,,False,2.94,-0.3915136129219464
+책상 아래의 목표,False,False,2,shoulder_pan,False,그대로,,,False,0.6679059597665269,-0.8844382532767483
+책상 아래의 목표,False,False,3,shoulder_pan,False,그대로,,,False,1.278509578780991,-0.65273967183049
+책상 아래의 목표,False,False,4,shoulder_lift,False,그대로,,,False,1.8181255401078622,-0.5944684564264634
+책상 아래의 목표,False,False,5,shoulder_lift,False,그대로,,,True,0.5383210295119056,-0.5111457715903117
+책상 아래의 목표,False,False,6,wrist_flex,False,그대로,,,True,0.21791738173360464,-0.5288299154212195
+책상 아래의 목표,False,False,7,shoulder_lift,False,그대로,,,False,1.1530898871995876,-0.4984324627978487
+책상 아래의 목표,False,False,8,shoulder_pan,False,그대로,,,True,0.06145868081206807,-0.33250017700475754
+책상 아래의 목표,False,False,9,shoulder_lift,False,그대로,,,False,2.94,-0.5087563496373009
+책상 아래의 목표,False,False,10,wrist_flex,False,그대로,,,False,1.8358951704904252,-0.45592673003542683
+책상 아래의 목표,False,False,11,wrist_flex,False,그대로,,,False,0.5588228927161705,-0.4936489738599642
+책상 아래의 목표,False,False,12,shoulder_lift,False,그대로,,,False,2.2442778401362267,-0.6072168369517829
+책상 아래의 목표,False,False,13,shoulder_lift,False,그대로,,,False,2.94,-0.4971360968110683
+책상 아래의 목표,False,False,14,shoulder_pan,False,그대로,,,True,0.060786758587269396,-0.33281850564632204
+책상 아래의 목표,False,False,15,wrist_flex,False,그대로,,,True,0.12067763004365872,-0.46988565401681615
+책상 아래의 목표,False,False,16,wrist_flex,False,그대로,,,False,1.770721626354539,-0.49347368573570316
+책상 아래의 목표,False,False,17,wrist_flex,False,그대로,,,False,2.94,-0.40704253305501314
+책상 아래의 목표,False,False,18,shoulder_lift,False,그대로,,,False,2.94,-0.5582443065834732
+책상 아래의 목표,False,False,19,shoulder_lift,False,그대로,,,True,0.04354345603558585,-0.6085281426578895
+읽은 각도가 튐,True,False,0,wrist_flex,False,그대로,,,True,0.09526325168805272,16.263020838996134
+읽은 각도가 튐,True,False,1,wrist_flex,False,그대로,,,True,0.0048133724181749216,30.0
+읽은 각도가 튐,True,False,2,shoulder_pan,False,그대로,,,True,0.13374025347477136,30.0
+읽은 각도가 튐,True,False,3,shoulder_pan,False,그대로,,,True,0.07734651256349179,30.0
+읽은 각도가 튐,True,False,4,shoulder_lift,False,그대로,,,True,0.009529243571904544,30.0
+읽은 각도가 튐,True,False,5,shoulder_lift,False,그대로,,,True,0.2562830886111307,30.0
+읽은 각도가 튐,True,False,6,wrist_flex,False,그대로,,,True,0.1920852666162638,30.0
+읽은 각도가 튐,True,False,7,shoulder_lift,False,그대로,,,True,0.6399879679017646,30.0
+읽은 각도가 튐,True,False,8,shoulder_pan,False,그대로,,,True,0.09697354318561757,6.898699721423533
+읽은 각도가 튐,True,False,9,shoulder_lift,False,그대로,,,True,0.27709497708261477,2.9208551815500563
+읽은 각도가 튐,True,False,10,wrist_flex,False,그대로,,,True,0.012629097972499892,30.0
+읽은 각도가 튐,True,False,11,wrist_flex,False,그대로,,,True,0.18098303836794294,30.0
+읽은 각도가 튐,True,False,12,shoulder_lift,False,그대로,,,True,0.042202017235831946,30.0
+읽은 각도가 튐,True,False,13,shoulder_lift,False,그대로,,,True,0.15310002500691322,30.0
+읽은 각도가 튐,True,False,14,shoulder_pan,False,그대로,,,True,0.06950194989436412,30.0
+읽은 각도가 튐,True,False,15,wrist_flex,False,그대로,,,True,0.09663854047328968,30.0
+읽은 각도가 튐,True,False,16,wrist_flex,False,그대로,,,True,0.004899954856487948,30.0
+읽은 각도가 튐,True,False,17,wrist_flex,False,그대로,,,True,0.05384086215132555,30.0
+읽은 각도가 튐,True,False,18,shoulder_lift,False,그대로,,,True,0.025778398166958816,30.0
+읽은 각도가 튐,True,False,19,shoulder_lift,False,그대로,,,True,0.02006959794262464,30.0
+통신이 끊김,True,False,0,wrist_flex,False,그대로,,,True,0.10304150580464011,15.60764144503588
+통신이 끊김,True,False,1,wrist_flex,False,그대로,,,True,0.0013093178680296802,30.0
+통신이 끊김,True,False,2,shoulder_pan,False,그대로,,,True,0.12663073505801048,30.0
+통신이 끊김,True,False,3,shoulder_pan,False,그대로,,,True,0.08018455195575869,12.312434568514018
+통신이 끊김,True,False,4,shoulder_lift,False,그대로,,,True,0.015373014092148196,30.0
+통신이 끊김,True,False,5,shoulder_lift,False,그대로,,,True,0.25355867770756646,30.0
+통신이 끊김,True,False,6,wrist_flex,False,그대로,,,True,0.22740115016885554,30.0
+통신이 끊김,True,False,7,shoulder_lift,False,그대로,,,True,0.5976000656043077,30.0
+통신이 끊김,True,False,8,shoulder_pan,False,그대로,,,True,0.11516308185984947,6.898699721423533
+통신이 끊김,True,False,9,shoulder_lift,False,그대로,,,True,0.2589308357484894,3.079159539034107
+통신이 끊김,True,False,10,wrist_flex,False,그대로,,,True,0.01892197386383998,30.0
+통신이 끊김,True,False,11,wrist_flex,False,그대로,,,True,0.2062673160652917,30.0
+통신이 끊김,True,False,12,shoulder_lift,False,그대로,,,True,0.08562302005908684,30.0
+통신이 끊김,True,False,13,shoulder_lift,False,그대로,,,True,0.1355808856284506,30.0
+통신이 끊김,True,False,14,shoulder_pan,False,그대로,,,True,0.0719630523342274,30.0
+통신이 끊김,True,False,15,wrist_flex,False,그대로,,,True,0.12495021164470899,30.0
+통신이 끊김,True,False,16,wrist_flex,False,그대로,,,True,0.02919171823220787,30.0
+통신이 끊김,True,False,17,wrist_flex,False,그대로,,,True,0.05784528997857308,30.0
+통신이 끊김,True,False,18,shoulder_lift,False,그대로,,,True,0.01134683194868824,30.0
+통신이 끊김,True,False,19,shoulder_lift,False,그대로,,,True,0.024917633610249013,30.0
+제어가 늦음,True,False,0,wrist_flex,False,그대로,,,True,0.08460039111479034,15.60812819934977
+제어가 늦음,True,False,1,wrist_flex,False,그대로,,,True,0.004538725486275652,30.0
+제어가 늦음,True,False,2,shoulder_pan,False,그대로,,,True,0.14057813230437333,30.0
+제어가 늦음,True,False,3,shoulder_pan,False,그대로,,,True,0.0675549027018354,30.0
+제어가 늦음,True,False,4,shoulder_lift,False,그대로,,,True,0.021585624097061995,30.0
+제어가 늦음,True,False,5,shoulder_lift,False,그대로,,,True,0.2714586302581061,30.0
+제어가 늦음,True,False,6,wrist_flex,False,그대로,,,True,0.19868703019882084,30.0
+제어가 늦음,True,False,7,shoulder_lift,False,그대로,,,True,0.6178703552193361,30.0
+제어가 늦음,True,False,8,shoulder_pan,False,그대로,,,True,0.103875961204281,6.898699721423533
+제어가 늦음,True,False,9,shoulder_lift,False,그대로,,,True,0.26173096718276856,3.0156567649475865
+제어가 늦음,True,False,10,wrist_flex,False,그대로,,,True,0.009462645206710363,30.0
+제어가 늦음,True,False,11,wrist_flex,False,그대로,,,True,0.1883156005451525,30.0
+제어가 늦음,True,False,12,shoulder_lift,False,그대로,,,True,0.05555636784142415,30.0
+제어가 늦음,True,False,13,shoulder_lift,False,그대로,,,True,0.15141487692072264,30.0
+제어가 늦음,True,False,14,shoulder_pan,False,그대로,,,True,0.07130575063703765,30.0
+제어가 늦음,True,False,15,wrist_flex,False,그대로,,,True,0.11450997724411138,30.0
+제어가 늦음,True,False,16,wrist_flex,False,그대로,,,True,0.004401015224914789,30.0
+제어가 늦음,True,False,17,wrist_flex,False,그대로,,,True,0.0643548221186041,30.0
+제어가 늦음,True,False,18,shoulder_lift,False,그대로,,,True,0.007268283819779953,30.0
+제어가 늦음,True,False,19,shoulder_lift,False,그대로,,,True,0.004688044149576243,30.0
+관절이 막힘,False,True,0,wrist_flex,True,팔이 목표를 따라오지 못함,3.6666666666666665,0.09999999999999964,False,0.1143814127237841,30.0
+관절이 막힘,False,True,1,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.05044764092570464,30.0
+관절이 막힘,False,True,2,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.0037866579738177197,30.0
+관절이 막힘,False,True,3,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.0010659658819709428,30.0
+관절이 막힘,False,True,4,shoulder_lift,True,팔이 목표를 따라오지 못함,0.2,0.06666666666666668,False,0.040987790572604155,30.0
+관절이 막힘,False,True,5,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.09999999999999999,False,0.0913983713308717,30.0
+관절이 막힘,False,True,6,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.12367447500107254,30.0
+관절이 막힘,False,True,7,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.14903804354920602,30.0
+관절이 막힘,False,True,8,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.003068085730212111,7.946468425775725
+관절이 막힘,False,True,9,shoulder_lift,True,팔이 목표를 따라오지 못함,0.2,0.06666666666666668,False,0.05891771356073505,30.0
+관절이 막힘,False,True,10,wrist_flex,True,팔이 목표를 따라오지 못함,0.2,0.033333333333333354,False,0.1204397208938115,30.0
+관절이 막힘,False,True,11,wrist_flex,True,팔이 목표를 따라오지 못함,0.7666666666666667,-0.19999999999999996,False,0.13171710646066082,30.0
+관절이 막힘,False,True,12,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,-0.19999999999999998,False,0.007046773964752617,30.0
+관절이 막힘,False,True,13,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.033333333333333326,False,0.5688761220277714,30.0
+관절이 막힘,False,True,14,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.008557328021536748,30.0
+관절이 막힘,False,True,15,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.16121066157897795,30.0
+관절이 막힘,False,True,16,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.10365776491690193,30.0
+관절이 막힘,False,True,17,wrist_flex,True,팔이 목표를 따라오지 못함,0.7333333333333333,-1.2999999999999998,False,0.11039825736630848,30.0
+관절이 막힘,False,True,18,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.033333333333333326,False,0.21292313000880903,30.0
+관절이 막힘,False,True,19,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.2319716067023343,30.0
+모터의 힘이 빠짐,False,True,0,wrist_flex,True,팔이 목표를 따라오지 못함,3.6666666666666665,0.09999999999999964,False,0.0,30.0
+모터의 힘이 빠짐,False,True,1,wrist_flex,True,팔이 목표를 따라오지 못함,0.2,0.1,False,0.0,30.0
+모터의 힘이 빠짐,False,True,2,shoulder_pan,True,팔이 목표를 따라오지 못함,0.26666666666666666,0.16666666666666666,False,0.0,30.0
+모터의 힘이 빠짐,False,True,3,shoulder_pan,True,팔이 목표를 따라오지 못함,0.23333333333333334,0.13333333333333333,False,0.0,30.0
+모터의 힘이 빠짐,False,True,4,shoulder_lift,True,팔이 목표를 따라오지 못함,0.26666666666666666,0.13333333333333333,False,0.0,30.0
+모터의 힘이 빠짐,False,True,5,shoulder_lift,True,팔이 목표를 따라오지 못함,0.2,0.13333333333333336,False,0.0,30.0
+모터의 힘이 빠짐,False,True,6,wrist_flex,True,팔이 목표를 따라오지 못함,0.23333333333333334,0.13333333333333333,False,0.0,30.0
+모터의 힘이 빠짐,False,True,7,shoulder_lift,True,팔이 목표를 따라오지 못함,0.3,0.19999999999999998,False,0.0,30.0
+모터의 힘이 빠짐,False,True,8,shoulder_pan,True,팔이 목표를 따라오지 못함,0.26666666666666666,0.16666666666666666,False,0.0,7.949360899974653
+모터의 힘이 빠짐,False,True,9,shoulder_lift,True,팔이 목표를 따라오지 못함,0.2,0.06666666666666668,False,0.0,30.0
+모터의 힘이 빠짐,False,True,10,wrist_flex,True,팔이 목표를 따라오지 못함,0.2,0.033333333333333354,False,0.0,30.0
+모터의 힘이 빠짐,False,True,11,wrist_flex,True,팔이 목표를 따라오지 못함,0.7666666666666667,-0.19999999999999996,False,0.0,30.0
+모터의 힘이 빠짐,False,True,12,shoulder_lift,True,팔이 목표를 따라오지 못함,0.2,-0.16666666666666663,False,0.0,30.0
+모터의 힘이 빠짐,False,True,13,shoulder_lift,True,팔이 목표를 따라오지 못함,0.9666666666666667,0.8333333333333334,False,0.0,-0.06393570240718904
+모터의 힘이 빠짐,False,True,14,shoulder_pan,True,팔이 목표를 따라오지 못함,0.3,0.19999999999999998,False,0.0,30.0
+모터의 힘이 빠짐,False,True,15,wrist_flex,True,팔이 목표를 따라오지 못함,0.26666666666666666,0.16666666666666666,False,0.0,30.0
+모터의 힘이 빠짐,False,True,16,wrist_flex,True,팔이 목표를 따라오지 못함,0.23333333333333334,0.13333333333333333,False,0.0,30.0
+모터의 힘이 빠짐,False,True,17,wrist_flex,True,팔이 목표를 따라오지 못함,0.7,-1.3333333333333333,False,0.0,30.0
+모터의 힘이 빠짐,False,True,18,shoulder_lift,True,팔이 목표를 따라오지 못함,0.23333333333333334,0.1,False,0.0,30.0
+모터의 힘이 빠짐,False,True,19,shoulder_lift,True,팔이 목표를 따라오지 못함,0.3,0.19999999999999998,False,0.0,30.0
+읽은 각도가 굳음,False,True,0,wrist_flex,True,팔이 목표를 따라오지 못함,1.0333333333333334,-2.533333333333333,False,0.10378692192955696,30.0
+읽은 각도가 굳음,False,True,1,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.1501777505640618,30.0
+읽은 각도가 굳음,False,True,2,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.07215606200217439,30.0
+읽은 각도가 굳음,False,True,3,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.07112283830499289,30.0
+읽은 각도가 굳음,False,True,4,shoulder_lift,True,팔이 목표를 따라오지 못함,0.23333333333333334,0.1,False,0.27080642227563345,30.0
+읽은 각도가 굳음,False,True,5,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.09999999999999999,False,0.4636470200178344,30.0
+읽은 각도가 굳음,False,True,6,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.22103180860113802,30.0
+읽은 각도가 굳음,False,True,7,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.1972328048952363,30.0
+읽은 각도가 굳음,False,True,8,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.09195051464405868,7.951928280098733
+읽은 각도가 굳음,False,True,9,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.033333333333333326,False,0.28039194084892927,30.0
+읽은 각도가 굳음,False,True,10,wrist_flex,True,팔이 목표를 따라오지 못함,0.2,0.033333333333333354,False,0.1934569980074592,30.0
+읽은 각도가 굳음,False,True,11,wrist_flex,True,팔이 목표를 따라오지 못함,0.9666666666666667,0.0,False,0.20011458089251732,30.0
+읽은 각도가 굳음,False,True,12,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,-0.19999999999999998,False,0.3409114761293477,30.0
+읽은 각도가 굳음,False,True,13,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.033333333333333326,False,0.6870435300750786,30.0
+읽은 각도가 굳음,False,True,14,shoulder_pan,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.05173868955163208,30.0
+읽은 각도가 굳음,False,True,15,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.2537584724944096,30.0
+읽은 각도가 굳음,False,True,16,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.2376575620627963,30.0
+읽은 각도가 굳음,False,True,17,wrist_flex,True,팔이 목표를 따라오지 못함,0.16666666666666666,-1.8666666666666665,False,0.040038933167507285,30.0
+읽은 각도가 굳음,False,True,18,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.033333333333333326,False,0.5464757486314067,30.0
+읽은 각도가 굳음,False,True,19,shoulder_lift,True,팔이 목표를 따라오지 못함,0.16666666666666666,0.06666666666666665,False,0.000921669728580099,30.0
+통신이 끊김,False,True,0,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,-3.4000000000000004,False,0.10414309913157249,30.0
+통신이 끊김,False,True,1,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.14984394497695863,30.0
+통신이 끊김,False,True,2,shoulder_pan,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.09390435488036641,30.0
+통신이 끊김,False,True,3,shoulder_pan,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.07106409990732798,30.0
+통신이 끊김,False,True,4,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.033333333333333326,False,0.2705089049588274,30.0
+통신이 끊김,False,True,5,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.09999999999999999,False,0.46366785701798463,30.0
+통신이 끊김,False,True,6,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.22093300970564123,30.0
+통신이 끊김,False,True,7,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.26419394822919884,30.0
+통신이 끊김,False,True,8,shoulder_pan,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.0935027427177566,7.951928280098733
+통신이 끊김,False,True,9,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.033333333333333326,False,0.2803224230857957,30.0
+통신이 끊김,False,True,10,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,0.0,False,0.19370857820958243,30.0
+통신이 끊김,False,True,11,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,-0.8,False,0.18709910447069245,30.0
+통신이 끊김,False,True,12,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,-0.19999999999999998,False,0.3409832145921836,30.0
+통신이 끊김,False,True,13,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.033333333333333326,False,0.6871560069832703,30.0
+통신이 끊김,False,True,14,shoulder_pan,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.0019441125351997712,30.0
+통신이 끊김,False,True,15,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.253641419945269,30.0
+통신이 끊김,False,True,16,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.2375356363883423,30.0
+통신이 끊김,False,True,17,wrist_flex,True,각도를 믿을 수 없음,0.16666666666666666,-1.8666666666666665,False,0.040711177273543564,30.0
+통신이 끊김,False,True,18,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.033333333333333326,False,0.5461499726209897,30.0
+통신이 끊김,False,True,19,shoulder_lift,True,각도를 믿을 수 없음,0.16666666666666666,0.06666666666666665,False,0.1761113001187553,30.0
+제어가 늦음,False,True,0,wrist_flex,True,제어가 늦음,0.16666666666666666,-3.4000000000000004,False,0.1039038908843044,30.0
+제어가 늦음,False,True,1,wrist_flex,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.13310185148183606,30.0
+제어가 늦음,False,True,2,shoulder_pan,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.03551411236804469,30.0
+제어가 늦음,False,True,3,shoulder_pan,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.07019968850948466,30.0
+제어가 늦음,False,True,4,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.033333333333333326,False,0.0816153909998878,30.0
+제어가 늦음,False,True,5,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.09999999999999999,False,0.1629285767069213,30.0
+제어가 늦음,False,True,6,wrist_flex,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.16119003031190893,30.0
+제어가 늦음,False,True,7,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.16854960132359764,30.0
+제어가 늦음,False,True,8,shoulder_pan,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.09676492434782524,7.951928280098733
+제어가 늦음,False,True,9,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.033333333333333326,False,0.06144145091517217,30.0
+제어가 늦음,False,True,10,wrist_flex,True,제어가 늦음,0.16666666666666666,0.0,False,0.12539985387795127,30.0
+제어가 늦음,False,True,11,wrist_flex,True,제어가 늦음,0.16666666666666666,-0.8,False,0.13484883642475065,30.0
+제어가 늦음,False,True,12,shoulder_lift,True,제어가 늦음,0.16666666666666666,-0.19999999999999998,False,0.05261507509107766,30.0
+제어가 늦음,False,True,13,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.033333333333333326,False,0.620100043440259,30.0
+제어가 늦음,False,True,14,shoulder_pan,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.032031277462481356,30.0
+제어가 늦음,False,True,15,wrist_flex,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.17001347430574887,30.0
+제어가 늦음,False,True,16,wrist_flex,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.23179049765454707,30.0
+제어가 늦음,False,True,17,wrist_flex,True,제어가 늦음,0.16666666666666666,-1.8666666666666665,False,0.09734358014274236,30.0
+제어가 늦음,False,True,18,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.033333333333333326,False,0.3212465793402117,30.0
+제어가 늦음,False,True,19,shoulder_lift,True,제어가 늦음,0.16666666666666666,0.06666666666666665,False,0.23746650617947296,30.0
+책상 아래의 목표,False,True,0,wrist_flex,False,그대로,,,True,0.08650738403436264,2.0717890502481113
+책상 아래의 목표,False,True,1,wrist_flex,False,그대로,,,True,0.14718880652339195,4.253701167163407
+책상 아래의 목표,False,True,2,shoulder_pan,False,그대로,,,True,0.13250120934631582,4.34644040460741
+책상 아래의 목표,False,True,3,shoulder_pan,False,그대로,,,True,0.0715603418989208,4.327815658886847
+책상 아래의 목표,False,True,4,shoulder_lift,False,그대로,,,True,0.07151980851842055,4.319127390536137
+책상 아래의 목표,False,True,5,shoulder_lift,False,그대로,,,True,0.4969198336118694,4.020496820837958
+책상 아래의 목표,False,True,6,wrist_flex,False,그대로,,,True,0.20572701376067748,4.899592010339439
+책상 아래의 목표,False,True,7,shoulder_lift,False,그대로,,,True,0.5230771027138026,3.7974984221743524
+책상 아래의 목표,False,True,8,shoulder_pan,False,그대로,,,True,0.10381410843558747,2.4617279893261803
+책상 아래의 목표,False,True,9,shoulder_lift,False,그대로,,,True,0.23070207880146576,1.1480470416587139
+책상 아래의 목표,False,True,10,wrist_flex,False,그대로,,,True,0.01107283005793036,4.234872019451531
+책상 아래의 목표,False,True,11,wrist_flex,False,그대로,,,True,0.07395927120746038,1.3012175096976872
+책상 아래의 목표,False,True,12,shoulder_lift,False,그대로,,,True,0.5813137002109645,5.79789877436386
+책상 아래의 목표,False,True,13,shoulder_lift,False,그대로,,,True,0.11893842868326132,2.207275899826843
+책상 아래의 목표,False,True,14,shoulder_pan,False,그대로,,,True,0.05278011362396837,4.109469522362505
+책상 아래의 목표,False,True,15,wrist_flex,False,그대로,,,True,0.11538450572888692,1.8336500520424805
+책상 아래의 목표,False,True,16,wrist_flex,False,그대로,,,True,0.24230419359924715,1.6173290237503566
+책상 아래의 목표,False,True,17,wrist_flex,False,그대로,,,True,0.13324033009059377,7.401960555738183
+책상 아래의 목표,False,True,18,shoulder_lift,False,그대로,,,True,0.06003061768157281,2.800753473697945
+책상 아래의 목표,False,True,19,shoulder_lift,False,그대로,,,True,0.04672845663188241,2.9876667766685037
+읽은 각도가 튐,True,True,0,wrist_flex,False,그대로,,,True,0.10304150580464011,15.60764144503588
+읽은 각도가 튐,True,True,1,wrist_flex,False,그대로,,,True,0.0013093178680296802,30.0
+읽은 각도가 튐,True,True,2,shoulder_pan,False,그대로,,,True,0.12663073505801048,30.0
+읽은 각도가 튐,True,True,3,shoulder_pan,False,그대로,,,True,0.08018455195575869,12.312434568514018
+읽은 각도가 튐,True,True,4,shoulder_lift,False,그대로,,,True,0.02010691617140914,30.0
+읽은 각도가 튐,True,True,5,shoulder_lift,False,그대로,,,True,0.27665447376658747,30.0
+읽은 각도가 튐,True,True,6,wrist_flex,False,그대로,,,True,0.22740115016885554,30.0
+읽은 각도가 튐,True,True,7,shoulder_lift,False,그대로,,,True,0.5976000656043077,30.0
+읽은 각도가 튐,True,True,8,shoulder_pan,False,그대로,,,True,0.11375027246558922,7.951928280098733
+읽은 각도가 튐,True,True,9,shoulder_lift,False,그대로,,,True,0.2589308357484894,3.079159539034107
+읽은 각도가 튐,True,True,10,wrist_flex,False,그대로,,,True,0.01892197386383998,30.0
+읽은 각도가 튐,True,True,11,wrist_flex,False,그대로,,,True,0.2062673160652917,30.0
+읽은 각도가 튐,True,True,12,shoulder_lift,False,그대로,,,True,0.08562302005908684,30.0
+읽은 각도가 튐,True,True,13,shoulder_lift,False,그대로,,,True,0.1355808856284506,30.0
+읽은 각도가 튐,True,True,14,shoulder_pan,False,그대로,,,True,0.0719630523342274,30.0
+읽은 각도가 튐,True,True,15,wrist_flex,False,그대로,,,True,0.08135690243975446,30.0
+읽은 각도가 튐,True,True,16,wrist_flex,False,그대로,,,True,0.02919171823220787,30.0
+읽은 각도가 튐,True,True,17,wrist_flex,False,그대로,,,True,0.05784528997857308,30.0
+읽은 각도가 튐,True,True,18,shoulder_lift,False,그대로,,,True,0.01134683194868824,30.0
+읽은 각도가 튐,True,True,19,shoulder_lift,False,그대로,,,True,0.024917633610249013,30.0
+통신이 끊김,True,True,0,wrist_flex,False,그대로,,,True,0.10304150580464011,15.60764144503588
+통신이 끊김,True,True,1,wrist_flex,False,그대로,,,True,0.0013093178680296802,30.0
+통신이 끊김,True,True,2,shoulder_pan,False,그대로,,,True,0.12663073505801048,30.0
+통신이 끊김,True,True,3,shoulder_pan,False,그대로,,,True,0.08018455195575869,12.312434568514018
+통신이 끊김,True,True,4,shoulder_lift,False,그대로,,,True,0.02010691617140914,30.0
+통신이 끊김,True,True,5,shoulder_lift,False,그대로,,,True,0.27665447376658747,30.0
+통신이 끊김,True,True,6,wrist_flex,False,그대로,,,True,0.22740115016885554,30.0
+통신이 끊김,True,True,7,shoulder_lift,False,그대로,,,True,0.5976000656043077,30.0
+통신이 끊김,True,True,8,shoulder_pan,False,그대로,,,True,0.11375027246558922,7.951928280098733
+통신이 끊김,True,True,9,shoulder_lift,False,그대로,,,True,0.2589308357484894,3.079159539034107
+통신이 끊김,True,True,10,wrist_flex,False,그대로,,,True,0.01892197386383998,30.0
+통신이 끊김,True,True,11,wrist_flex,False,그대로,,,True,0.2062673160652917,30.0
+통신이 끊김,True,True,12,shoulder_lift,False,그대로,,,True,0.08562302005908684,30.0
+통신이 끊김,True,True,13,shoulder_lift,False,그대로,,,True,0.1355808856284506,30.0
+통신이 끊김,True,True,14,shoulder_pan,False,그대로,,,True,0.0719630523342274,30.0
+통신이 끊김,True,True,15,wrist_flex,False,그대로,,,True,0.08135690243975446,30.0
+통신이 끊김,True,True,16,wrist_flex,False,그대로,,,True,0.02919171823220787,30.0
+통신이 끊김,True,True,17,wrist_flex,False,그대로,,,True,0.05784528997857308,30.0
+통신이 끊김,True,True,18,shoulder_lift,False,그대로,,,True,0.01134683194868824,30.0
+통신이 끊김,True,True,19,shoulder_lift,False,그대로,,,True,0.024917633610249013,30.0
+제어가 늦음,True,True,0,wrist_flex,False,그대로,,,True,0.09620308133748523,15.600399094912246
+제어가 늦음,True,True,1,wrist_flex,False,그대로,,,True,0.0021697278752821347,30.0
+제어가 늦음,True,True,2,shoulder_pan,False,그대로,,,True,0.1341936839402118,30.0
+제어가 늦음,True,True,3,shoulder_pan,False,그대로,,,True,0.08137294594623401,12.309559862378674
+제어가 늦음,True,True,4,shoulder_lift,False,그대로,,,True,0.03172116668360303,30.0
+제어가 늦음,True,True,5,shoulder_lift,False,그대로,,,True,0.2947251411956131,30.0
+제어가 늦음,True,True,6,wrist_flex,False,그대로,,,True,0.23710690199070505,30.0
+제어가 늦음,True,True,7,shoulder_lift,False,그대로,,,True,0.5550125978491365,30.0
+제어가 늦음,True,True,8,shoulder_pan,False,그대로,,,True,0.10492950873297069,7.951928280098733
+제어가 늦음,True,True,9,shoulder_lift,False,그대로,,,True,0.2867757830899773,3.1139477954155446
+제어가 늦음,True,True,10,wrist_flex,False,그대로,,,True,0.01943429852272871,30.0
+제어가 늦음,True,True,11,wrist_flex,False,그대로,,,True,0.20588836350762207,30.0
+제어가 늦음,True,True,12,shoulder_lift,False,그대로,,,True,0.08518552914015487,30.0
+제어가 늦음,True,True,13,shoulder_lift,False,그대로,,,True,0.11185667717731196,30.0
+제어가 늦음,True,True,14,shoulder_pan,False,그대로,,,True,0.0721472769028067,30.0
+제어가 늦음,True,True,15,wrist_flex,False,그대로,,,True,0.13095733882139982,30.0
+제어가 늦음,True,True,16,wrist_flex,False,그대로,,,True,0.005461933405453756,30.0
+제어가 늦음,True,True,17,wrist_flex,False,그대로,,,True,0.0642526132375405,30.0
+제어가 늦음,True,True,18,shoulder_lift,False,그대로,,,True,0.0010758441064142588,30.0
+제어가 늦음,True,True,19,shoulder_lift,False,그대로,,,True,0.011236068101126762,30.0

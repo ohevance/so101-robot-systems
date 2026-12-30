@@ -10,6 +10,7 @@ SettingsOfTheReachTask에 있다. 무엇을 바꿔도 평가의 목표와 성공
 
 실제 팔로 옮길 정책은 --motors로 실제 팔의 기록에서 찾은 모터를 주고, --spread-of-the-motors로 에피소드마다 값을
 바꾸고, --task joints_are_measured_as_on_the_real_arm=true로 실제 팔에서 읽을 수 있는 값만 보게 한다.
+--task gaps_are_kept=true를 더하면 안전 장치의 틈 지키기를 켠 채로 배운다.
 학습 도중의 평가는 가운데 값의 모터로 한다.
 
 실행: python train_so101_reach_with_ppo.py --output <결과를 둘 폴더> [--steps 1000000] [--seed 1]
@@ -58,13 +59,13 @@ from so101_reach_environment import (
     WHOLE_RANGE_OF_THE_TARGETS,
     SettingsOfTheReachTask,
     So101ReachEnvironment,
-    build_the_model_of_the_reach_environment,
     number_of_observed_values,
 )
 from so101_reach_policy import (
     NAME_OF_THE_POLICY_FILE,
     ReachPolicy,
     evaluate_without_noise,
+    new_reach_environment,
     new_reach_policy,
     save_the_policy,
     summary_of,
@@ -135,9 +136,7 @@ class EnvironmentsInARow:
         self.observations = numpy.zeros(shape_of_the_observations, dtype=numpy.float32)
         self.sums_of_rewards = numpy.zeros(number_of_environments, dtype=numpy.float64)
         for index in range(number_of_environments):
-            environment = So101ReachEnvironment(
-                build_the_model_of_the_reach_environment(), settings=task, motors=motors
-            )
+            environment = new_reach_environment(task, motors)
             environment.share_of_the_range_of_the_targets = share_of_the_range_at(task, 0.0)
             self.observations[index], _ = environment.reset(seed=seed + index)
             self.environments.append(environment)
@@ -361,9 +360,7 @@ def train(
     policy = new_reach_policy(number_of_observed_values(task))
     optimizer = optimizer_for(policy.networks, settings)
     environments = EnvironmentsInARow(NUMBER_OF_ENVIRONMENTS, seed, task, motors)
-    environment_of_the_evaluation = So101ReachEnvironment(
-        build_the_model_of_the_reach_environment(), settings=task, motors=MotorsOfTheTraining(motors.center)
-    )
+    environment_of_the_evaluation = new_reach_environment(task, MotorsOfTheTraining(motors.center))
     scale_of_the_rewards = ScaleOfTheRewards(NUMBER_OF_ENVIRONMENTS, settings.discount)
     number_of_updates = number_of_steps // STEPS_OF_ONE_UPDATE
     folder_of_the_output.mkdir(parents=True, exist_ok=True)
