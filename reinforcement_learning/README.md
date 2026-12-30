@@ -49,6 +49,12 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `make_the_videos_of_the_torque_control.py` | 토크 제어의 설명이 들어간 영상 둘을 만든다 |
 | `isaaclab_runs.py`, `look_at_the_isaaclab_trainings.py` | Isaac Lab으로 돌린 실행의 기록을 읽어 표와 그림으로 정리한다 |
 | `locomotion_runs.py`, `look_at_the_locomotion_trainings.py` | Isaac Lab으로 돌린 보행 학습의 기록을 읽어 판정하고, 표와 그림으로 정리한다 |
+| `motion_capture_file.py`, `fetch_the_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 받고 읽는다. 프레임마다 몸의 점들이 어디에 있고 어느 쪽을 보는지 셈한다 |
+| `move_a_motion_to_the_g1.py`, `human_motion_on_the_g1.py`, `footsteps_of_a_person.py`, `check_of_the_moved_motion.py` | 사람의 동작을 G1의 동작으로 옮긴다(모션 리타겟팅). 디딜 자리를 정하고, 관절 각도를 찾고, 쓸 만한지 판정한다 |
+| `tracking_policy_of_the_g1.py`, `records_of_the_tracking_training.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습이 찍은 글에서 숫자를 꺼내 표와 그림으로 만든다 |
+| `g1_that_tracks_a_motion.py`, `trials_of_the_tracking.py`, `try_the_tracking_policies.py` | 정책으로 G1을 기준 동작에 맞춰 움직이고, 바닥과 몸을 바꾸고 밀면서 100번 시험해 판정한다 |
+| `push_the_g1_harder.py` | 학습할 때보다 세게 밀어, 얼마까지 서 있는지 잰다 |
+| `make_the_video_of_the_tracking.py` | 사람, 정책 없는 로봇, 학습한 로봇을 나란히 보이는, 설명이 들어간 영상을 만든다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
 | `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
 | `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
@@ -80,6 +86,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
 
 안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다.
+
+사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
 
 ## 쓰는 법
 
@@ -590,6 +598,96 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 - Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
 
 결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
+
+## 사람의 동작을 따라 하는 휴머노이드
+
+앞의 보행 정책은 '이 속도로 걸어라'는 명령을 따랐다. 여기서는 사람의 동작 셋(걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤)을 온몸으로 따라 한다. 로봇은 Unitree G1(관절 29개)이고 시뮬레이션에서만 했다.
+
+![왼쪽은 사람의 모션 캡처, 가운데는 관절의 각도만 받아 넘어진 로봇, 오른쪽은 배운 정책으로 같은 자세를 하고 서 있는 로봇이다](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29_moment.png)
+
+영상: [걷다가 돌아서기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_36_02.mp4), [팔 벌려 뛰기와 몸통 비틀기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29.mp4), [살사 춤](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_61_01.mp4)
+
+### 사람의 동작을 로봇의 동작으로 옮기기
+
+사람과 로봇은 뼈의 길이와 관절의 범위가 다르다. 관절 각도를 베끼지 않고, 프레임마다 다음을 가장 잘 맞추는 로봇의 각도를 찾는다(역기구학, 가우스-뉴턴 10번).
+
+- 두 발의 자리: 사람의 발자국을 다리 길이의 비(약 0.7)로 줄인 자리.
+- 골반, 가슴, 두 발의 방향과, 허벅지, 정강이, 위팔, 아래팔이 가리키는 방향.
+- 로봇의 두 부분 사이의 틈 1cm. 방향만 베끼면 내린 손이 허벅지에 파묻힌다.
+
+| 동작 | 길이 | 디딘 발의 미끄러짐 | 바닥에 잠긴 깊이 | 팔다리의 방향 차이 | 가장 빠른 관절 |
+|---|---|---|---|---|---|
+| 걷다가 돌아서기(36_02) | 14.0초 | 2.8cm/s | 0.3cm | 2.2도 | 5.5rad/s |
+| 팔 벌려 뛰기와 몸통 비틀기(13_29) | 15.0초 | 1.2cm/s | 0.1cm | 3.9도 | 8.0rad/s |
+| 살사 춤(61_01) | 18.7초 | 4.3cm/s | 1.5cm | 3.8도 | 14.7rad/s |
+| 기준(옮기기 전에 정함) | | 5cm/s 이하 | 2cm 이하 | 5도 이하 | 20rad/s 이하 |
+
+동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 저장소에는 넣지 않고 받는 스크립트(`fetch_the_human_motions.sh`)를 뒀다.
+
+### 따라 하게 배우기
+
+옮긴 각도를 모터에 그대로 보내면 1.2초 안에 넘어진다. 균형은 동작에 적혀 있지 않기 때문이다. 그래서 기준 동작과 가까울수록 보상을 받고 넘어지면 끝내면서 배운다.
+
+- 과제는 MuJoCo Playground 1.1.1의 `G1WholeBodyTracking`(BeyondMimic의 방법)이다. 로봇 4,096대를 GPU에서 한꺼번에 돌리고, 동작마다 4,000번 반복한다(3억 9천만 스텝, 노트북의 GPU로 2시간쯤).
+- 정책은 1초에 50번, 기준 동작의 각도와 속도, 몸통의 자리와 방향의 차이, 자기 관절의 각도와 속도(숫자 160개)를 받아 관절 29개의 목표를 낸다.
+- 동작의 아무 순간에서나 시작한다. 자주 넘어지는 구간에서는 더 자주 시작한다.
+- 바닥의 마찰, 몸통의 무게중심을 바꾸고 1\~3초마다 민다.
+
+학습은 MuJoCo Warp에서 하고, 평가는 보통의 MuJoCo에서 한다. 물리 엔진을 바꿔도 되는지도 함께 본다.
+
+### 결과
+
+기준은 학습하기 전에 정했다. 바닥의 마찰(0.3\~1.2)과 무게중심을 바꾸고 1\~3초마다 밀면서 100번. 95번 이상 끝까지 가고, 몸통에서 본 열네 몸체의 자리 어긋남의 평균이 6cm 이하.
+
+| 동작 | 각도만 보내면 | 밀면서 끝까지 따라 함 | 관절의 어긋남 | 몸체의 자리 어긋남 | 판정 |
+|---|---|---|---|---|---|
+| 걷다가 돌아서기 | 0.6초에 넘어짐 | **100 / 100** | 3.0도 | 2.1cm | 통과 |
+| 팔 벌려 뛰기와 몸통 비틀기 | 1.2초에 넘어짐 | **100 / 100** | 4.1도 | 2.5cm | 통과 |
+| 살사 춤 | 0.9초에 넘어짐 | 89 / 100 | 6.7도 | 4.4cm | 못 미침 |
+
+![왼쪽은 넘어지지 않고 버틴 시간, 오른쪽은 보상이다. 살사 춤(초록)만 1,000번쯤부터 늘기 시작해 4,000번에서도 늘고 있다](../results/2026-12-30/g1_follows_a_person/tracking_training.png)
+
+**더 세게 밀기.** 학습할 때 민 세기는 골반의 속도를 0.5m/s 바꾸는 것까지다. 그보다 세게 한 번 밀고, 3초 뒤에도 서 있는지 봤다. 세기마다 여덟 방향, 동작의 다섯 때, 모두 마흔 번이다.
+
+| 동작 | 0.5m/s | 1.0m/s | 1.5m/s | 2.0m/s | 2.5m/s | 3.0m/s |
+|---|---|---|---|---|---|---|
+| 걷다가 돌아서기 | 40 / 40 | 40 / 40 | 40 / 40 | 40 / 40 | 29 / 40 | 16 / 40 |
+| 팔 벌려 뛰기와 몸통 비틀기 | 40 / 40 | 39 / 40 | 26 / 40 | 15 / 40 | 4 / 40 | 2 / 40 |
+| 살사 춤 | 40 / 40 | 40 / 40 | 40 / 40 | 39 / 40 | 32 / 40 | 23 / 40 |
+
+![미는 세기마다, 3초 뒤에도 서 있는 비율](../results/2026-12-30/g1_follows_a_person/on_another_pc/pushes_of_the_g1.png)
+
+학습할 때보다 두 배 세게(1m/s) 밀어도 셋 모두 40번 가운데 39번 이상 서 있다. 걷기와 살사 춤은 네 배(2m/s)에서도 그렇다. 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다. 이 시험에서는 바닥과 무게중심을 바꾸지 않고 관측에 잡음도 섞지 않았다. 위의 표에서 기준에 못 미친 살사 춤이 여기서 잘 버티는 것은 그 차이다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 걷는 동작의 프레임 79%에서 내린 손이 허벅지에 5mm 넘게 파묻혔다(가장 깊이 5.3cm) | 로봇은 사람보다 허벅지와 손이 크다. 팔의 방향만 베끼면 겹친다 | 두 부분의 틈이 1cm보다 좁아지면 벌리는 조건을 더했다. 0%가 됐고, 대신 팔다리의 방향 차이가 1.4도에서 2.2도로 늘었다 |
+| 디딘 발의 바닥이 1.3cm 잠겼다 | T자로 선 자세의 발이 실제로 선 발과 몇 도 달라, 발바닥이 기울었다 | 발바닥이 다 닿은 때의 방향을 찾아 그것이 평평해지게 돌리고, 가장 낮은 점의 높이만큼 발의 목표를 올려 다시 푼다. 0.3cm가 됐다 |
+| 팔을 머리 위로 올릴 때 어깨가 26.6rad/s로 튀었다 | 팔이 똑바로 위를 가리키면 어깨의 각도가 여럿으로 풀려(특이점), 프레임 사이에서 답이 바뀐다 | 앞 프레임에 머무르려는 힘을 0.05에서 0.15로 올렸다. 8.0rad/s가 됐다 |
+
+남은 것도 있다.
+
+- 살사 춤은 기준(95번)에 못 미친다. 못 미친 열한 번은 모두 발을 빠르게 바꾸는 4\~7초 구간에서 밀린 뒤다. 균형을 잡으려고 발을 기준보다 25cm 넘게 들거나 손을 그만큼 떨어뜨려 거기서 끝났다. 그대로 두면 열한 번 모두 1.1초 안에 넘어진다. 학습 곡선이 끝까지 오르고 있었으므로, 더 배운 것으로 다시 시험할 일이 남았다.
+- 정책 하나가 동작 하나를 따라 한다. 여러 동작을 한 정책으로 묶지 않았다.
+- 실제 G1은 없다. 시뮬레이션에서만 확인했다.
+
+### 돌리는 법
+
+```bash
+pip install --no-deps --target outputs/packages_of_the_tracking -r reinforcement_learning/requirements_of_the_tracking.txt
+export PYTHONPATH=reinforcement_learning:outputs/packages_of_the_tracking MUJOCO_GL=egl MUJOCO_PLAYGROUND_LOCAL_DIR=$PWD/outputs/models_of_the_playground
+bash reinforcement_learning/fetch_the_human_motions.sh
+export SO101_FILE_OF_THE_G1=$(python -c "from mujoco_playground import asset; from mujoco_playground.robots.g1.sim import device; print(asset.get(device.G1_XML_URI).path)")
+pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py
+python reinforcement_learning/move_a_motion_to_the_g1.py --motion reinforcement_learning/external/human_motions/36_02.bvh --robot $SO101_FILE_OF_THE_G1 --output-folder outputs/motions --first-second 0 --last-second 14
+python -m mujoco_playground.tasks.whole_body.tracking.csv_to_npz --input_csv=outputs/motions/36_02.csv --output_npz=outputs/motions/36_02.npz --input_fps=50
+python -m mujoco_playground.rl.rsl_rl.train --env=G1WholeBodyTracking --seed=1 --env_overrides='{"trajectory_path": "outputs/motions/36_02.npz"}' --logdir=outputs/training_36_02 --overrides='{"nworld": 4096, "max_iterations": 4000}' > outputs/training_36_02.txt
+python reinforcement_learning/tracking_policy_of_the_g1.py outputs/training_36_02/model_3999.pt outputs/policies/36_02.npz
+python reinforcement_learning/try_the_tracking_policies.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-folder outputs --trials 100 --workers 10
+python reinforcement_learning/push_the_g1_harder.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-folder outputs
+```
 
 ## 블록을 집어 상자에 넣기
 
