@@ -76,10 +76,20 @@ SIZE_OF_THE_SMALL_PICTURE = (230, 230)
 
 @dataclass(frozen=True)
 class OnePolicy:
-    """영상에 나오는 정책 하나: 화면에 적는 이름과, 정책이 있는 폴더(results 아래)."""
+    """영상에 나오는 정책 하나: 화면에 적는 이름과, 정책이 있는 폴더(results 아래).
+
+    motors를 적으면 정책이 배운 팔이 아니라, 그 파일(results 아래)의 모터를 단 팔에서 돌린다.
+    """
 
     name: str
     folder: str
+    motors: str = ""
+
+    def replay(self, folder_of_the_results: Path) -> ReplayOfAPolicy:
+        file_of_the_motors = None
+        if self.motors:
+            file_of_the_motors = folder_of_the_results / self.motors
+        return ReplayOfAPolicy(folder_of_the_results / self.folder, file_of_the_motors)
 
 
 @dataclass(frozen=True)
@@ -333,7 +343,7 @@ def play_one_episode(
 def make_one_video(video: VideoToMake, folder_of_the_results: Path, folder_of_the_output: Path) -> None:
     file_of_the_video = folder_of_the_output / video.file
     file_of_the_video.parent.mkdir(parents=True, exist_ok=True)
-    replays = [ReplayOfAPolicy(folder_of_the_results / policy.folder) for policy in video.policies]
+    replays = [policy.replay(folder_of_the_results) for policy in video.policies]
     film = ExplainedVideo(file_of_the_video)
     film.add(first_card(video), SECONDS_OF_THE_FIRST_CARD)
     results: list[list[ResultOfATarget]] = [[] for _ in replays]

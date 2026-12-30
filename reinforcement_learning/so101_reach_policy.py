@@ -13,6 +13,7 @@ from typing import Protocol
 
 import numpy
 import torch
+from motors_of_the_so101 import MotorsOfTheTraining, motors_that_the_policy_learned_with
 from ppo import PolicyAndValueNetworks, RunningAverage
 from sac import PolicyNetwork
 from so101_reach_environment import (
@@ -126,13 +127,27 @@ def load_the_policy(file_of_the_policy: Path) -> tuple[PolicyOfAnyAlgorithm, dic
     return policy, contents["facts_of_the_training"]
 
 
-def environment_for_the_policy_of(facts_of_the_training: dict[str, object]) -> So101ReachEnvironment:
+def environment_for_the_policy_of(
+    facts_of_the_training: dict[str, object], motors: MotorsOfTheTraining | None = None
+) -> So101ReachEnvironment:
     """정책을 돌려 볼 환경. 행동의 뜻과 관측이 학습할 때와 같아야 하므로, 학습의 기록에 적힌 과제의 설정으로 만든다.
 
     과제의 설정이 적혀 있지 않은 정책(설정값이 생기기 전에 학습한 것)은 기본 과제로 학습한 것이다.
+    motors를 주지 않으면 정책이 배운 팔의 모터로 돌린다.
     """
     settings = dataclasses.replace(DEFAULT_TASK, **facts_of_the_training.get("task", {}))
-    return So101ReachEnvironment(build_the_model_of_the_reach_environment(), settings=settings)
+    if motors is None:
+        motors = motors_that_the_policy_learned_with(facts_of_the_training)
+    return So101ReachEnvironment(build_the_model_of_the_reach_environment(), settings=settings, motors=motors)
+
+
+def environment_on_another_arm(
+    facts_of_the_training: dict[str, object], motors: MotorsOfTheTraining, *, joints_are_measured: bool
+) -> So101ReachEnvironment:
+    """정책이 배운 과제 그대로, 팔의 모터와 관절의 값을 재는 법만 바꾼 환경. 배운 팔이 아닌 팔에서 시험할 때 쓴다."""
+    task = dict(facts_of_the_training.get("task", {}))
+    task["joints_are_measured_as_on_the_real_arm"] = joints_are_measured
+    return environment_for_the_policy_of(facts_of_the_training | {"task": task}, motors)
 
 
 def targets_of_the_evaluation(number_of_episodes: int) -> numpy.ndarray:

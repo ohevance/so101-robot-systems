@@ -34,6 +34,9 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `joint_records_of_the_follower.py`, `take_the_joint_records_out_of_a_dataset.py` | 실제 팔의 관절 기록을 읽는다. 뒤의 것은 LeRobot 데이터셋에서 숫자만 꺼내 그 기록을 만든다(`pyarrow`가 있어야 한다) |
 | `replay_of_the_joint_records.py`, `identify_the_motors_of_the_so101.py` | 기록의 명령으로 시뮬레이션의 팔을 다시 돌려 오차를 재고, 오차가 가장 작은 모터의 값을 찾아 판정한다 |
 | `try_the_pick_policies_on_three_arms.py` | 블록 집어 넣기 정책을 모터가 다른 세 팔에서 300번씩 시험해 판정한다 |
+| `try_the_reach_policies_on_three_arms.py`, `bars_of_the_arms.py` | 팔 뻗기 정책을 같은 세 팔에서 목표 300개로 시험해 판정한다. 뒤의 것은 두 시험이 함께 쓰는 막대 그림이다 |
+| `policies_in_onnx.py`, `export_the_policies_to_onnx.py` | 정책을 ONNX로 바꾸고, 같은 시도를 PyTorch와 ONNX로 돌려 견준다. 확인할 때 쓸 관측과 답도 함께 적어 둔다 |
+| `check_the_onnx_policies.py` | 적어 둔 관측에서 ONNX의 행동이 같은지와 걸리는 시간을 잰다. numpy와 ONNX Runtime만 쓰므로 Jetson에서도 돈다 |
 | `make_the_video_of_the_replays.py`, `make_the_video_of_the_pick_policies_on_two_arms.py` | 위의 둘의 설명이 들어간 영상을 만든다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
@@ -68,6 +71,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 설정값을 하나씩 바꾸는 것의 테스트는 `test_settings_from_the_command.py`, `test_variants_of_the_trainings.py`, `test_settings_of_the_reach_task.py`, `test_compare_the_variants.py`에 있다. 그 결과를 읽는 도구의 테스트는 `test_look_inside_the_trainings_of_the_variants.py`, `test_look_inside_the_sac_trainings_of_the_variants.py`, `test_measure_the_arrival_and_the_stay.py`, `test_look_at_the_errors_by_when_the_curriculum_reached_a_target.py`, `test_table_of_the_four_trainings.py`, `test_large_misses_of_the_evaluation.py`에 있다.
 
 모터의 값과 그 값을 찾는 것의 테스트는 `test_motors_of_the_so101.py`, `test_identification_of_the_motors.py`, `test_policies_on_three_arms.py`에 있다.
+
+맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
 
 ## 쓰는 법
 
@@ -779,6 +784,79 @@ python reinforcement_learning/make_the_video_of_the_pick_policies_on_two_arms.py
 ```
 
 `--motors`를 주지 않으면 로봇 파일의 모터이고, `--spread-of-the-motors`를 주지 않으면 값을 바꾸지 않는다. 기록은 [`results/2026-12-12/joint_records/`](../results/2026-12-12/joint_records)에 있다.
+
+## 실제 팔에 올릴 정책 준비하기
+
+실제 팔에서 처음 돌릴 정책은 팔 뻗기다. 블록도 카메라도 없이 관절의 각도만 받기 때문이다. 올리기 전에 두 가지를 했다. 앞 절에서 찾은 모터의 팔(맞춘 팔)에서 팔 뻗기를 다시 배웠고, 정책을 PyTorch 없이 돌 수 있는 파일(ONNX)로 바꿨다.
+
+실제 팔에서는 아직 돌리지 않았다. 아래의 결과는 모두 시뮬레이션이다.
+
+![두 화면의 팔은 같다. 왼쪽은 로봇 파일의 팔로 배운 앞의 정책이라 목표까지 2.9cm를 남기고 멈췄고, 오른쪽은 맞춘 팔에서 다시 배운 정책이라 0.2cm 안에 닿았다](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png)
+
+영상: [같은 팔에서 앞의 정책과 다시 배운 정책](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4)
+
+### 팔 뻗기를 맞춘 팔에서 다시 배우기
+
+네 조건을 견줬다. 정책은 조건마다 다섯이고, 앞 절과 같은 세 팔에서 정책마다 목표 300개를 줬다. 배우는 양(100만 스텝)과 보상과 신경망은 앞의 정책(2026-12-25, 할인율 0.9)과 같다.
+
+- 로봇 파일: 앞의 정책이다. 새로 배우지 않았다.
+- 기록: 기록에서 찾은 모터의 팔에서 배운다.
+- 기록, 바꿔 가며: 에피소드마다 모터의 값을 절반에서 두 배 사이로, 지연을 0\~26.7ms로 새로 뽑는다.
+- 기록, 바꿔 가며, 실제처럼 잰 관측: 거기에 센서의 한계를 더한다. 각도는 센서의 한 칸(한 바퀴의 4,096분의 1, 0.088도)으로 끊어 읽고, 속도는 앞에 읽은 각도와의 차이로 구하고, 손끝의 자리는 읽은 각도로 셈한다. 실제 팔에서 얻을 수 있는 것이 이것뿐이다.
+
+기준은 학습을 시작하기 전에 정했다. 기록의 팔에서 목표의 95% 이상이 끝에 1.5cm 안이면 정책 하나가 통과다.
+
+| 배운 팔 | 로봇 파일의 팔 | 기록의 팔 | 시도마다 다른 팔 | 기록의 팔에서 끝의 오차 | 통과한 정책 |
+|---|---|---|---|---|---|
+| 로봇 파일 | 99.2% | 64.2% | 61.6% | 1.69cm | 0 / 5 |
+| 기록 | 94.5% | 99.2% | 99.1% | 0.23cm | 5 / 5 |
+| 기록, 바꿔 가며 | 91.6% | 99.2% | 99.2% | 0.25cm | 5 / 5 |
+| **기록, 바꿔 가며, 실제처럼 잰 관측** | 95.6% | **98.9%** | **98.9%** | 0.26cm | 5 / 5 |
+
+![막대는 평균, 점은 정책 하나하나, 점선은 기준 95%](../results/2026-12-30/reach_on_the_real_motors/reach_policies_on_three_arms.png)
+
+- 앞의 정책은 맞춘 팔에서 목표에 못 미친 채 멈춘다. 시드마다 30.7%에서 93.7%로 들쭉날쭉하다.
+- 실제 팔에서 얻을 수 있는 관측만 써도 닿는 비율이 거의 같다(99.2%와 98.9%). 실제 팔에는 이 정책을 올린다.
+- 거꾸로도 그대로 옮겨지지 않는다. 맞춘 팔에서 배운 정책을 로봇 파일의 팔에 주면 대부분 닿지만 떤다. 정책 15개 모두, 목표 300개 가운데 249개 이상에서 끝의 1초에 1rad/s보다 빨리 움직였다. 맞춘 팔에서는 많아야 2개다.
+
+### ONNX로 바꾸기
+
+실제 팔을 움직이는 보드(Jetson)에는 학습에 쓴 PyTorch를 두지 않는다. 정책을 ONNX로 바꾸면 작은 실행기(ONNX Runtime) 하나로 돈다. 바꾼 뒤에 같은 정책인지 셋을 확인한다. 팔 뻗기 다섯(위의 표의 굵은 줄), 블록 집어 넣기 셋(`records_shaken_`), 카메라만 보는 student 셋(`both_`)이 모두 통과했다.
+
+| 확인하는 것 | 기준 | 팔 뻗기 | 블록 집어 넣기 | student |
+|---|---|---|---|---|
+| 같은 관측에서 행동의 가장 큰 차이 | 0.0001 이하 | 0.0000005 | 0.0000021 | 0.0000010 |
+| 같은 시도에서 성공한 수의 차이(300번) | 우연히 달라질 수 있는 만큼 | 0 | 1\~14(기준 23\~24) | 1\~5(기준 5\~6) |
+| 행동 하나를 내는 시간(100번 가운데 99번이 이 안) | 3.3ms 이하 | 0.017ms | 0.024ms | 1.0ms |
+
+- 관측은 팔 뻗기와 블록 집어 넣기에서 2,000개, student에서 300개를 견줬다. 3.3ms는 제어 주기(33.3ms)의 10분의 1이다.
+- 블록 집어 넣기에서 성공한 수가 조금 다른 것은, 접촉이 있는 과제라 소수 여섯째 자리의 차이가 시도의 끝을 바꾸기 때문이다. 이 셋은 로봇 파일의 팔에서 돌렸다.
+- 시간은 데스크톱의 CPU에서 스레드 하나로 쟀다. Jetson에서는 같은 도구(`check_the_onnx_policies.py`)로 다시 잰다. 이 도구는 numpy와 ONNX Runtime만 쓴다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 고친 것 |
+|---|---|
+| ONNX 파일에 내보낸 PC의 폴더 이름이 남았다. PyTorch가 노드마다 소스 파일의 경로를 적기 때문이다 | 내보낸 뒤에 그 기록을 지운다. 계산은 바뀌지 않는다 |
+
+남은 것도 있다.
+
+- 책상에 닿는 목표가 남아 있다. 기록의 팔에서 목표 1,500개 가운데 앞의 정책은 177개, 다시 배운 정책은 조건마다 27\~35개다. 책상에 가까운 낮은 목표에서 그렇다(높이의 가운데값이 3cm이고, 목표 전체는 11cm다). 보상에 책상에 닿지 말라는 것이 없기 때문이다. 실제 팔에 올리기 전에 정책과 모터 사이에 안전 장치를 둬야 한다.
+- 블록 집어 넣기와 달리, 모터의 값을 바꿔 가며 배운 이득이 보이지 않았다(시도마다 다른 팔에서 99.1%와 99.2%). 접촉이 없는 쉬운 과제라 바꾸지 않아도 이미 기준을 넘는다. 실제 팔의 값을 정확히 모르고 잃는 것도 없어서 바꿔 가며 배운 쪽을 쓴다.
+- 실제 팔에서 돌리지 않았다.
+
+### 돌리는 법
+
+```bash
+pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+motors=results/2026-12-29/real_motors/motors
+pytest tests/test_reach_on_the_real_motors.py tests/test_policies_in_onnx.py
+python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/reach/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0 --task joints_are_measured_as_on_the_real_arm=true
+python reinforcement_learning/try_the_reach_policies_on_three_arms.py --policies outputs/reach/seed_1 --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
+python reinforcement_learning/export_the_policies_to_onnx.py --reach outputs/reach/seed_1/policy.pt --output-folder outputs/onnx
+python reinforcement_learning/check_the_onnx_policies.py --folder outputs/onnx --table outputs/onnx/onnx_policies.csv
+```
 
 ## 토크로 팔을 움직이기
 

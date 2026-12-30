@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy
 import torch
+from motors_of_the_so101 import MotorValues
 from pictures_of_the_pick_task import (
     NUMBER_OF_COLORS,
     SIDE_OF_THE_TOP_PICTURE,
@@ -123,8 +124,8 @@ class WhatTheStudentSees:
 class StudentInTheTableEnvironment:
     """student가 과제 환경의 시도를 돌린다. 환경과 판정은 teacher의 것과 같다."""
 
-    def __init__(self, teacher: PickPolicy) -> None:
-        self.runner = PolicyInTheTableEnvironment(teacher)
+    def __init__(self, teacher: PickPolicy, motors: MotorValues | None = None) -> None:
+        self.runner = PolicyInTheTableEnvironment(teacher, motors=motors)
         self.pictures = PicturesOfThePickTask(self.runner.environment.model)
 
     def what_the_student_sees(self, *, cameras_are_covered: bool = False) -> WhatTheStudentSees:

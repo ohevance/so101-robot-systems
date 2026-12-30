@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[rl,dev]"
+      - run: python -m pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
       - run: bash reinforcement_learning/fetch_so101_model.sh
       - run: ruff check .
       - run: ruff format --check .

@@ -212,3 +212,17 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `real_motors/the_same_policy_on_two_arms.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies_on_two_arms.py` | 설명이 들어간 영상. 앞의 반은 `middle_seed_3`을 두 팔에서, 뒤의 반은 기록의 팔에서 `middle_seed_3`과 `records_shaken_seed_2`를 돌린 것 |
 | `real_motors/real_arm_and_two_simulations_moment.png`, `real_motors/the_same_policy_on_two_arms_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 장면(22초, 13초와 84초) |
 | `real_motors/on_another_pc/` | 결과를 받은 뒤 | 위의 도구 둘 | 다른 PC에서 다시 한 것. 모터의 값을 다시 찾으며 MuJoCo Playground의 파일을 더해 쟀다(25줄. 다른 24줄의 오차는 소수 넷째 자리까지 같다). 정책 셋도 다시 시험했다(9줄. 기록의 팔에서 성공한 횟수가 같다) |
+
+## 2026-12-30
+
+실제 팔에서 처음 돌릴 팔 뻗기를 맞춘 팔에서 다시 배우고, 정책을 ONNX로 바꿨다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_on_the_real_motors/screen.txt` | 03:17\~03:45 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 84개, 정책 15개를 배우는 진행, 정책 20개를 세 팔에서 목표 300개씩으로 시험한 결과와 판정, ONNX 정책 11개의 확인. 마지막 단계는 다음 일에 쓸 카메라 그림을 뽑은 것이고, 그림은 넣지 않았다 |
+| `reach_on_the_real_motors/policies/` | 같은 실행 | `train_so101_reach_with_ppo.py` | 정책 15개의 파일과 설정, 학습의 기록. `records`는 찾은 모터, `shaken`은 에피소드마다 값을 바꿈, `measured`는 실제 팔에서 얻을 수 있는 관측만 씀 |
+| `reach_on_the_real_motors/reach_policies_on_three_arms.csv`, `reach_on_the_real_motors/reach_targets_on_three_arms.csv`, `reach_on_the_real_motors/reach_policies_on_three_arms.png` | 같은 실행 | `try_the_reach_policies_on_three_arms.py` | 정책과 팔마다의 결과(60줄), 목표마다의 결과(18,000줄), 닿은 비율의 그림. 로봇 파일의 팔로 배운 다섯은 `2026-12-25/reach_variants/ppo/discount_0.9/`의 정책이다 |
+| `reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4` | 같은 실행 | `make_the_explained_videos_of_the_reach_policies.py` | 설명이 들어간 영상. 같은 팔에서 앞의 정책(시드 1)과 다시 배운 정책(`records_shaken_measured`의 시드 1)을 돌린 것 |
+| `reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 18.4초 |
+| `reach_on_the_real_motors/onnx/onnx_policies.csv` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | ONNX로 바꾼 정책 11개의 확인(팔 뻗기 다섯, 블록 집어 넣기 셋, 카메라만 보는 student 셋) |
+| `reach_on_the_real_motors/onnx/reach_seed_1/` \~ `reach_seed_5/` | 같은 실행 | `export_the_policies_to_onnx.py` | 실제 팔에 올릴 팔 뻗기의 ONNX 파일과, 확인할 때 쓰는 관측 2,000개와 답. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠고, 지운 파일도 답이 같은지 다른 PC에서 다시 확인했다. 표의 크기는 지우기 전의 것이다. 다른 정책 여섯의 ONNX는 크기 때문에 넣지 않았다(`policy.pt`에서 다시 만들 수 있다) |

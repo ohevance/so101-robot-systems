@@ -1,0 +1,5 @@
+# 정책을 ONNX 파일로 내보내고(export_the_policies_to_onnx.py) 돌리는(check_the_onnx_policies.py) 데 드는 패키지.
+# 정책을 돌리기만 하는 Jetson에는 onnxruntime 하나면 된다.
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
