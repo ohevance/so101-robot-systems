@@ -43,6 +43,12 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `shape_of_the_arm.py` | 손끝의 자리, 목표를 주면 팔이 가서 설 자세, 팔과 책상 사이와 팔의 두 부분 사이의 틈을 셈한다 |
 | `try_the_guard.py`, `trials_of_the_guard.py`, `faults_of_the_arm.py` | 시뮬레이션의 팔에 고장을 넣어 안전 장치를 시험하고 판정한다 |
 | `make_the_video_of_the_guard.py` | 안전 장치가 없는 팔과 있는 팔을 나란히 돌린, 설명이 들어간 영상을 만든다 |
+| `find_the_camera_and_the_zeros.py` | 실제 책상의 사진과 관절의 기록에서 카메라의 자리, 관절의 영점, 블록과 상자의 자리를 찾는다 |
+| `scene_in_the_pictures.py` | 그 값들을 함께 고치는 계산이다. 시뮬레이션의 윤곽과 사진의 윤곽 사이의 거리를 줄인다 |
+| `camera_over_the_desk.py`, `colors_in_a_picture.py`, `arm_in_the_pictures.py`, `brick_on_the_desk.py` | 그 계산이 쓰는 것이다. 카메라, 사진에서 색이 끝나는 곳, 팔의 윤곽, 상자와 블록의 윤곽 |
+| `check_the_search_with_known_answers.py`, `pictures_with_a_known_answer.py` | 답을 아는 사진을 시뮬레이션으로 그려, 같은 방법으로 답을 되찾는지 본다 |
+| `try_the_zeros_of_the_real_arm.py` | 영점을 알 때와 모를 때, 팔 뻗기 정책이 목표에 얼마나 가까이 가는지 견준다 |
+| `draw_the_arm_on_the_pictures.py` | 시뮬레이션의 팔을 사진의 팔에 겹친 그림을 그린다. 사진은 팔과 블록의 색만 남긴다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
@@ -94,7 +100,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 
 맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
 
-안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다.
+안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다. 사진에서 카메라와 영점을 찾는 것의 테스트는 `test_camera_and_zeros.py`에 있다.
 
 사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`, `test_friction_a_motion_needs.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
 
@@ -1162,7 +1168,86 @@ python reinforcement_learning/try_the_guard.py --policies outputs/onnx/*/policy.
 python reinforcement_learning/run_the_reach_policy_on_the_arm.py --policy outputs/onnx/reach_seed_1/policy.onnx --motors $motors/motors_of_the_real_arm.json --arm simulation
 ```
 
-마지막 줄의 `--arm simulation`을 `--arm real`로 바꾸고 `--port`와 `--id`를 주면 LeRobot의 SO-101 팔로워를 부리게 되어 있다. 아직 돌려 보지 않았다. 도는 동안 Enter를 누르면 그 자리에 멈춘다.
+마지막 줄의 `--arm simulation`을 `--arm real`로 바꾸고 `--port`, `--id`, `--scene`을 주면 LeRobot의 SO-101 팔로워를 부리게 되어 있다. `--scene`은 관절의 영점이 적힌 파일이고, 다음 절에서 만든다. 아직 실제 팔에서 돌려 보지 않았다. 도는 동안 Enter를 누르면 그 자리에 멈춘다.
+
+## 사진에서 카메라와 관절의 영점 찾기
+
+시뮬레이션의 정책을 실제 팔에 올리려면 두 팔의 각도 0이 같아야 한다. LeRobot의 영점은 사람이 팔을 가운데 자세로 놓고 정한 것이라, 로봇 파일의 영점과 다르다. 얼마나 다른지는 자로 재기 어렵다. 그래서 실제 책상의 카메라 사진에 시뮬레이션의 팔을 겹쳐, 두 팔이 같아지는 값을 찾는다. 카메라의 자리, 블록과 상자의 자리도 함께 나온다(Real2Sim).
+
+사진은 12월 12일에 사람이 팔을 조종해 기록한 데이터셋에 이미 들어 있다. 실제 팔을 새로 움직이지 않았다.
+
+![보라색은 실제 사진에서 팔이 차지한 자리. 영점을 더하기 전(왼쪽)에는 시뮬레이션의 팔이 어긋나고 손목이 90도 돌아가 있다. 더한 뒤(오른쪽)에는 겹친다](../results/2026-12-31/camera_and_zeros/arm_on_the_pictures.png)
+
+### 찾은 것
+
+| 관절 | 읽은 각도에 더할 각도 |
+|---|---|
+| shoulder_lift | +5.7도 |
+| elbow_flex | -3.5도 |
+| wrist_flex | +3.6도 |
+| **wrist_roll** | **-87.8도** |
+| gripper | +1.5도 |
+
+- **손목은 몇 도가 아니라 90도 가까이 다르다.** 실제 팔은 집게를 옆으로 벌리는데, 같은 각도를 준 시뮬레이션의 팔은 앞으로 벌린다. 각도의 기록만 보고 만든 앞의 책상에서는 이것을 알지 못했다. 블록도 손의 방향에 맞춰 놓았기 때문이다.
+- 카메라는 받침에서 뒤로 7.1cm, 높이 46.1cm에 있고, 위아래로 42.5도를 본다. 사진은 관절의 기록보다 1.7스텝(58ms) 늦다.
+- 블록의 자리는 시범 49개 가운데 48개에서 찾았다. 나머지 하나는 블록이 사진 밖에 있었다.
+- 받침의 회전(shoulder_pan)은 사진으로 정할 수 없다. 받침과 카메라를 함께 돌리면 사진이 같기 때문이다. 받침이 읽은 각도를 팔의 앞으로 삼는다.
+
+### 영점을 모르고 팔을 움직이면
+
+영점이 이만큼 다른 시뮬레이션의 팔에서 팔 뻗기 정책 다섯을 돌렸다. 목표는 모두 300개다.
+
+| 정책을 돌리는 코드 | 코드가 여긴 남은 거리(가운데값) | 진짜 남은 거리(가운데값) | 목표에 닿음 |
+|---|---|---|---|
+| 영점을 모름 | 0.26cm | **2.48cm** | 1.7% |
+| 영점을 앎 | 0.21cm | 0.21cm | 97.3% |
+
+영점을 모르면 코드는 닿았다고 여기지만 손끝은 2.5cm 떨어져 있다. 그래서 실제 팔을 부릴 때는 영점의 파일(`--scene`)이 없으면 시작하지 않게 했다.
+
+### 찾는 법
+
+1. 실제 팔은 플라스틱이 보라색이다. 사진에서 보라색이 끝나는 곳이 팔의 윤곽이다.
+2. 시뮬레이션의 팔을 지금의 카메라와 영점으로 그려, 책상과 맞닿은 윤곽의 점을 250개쯤 고른다.
+3. 점마다 바깥쪽으로 가며 사진의 윤곽까지의 거리를 잰다. 상자(어두운 곳)와 블록(빨간색)도 같은 방법으로 잰다. 둘은 크기를 알고 있다.
+4. 거리들이 가장 작아지게 모든 값을 함께 고친다(가우스-뉴턴). 전선에 가려 크게 어긋난 점은 쓰지 않는다. 값이 바뀌지 않을 때까지 되풀이한다.
+
+카메라의 첫 자리는 격자 96곳 가운데 팔이 가장 많이 겹치는 곳이고, 손목은 90도씩 네 가지를 견줘 고른다.
+
+### 확인
+
+기준은 재기 전에 정했다.
+
+| 확인한 것 | 기준 | 결과 |
+|---|---|---|
+| 찾는 데 쓰지 않은 사진에서 팔의 윤곽의 어긋남(가운데값) | 3픽셀 이하 | 1.6픽셀(영점을 더하지 않으면 5.7픽셀) |
+| 답을 아는 사진에서 되찾은 영점의 오차(가장 큰 것) | 1도 이하 | 0.20도 |
+| 답을 아는 사진에서 되찾은 블록의 자리의 오차(가운데값) | 3mm 이하 | 0.3mm |
+| 영점을 알 때 팔 뻗기가 목표에 닿음 | 95% 이상 | 97.3% |
+
+- 이 카메라에서 1픽셀은 책상에서 0.8mm쯤이다.
+- '답을 아는 사진'은 찾은 값으로 시뮬레이션이 그린 사진이다. 찾는 쪽은 답을 받지 않고 처음부터 찾는다. 실제 사진에는 전선, 그늘, 흐려짐이 있어 오차가 이보다 크다.
+- 모터의 값(버티는 힘 등)은 영점을 바꿔도 그대로다. 영점과 함께 관절이 멈추는 곳도 옮기면, 기록을 되풀이한 오차가 0.35도로 같다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 손목의 영점이 되풀이마다 조금씩 끝없이 커졌다(-5도, -9도, -12도) | 진짜 값이 -88도라, 0 근처에서는 어디로 가도 맞지 않았다 | 90도씩 네 가지를 먼저 견준다. 손목 카메라의 받침이 어느 쪽에 있는지가 답을 가른다 |
+| 찾는 데 쓰지 않은 사진에서 3.2픽셀로 기준을 넘었다 | 플라스틱과 모터의 경계, 나사 구멍까지 윤곽으로 셌다. 사진에서는 그늘과 전선 때문에 흐리다 | 책상과 맞닿은 윤곽만 쓴다 |
+| 손목 굽힘의 영점이 느리게 모였다 | 손목이 어느 쪽인지 모르는 채로 집게의 윤곽까지 맞췄다 | 집게는 손목의 회전을 고른 뒤에 본다 |
+
+### 돌리는 법
+
+```bash
+pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+python reinforcement_learning/find_the_camera_and_the_zeros.py --pictures <사진의 폴더> --output outputs/desk
+python reinforcement_learning/check_the_search_with_known_answers.py --scene outputs/desk/scene_of_the_pictures.json --moments outputs/desk/misfits_of_the_pictures.csv --output outputs/desk
+python reinforcement_learning/draw_the_arm_on_the_pictures.py --pictures <사진의 폴더> --scene outputs/desk/scene_of_the_pictures.json --picture outputs/desk/arm_on_the_pictures.png
+python reinforcement_learning/try_the_zeros_of_the_real_arm.py --policies results/2026-12-30/guard_of_the_arm/onnx/with_the_guard/*/policy.onnx --motors results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json --scene outputs/desk/scene_of_the_pictures.json --output outputs/desk/reach_with_and_without_the_zeros.csv
+```
+
+실제 책상의 사진은 이 저장소에 넣지 않았다. 결과는 `results/2026-12-31/camera_and_zeros/`에 있다. 이 데이터셋에서는 두 카메라의 이름이 서로 바뀌어 있다: 위에서 내려다본 것이 `wrist`, 손목에서 본 것이 `top`이다.
 
 ## 토크로 팔을 움직이기
 

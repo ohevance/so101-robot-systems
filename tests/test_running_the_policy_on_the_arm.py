@@ -40,7 +40,11 @@ from so101_reach_environment import (  # noqa: E402  위와 같은 이유다.
 )
 from so101_reach_policy import new_reach_environment, targets_of_the_evaluation  # noqa: E402  위와 같은 이유다.
 from so101_table_environment import START_POSE_OF_THE_ARM_IN_RADIANS  # noqa: E402  위와 같은 이유다.
-from so101_table_scene import FILE_OF_THE_SO101_MODEL, NAMES_OF_THE_ARM_JOINTS  # noqa: E402  위와 같은 이유다.
+from so101_table_scene import (  # noqa: E402  위와 같은 이유다.
+    FILE_OF_THE_SO101_MODEL,
+    NAME_OF_THE_GRIPPER_SITE,
+    NAMES_OF_THE_ARM_JOINTS,
+)
 
 pytestmark = pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않은 PC")
 
@@ -84,6 +88,44 @@ def test_the_units_go_there_and_back() -> None:
     assert values["shoulder_lift.pos"] == pytest.approx(numpy.rad2deg(START_POSE[1]))
     assert 0.0 <= values["gripper.pos"] <= 100.0
     assert units.radians_from(values) == pytest.approx(START_POSE, abs=1e-12)
+
+
+def test_the_zeros_are_added_when_reading_and_taken_off_when_sending() -> None:
+    zeros = numpy.deg2rad([0.0, 6.0, -3.5, 4.0, -88.0, 1.0])
+    units = UnitsOfTheFollower(build_the_model_of_the_reach_environment(), zeros)
+    values = units.values_from(START_POSE)
+    assert values["wrist_roll.pos"] == pytest.approx(numpy.rad2deg(START_POSE[4]) + 88.0)
+    assert units.radians_from(values) == pytest.approx(START_POSE, abs=1e-12)
+
+
+def places_reached(*, runner_knows_the_zeros: bool) -> tuple[numpy.ndarray, numpy.ndarray]:
+    """영점이 다른 팔에서 목표 하나로 간 뒤, 팔을 부리는 코드가 아는 손끝의 자리와 실제 손끝의 자리."""
+    units = UnitsOfTheFollower(
+        build_the_model_of_the_reach_environment(), numpy.deg2rad([0.0, 6.0, -3.5, 4.0, -88.0, 1.0])
+    )
+    follower = FollowerInTheSimulation(MOTORS_OF_THE_RECORDS, units)
+    known_units = None
+    if runner_knows_the_zeros:
+        known_units = units
+    runner = RunnerOfTheReachPolicy(
+        PolicyThatGoesStraight(),
+        follower,
+        GuardOfTheArm(LimitsOfTheGuard(), shape_of_the_records()),
+        ClockOfTheSimulation(),
+        units=known_units,
+    )
+    steps = reach_one_target(runner, numpy.array([0.28, 0.0, 0.15]))
+    return steps[-1].position_of_the_gripper, follower.data.site(NAME_OF_THE_GRIPPER_SITE).xpos.copy()
+
+
+def test_the_hand_is_where_the_runner_thinks_when_it_knows_the_zeros() -> None:
+    thought, real = places_reached(runner_knows_the_zeros=True)
+    assert numpy.linalg.norm(thought - real) < 0.005
+
+
+def test_the_hand_is_centimeters_away_when_the_zeros_are_not_known() -> None:
+    thought, real = places_reached(runner_knows_the_zeros=False)
+    assert numpy.linalg.norm(thought - real) > 0.01
 
 
 def largest_difference_from_the_training(*, gaps_are_kept: bool) -> float:

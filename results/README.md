@@ -300,3 +300,16 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `salsa_again/on_another_pc/friction_the_motions_need.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 동작 셋을 그대로 따라 하는 데 드는 마찰 |
 | `salsa_again/on_another_pc/trials_on_the_floors.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 시도 400번의 바닥의 마찰과 끝까지 갔는지. 마찰은 시도의 씨앗으로 다시 뽑은 것이다 |
 | `salsa_again/on_another_pc/friction_and_the_trials.png`, `salsa_again/on_another_pc/screen.txt` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 위의 둘을 그린 그림과 화면의 원문 |
+
+실제 책상의 사진에서 카메라의 자리, 관절의 영점, 블록과 상자의 자리를 찾았다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `camera_and_zeros/screen.txt` | 05:55\~06:04 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 33개, 값을 찾아 가는 차례, 네 가지 확인과 판정 |
+| `camera_and_zeros/scene_of_the_pictures.json` | 같은 실행 | `find_the_camera_and_the_zeros.py` | 찾은 값: 카메라, 관절마다 더할 각도, 사진의 지연, 상자와 블록 48개의 자리와 방향 |
+| `camera_and_zeros/misfits_of_the_pictures.csv` | 같은 실행 | `find_the_camera_and_the_zeros.py` | 사진마다의 어긋남(찾는 데 쓴 53장, 확인한 48장, 확인한 48장에서 영점을 더하지 않았을 때) |
+| `camera_and_zeros/search_with_known_answers.csv` | 같은 실행 | `check_the_search_with_known_answers.py` | 답을 아는 사진에서 되찾은 값과 답 |
+| `camera_and_zeros/reach_with_and_without_the_zeros.csv` | 같은 실행 | `try_the_zeros_of_the_real_arm.py` | 정책 다섯이 목표마다 남긴 거리. 코드가 여긴 거리와 진짜 거리 |
+| `camera_and_zeros/arm_on_the_pictures.png` | 같은 실행 | `draw_the_arm_on_the_pictures.py` | 시뮬레이션의 팔을 사진의 팔에 겹친 그림. 사진에서는 팔, 블록, 상자의 색만 남겼다 |
+
+사진은 `2026-12-12/`의 데이터셋에서 꺼냈고, 이 저장소에 넣지 않았다.
