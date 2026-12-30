@@ -1,0 +1,176 @@
+== 단계 7-3: 카메라 장면을 다른 프로세스로 넘기는 코드를 이 PC에서 시험하고 재기 ==
+[1/6] 이 PC를 읽습니다(바꾸지 않습니다).
+    CPU: Intel(R) Core(TM) Ultra 7 255H
+    CPU 코어 12개, 지난 1분의 부하 2.60, 쓸 수 있는 메모리 12263MB
+    운영체제: Ubuntu 24.04.5 LTS, 커널 6.18.33.2-microsoft-standard-WSL2
+    공유 메모리(/dev/shm)의 크기: 7997M
+    컴파일러: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+    Python 3.12.3
+    다음 단계(ROS 2, 대시보드)에 쓸 도구가 이미 있는지도 봅니다. 설치하지는 않습니다.
+      cmake 있음, node 있음, docker 있음, colcon 있음, bazel 없음, ffmpeg 있음, nvidia-smi 있음
+      /opt/ros: jazzy , 디스크에 남은 자리: 699G
+    걸린 시간: 0초
+[2/6] 빌드 도구(cmake, ninja)와 Python 패키지(numpy, pytest)를 이 준비물 폴더 안에 받습니다.
+    cmake version 4.5.2, ninja 1.13.2.git.kitware.jobserver-pipe-1, NumPy 2.2.6
+    걸린 시간: 8초
+[3/6] C++ 라이브러리와 테스트를 빌드해 돌립니다(googletest를 GitHub에서 받습니다).
+    보통 빌드: 100% tests passed out of 86, 경고 0개
+    걸린 시간: 15초
+[4/6] 검사기를 넣어 다시 빌드하고 같은 테스트를 돌립니다.
+    메모리 검사기(ASan, UBSan): 100% tests passed out of 86, 경고 0개
+    스레드 검사기(TSan): 100% tests passed out of 86, 경고 0개
+    걸린 시간: 47초
+[5/6] 최적화해서 빌드한 뒤 세 방법을 잽니다. 10분쯤 걸립니다. 그동안 무거운 일을 함께 돌리지 마십시오.
+    Python에서 부르는 부분과 두 프로세스의 시험: 18 passed in 4.82s
+    재기 전의 부하: 3.52
+       1/90 latency 640x480 borrowing (처음부터 9초)
+       2/90 latency 640x480 copying (처음부터 18초)
+       3/90 latency 640x480 socket (처음부터 27초)
+       4/90 latency 1280x720 borrowing (처음부터 36초)
+       5/90 latency 1280x720 copying (처음부터 45초)
+       6/90 latency 1280x720 socket (처음부터 54초)
+       7/90 latency 1920x1080 borrowing (처음부터 63초)
+       8/90 latency 1920x1080 copying (처음부터 72초)
+       9/90 latency 1920x1080 socket (처음부터 81초)
+      10/90 latency 640x480 copying (처음부터 90초)
+      11/90 latency 640x480 socket (처음부터 99초)
+      12/90 latency 640x480 borrowing (처음부터 108초)
+      13/90 latency 1280x720 copying (처음부터 117초)
+      14/90 latency 1280x720 socket (처음부터 126초)
+      15/90 latency 1280x720 borrowing (처음부터 135초)
+      16/90 latency 1920x1080 copying (처음부터 144초)
+      17/90 latency 1920x1080 socket (처음부터 153초)
+      18/90 latency 1920x1080 borrowing (처음부터 162초)
+      19/90 latency 640x480 socket (처음부터 171초)
+      20/90 latency 640x480 borrowing (처음부터 180초)
+      21/90 latency 640x480 copying (처음부터 188초)
+      22/90 latency 1280x720 socket (처음부터 197초)
+      23/90 latency 1280x720 borrowing (처음부터 206초)
+      24/90 latency 1280x720 copying (처음부터 215초)
+      25/90 latency 1920x1080 socket (처음부터 224초)
+      26/90 latency 1920x1080 borrowing (처음부터 233초)
+      27/90 latency 1920x1080 copying (처음부터 242초)
+      28/90 latency 640x480 borrowing (처음부터 251초)
+      29/90 latency 640x480 copying (처음부터 260초)
+      30/90 latency 640x480 socket (처음부터 269초)
+      31/90 latency 1280x720 borrowing (처음부터 278초)
+      32/90 latency 1280x720 copying (처음부터 287초)
+      33/90 latency 1280x720 socket (처음부터 296초)
+      34/90 latency 1920x1080 borrowing (처음부터 305초)
+      35/90 latency 1920x1080 copying (처음부터 314초)
+      36/90 latency 1920x1080 socket (처음부터 323초)
+      37/90 latency_on_a_busy_computer 1920x1080 borrowing (처음부터 332초)
+      38/90 latency_on_a_busy_computer 1920x1080 copying (처음부터 341초)
+      39/90 latency_on_a_busy_computer 1920x1080 socket (처음부터 350초)
+      40/90 latency_on_a_busy_computer 1920x1080 copying (처음부터 359초)
+      41/90 latency_on_a_busy_computer 1920x1080 socket (처음부터 368초)
+      42/90 latency_on_a_busy_computer 1920x1080 borrowing (처음부터 377초)
+      43/90 latency_on_a_busy_computer 1920x1080 socket (처음부터 386초)
+      44/90 latency_on_a_busy_computer 1920x1080 borrowing (처음부터 395초)
+      45/90 latency_on_a_busy_computer 1920x1080 copying (처음부터 404초)
+      46/90 latency_on_a_busy_computer 1920x1080 borrowing (처음부터 413초)
+      47/90 latency_on_a_busy_computer 1920x1080 copying (처음부터 422초)
+      48/90 latency_on_a_busy_computer 1920x1080 socket (처음부터 431초)
+      49/90 throughput 640x480 borrowing (처음부터 432초)
+      50/90 throughput 640x480 copying (처음부터 433초)
+      51/90 throughput 640x480 socket (처음부터 434초)
+      52/90 throughput 1280x720 borrowing (처음부터 435초)
+      53/90 throughput 1280x720 copying (처음부터 436초)
+      54/90 throughput 1280x720 socket (처음부터 439초)
+      55/90 throughput 1920x1080 borrowing (처음부터 441초)
+      56/90 throughput 1920x1080 copying (처음부터 443초)
+      57/90 throughput 1920x1080 socket (처음부터 450초)
+      58/90 throughput 640x480 copying (처음부터 450초)
+      59/90 throughput 640x480 socket (처음부터 452초)
+      60/90 throughput 640x480 borrowing (처음부터 452초)
+      61/90 throughput 1280x720 copying (처음부터 454초)
+      62/90 throughput 1280x720 socket (처음부터 457초)
+      63/90 throughput 1280x720 borrowing (처음부터 458초)
+      64/90 throughput 1920x1080 copying (처음부터 460초)
+      65/90 throughput 1920x1080 socket (처음부터 467초)
+      66/90 throughput 1920x1080 borrowing (처음부터 468초)
+      67/90 throughput 640x480 socket (처음부터 469초)
+      68/90 throughput 640x480 borrowing (처음부터 470초)
+      69/90 throughput 640x480 copying (처음부터 471초)
+      70/90 throughput 1280x720 socket (처음부터 474초)
+      71/90 throughput 1280x720 borrowing (처음부터 474초)
+      72/90 throughput 1280x720 copying (처음부터 475초)
+      73/90 throughput 1920x1080 socket (처음부터 482초)
+      74/90 throughput 1920x1080 borrowing (처음부터 483초)
+      75/90 throughput 1920x1080 copying (처음부터 486초)
+      76/90 throughput 640x480 borrowing (처음부터 486초)
+      77/90 throughput 640x480 copying (처음부터 487초)
+      78/90 throughput 640x480 socket (처음부터 489초)
+      79/90 throughput 1280x720 borrowing (처음부터 489초)
+      80/90 throughput 1280x720 copying (처음부터 491초)
+      81/90 throughput 1280x720 socket (처음부터 494초)
+      82/90 throughput 1920x1080 borrowing (처음부터 495초)
+      83/90 throughput 1920x1080 copying (처음부터 498초)
+      84/90 throughput 1920x1080 socket (처음부터 505초)
+      85/90 slow_receiver 1280x720 borrowing (처음부터 510초)
+      86/90 slow_receiver 1280x720 copying (처음부터 516초)
+      87/90 slow_receiver 1280x720 socket (처음부터 532초)
+      88/90 slow_receiver 1280x720 copying (처음부터 538초)
+      89/90 slow_receiver 1280x720 socket (처음부터 554초)
+      90/90 slow_receiver 1280x720 borrowing (처음부터 559초)
+    기록: <준비물 폴더>/output/run_1/measurement (실행 90번)
+    잰 뒤의 부하: 4.04
+    걸린 시간: 555초
+[6/6] 표로 줄이고, 재기 전에 정한 기준과 견줍니다.
+    
+    지연: 1초에 30장
+    
+    | way | height | pictures_sent | pictures_received | until_it_may_read_p50_ms | until_it_may_read_p99_ms | until_it_may_read_longest_ms | until_it_has_read_p50_ms | until_it_has_read_p99_ms | until_it_has_read_longest_ms | processor_time_for_a_picture_ms | torn_pictures | pictures_out_of_order |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | borrowing | 480 | 1000 | 1000 | 0.079 | 0.389 | 0.819 | 0.353 | 0.685 | 1.133 | 0.427 | 0 | 0 |
+    | copying | 480 | 1000 | 1000 | 0.338 | 0.975 | 1.674 | 0.517 | 1.205 | 2.075 | 0.607 | 0 | 0 |
+    | socket | 480 | 1000 | 1000 | 0.555 | 1.709 | 5.524 | 0.780 | 1.983 | 5.726 | 0.915 | 0 | 0 |
+    | borrowing | 720 | 1000 | 1000 | 0.077 | 0.414 | 1.158 | 0.782 | 1.656 | 3.558 | 1.093 | 0 | 0 |
+    | copying | 720 | 1000 | 1000 | 0.748 | 2.077 | 3.685 | 1.186 | 2.692 | 4.198 | 1.516 | 0 | 0 |
+    | socket | 720 | 1000 | 1000 | 1.013 | 3.494 | 9.059 | 1.730 | 4.258 | 9.632 | 2.220 | 0 | 0 |
+    | borrowing | 1080 | 1000 | 1000 | 0.086 | 0.409 | 0.790 | 1.926 | 2.964 | 3.526 | 2.610 | 0 | 0 |
+    | copying | 1080 | 1000 | 1000 | 1.569 | 4.392 | 7.933 | 2.652 | 5.401 | 9.771 | 3.463 | 0 | 0 |
+    | socket | 1080 | 1000 | 1000 | 1.856 | 5.984 | 13.417 | 3.402 | 7.809 | 16.139 | 4.715 | 0 | 0 |
+    
+    지연: 코어마다 다른 프로세스가 도는 동안
+    
+    | way | height | pictures_sent | pictures_received | until_it_may_read_p50_ms | until_it_may_read_p99_ms | until_it_may_read_longest_ms | until_it_has_read_p50_ms | until_it_has_read_p99_ms | until_it_has_read_longest_ms | processor_time_for_a_picture_ms | torn_pictures | pictures_out_of_order |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | borrowing | 1080 | 1000 | 1000 | 0.031 | 4.677 | 8.859 | 1.462 | 6.015 | 10.158 | 2.052 | 0 | 0 |
+    | copying | 1080 | 1000 | 1000 | 3.016 | 9.132 | 17.357 | 4.490 | 12.300 | 19.536 | 3.697 | 0 | 0 |
+    | socket | 1080 | 1000 | 1000 | 2.911 | 11.333 | 18.482 | 4.369 | 12.708 | 19.829 | 3.902 | 0 | 0 |
+    
+    처리량: 쉬지 않고
+    
+    | way | height | pictures_sent | pictures_received | pictures_received_in_a_second | gigabytes_read_in_a_second | torn_pictures |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | borrowing | 480 | 12000 | 1473 | 6813.391 | 6.279 | 0 |
+    | copying | 480 | 12000 | 3252 | 6599.849 | 6.082 | 0 |
+    | socket | 480 | 12000 | 12000 | 2879.067 | 2.653 | 0 |
+    | borrowing | 720 | 12000 | 2516 | 2728.398 | 7.543 | 0 |
+    | copying | 720 | 12000 | 4758 | 2022.750 | 5.593 | 0 |
+    | socket | 720 | 12000 | 12000 | 1119.456 | 3.095 | 0 |
+    | borrowing | 1080 | 12000 | 2192 | 812.337 | 5.053 | 0 |
+    | copying | 1080 | 12000 | 5501 | 644.295 | 4.008 | 0 |
+    | socket | 1080 | 12000 | 12000 | 506.255 | 3.149 | 0 |
+    
+    느린 읽는 쪽: 장면마다 100ms
+    
+    | way | height | pictures_sent | pictures_received | pictures_a_period_late_or_more | latest_picture_ms | longest_handover_ms |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | borrowing | 720 | 300 | 103 | 0 | 0.666 | 0.022 |
+    | copying | 720 | 300 | 102 | 0 | 0.384 | 3.240 |
+    | socket | 720 | 300 | 300 | 296 | 9946.369 | 106.537 |
+    
+    재기 전에 정한 기준과 견주기
+    
+      통과: 찢어진 장면 = 67,692장 가운데 0장 (기준: 0장)
+      통과: 순번이 되돌아가거나 같은 장면 = 0장 (기준: 0장)
+      통과하지 못함: 빌려 쓰기에서 1920x1080 장면을 읽을 수 있게 되기까지, p99 = 0.409ms (기준: 0.333ms 이하(한 주기의 1%))
+      통과: 빌려 쓰기에서 장면이 6.75배 커질 때 그 시간의 가운데값이 커지는 비율 = 1.09배 (기준: 1.5배 이하)
+      통과: 빌려 쓰기에서 1920x1080 장면 하나에 쓰는 CPU 시간 = 2.61ms (기준: 복사하는 두 방법의 적은 쪽(3.46ms)보다 적음)
+      통과: 받는 쪽이 느릴 때, 링으로 보내는 카메라가 한 주기 넘게 밀린 장면 = 0장 (기준: 0장)
+    걸린 시간: 1초
+
+끝났습니다. 처음부터 걸린 시간: 10분 26초
+GitHub에 올라간 것: 없음

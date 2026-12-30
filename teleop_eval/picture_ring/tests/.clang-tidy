@@ -1,0 +1,16 @@
+# 테스트의 정적 검사. 위의 설정을 이어받고 아래의 것만 뺀다.
+InheritParentConfig: true
+Checks: >
+  -bugprone-unchecked-optional-access,
+  -cert-err58-cpp,
+  -cppcoreguidelines-avoid-goto,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-special-member-functions,
+  -misc-use-anonymous-namespace,
+  -readability-function-cognitive-complexity,
+  -readability-magic-numbers
+# 뺀 것과 까닭
+#   bugprone-unchecked-optional-access: 값이 없으면 예외가 나고 테스트가 실패한다. 그것이 테스트가 할 일이다.
+#   readability-magic-numbers: 기대값은 그 자리에서 읽히는 것이 낫다. 검사 대상과 같은 식으로 셈하지 않는다(규칙 6-1).
+#   나머지: googletest의 매크로가 펼쳐진 코드에 걸린다.

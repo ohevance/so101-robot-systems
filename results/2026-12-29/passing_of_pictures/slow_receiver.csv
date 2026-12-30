@@ -1,0 +1,4 @@
+way,height,pictures_sent,pictures_received,pictures_a_period_late_or_more,latest_picture_ms,longest_handover_ms
+borrowing,720,300,103,0,0.665931,0.022165
+copying,720,300,102,0,0.383617,3.240283
+socket,720,300,300,296,9946.368904,106.5369

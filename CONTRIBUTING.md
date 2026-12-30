@@ -9,7 +9,7 @@
 | 오래 사는 브랜치 | `main` 하나. 언제나 CI를 통과한 상태다 |
 | 작업 | `main`에서 가지를 친 짧은 브랜치에서 하고, PR로만 `main`에 넣는다 |
 | 병합 | squash. PR 하나가 `main`의 커밋 하나가 된다 |
-| 병합의 조건 | 작성자가 올리기 전에 아래 목록으로 스스로 리뷰하고, CI의 `test`가 통과해야 한다 |
+| 병합의 조건 | 작성자가 올리기 전에 아래 목록으로 스스로 리뷰하고, CI의 `test`와 `cpp`가 통과해야 한다 |
 | 판 | annotated 태그(`v0.2.0`)와 GitHub의 릴리즈. 판의 글은 [`CHANGELOG.md`](CHANGELOG.md)에 쓴다 |
 | 되돌리기 | 되돌리는 커밋을 PR로 넣는다. `main`의 기록을 고쳐 쓰지 않는다 |
 
@@ -27,7 +27,7 @@
 | `deletion` | `main`을 지울 수 없다 |
 | `non_fast_forward` | `main`의 기록을 고쳐 쓰는 push(강제 push)를 할 수 없다 |
 | `pull_request` | 변경은 PR로만 들어간다. 직접 push할 수 없다 |
-| `required_status_checks` | CI의 `test`가 통과해야 병합된다 |
+| `required_status_checks` | CI의 `test`(Python 코드와 시뮬레이션 회귀 시험)와 `cpp`(C++ 코드)가 통과해야 병합된다 |
 
 ## 커밋과 PR의 글
 

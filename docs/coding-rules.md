@@ -8,13 +8,13 @@
 | 코드 | 적용하는 규칙 | 자동 검사 |
 | --- | --- | --- |
 | Python(`so101/`, `tests/`, `tools/`) | 언어와 무관한 묶음(1, 2, 4, 5, 6, 7, 8) | ruff, `tools/check_code_rules.py`, pytest |
-| C++(ROS 2 노드. 아직 없음) | 규칙표 전부 | 첫 C++ 파일과 함께 넣습니다: 컴파일 경고, clang-format, clang-tidy, ASan, UBSan, TSan |
+| C++(`teleop_eval/picture_ring/`) | 규칙표 전부 | 컴파일 경고 12가지(모두 오류), clang-format, clang-tidy, `tools/check_code_rules.py`, googletest, ASan과 UBSan, TSan |
 | 셸 스크립트(`so101/*.sh`) | 7묶음(이름)과 주석 규칙 | 문법 검사(`bash -n`). 셸 전용 정적 분석은 아직 없습니다 |
 | 다른 저장소에 내는 PR | 그 저장소의 규칙과 검사가 먼저입니다 | 그 저장소의 CI |
 
 ## 검사를 돌리는 방법
 
-저장소의 맨 위 폴더에서 실행합니다. CI(`.github/workflows/ci.yml`)가 PR마다 같은 다섯 가지를 돌리고, main 브랜치는 CI가 통과해야 병합됩니다.
+저장소의 맨 위 폴더에서 실행합니다. CI(`.github/workflows/ci.yml`)의 작업 `test`가 PR마다 같은 다섯 가지를 돌리고, main 브랜치는 CI가 통과해야 병합됩니다.
 
 ```bash
 ruff check .
@@ -34,9 +34,24 @@ PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the
 | ruff `PLR2004` | 비교에 쓴 이름 없는 숫자 |
 | ruff `C90` | 함수의 복잡도 10 이하 |
 | ruff format | 서식(줄 길이 120) |
-| `tools/check_code_rules.py` | ruff에 검사가 없는 규칙 7가지: 조건식, 식 안의 대입(`:=`), lambda, 반복이 둘 이상인 컴프리헨션, 값을 고르는 `or`와 `and`, 세 글자보다 짧은 이름, `time.time()` |
+| `tools/check_code_rules.py` | ruff에 검사가 없는 규칙 7가지: 조건식, 식 안의 대입(`:=`), lambda, 반복이 둘 이상인 컴프리헨션, 값을 고르는 `or`와 `and`, 세 글자보다 짧은 이름, `time.time()`. C++에서는 네 가지: 삼항 연산자, 매크로(`#define`), `system_clock`, 까닭을 적지 않은 NOLINT |
 | pytest | 판단 함수의 동작, 그리고 위 검사 스크립트가 규칙마다 나쁜 예를 잡는지(`tests/test_code_rules.py`) |
 | `teleop_eval/check_the_regression_of_the_simulation.py` | 시뮬레이션의 결과가 저장소에 남겨 둔 지난 결과와 같은지(시뮬레이션 회귀 시험). 달라진 것이 있으면 종료 코드 1로 끝납니다. 설명은 `teleop_eval/README.md`에 있습니다 |
+
+C++ 코드의 검사는 스크립트 하나가 차례로 돌립니다. CI의 작업 `cpp`가 같은 여섯 단계를 하나씩 부릅니다. 도구는 `pip install -e ".[cpp,dev]"`로 설치하고, 컴파일러(g++)만 운영체제의 것을 씁니다.
+
+```bash
+bash tools/check_the_cpp_code.sh
+```
+
+| 단계 | 보는 것 |
+| --- | --- |
+| `format` | clang-format(`.clang-format`): 줄 길이 120, 한 줄에 한 문장, 중괄호를 빼지 않음 |
+| `tests` | 컴파일 경고 12가지를 모두 오류로 본 빌드와 googletest |
+| `static-checks` | clang-tidy(`.clang-tidy`): 흔한 실수, 자원의 소유, 이름의 꼴과 길이, 이름 없는 숫자, 함수의 복잡도 12 이하와 길이 60줄 이하. 끈 검사마다 까닭을 적었습니다 |
+| `address-and-undefined` | ASan과 UBSan: 범위 밖의 메모리, 돌려준 메모리, 정해지지 않은 셈 |
+| `thread` | TSan: 데이터 레이스 |
+| `python` | 최적화해서 빌드한 라이브러리를 Python에서 부르는 테스트 |
 
 줄여 쓰기를 권하는 ruff 규칙 묶음(`SIM`)은 켜지 않습니다. 예를 들어 `SIM108`은 if와 else를 조건식으로 줄이라고 권하는데, 이 저장소의 규칙 8-11과 반대입니다.
 검사를 끌 때(`# noqa`)는 이유를 같은 줄에 적습니다.
@@ -83,13 +98,13 @@ PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the
 | 4-3 | 최신 값만 남기는 일은 잠금과 별개다. 순번으로 역행과 중복을 거부한다 | 테스트 |
 | 4-4 | 잠금을 잡은 채 추론, 장치 입출력, 로그, 콜백 호출을 하지 않는다 | 리뷰 |
 | 4-5 | 큐는 크기를 정하고, 가득 찼을 때의 처리(거부 또는 최신 우선)를 정한다. 조건변수는 조건식과 함께 기다린다 | 테스트 |
-| 4-6 | 잠금 없는 구조(공유 메모리 링 버퍼)는 지켜야 할 조건을 문서로 적고 TSan과 부하 시험으로 확인한다 | TSan, 측정 |
+| 4-6 | 잠금 없는 구조(공유 메모리 링 버퍼)는 지켜야 할 조건을 문서로 적고 TSan과 부하 시험으로 확인한다. TSan이 볼 수 있게, 공유 메모리를 모르는 부분을 떼어 보통 메모리에서 돌린다 | TSan, 측정 |
 
 ### 5묶음: 시간
 
 | 번호 | 규칙 | 확인 |
 | --- | --- | --- |
-| 5-1 | 만료, 주기, 제한 시간은 단조 시계로 잰다. 벽시계와 ROS 시간은 기록에 쓴다 | tools/check_code_rules.py(time.time 금지), 리뷰 |
+| 5-1 | 만료, 주기, 제한 시간은 단조 시계로 잰다. 벽시계와 ROS 시간은 기록에 쓴다 | tools/check_code_rules.py(time.time과 system_clock 금지), 리뷰 |
 | 5-2 | 시각은 인자로 받는다. 테스트는 sleep 없이 가짜 시각으로 경계(99, 100, 101ms)를 확인한다 | 테스트 |
 | 5-3 | 관측에는 나이 제한을 두고 만료되면 금지한다. 아직 받지 못한 상태는 '값 없음'으로 따로 나타낸다 | 테스트 |
 | 5-4 | 제어 주기 경로에서는 추론, 파일 기록, 동적 할당, 끝없는 대기를 하지 않는다. 주기를 넘긴 횟수를 센다 | 측정 |
@@ -127,13 +142,13 @@ PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the
 | 8-1 | 한 줄에 한 문장, 한 선언에 한 이름만 쓴다 | clang-format, clang-tidy |
 | 8-2 | 식 안에서 값을 바꾸지 않는다. 증가와 대입은 따로 한 줄로 쓴다 | 리뷰(조건 안의 것은 clang-tidy) |
 | 8-3 | 조건은 비교를 드러내 쓴다: count == 0, pointer != nullptr, value.has_value() | clang-tidy(optional은 리뷰) |
-| 8-4 | 삼항 연산자를 쓰지 않고 if와 else로 쓴다 | 리뷰(겹친 것은 clang-tidy) |
+| 8-4 | 삼항 연산자를 쓰지 않고 if와 else로 쓴다 | tools/check_code_rules.py |
 | 8-5 | 조건이 둘 이상 이어지면 이름 붙인 bool 변수로 나눈다. 호출은 한 식에 두 겹까지만 쓴다 | 리뷰 |
 | 8-6 | auto는 오른쪽에 형이 그대로 보일 때만 쓴다 | 리뷰 |
 | 8-7 | 형 변환은 static_cast로 드러낸다. 인자가 하나인 생성자는 explicit으로 선언한다 | 컴파일 경고, clang-tidy |
 | 8-8 | 숫자에는 이름을 준다. .9가 아니라 0.9로 쓴다 | clang-tidy |
 | 8-9 | 묶음 값은 필드 이름이 보이게 한 줄에 한 필드씩 채운다(자리 순서로 넣지 않는다). 같은 형의 인자가 나란히 있으면 타입으로 나눈다 | clang-tidy, 리뷰 |
-| 8-10 | 기본 인자와 매크로를 쓰지 않는다 | clang-tidy |
+| 8-10 | 기본 인자와 매크로를 쓰지 않는다 | clang-tidy(기본 인자), tools/check_code_rules.py(매크로) |
 | 8-11 | Python: 조건식(a if c else b), :=, 값으로 쓰는 and와 or(x = a or b), 겹친 컴프리헨션, lambda를 쓰지 않는다. 값이 없는지(is None), 비었는지(len(items) == 0), 0인지를 나눠 적는다. 인자와 반환값에 형을 적는다 | ruff(ANN, FBT, PLR2004, E701, E702, E731), tools/check_code_rules.py(조건식, :=, lambda, 반복이 둘 이상인 컴프리헨션, 값을 고르는 or와 and), 리뷰(명시적 비교) |
 
 ## 낱말표
@@ -150,10 +165,14 @@ PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the
 | 손으로 움직이는 팔 | teleoperator, leader | LeRobot의 `Teleoperator` |
 | 시범 한 번 | episode | LeRobot의 `episode_index` |
 | 시범 안의 한 순간 | frame | LeRobot의 `frame_index` |
+| 다른 프로세스로 넘기는 카메라 영상 한 장 | picture | |
+| 장면이 한 장씩 들어가는 공유 메모리의 칸 | slot | |
+| 칸들을 돌아가며 쓰는 공유 메모리 | ring | |
+| 읽는 동안 덮지 못하게 맡는 일과 돌려주는 일 | borrow, give back | |
 | 규칙으로 허가하거나 거부하는 판단 | gate, decision | |
 | 실제 장치 대신 쓰는 가짜 구현 | stand-in | |
 
-policy는 학습된 모델에만 씁니다. 규칙으로 하는 판단은 gate라고 부릅니다.
+policy는 학습된 모델에만 씁니다. 규칙으로 하는 판단은 gate라고 부릅니다. frame은 시범 안의 한 순간이므로, 카메라가 낸 영상 한 장은 picture라고 부릅니다.
 
 ## 널리 쓰는 지침과 다르게 가는 곳
 

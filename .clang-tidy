@@ -1,0 +1,60 @@
+# C++ 코드의 정적 검사다. 규칙 번호는 docs/coding-rules.md의 것이다. 지적은 모두 오류로 본다.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  fuchsia-default-arguments-declarations,
+  google-explicit-constructor,
+  google-readability-casting,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -misc-include-cleaner,
+  -modernize-return-braced-init-list,
+  -modernize-use-trailing-return-type
+# 뺀 것과 까닭
+#   cppcoreguidelines-avoid-magic-numbers: readability-magic-numbers와 같은 검사라 두 번 지적한다.
+#   cppcoreguidelines-non-private-member-variables-in-classes: misc의 같은 검사와 겹친다.
+#   misc-include-cleaner: 시스템 헤더(fcntl.h, sys/mman.h)가 내부 헤더로 나눠 선언한 이름을 잘못 지적한다.
+#   modernize-return-braced-init-list: 돌려주는 것이 무엇인지 형의 이름으로 적는다(규칙 8-6과 같은 뜻).
+#   modernize-use-trailing-return-type: 반환형을 앞에 쓴다. 이름보다 형이 먼저 읽힌다.
+WarningsAsErrors: "*"
+HeaderFilterRegex: "teleop_eval/.*\\.hpp$"
+CheckOptions:
+  # 7-4: 세 글자보다 짧은 이름을 쓰지 않는다. 반복문의 i, j, k와 id는 된다.
+  readability-identifier-length.MinimumVariableNameLength: 3
+  readability-identifier-length.MinimumParameterNameLength: 3
+  readability-identifier-length.MinimumLoopCounterNameLength: 1
+  readability-identifier-length.IgnoredVariableNames: "^id$"
+  readability-identifier-length.IgnoredParameterNames: "^id$"
+  # 이름의 꼴
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantPrefix: k
+  readability-identifier-naming.GlobalConstantCase: CamelCase
+  readability-identifier-naming.GlobalConstantPrefix: k
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: k
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  # 8-8: 숫자에는 이름을 준다. 0과 1은 그대로 쓴다.
+  readability-magic-numbers.IgnoredIntegerValues: "0;1"
+  # 7-7: 함수 하나는 한 가지 일을 한다.
+  readability-function-cognitive-complexity.Threshold: 12
+  readability-function-size.LineThreshold: 60
+  # 8-3: 포인터와 숫자를 참·거짓으로 쓰지 않는다.
+  readability-implicit-bool-conversion.AllowPointerConditions: false
+  readability-implicit-bool-conversion.AllowIntegerConditions: false
+  # 공개한 값을 묶기만 하는 struct는 멤버를 드러내 둔다.
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
