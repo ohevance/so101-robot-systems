@@ -205,6 +205,20 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `guard_of_the_arm/the_arm_with_and_without_the_guard.mp4` | 11:59\~12:01 | `make_the_video_of_the_guard.py` | 설명이 들어간 영상. 안전 장치가 없는 팔과 있는 팔을, 관절이 막힌 때, 책상 아래에 목표를 준 때, 고장이 없는데 제 몸에 닿는 때의 셋으로 견준다. 고친 안전 장치로 다른 PC에서 만들었다 |
 | `guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png` | 같은 때 | `ffmpeg` | 위의 영상의 13초 |
 
+휴머노이드 G1이 사람의 동작 셋을 온몸으로 따라 하게 배웠다(`reinforcement_learning/`). 데스크톱(노트북의 GPU)에서 돌렸고, 더 세게 민 시험(`on_another_pc/`)만 다른 PC에서 돌렸다. 시뮬레이션이다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `g1_follows_a_person/screen.txt` | 04:01\~10:30 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 35개, 동작 셋을 옮긴 판정, 로봇의 수마다의 빠르기와 GPU 메모리, 정책 셋을 배우는 진행, 밀면서 100번씩 시험한 결과와 판정 |
+| `g1_follows_a_person/moved_motions/` | 같은 실행 | `move_a_motion_to_the_g1.py` | 옮긴 동작마다의 판정 값(미끄러짐, 잠긴 깊이, 방향 차이, 가장 빠른 관절). 동작의 파일은 넣지 않았다. 받는 스크립트와 이 명령으로 다시 만들 수 있다 |
+| `g1_follows_a_person/speeds_by_the_number_of_robots.csv` | 같은 실행 | `mujoco_playground.rl.rsl_rl.train` | 로봇 2,048대와 4,096대의 초당 스텝과 GPU 메모리 |
+| `g1_follows_a_person/tracking_training.csv`, `g1_follows_a_person/tracking_training.png` | 같은 실행 | `records_of_the_tracking_training.py` | 학습의 기록(동작마다 4,000줄)과 그 그림 |
+| `g1_follows_a_person/policies/` | 같은 실행 | `tracking_policy_of_the_g1.py` | 정책 셋. 학습의 파일에서 행동을 내는 신경망만 꺼낸 것이다 |
+| `g1_follows_a_person/tracking_of_the_motions.csv`, `g1_follows_a_person/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 동작과 조건마다의 결과(9줄)와, 밀면서 한 시도마다의 결과(300줄) |
+| `g1_follows_a_person/g1_follows_a_person_36_02.mp4`, `g1_follows_a_person/g1_follows_a_person_13_29.mp4`, `g1_follows_a_person/g1_follows_a_person_61_01.mp4` | 같은 실행 | `make_the_video_of_the_tracking.py` | 설명이 들어간 영상. 사람, 정책 없이 각도만 받은 로봇, 학습한 로봇을 나란히 보인다. 차례로 걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤 |
+| `g1_follows_a_person/g1_follows_a_person_13_29_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 둘째 영상의 8초 |
+| `g1_follows_a_person/on_another_pc/pushes_of_the_g1.csv`, `g1_follows_a_person/on_another_pc/pushes_of_the_g1.png` | 12:13\~12:15 | `push_the_g1_harder.py` | 세기 일곱, 방향 여덟, 때 다섯으로 한 번씩 민 결과(동작마다 280줄)와 그 그림 |
+
 ## 2026-12-29
 
 카메라만 보는 student 정책을 가르치고 평가했다. 실제 팔의 기록에서 모터의 값을 찾고, 그 팔에서 블록 집어 넣기를 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
