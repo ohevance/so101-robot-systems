@@ -79,10 +79,10 @@ class DisturbancesOfATrial:
         torso = model.body(NAME_OF_THE_TORSO).id
         largest_shift = numpy.array(LARGEST_SHIFT_OF_THE_CENTER)
         model.body_ipos[torso] += self.random.uniform(-largest_shift, largest_shift)
-        friction = self.random.uniform(LOWEST_FRICTION, HIGHEST_FRICTION)
+        self.friction = self.random.uniform(LOWEST_FRICTION, HIGHEST_FRICTION)
         for number in range(model.ngeom):
             if "foot" in model.geom(number).name:
-                model.geom_friction[number, 0] = friction
+                model.geom_friction[number, 0] = self.friction
 
     def noisy(self, observation: numpy.ndarray) -> numpy.ndarray:
         return observation + self.random.uniform(-self.largest_noises, self.largest_noises)

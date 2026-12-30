@@ -54,6 +54,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `tracking_policy_of_the_g1.py`, `records_of_the_tracking_training.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습이 찍은 글에서 숫자를 꺼내 표와 그림으로 만든다 |
 | `g1_that_tracks_a_motion.py`, `trials_of_the_tracking.py`, `try_the_tracking_policies.py` | 정책으로 G1을 기준 동작에 맞춰 움직이고, 바닥과 몸을 바꾸고 밀면서 100번 시험해 판정한다 |
 | `push_the_g1_harder.py` | 학습할 때보다 세게 밀어, 얼마까지 서 있는지 잰다 |
+| `friction_a_motion_needs.py` | 동작을 그대로 따라 하는 데 드는 바닥의 마찰을 배우기 전에 셈하고, 떨어진 시도가 바닥 때문인지 본다 |
 | `make_the_video_of_the_tracking.py` | 사람, 정책 없는 로봇, 학습한 로봇을 나란히 보이는, 설명이 들어간 영상을 만든다 |
 | `cube_on_the_hand.py` | 손바닥 위의 정육면체를 돌리는 과제다. 1,024벌을 CPU의 스레드들이 나눠 돌린다. 관측, 보상, 끝나는 조건, 벌마다 바꾸는 값이 있다 |
 | `hand_of_the_task.py`, `hand_of_leap.py`, `hand_of_allex.py`, `hands_to_choose.py` | 과제에 넣는 손이다. 모델, 처음 자세, 모터의 값, 정육면체의 크기, 물리의 간격이 손마다 다르다 |
@@ -95,7 +96,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 
 안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다.
 
-사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
+사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`, `test_friction_a_motion_needs.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
 
 손으로 정육면체를 돌리는 것의 테스트는 `test_cube_on_the_hand.py`에, 블록 집기를 더 촘촘한 물리에서 시험하는 것의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 곳에서는 그것이 필요한 것을 건너뛴다.
 
@@ -669,6 +670,31 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 
 학습할 때보다 두 배 세게(1m/s) 밀어도 셋 모두 40번 가운데 39번 이상 서 있다. 걷기와 살사 춤은 네 배(2m/s)에서도 그렇다. 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다. 이 시험에서는 바닥과 무게중심을 바꾸지 않고 관측에 잡음도 섞지 않았다. 위의 표에서 기준에 못 미친 살사 춤이 여기서 잘 버티는 것은 그 차이다.
 
+### 살사 춤은 왜 떨어지는가
+
+학습 곡선이 4,000번에서도 오르고 있었으므로, 이어서 4,000번을 더 배웠다(2시간 8분). 보상은 16.7에서 19.0으로 올랐다(마지막 200번의 평균). 같은 시험에서는 100번 가운데 85번이었다. 앞의 89번보다 나아지지 않았다. 배운 양이 까닭이 아니다.
+
+그래서 떨어진 시도가 다른 시도와 무엇이 달랐는지 보았다. 바닥이었다.
+
+| 정책 | 바닥의 마찰 0.45 이하에서 끝까지 | 그보다 덜 미끄러운 바닥에서 끝까지 |
+|---|---|---|
+| 4,000번 배움 | 5 / 16 | 84 / 84 |
+| 8,000번 배움 | 2 / 16 | 83 / 84 |
+
+미끄러운 바닥에서 떨어지는 까닭은 동작에 있다. 무게중심을 옆으로 빠르게 하려면 바닥이 발을 그만큼 옆으로 밀어야 하는데, 그 힘은 '마찰 x 위로 받치는 힘'을 넘지 못한다. 그래서 동작을 그대로 따라 하는 데 드는 마찰을 기준 동작의 무게중심에서 셈할 수 있다(`friction_a_motion_needs.py`).
+
+| 동작 | 그대로 따라 하는 데 드는 마찰(가장 큰 때) | 마찰 0.45 이하의 바닥에서 끝까지(4,000번 배운 정책) |
+|---|---|---|
+| 걷다가 돌아서기 | 0.22 | 16 / 16 |
+| 팔 벌려 뛰기와 몸통 비틀기 | 0.39 | 16 / 16 |
+| 살사 춤 | 1.35(4.4초, 한 발로 0.1초쯤 딛고 방향을 바꾸는 순간) | 5 / 16 |
+
+![왼쪽은 시간에 따라 드는 마찰이다. 회색 띠는 시험하는 바닥의 마찰이다. 살사 춤(검정)은 한 발로 짧게 딛고 방향을 바꾸는 순간마다 크게 올라, 네 번 1을 넘는다. 오른쪽은 살사 춤의 시도마다 바닥의 마찰과 버틴 시간이다. 빨강이 떨어진 것이다](../results/2026-12-31/salsa_again/on_another_pc/friction_and_the_trials.png)
+
+떨어진 26번 가운데 25번이 마찰 0.45 이하의 바닥에서였고, 21번이 드는 마찰이 가장 큰 4\~5.5초에 끝났다. 마찰이 0.4인 바닥에서는 어떤 정책도 이 순간을 그대로 따라 할 수 없다. 발이 미끄러지는 만큼 손발이 기준에서 벗어난다.
+
+이 셈은 배우기 전에 할 수 있고, 동작 하나에 몇 초가 걸린다. GPU로 두 시간을 더 배우기 전에 했어야 한다. 기준(95번)은 바꾸지 않고 '못 미침'으로 둔다. 이 바닥에서도 되게 하려면 춤을 늦추거나, 미끄러지는 바닥에서 할 수 있는 동작으로 다시 옮겨야 한다. 하지 않았다.
+
 ### 안 된 것과 고친 것
 
 | 안 된 것 | 원인 | 고친 것 |
@@ -679,7 +705,7 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 
 남은 것도 있다.
 
-- 살사 춤은 기준(95번)에 못 미친다. 못 미친 열한 번은 모두 발을 빠르게 바꾸는 4\~7초 구간에서 밀린 뒤다. 균형을 잡으려고 발을 기준보다 25cm 넘게 들거나 손을 그만큼 떨어뜨려 거기서 끝났다. 그대로 두면 열한 번 모두 1.1초 안에 넘어진다. 학습 곡선이 끝까지 오르고 있었으므로, 더 배운 것으로 다시 시험할 일이 남았다.
+- 살사 춤은 기준(95번)에 못 미친다. 4,000번 배워 89번, 8,000번 배워 85번이다. 떨어진 시도는 하나를 빼고 모두 미끄러운 바닥에서였다(위의 '살사 춤은 왜 떨어지는가').
 - 정책 하나가 동작 하나를 따라 한다. 여러 동작을 한 정책으로 묶지 않았다.
 - 실제 G1은 없다. 시뮬레이션에서만 확인했다.
 
@@ -690,9 +716,10 @@ pip install --no-deps --target outputs/packages_of_the_tracking -r reinforcement
 export PYTHONPATH=reinforcement_learning:outputs/packages_of_the_tracking MUJOCO_GL=egl MUJOCO_PLAYGROUND_LOCAL_DIR=$PWD/outputs/models_of_the_playground
 bash reinforcement_learning/fetch_the_human_motions.sh
 export SO101_FILE_OF_THE_G1=$(python -c "from mujoco_playground import asset; from mujoco_playground.robots.g1.sim import device; print(asset.get(device.G1_XML_URI).path)")
-pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py
+pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py tests/test_friction_a_motion_needs.py
 python reinforcement_learning/move_a_motion_to_the_g1.py --motion reinforcement_learning/external/human_motions/36_02.bvh --robot $SO101_FILE_OF_THE_G1 --output-folder outputs/motions --first-second 0 --last-second 14
 python -m mujoco_playground.tasks.whole_body.tracking.csv_to_npz --input_csv=outputs/motions/36_02.csv --output_npz=outputs/motions/36_02.npz --input_fps=50
+python reinforcement_learning/friction_a_motion_needs.py --motions outputs/motions/36_02.npz --output-folder outputs
 python -m mujoco_playground.rl.rsl_rl.train --env=G1WholeBodyTracking --seed=1 --env_overrides='{"trajectory_path": "outputs/motions/36_02.npz"}' --logdir=outputs/training_36_02 --overrides='{"nworld": 4096, "max_iterations": 4000}' > outputs/training_36_02.txt
 python reinforcement_learning/tracking_policy_of_the_g1.py outputs/training_36_02/model_3999.pt outputs/policies/36_02.npz
 python reinforcement_learning/try_the_tracking_policies.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-folder outputs --trials 100 --workers 10
