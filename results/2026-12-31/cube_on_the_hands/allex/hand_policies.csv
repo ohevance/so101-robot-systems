@@ -1,0 +1,25 @@
+policy,condition,trials,share_of_drops,median_turns,tenth_percentile_of_the_turns,ninetieth_percentile_of_the_turns,passes
+still hand,as it is,1024,0.001,-0.003,-0.123,0.129,False
+random hand,as it is,1024,0.2393,0.116,-0.528,0.8,False
+by_feel_seed_1,as it is,1024,0.002,15.75,15.079,15.965,True
+by_feel_seed_2,as it is,1024,0.002,13.979,13.567,14.189,True
+by_feel_seed_3,as it is,1024,0.0039,12.378,12.0,12.589,True
+by_sight_seed_1,as it is,1024,0.0,22.699,22.287,23.025,True
+by_sight_seed_2,as it is,1024,0.0029,20.758,20.263,21.562,True
+by_sight_seed_3,as it is,1024,0.0059,27.54,27.095,27.844,True
+still hand,finer physics,1024,0.001,-0.007,-0.123,0.129,False
+random hand,finer physics,1024,0.0781,0.086,-0.456,0.61,False
+by_feel_seed_1,finer physics,1024,0.0029,15.835,14.999,16.027,True
+by_feel_seed_2,finer physics,1024,0.002,13.691,13.231,13.881,True
+by_feel_seed_3,finer physics,1024,0.0029,12.41,12.0,12.631,True
+by_sight_seed_1,finer physics,1024,0.001,22.959,22.563,23.272,True
+by_sight_seed_2,finer physics,1024,0.002,20.912,20.393,21.644,True
+by_sight_seed_3,finer physics,1024,0.001,27.541,27.112,27.81,True
+still hand,randomized,1024,0.001,-0.008,-0.121,0.128,False
+random hand,randomized,1024,0.2412,0.115,-0.542,0.771,False
+by_feel_seed_1,randomized,1024,0.0176,14.996,12.847,15.729,True
+by_feel_seed_2,randomized,1024,0.0234,13.471,12.234,14.175,True
+by_feel_seed_3,randomized,1024,0.0156,12.375,11.268,13.001,True
+by_sight_seed_1,randomized,1024,0.0449,20.775,18.526,22.096,True
+by_sight_seed_2,randomized,1024,0.0215,19.451,18.065,20.726,True
+by_sight_seed_3,randomized,1024,0.0332,26.011,23.552,27.59,True

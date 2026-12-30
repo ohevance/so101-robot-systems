@@ -117,6 +117,25 @@ def test_a_model_with_another_physics_step_is_refused() -> None:
 
 
 @needs_the_so101_model
+def test_finer_physics_moves_the_arm_through_the_same_time() -> None:
+    clocks = []
+    angles = []
+    for times_finer in (1, 4):
+        environment = table.So101TableEnvironment(
+            table.build_the_model_of_the_environment(times_finer), times_finer=times_finer
+        )
+        environment.reset(options={"place_of_the_block": 3})
+        targets = numpy.array(table.START_POSE_OF_THE_ARM_IN_RADIANS) + 0.2
+        action = table.action_for_the_targets(tuple(targets), environment.lowest_targets, environment.highest_targets)
+        for _ in range(table.CONTROL_STEPS_PER_SECOND):
+            environment.step(action)
+        clocks.append(environment.data.time)
+        angles.append(environment.data.qpos[environment.addresses_of_the_joint_positions].copy())
+    assert clocks == pytest.approx([1.0, 1.0])
+    assert angles[1] == pytest.approx(angles[0], abs=0.01)
+
+
+@needs_the_so101_model
 def test_there_are_six_actions_and_twenty_two_observed_values(environment: table.So101TableEnvironment) -> None:
     observation, _ = environment.reset(seed=0)
 

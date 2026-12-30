@@ -1,0 +1,16 @@
+policy,milliseconds_of_a_physics_step,trials,share_of_successes,lowest_share_of_a_place
+middle_seed_1,3.333,300,0.9333,0.7
+middle_seed_1,1.667,300,0.96,0.8167
+middle_seed_1,0.833,300,0.95,0.7833
+middle_seed_2,3.333,300,0.8967,0.5167
+middle_seed_2,1.667,300,0.92,0.6
+middle_seed_2,0.833,300,0.93,0.65
+middle_seed_3,3.333,300,0.9967,0.9833
+middle_seed_3,1.667,300,0.99,0.95
+middle_seed_3,0.833,300,1.0,1.0
+middle_seed_4,3.333,300,0.9833,0.9333
+middle_seed_4,1.667,300,0.99,0.9667
+middle_seed_4,0.833,300,0.9833,0.9667
+middle_seed_5,3.333,300,0.9933,0.9667
+middle_seed_5,1.667,300,0.9933,0.9667
+middle_seed_5,0.833,300,0.9933,0.9667

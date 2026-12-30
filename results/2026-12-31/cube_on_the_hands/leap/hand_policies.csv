@@ -1,0 +1,16 @@
+policy,condition,trials,share_of_drops,median_turns,tenth_percentile_of_the_turns,ninetieth_percentile_of_the_turns,passes
+still hand,as it is,1024,0.0264,-0.014,-0.102,0.075,False
+random hand,as it is,1024,0.1201,-0.014,-0.108,0.088,False
+by_feel_seed_1,as it is,1024,0.0049,5.134,4.582,5.36,True
+by_feel_seed_2,as it is,1024,0.0117,3.17,2.556,3.342,True
+by_feel_seed_3,as it is,1024,0.0176,2.592,2.362,2.726,True
+still hand,finer physics,1024,0.0215,-0.016,-0.104,0.072,False
+random hand,finer physics,1024,0.1016,-0.016,-0.116,0.084,False
+by_feel_seed_1,finer physics,1024,0.0039,5.206,4.592,5.403,True
+by_feel_seed_2,finer physics,1024,0.0059,3.06,2.689,3.263,True
+by_feel_seed_3,finer physics,1024,0.0088,2.566,2.322,2.699,True
+still hand,randomized,1024,0.0371,-0.015,-0.105,0.073,False
+random hand,randomized,1024,0.1289,-0.014,-0.116,0.091,False
+by_feel_seed_1,randomized,1024,0.0078,4.491,3.264,5.142,True
+by_feel_seed_2,randomized,1024,0.0449,2.799,1.737,3.219,True
+by_feel_seed_3,randomized,1024,0.0303,2.234,1.475,2.599,True

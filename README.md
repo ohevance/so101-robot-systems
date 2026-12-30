@@ -48,6 +48,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 휴머노이드 G1이 사람의 동작을 온몸으로 따라 하게도 했다(MuJoCo Playground). 사람의 모션 캡처를 로봇의 관절로 옮기고, 균형을 잡으면서 그 동작을 따라 하도록 학습했다. 바닥을 바꾸고 1\~3초마다 밀면서 100번 시험해, 걷다가 돌아서기와 팔 벌려 뛰기는 100번 모두 끝까지 따라 했다. 살사 춤은 89번이라 기준(95번)에 못 미친다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#사람의-동작을-따라-하는-휴머노이드)에 있다.
 
+손가락이 여럿인 손으로 정육면체를 손 안에서 돌리는 것도 PPO로 학습했다(시뮬레이션). 공개된 과제가 있는 LEAP 손으로 만든 것이 맞는지 먼저 확인하고, ALLEX의 오른손(손가락 다섯, 모터 15개)으로 옮겼다. 정책 9개 가운데 9개가 기준(25초에 2바퀴 이상, 떨어뜨림 10% 이하)을 지켰다. ALLEX의 손은 정육면체를 보지 않고 14.0바퀴, 보면 22.7바퀴를 돌렸다(시드 셋의 가운데값). 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#손가락이-여럿인-손으로-정육면체-돌리기)에 있다.
+
 영상은 첫 화면에 무엇이 정상이고 무엇이 문제인지가 적혀 있고, 초록은 정상, 빨강은 문제다.
 
 ![설명이 들어간 영상의 네 화면: 첫 설명, 정상, 문제, 결과](results/how_to_read_the_videos.png)
@@ -80,6 +82,8 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 정상 | [휴머노이드 G1이 사람을 따라 함: 걷다가 돌아서기](results/2026-12-30/g1_follows_a_person/g1_follows_a_person_36_02.mp4) | 가운데 로봇은 각도만 받아 넘어지고, 오른쪽 로봇은 사람과 같은 자세로 서서 움직인다 |
 | 정상 | [휴머노이드 G1이 사람을 따라 함: 팔 벌려 뛰기와 몸통 비틀기](results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29.mp4) | 위와 같다 |
 | 비교 | [휴머노이드 G1이 사람을 따라 함: 살사 춤](results/2026-12-30/g1_follows_a_person/g1_follows_a_person_61_01.mp4) | 밀지 않으면 끝까지 따라 한다. 밀면서 시험하면 100번 가운데 89번이라 기준에 못 미친다 |
+| 정상 | [ALLEX의 오른손으로 정육면체 돌리기](results/2026-12-31/cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4) | 오른쪽 손에서 정육면체의 색이 계속 바뀌고, 돈 바퀴 수가 늘어난다. 왼쪽은 아무렇게나 움직이는 손이다 |
+| 정상 | [LEAP 손으로 정육면체 돌리기](results/2026-12-31/cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4) | 위와 같다 |
 | 고침 | [네 발 로봇 Go2의 학습 300번과 1,000번](results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4) | 왼쪽은 제자리에 서 있고, 오른쪽은 명령대로 걷는다 |
 | 비교 | [토크로 움직이는 ALLEX의 오른팔](results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4) | 중력 보상을 끄면 떨어지고 켜면 버틴다. 부드러운 제어는 벽을 약하게 누른다 |
 | 비교 | [같은 정책, 강성 100분의 1](results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4) | 중력을 보상한 쪽만 목표에 닿는다 |
