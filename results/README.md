@@ -287,3 +287,16 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 |---|---|---|
 | `on_another_pc/pose_of_the_hand_of_allex/` | `find_a_pose_to_hold_the_cube.py` | ALLEX의 손이 정육면체를 받치는 자세를 찾은 기록 |
 | `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 배운 블록 집기의 정책 다섯을 1/300초, 1/600초, 1/1200초마다 셈한 물리에서 300번씩 |
+
+살사 춤을 따라 하는 정책을 이어서 4,000번 더 배우고, 떨어지는 까닭을 찾았다(`reinforcement_learning/`). 학습과 시험은 데스크톱에서, 까닭을 찾는 셈은 다른 PC에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `salsa_again/screen.txt` | 03:34\~05:47 | 학습, 아래의 도구들 | 화면의 원문: 이어서 배우는 진행, 100번의 시험, 세게 밀기 |
+| `salsa_again/tracking_training.csv` | 같은 실행 | `records_of_the_tracking_training.py` | 반복마다의 버틴 시간, 보상, 어긋남(4,000번\~7,999번) |
+| `salsa_again/tracking_of_the_motions.csv`, `salsa_again/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 시험의 요약과, 시도마다 한 줄 |
+| `salsa_again/pushes_of_the_g1.csv`, `salsa_again/pushes_of_the_g1.png` | 같은 실행 | `push_the_g1_harder.py` | 학습할 때보다 세게 한 번 민 것 |
+| `salsa_again/policies/61_01.npz` | 같은 실행 | `tracking_policy_of_the_g1.py` | 8,000번 배운 정책 |
+| `salsa_again/on_another_pc/friction_the_motions_need.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 동작 셋을 그대로 따라 하는 데 드는 마찰 |
+| `salsa_again/on_another_pc/trials_on_the_floors.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 시도 400번의 바닥의 마찰과 끝까지 갔는지. 마찰은 시도의 씨앗으로 다시 뽑은 것이다 |
+| `salsa_again/on_another_pc/friction_and_the_trials.png`, `salsa_again/on_another_pc/screen.txt` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 위의 둘을 그린 그림과 화면의 원문 |
