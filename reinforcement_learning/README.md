@@ -55,6 +55,14 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `g1_that_tracks_a_motion.py`, `trials_of_the_tracking.py`, `try_the_tracking_policies.py` | 정책으로 G1을 기준 동작에 맞춰 움직이고, 바닥과 몸을 바꾸고 밀면서 100번 시험해 판정한다 |
 | `push_the_g1_harder.py` | 학습할 때보다 세게 밀어, 얼마까지 서 있는지 잰다 |
 | `make_the_video_of_the_tracking.py` | 사람, 정책 없는 로봇, 학습한 로봇을 나란히 보이는, 설명이 들어간 영상을 만든다 |
+| `cube_on_the_hand.py` | 손바닥 위의 정육면체를 돌리는 과제다. 1,024벌을 CPU의 스레드들이 나눠 돌린다. 관측, 보상, 끝나는 조건, 벌마다 바꾸는 값이 있다 |
+| `hand_of_the_task.py`, `hand_of_leap.py`, `hand_of_allex.py`, `hands_to_choose.py` | 과제에 넣는 손이다. 모델, 처음 자세, 모터의 값, 정육면체의 크기, 물리의 간격이 손마다 다르다 |
+| `fetch_leap_hand_model.sh` | LEAP 손의 모델을 받고, 정한 판인지 확인한다 |
+| `find_a_pose_to_hold_the_cube.py`, `check_the_hand_before_learning.py` | 정육면체를 받치는 자세를 찾고, 배우기 전에 시뮬레이션이 믿을 만한지 본다 |
+| `policy_of_the_hand.py`, `train_a_hand_with_ppo.py`, `try_the_hand_policies.py` | 손의 정책이다. PPO로 배우고, 1,024번씩 시험해 판정한다 |
+| `draw_the_learning_of_the_hand.py`, `make_the_video_of_the_hand.py` | 배우는 과정의 그림과, 배우지 않은 손과 배운 손을 나란히 보이는 영상을 만든다 |
+| `measure_the_speed_of_the_fingers.py` | 배운 손의 손가락이 얼마나 빨리 움직이는지 잰다 |
+| `try_the_pick_policies_with_finer_physics.py` | 배운 블록 집기의 정책이 물리를 셈하는 간격에 기댄 것인지 본다 |
 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
 | `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
 | `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
@@ -88,6 +96,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다.
 
 사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
+
+손으로 정육면체를 돌리는 것의 테스트는 `test_cube_on_the_hand.py`에, 블록 집기를 더 촘촘한 물리에서 시험하는 것의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 곳에서는 그것이 필요한 것을 건너뛴다.
 
 ## 쓰는 법
 
@@ -736,6 +746,8 @@ python reinforcement_learning/push_the_g1_harder.py --motions outputs/motions/36
 - 시드 2는 자리 1번에서 60%로 떨어졌다. 실패한 시도 4개를 들여다보니 3개는 블록을 놓친 뒤 행동이 0에 가까워져 멈췄다.
 - 행동에 표준편차 0.3의 잡음을 더하면 시드 1과 2는 나아지고(280 → 291, 269 → 287), 3, 4, 5는 나빠진다(299 → 292, 295 → 279, 298 → 296). 그래서 넣지 않았다. 이 비교는 다른 PC에서 했다. 잡음이 없는 값이 위의 표와 조금 다른 것(시드 2와 4)은 그 때문이다.
 
+물리를 셈하는 간격에 기댄 것은 아닌지도 보았다(12월 30일). 정책은 그대로 두고 물리만 두 배, 네 배 촘촘하게 셈해 300번씩 다시 시험했다. 다섯 정책 모두 성공률이 그대로이거나 조금 올랐다(가장 크게 내린 것이 0.7%포인트). 표는 [`results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/`](../results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/)에 있다.
+
 ### 돌리는 법
 
 ```bash
@@ -748,6 +760,77 @@ MUJOCO_GL=egl python reinforcement_learning/make_the_video_of_the_pick_policies.
 ```
 
 남은 것: 블록의 크기와 무게, 마찰은 하나로 고정돼 있다. 실제 팔로는 돌리지 않았다.
+
+## 손가락이 여럿인 손으로 정육면체 돌리기
+
+손바닥 위의 정육면체를 떨어뜨리지 않고 한 방향으로 계속 돌린다. 집게는 물건을 쥐면 그대로 있지만, 손 안에서 돌리려면 손가락을 떼었다가 다시 짚는 일을 되풀이해야 한다. 손은 둘이다. LEAP 손은 이 과제의 설정이 공개되어 있어, 만든 것이 맞는지 견줄 수 있다. ALLEX의 오른손은 손가락 다섯에 모터가 15개다. 시뮬레이션에서만 했다.
+
+![위는 LEAP 손, 아래는 ALLEX의 오른손. 왼쪽은 아무렇게나 움직이는 손, 오른쪽은 배운 손](../results/2026-12-31/cube_on_the_hands/moment.png)
+
+영상: [LEAP 손](../results/2026-12-31/cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4), [ALLEX의 오른손](../results/2026-12-31/cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4)
+
+### 방법
+
+- 과제의 규칙은 MuJoCo Playground가 공개한 `LeapCubeRotateZAxis`와 같다. 정책은 1초에 20번 관절의 목표를 낸다. 보상은 정육면체가 위에서 볼 때 실제로 돌아간 각도이고, 떨어뜨리면 벌을 받고 그 시도가 끝난다.
+- 물리는 CPU에서 셈한다. 1,024벌을 스레드들이 나눠 돌린다(`mujoco.rollout`). PPO는 저장소의 것(`ppo.py`)이다.
+- 정책은 관절의 각도, 바로 앞의 행동, 박자(1초에 한 바퀴 도는 바늘)만 받는다. 정육면체가 어디 있는지는 받지 않는다. 학습하는 동안만 쓰는 가치 신경망은 정육면체의 자리와 빠르기도 받는다(asymmetric actor-critic).
+- 손끝의 마찰, 정육면체의 무게와 무게중심, 모터의 값을 벌마다 바꾸며 배운다. 처음 20%는 모델 그대로의 손에서 배우고, 60%까지 바꾸는 폭을 넓힌다.
+- 배우는 동안 행동에 섞는 잡음은 0.7에서 0.25까지 줄여 간다. 크게 흔들면 손이 흔들림에 기대어 돌리는 법을 배운다. 그런 정책은 흔들림을 빼면 덜 돌린다.
+- ALLEX의 손에 맞춰 바꾼 것: 정육면체는 한 변 5cm다(LEAP 손은 7cm). 모터의 버티는 힘(강성)은 모델에 적힌 값의 10분의 1로 낮춰 LEAP 손과 비슷하게 한다(4와 2N·m/rad, LEAP 손은 3). 물리는 5ms마다 셈한다(LEAP 손은 10ms).
+- ALLEX의 손은 두 가지로 배웠다. 하나는 위와 같이 정육면체를 보지 않고, 하나는 카메라로 본 만큼(자리와 기울기, 잡음을 섞음) 받는다. 보는 것이 얼마나 도움이 되는지 견준다.
+
+### 결과
+
+기준은 학습하기 전에 정했고 두 손에 똑같이 쓴다. 25초짜리 시도 1,024번에서, 떨어뜨린 비율이 10% 이하이고 돌린 바퀴 수의 가운데값이 2바퀴 이상이다. 물리를 두 배 촘촘하게 셈해도 둘을 지켜야 한다.
+
+| 손 | 받는 것 | 시드 | 모델 그대로의 손 | 물리를 두 배 촘촘하게 | 무게·마찰·모터를 바꾼 손 | 판정 |
+|---|---|---|---|---|---|---|
+| LEAP | (배우지 않음) 가만히 있음 | - | 0.0바퀴, 2.6% | 0.0바퀴, 2.1% | 0.0바퀴, 3.7% | - |
+| LEAP | (배우지 않음) 아무렇게나 움직임 | - | 0.0바퀴, 12.0% | 0.0바퀴, 10.2% | 0.0바퀴, 12.9% | - |
+| LEAP | 관절의 각도 | 1 | 5.1바퀴, 0.5% | 5.2바퀴, 0.4% | 4.5바퀴, 0.8% | 통과 |
+| LEAP | 관절의 각도 | 2 | 3.2바퀴, 1.2% | 3.1바퀴, 0.6% | 2.8바퀴, 4.5% | 통과 |
+| LEAP | 관절의 각도 | 3 | 2.6바퀴, 1.8% | 2.6바퀴, 0.9% | 2.2바퀴, 3.0% | 통과 |
+| ALLEX | (배우지 않음) 가만히 있음 | - | 0.0바퀴, 0.1% | 0.0바퀴, 0.1% | 0.0바퀴, 0.1% | - |
+| ALLEX | (배우지 않음) 아무렇게나 움직임 | - | 0.1바퀴, 23.9% | 0.1바퀴, 7.8% | 0.1바퀴, 24.1% | - |
+| ALLEX | 관절의 각도 | 1 | 15.8바퀴, 0.2% | 15.8바퀴, 0.3% | 15.0바퀴, 1.8% | 통과 |
+| ALLEX | 관절의 각도 | 2 | 14.0바퀴, 0.2% | 13.7바퀴, 0.2% | 13.5바퀴, 2.3% | 통과 |
+| ALLEX | 관절의 각도 | 3 | 12.4바퀴, 0.4% | 12.4바퀴, 0.3% | 12.4바퀴, 1.6% | 통과 |
+| ALLEX | 관절의 각도와, 본 정육면체 | 1 | 22.7바퀴, 0.0% | 23.0바퀴, 0.1% | 20.8바퀴, 4.5% | 통과 |
+| ALLEX | 관절의 각도와, 본 정육면체 | 2 | 20.8바퀴, 0.3% | 20.9바퀴, 0.2% | 19.5바퀴, 2.1% | 통과 |
+| ALLEX | 관절의 각도와, 본 정육면체 | 3 | 27.5바퀴, 0.6% | 27.5바퀴, 0.1% | 26.0바퀴, 3.3% | 통과 |
+
+칸마다 25초에 돌린 바퀴 수의 가운데값과 떨어뜨린 비율이다. 칸 하나가 시도 1,024번이다.
+
+- 배운 정책 9개 가운데 9개가 기준을 지켰다. 배우지 않은 손은 정육면체를 돌리지 못한다.
+- ALLEX의 손은 정육면체를 보면 더 빨리 돌린다. 시드 셋의 가운데값이 14.0바퀴에서 22.7바퀴가 된다.
+- 물리를 두 배 촘촘하게 셈해도 바퀴 수가 3% 안에서 같다. 시뮬레이션의 떨림에 기댄 것이 아니다.
+- 시도마다 무게, 마찰, 모터의 값을 바꾼 손에서는 떨어뜨리는 일이 늘지만, 많아야 4.5%다.
+- 두 손의 숫자를 견주어 어느 손이 낫다고 말할 수는 없다. 정육면체의 크기가 다르고, 손가락이 움직이는 빠르기도 다르다. 관절의 빠르기는(95번째 백분위수) LEAP 손이 1.2rad/s, ALLEX의 손이 8.1rad/s까지다.
+
+![ALLEX의 오른손. 왼쪽은 배우는 동안 25초에 돌린 바퀴 수, 가운데는 떨어뜨린 비율, 오른쪽은 배운 뒤의 시험. 파랑은 정육면체를 보지 않은 것, 주황은 본 것](../results/2026-12-31/cube_on_the_hands/allex/learning_of_the_hand.png)
+
+### 안 된 것과 고친 것
+
+- GPU(MuJoCo Warp)에서는 배우지 못했다. 33.4M 스텝을 배우는 데 21,026초가 걸렸고, 그때도 정육면체를 0.35초 만에 떨어뜨렸다. 볼록한 모양끼리의 접촉을 적어 둘 자리가 수천 벌을 모두 합쳐 48개뿐이라, 자리가 없는 접촉이 버려져 정육면체가 손가락을 뚫고 떨어졌다. CPU로 옮겼다.
+- 정육면체의 무게를 바꾸면 계산이 흩어졌다. 무게만 0.8배로 바꿔도 가만히 있는 손이 71%를 떨어뜨렸다. 무게에서 나오는 상수를 다시 셈하지 않은 탓이다. 다시 셈하면(`mj_setConst`) 0%다.
+- ALLEX의 손이 보상을 속였다. 공개된 과제는 스텝의 끝에 읽은 도는 빠르기를 보상으로 쓴다. ALLEX의 손은 이 보상으로 배워 25초에 2.2바퀴(떨어뜨림 2.3%)로 기준을 통과했지만, 실제 자세로 세면 0.1바퀴였다. 정육면체를 빠르게 흔들어 읽는 순간에만 한쪽으로 돌게 했다. 보상과 바퀴 수를 스텝의 앞과 뒤의 자세에서 센 실제 각도로 바꾸었다. LEAP 손은 두 숫자가 거의 같았다.
+- 시뮬레이션의 떨림이 ALLEX의 정육면체를 돌리고 있었다. 25초에 4.3바퀴를 돌리는 되풀이 움직임을 찾았는데, 물리를 셈하는 간격을 10ms에서 5ms로 줄이자 0.01바퀴가 되었다. 모델에 적힌 모터의 힘(40N·m/rad)이 39g짜리 정육면체에 견주어 너무 세어, 손가락이 실제에 없는 잔떨림을 했다. 힘을 10분의 1로 낮추고 간격을 5ms로 줄였다. 기준에도 물리를 두 배 촘촘하게 셈해도 지킬 것을 더했다. LEAP 손은 간격을 바꿔도 같았다(10ms에 2.86바퀴, 2.5ms에 2.87바퀴).
+
+### 돌리는 법
+
+두 손의 모델은 저장소에 없다. 받아야 한다.
+
+```bash
+bash reinforcement_learning/fetch_leap_hand_model.sh
+bash teleop_eval/fetch_allex_model.sh
+export MUJOCO_GL=egl OMP_NUM_THREADS=1
+python reinforcement_learning/check_the_hand_before_learning.py --hand allex
+python reinforcement_learning/train_a_hand_with_ppo.py --hand allex --output <정책 폴더> --seed 1
+python reinforcement_learning/try_the_hand_policies.py --hand allex --policies <정책 폴더> --output-folder <결과 폴더>
+python reinforcement_learning/measure_the_speed_of_the_fingers.py --movements <결과 폴더>/movements_for_the_video.npz --table <결과 폴더>/speed_of_the_joints.csv
+```
+
+실제 손은 없다. ALLEX의 모델에는 마찰과 손가락 모터의 가장 빠른 속도가 적혀 있지 않다. 마찰은 LEAP 손의 과제에 공개된 값을 썼고, 실물의 손가락이 8.1rad/s로 움직이는지는 확인하지 않았다.
 
 ## 카메라만 보고 블록을 집어 상자에 넣기
 

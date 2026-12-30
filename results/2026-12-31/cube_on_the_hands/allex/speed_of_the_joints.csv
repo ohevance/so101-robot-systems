@@ -1,0 +1,9 @@
+policy,median_radians_per_second,ninety_fifth_percentile,fastest
+still hand,0.0,0.0,7.17
+random hand,2.38,6.09,27.45
+by_feel_seed_1,2.88,7.66,19.98
+by_feel_seed_2,2.11,7.21,16.0
+by_feel_seed_3,2.66,7.49,14.01
+by_sight_seed_1,2.61,7.49,17.34
+by_sight_seed_2,3.4,8.08,20.18
+by_sight_seed_3,2.47,8.01,21.81

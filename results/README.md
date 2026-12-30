@@ -265,3 +265,25 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 18.4초 |
 | `reach_on_the_real_motors/onnx/onnx_policies.csv` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | ONNX로 바꾼 정책 11개의 확인(팔 뻗기 다섯, 블록 집어 넣기 셋, 카메라만 보는 student 셋) |
 | `reach_on_the_real_motors/onnx/reach_seed_1/` \~ `reach_seed_5/` | 같은 실행 | `export_the_policies_to_onnx.py` | 실제 팔에 올릴 팔 뻗기의 ONNX 파일과, 확인할 때 쓰는 관측 2,000개와 답. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠고, 지운 파일도 답이 같은지 다른 PC에서 다시 확인했다. 표의 크기는 지우기 전의 것이다. 다른 정책 여섯의 ONNX는 크기 때문에 넣지 않았다(`policy.pt`에서 다시 만들 수 있다) |
+
+## 2026-12-31
+
+손가락이 여럿인 손 둘(LEAP 손, ALLEX의 오른손)로 정육면체를 돌리는 정책 9개를 배우고 시험했다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `cube_on_the_hands/screen.txt` | 12월 30일 23:23\~31일 03:34 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 43개, 배우기 전의 확인, 정책 9개를 배우는 진행, 시험과 판정 |
+| `cube_on_the_hands/leap/hand_policies.csv`, `cube_on_the_hands/allex/hand_policies.csv` | 같은 실행 | `try_the_hand_policies.py` | 정책마다, 세 가지 손(모델 그대로, 물리를 두 배 촘촘하게, 값을 바꿈)에서 돌린 바퀴 수와 떨어뜨린 비율 |
+| `cube_on_the_hands/leap/hand_trials.csv`, `cube_on_the_hands/allex/hand_trials.csv` | 같은 실행 | `try_the_hand_policies.py` | 시도마다 한 줄 |
+| `cube_on_the_hands/leap/speed_of_the_joints.csv`, `cube_on_the_hands/allex/speed_of_the_joints.csv` | 결과를 받은 뒤 | `measure_the_speed_of_the_fingers.py` | 손가락의 관절이 움직인 빠르기. 위의 시험에서 정책마다 8번의 움직임을 적어 둔 것에서 쟀다 |
+| `cube_on_the_hands/leap/policies/`, `cube_on_the_hands/allex/policies/` | 같은 실행 | `train_a_hand_with_ppo.py` | 정책의 파일, 설정, 배우는 동안의 기록. `by_feel`은 정육면체를 보지 않은 것, `by_sight`는 본 것 |
+| `cube_on_the_hands/leap/learning_of_the_hand.png`, `cube_on_the_hands/allex/learning_of_the_hand.png` | 같은 실행 | `draw_the_learning_of_the_hand.py` | 배우는 동안의 바퀴 수와 떨어뜨린 비율, 배운 뒤의 시험 |
+| `cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4`, `cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_hand.py` | 설명이 들어간 영상: 아무렇게나 움직이는 손과 배운 손. 움직임은 위의 시험에서 적은 것이다 |
+| `cube_on_the_hands/moment.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 14초 |
+
+다른 PC에서 잰 것도 있다. 배우기 전에 자세를 찾은 기록과, 앞서 배운 블록 집기의 정책을 더 촘촘한 물리에서 다시 시험한 것이다.
+
+| 파일 | 명령 | 내용 |
+|---|---|---|
+| `on_another_pc/pose_of_the_hand_of_allex/` | `find_a_pose_to_hold_the_cube.py` | ALLEX의 손이 정육면체를 받치는 자세를 찾은 기록 |
+| `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 배운 블록 집기의 정책 다섯을 1/300초, 1/600초, 1/1200초마다 셈한 물리에서 300번씩 |

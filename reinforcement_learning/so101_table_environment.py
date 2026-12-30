@@ -74,10 +74,13 @@ WIDTH_OF_A_PICTURE = 640
 HEIGHT_OF_A_PICTURE = 480
 
 
-def build_the_model_of_the_environment() -> mujoco.MjModel:
-    """책상 장면을 만들고 계산 간격만 1/300초로 바꾼다. 그 밖의 설정은 로봇 파일 그대로다."""
+def build_the_model_of_the_environment(times_finer: int = 1) -> mujoco.MjModel:
+    """책상 장면을 만들고 계산 간격만 1/300초로 바꾼다. 그 밖의 설정은 로봇 파일 그대로다.
+
+    times_finer를 주면 그만큼 더 촘촘하게 셈한다. 배운 정책이 계산 간격에 기댄 것인지 볼 때 쓴다.
+    """
     model = build_the_table_scene()
-    model.opt.timestep = SECONDS_OF_ONE_PHYSICS_STEP
+    model.opt.timestep = SECONDS_OF_ONE_PHYSICS_STEP / times_finer
     return model
 
 
@@ -115,18 +118,25 @@ class So101TableEnvironment(gymnasium.Env):
     """블록을 집어 상자에 넣는 과제의 한 시도를 돌린다. 모델은 build_the_model_of_the_environment로 만들어 넣어 준다.
 
     motors를 주면 팔의 모터를 그 값으로 바꾼다(실제 팔의 기록에서 찾은 값 등). 주지 않으면 로봇 파일의 모터 그대로다.
+    times_finer는 모델을 만들 때 준 것과 같아야 한다.
     """
 
     metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
 
     def __init__(
-        self, model: mujoco.MjModel, render_mode: str | None = None, motors: MotorValues | None = None
+        self,
+        model: mujoco.MjModel,
+        render_mode: str | None = None,
+        motors: MotorValues | None = None,
+        times_finer: int = 1,
     ) -> None:
         super().__init__()
-        difference_of_the_physics_step = abs(model.opt.timestep - SECONDS_OF_ONE_PHYSICS_STEP)
+        seconds_of_a_physics_step = SECONDS_OF_ONE_PHYSICS_STEP / times_finer
+        difference_of_the_physics_step = abs(model.opt.timestep - seconds_of_a_physics_step)
         if difference_of_the_physics_step > LARGEST_DIFFERENCE_OF_THE_PHYSICS_STEP_IN_SECONDS:
-            message = f"모델의 계산 간격이 {SECONDS_OF_ONE_PHYSICS_STEP}초가 아닙니다: {model.opt.timestep}"
+            message = f"모델의 계산 간격이 {seconds_of_a_physics_step}초가 아닙니다: {model.opt.timestep}"
             raise ValueError(message)
+        self.times_finer = times_finer
 
         self.model = model
         self.physics_steps_of_the_delay = MOTORS_OF_THE_ROBOT_FILE.physics_steps_of_the_delay
@@ -196,8 +206,8 @@ class So101TableEnvironment(gymnasium.Env):
             self.data,
             self.indices_of_the_actuators,
             targets,
-            self.physics_steps_of_the_delay,
-            PHYSICS_STEPS_PER_CONTROL_STEP,
+            self.physics_steps_of_the_delay * self.times_finer,
+            PHYSICS_STEPS_PER_CONTROL_STEP * self.times_finer,
         )
         self.number_of_control_steps_done += 1
 

@@ -1,0 +1,13 @@
+{
+  "hand": "allex",
+  "seed": 1,
+  "steps": 29982720,
+  "steps_of_the_saved_policy": 29982720,
+  "environments": 1024,
+  "share_with_one_hand": 0.2,
+  "share_at_the_full_width": 0.6,
+  "sees_the_cube": true,
+  "weight_of_the_entropy": 0.001,
+  "seconds": 5405.5,
+  "device_of_the_networks": "cpu"
+}
