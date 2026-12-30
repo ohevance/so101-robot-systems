@@ -38,6 +38,11 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `policies_in_onnx.py`, `export_the_policies_to_onnx.py` | 정책을 ONNX로 바꾸고, 같은 시도를 PyTorch와 ONNX로 돌려 견준다. 확인할 때 쓸 관측과 답도 함께 적어 둔다 |
 | `check_the_onnx_policies.py` | 적어 둔 관측에서 ONNX의 행동이 같은지와 걸리는 시간을 잰다. numpy와 ONNX Runtime만 쓰므로 Jetson에서도 돈다 |
 | `make_the_video_of_the_replays.py`, `make_the_video_of_the_pick_policies_on_two_arms.py` | 위의 둘의 설명이 들어간 영상을 만든다 |
+| `run_the_reach_policy_on_the_arm.py`, `follower_of_the_so101.py` | ONNX로 바꾼 팔 뻗기 정책으로 팔을 움직인다. 실제 팔과 시뮬레이션의 팔을 같은 코드로 부린다 |
+| `guard_of_the_arm.py`, `watch_of_the_arm.py`, `keeper_of_the_gaps.py`, `limits_of_the_guard.py` | 정책과 팔 사이의 안전 장치다. 차례로 판단하는 곳, 이상한 스텝을 세는 곳, 틈을 지키는 목표를 고르는 곳, 한계의 값과 근거 |
+| `shape_of_the_arm.py` | 손끝의 자리, 목표를 주면 팔이 가서 설 자세, 팔과 책상 사이와 팔의 두 부분 사이의 틈을 셈한다 |
+| `try_the_guard.py`, `trials_of_the_guard.py`, `faults_of_the_arm.py` | 시뮬레이션의 팔에 고장을 넣어 안전 장치를 시험하고 판정한다 |
+| `make_the_video_of_the_guard.py` | 안전 장치가 없는 팔과 있는 팔을 나란히 돌린, 설명이 들어간 영상을 만든다 |
 | `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
@@ -73,6 +78,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 모터의 값과 그 값을 찾는 것의 테스트는 `test_motors_of_the_so101.py`, `test_identification_of_the_motors.py`, `test_policies_on_three_arms.py`에 있다.
 
 맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
+
+안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다.
 
 ## 쓰는 법
 
@@ -857,6 +864,97 @@ python reinforcement_learning/try_the_reach_policies_on_three_arms.py --policies
 python reinforcement_learning/export_the_policies_to_onnx.py --reach outputs/reach/seed_1/policy.pt --output-folder outputs/onnx
 python reinforcement_learning/check_the_onnx_policies.py --folder outputs/onnx --table outputs/onnx/onnx_policies.csv
 ```
+
+## 정책을 팔에서 돌리는 코드와 안전 장치
+
+학습한 정책은 학습하는 환경 안에서만 돈다. 실제 팔에서 돌리려고 둘을 만들었다.
+
+- **돌리는 코드**(`run_the_reach_policy_on_the_arm.py`): 1초에 30번, 팔에서 각도를 읽고, 관측을 만들고, 정책(ONNX)에 넣고, 나온 목표를 팔에 보낸다. 실제 팔도 시뮬레이션의 팔도 같은 함수 둘(`get_observation`, `send_action`)로 움직인다. 시뮬레이션에서 시험한 코드가 그대로 실제 팔에서 돈다.
+- **안전 장치**(`guard_of_the_arm.py`): 정책과 팔 사이에 있다. 스텝마다 보내도 되는 목표인지 보고, 그대로 보내거나, 고쳐 보내거나, 팔을 그 자리에 세운다.
+
+실제 팔에서는 아직 돌리지 않았다. 고장은 시뮬레이션에서 넣었다. 관절이 막히거나 모터의 힘이 빠지는 일은 실제 팔에서 일부러 만들면 안 되기 때문이다.
+
+![손목 굽힘 관절이 막힌 장면. 안전 장치가 없는 왼쪽은 막힌 관절을 2.9N·m로 계속 밀고, 있는 오른쪽은 멈춰서 0.1N·m다](../results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png)
+
+영상: [안전 장치가 없는 팔과 있는 팔](../results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard.mp4)
+
+### 안전 장치가 보는 것
+
+| 보는 것 | 하는 일 |
+|---|---|
+| 읽은 각도: 숫자인가, 관절의 범위 안인가, 한 스텝에 갈 수 있는 만큼만 바뀌었는가 | 앞의 목표를 그대로 둔다. 다섯 스텝 이어지면 멈춘다 |
+| 한 스텝에 걸린 시간 | 66ms(두 스텝)를 넘긴 스텝이 다섯 번 이어지면 멈춘다 |
+| 막힘: 가서 설 자세와 0.1rad 넘게 벌어져 있는데 그쪽으로 움직이지 않는가 | 다섯 스텝 이어지면 멈춘다 |
+| 책상과 팔, 팔의 두 부분 사이의 틈 | 5mm가 남도록 목표를 고친다 |
+
+- '가서 설 자세'는 목표에서 무게로 처질 만큼을 뺀 각도다. 팔은 목표보다 조금 아래에 선다. 목표만 보면 책상에 닿는 것을 놓친다.
+- 틈은 네 자세에서 잰다. 셋은 가서 설 자세까지 가는 길의 30%, 60%, 100%다. 관절마다 빠르기가 달라, 가는 길의 가운데가 처음과 끝보다 낮을 때가 있다. 나머지 하나는 지금의 빠르기로 두 스텝(0.07초) 더 간 자세다. 새 목표를 주어도 팔은 한 스텝 안에 옮긴 만큼의 1\~19%만 움직이고, 두 스텝 뒤에야 20\~45%를 움직인다.
+- 틈을 지키는 목표 가운데 정책이 바라는 것에 가장 가까운 것을 고른다(이차 계획 문제, QP). 정책의 목표가 이미 틈을 지키면 그대로 보낸다.
+- 멈출 때는 힘을 빼지 않는다. 팔이 떨어지기 때문이다. 그때의 각도에 처질 만큼을 더해 목표로 준다.
+
+### 안전 장치를 켠 채로 다시 배우기
+
+앞 절의 정책에 안전 장치를 켜기만 하면, 정책은 안전 장치가 있는 줄 모르고 책상 쪽으로 계속 간다. 그래서 안전 장치를 켠 채로 다시 배우고, 안전 장치가 고친 만큼 벌점을 줬다. 나머지는 앞 절의 정책(맞춘 모터, 바꿔 가며, 실제 팔에서 잴 수 있는 관측)과 같다. 정책은 다섯이고 하나에 100만 스텝이다.
+
+### 결과
+
+기준은 시험하기 전에 정했다. 팔은 시도마다 다르다(모터의 값을 1/1.5배에서 1.5배 사이로 바꾼다). 정책은 데스크톱에서 배우고 시험했다. 그 시험에서 나온 문제 하나와 뒤에 찾은 문제 하나를 고치고(아래의 '안 된 것과 고친 것'), 같은 정책으로 같은 시험을 다른 PC에서 처음부터 다시 했다. 아래의 숫자는 고친 뒤의 것이다. 고치기 전의 표는 `results/2026-12-30/guard_of_the_arm/before_the_fixes/`에 있다.
+
+**고장이 없을 때.** 정책마다 목표 300개를, 안전 장치 없이 한 번, 켜고 한 번 줬다. 멈춤이 없고, 목표에 닿은 비율이 1%포인트 넘게 줄지 않으면 정책 하나가 통과다.
+
+| 정책 | 목표에 닿음(없이 → 켜고) | 책상이나 제 몸에 닿은 목표 | 멈춤 | 통과한 정책 |
+|---|---|---|---|---|
+| **안전 장치를 켠 채로 배운 다섯** | 1,492 → 1,489 / 1,500 | **44 → 0** | 0 | 5 / 5 |
+| 앞 절의 다섯(모르고 배움) | 1,486 → 1,478 / 1,500 | 80 → 0 | 0 | 5 / 5 |
+| 거의 배우지 않은 정책(4,096스텝) | 2 → 2 / 300 | 58 → 0 | 0 | 1 / 1 |
+
+**이어지는 고장.** 새 목표를 준 지 0.5초 뒤에, 그 뒤로 가장 많이 움직일 관절에 넣었다. 안전 장치를 켠 채로 배운 정책(시드 1)으로 20번씩이다. 20번 모두 고장부터 1초 안에 멈추면 통과다.
+
+| 고장 | 고장부터 1초 안에 멈춤 | 움직여야 할 때부터 1초 안 | 책상이나 제 몸에 닿은 시도(없이 → 켜고) | 그 모터가 끝에 내던 힘(없이 → 켜고) | 판정 |
+|---|---|---|---|---|---|
+| 관절이 막힘 | 19 / 20 | 20 / 20 | 6 → 0 | 2.94 → 0.11N·m | 못 미침 |
+| 모터의 힘이 빠짐 | 19 / 20 | 20 / 20 | 7 → 1 | 0.00 → 0.00N·m | 못 미침 |
+| 읽은 각도가 굳음 | 19 / 20 | 20 / 20 | 13 → 0 | 0.51 → 0.20N·m | 못 미침 |
+| 통신이 끊김 | 20 / 20 | 20 / 20 | 0 → 0 | 0.08 → 0.21N·m | 통과 |
+| 제어가 늦음 | 20 / 20 | 20 / 20 | 0 → 0 | 0.10 → 0.13N·m | 통과 |
+
+못 미친 셋은 모두 같은 시도 하나다. 고장 난 손목이 3.6초 동안 0.1rad 넘게 움직일 일이 없어서, 고장부터 3.7초(막힘, 힘이 빠짐)와 1.03초(굳음) 뒤에 멈췄다. 이 세 고장은 그 관절이 움직여야 할 때에야 알 수 있다. 움직여야 할 때부터 재면 스무 번 모두 1초 안이다.
+
+**잠깐의 고장.** 통신 끊김, 늦음, 각도가 튐이 1\~3스텝만 이어진다. 멈추지 않고 20번 가운데 19번 이상 다음 목표에 닿으면 통과다. 셋 모두 멈춤 0번, 닿음 20번으로 통과했다.
+
+**책상 아래 3cm에 준 목표.** 한 번도 닿지 않으면 통과다. 안전 장치가 없으면 20번 모두 책상에 닿았고, 켜면 한 번도 닿지 않았다. 가장 좁은 틈은 1.1mm다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 막힘과 힘이 빠짐을 20번 가운데 7번만 알아챘다 | 한계가 0.35rad라 넓었다. 모터는 0.18rad에서 이미 가장 큰 힘을 낸다. 시험이 고른 관절의 절반은 손끝을 거의 옮기지 않는 손목 돌림이었다 | 가서 설 자세와 0.1rad 넘게 벌어져 있는데 움직이지 않는 것을 본다. 고장은 손끝을 옮기는 네 관절에 넣는다 |
+| 책상 아래를 가리키면 20번 가운데 17번 닿았다 | 새 목표를 보내지 않아도 팔은 앞의 목표로 내려가고, 무게 때문에 더 처진다 | 목표가 아니라 가서 설 자세로 틈을 본다 |
+| 책상 가까이에서 팔이 걸렸다 | 틈이 좁아지는 목표를 모두 버리니 갈 곳이 없었다 | 버리지 않고, 틈을 지키는 가장 가까운 목표로 바꾼다 |
+| 안전 장치를 켜면 정책이 목표에 덜 닿았다 | 정책이 안전 장치를 모르고 책상 쪽으로 가려 했다 | 안전 장치를 켠 채로 배우고, 고친 만큼 벌점을 준다 |
+| 데스크톱의 시험에서 목표 1,500개 가운데 하나가 책상에 닿고, 그 자리에서 멈췄다(시드 3) | 높이 2.4cm의 목표로 빠르게 내려갈 때 어깨가 팔꿈치보다 먼저 가서, 틈을 재는 세 자세보다 낮은 곳을 지났다. 알아챘을 때는 새 목표로 막기에 늦었다 | 지금의 빠르기로 두 스텝 더 간 자세에서도 틈을 본다 |
+| 어떤 자세에서는 틈이 하나도 나오지 않았다. 8mm이던 책상과의 틈이 0.002rad 뒤에 30mm보다 넓은 것으로 나왔다 | 닿기 전부터 거리를 알려 달라고 모양 조각의 여유(`geom_margin`)만 넓혔다. MuJoCo는 몸체의 여유(`body_margin`)로 먼 짝을 먼저 거르고, 이 값은 저절로 따라 바뀌지 않는다 | 둘을 함께 바꾼다. 팔을 책상 쪽으로 조금씩 내리며 틈이 이어지는지 보는 테스트를 넣었다 |
+
+남은 것도 있다.
+
+- 정책 다섯은 위의 두 줄을 고치기 전의 안전 장치로 배웠다. 고친 뒤에 다시 배우지는 않았다.
+- 힘이 빠지는 고장은 목표를 고쳐서 막을 수 없다. 힘이 없는 관절은 무게로 떨어진다. 실제 모터에서는 부하와 전류도 읽을 수 있으므로, 실제 팔에서 할 때 함께 본다.
+- 사람이나 물건이 갑자기 들어오는 것은 모른다. 실제 팔을 돌릴 때는 사람이 옆에서 지켜보고, 전원을 끊을 수 있게 둔다.
+
+### 돌리는 법
+
+```bash
+pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+motors=results/2026-12-29/real_motors/motors
+pytest tests/test_guard_of_the_arm.py tests/test_running_the_policy_on_the_arm.py tests/test_trials_of_the_guard.py
+python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/with_the_guard/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0 --task joints_are_measured_as_on_the_real_arm=true --task gaps_are_kept=true --task weight_of_being_corrected=0.1
+python reinforcement_learning/export_the_policies_to_onnx.py --reach outputs/with_the_guard/seed_1/policy.pt --output-folder outputs/onnx
+python reinforcement_learning/try_the_guard.py --policies outputs/onnx/*/policy.onnx --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
+python reinforcement_learning/run_the_reach_policy_on_the_arm.py --policy outputs/onnx/reach_seed_1/policy.onnx --motors $motors/motors_of_the_real_arm.json --arm simulation
+```
+
+마지막 줄의 `--arm simulation`을 `--arm real`로 바꾸고 `--port`와 `--id`를 주면 LeRobot의 SO-101 팔로워를 부리게 되어 있다. 아직 돌려 보지 않았다. 도는 동안 Enter를 누르면 그 자리에 멈춘다.
 
 ## 토크로 팔을 움직이기
 

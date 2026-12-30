@@ -13,15 +13,19 @@ from typing import Protocol
 
 import numpy
 import torch
+from keeper_of_the_gaps import KeeperOfTheGaps
+from limits_of_the_guard import LimitsOfTheGuard
 from motors_of_the_so101 import MotorsOfTheTraining, motors_that_the_policy_learned_with
 from ppo import PolicyAndValueNetworks, RunningAverage
 from sac import PolicyNetwork
+from shape_of_the_arm import WIDEST_GAP_TO_LOOK_AT_IN_METERS, ShapeOfTheArm
 from so101_reach_environment import (
     DEFAULT_TASK,
     LARGEST_ERROR_OF_A_SUCCESS_IN_METERS,
     NUMBER_OF_OBSERVED_VALUES,
     NUMBER_OF_REACHING_JOINTS,
     NUMBER_OF_TARGETS_IN_ONE_EPISODE,
+    SettingsOfTheReachTask,
     So101ReachEnvironment,
     build_the_model_of_the_reach_environment,
     random_position_of_a_target,
@@ -127,6 +131,21 @@ def load_the_policy(file_of_the_policy: Path) -> tuple[PolicyOfAnyAlgorithm, dic
     return policy, contents["facts_of_the_training"]
 
 
+def new_reach_environment(settings: SettingsOfTheReachTask, motors: MotorsOfTheTraining) -> So101ReachEnvironment:
+    """과제의 설정과 모터로 환경을 만든다. 틈을 지키는 설정이면 안전 장치의 그 부분도 만들어 넣는다.
+
+    안전 장치는 무게로 처지는 만큼을 가운데 값의 버티는 힘(강성)으로 셈한다. 바뀐 팔의 값은 모른다. 실제 팔에서와 같다.
+    팔에서 돌릴 때와 다른 것이 하나 있다. 지금의 빠르기로 앞을 보는 것(steps_to_look_ahead)은 이 정책들이 배운 뒤에
+    안전 장치에 더했다. 학습을 그대로 다시 할 수 있게, 여기서는 보지 않는다.
+    """
+    keeper = None
+    if settings.gaps_are_kept:
+        shape = ShapeOfTheArm(WIDEST_GAP_TO_LOOK_AT_IN_METERS, motors.center.stiffness)
+        keeper = KeeperOfTheGaps(LimitsOfTheGuard(steps_to_look_ahead=0), shape)
+    model = build_the_model_of_the_reach_environment()
+    return So101ReachEnvironment(model, settings=settings, motors=motors, keeper=keeper)
+
+
 def environment_for_the_policy_of(
     facts_of_the_training: dict[str, object], motors: MotorsOfTheTraining | None = None
 ) -> So101ReachEnvironment:
@@ -138,7 +157,7 @@ def environment_for_the_policy_of(
     settings = dataclasses.replace(DEFAULT_TASK, **facts_of_the_training.get("task", {}))
     if motors is None:
         motors = motors_that_the_policy_learned_with(facts_of_the_training)
-    return So101ReachEnvironment(build_the_model_of_the_reach_environment(), settings=settings, motors=motors)
+    return new_reach_environment(settings, motors)
 
 
 def environment_on_another_arm(

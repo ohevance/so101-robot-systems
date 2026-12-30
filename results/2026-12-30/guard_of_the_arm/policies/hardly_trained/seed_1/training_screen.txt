@@ -1,0 +1,9 @@
+[학습] PPO, 환경 8개 x 256스텝 = 한 번에 2,048스텝
+  갱신 2번 = 4,096스텝, 시드 1
+  PyTorch의 스레드 1개
+  PPO의 설정값: discount 0.9(기본값 0.99), 나머지는 기본값
+  과제의 설정값: joints_are_measured_as_on_the_real_arm True(기본값 False), gaps_are_kept True(기본값 False), weight_of_being_corrected 0.1(기본값 0.0), 나머지는 기본값
+  모터: 버티는 힘(강성) 평균 15.9Nm/rad, 바꾸는 폭 2.0배
+  갱신    2 | 스텝     4,096 |     3.6초 | 1초에   1,134스텝 | 행동의 표준편차 0.959 | 평가: 평균 오차 9.97 cm, 가장 큰 오차 23.68 cm, 성공 0%
+[학습] 끝: 5.5초. 정책 output/policies/hardly_trained/seed_1/policy.pt
+  표 output/policies/hardly_trained/seed_1/training_log.csv

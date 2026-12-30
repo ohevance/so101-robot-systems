@@ -22,6 +22,7 @@
 """
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import gymnasium
 import mujoco
@@ -121,6 +122,11 @@ class SettingsOfTheReachTask:
     # 참이면 관측의 관절 값을 실제 팔에서 읽을 수 있는 것으로 바꾼다. 각도는 센서의 한 칸(0.088도)으로 반올림하고,
     # 속도는 앞 스텝에서 잰 각도와의 차이로 셈하고, 손끝의 자리는 잰 각도로 셈한다. 거짓이면 시뮬레이터의 값 그대로다.
     joints_are_measured_as_on_the_real_arm: bool = False
+    # 참이면 안전 장치의 '틈 지키기'(keeper_of_the_gaps.py)를 학습할 때도 켠다. 행동이 만든 목표가 팔을 책상이나 제 몸에
+    # 너무 가깝게 하면, 팔에는 고친 목표가 간다. 정책은 고쳐지지 않는 길을 배운다.
+    gaps_are_kept: bool = False
+    # 안전 장치가 목표를 고친 만큼 스텝마다 빼는 값. 고친 양은 행동의 크기로 셈해 관절 다섯을 더한 것이다.
+    weight_of_being_corrected: float = 0.0
     # 학습의 이 비율까지 목표의 범위를 시작 자세의 손끝 가까이에서 전체로 넓혀 간다. 0이면 처음부터 전체다.
     fraction_of_the_training_that_widens_the_targets: float = 0.0
 
@@ -153,6 +159,54 @@ KEY_OF_THE_TARGETS_IN_THE_OPTIONS = "positions_of_the_targets"
 RENDER_MODE_THAT_RETURNS_A_PICTURE = "rgb_array"
 WIDTH_OF_A_PICTURE = 640
 HEIGHT_OF_A_PICTURE = 480
+
+
+class KeeperOfTheTargets(Protocol):
+    """관절 목표를 팔에 보내기 전에 고치는 것. 안전 장치의 틈 지키기(keeper_of_the_gaps.py)가 이 셋을 갖고 있다.
+
+    각도와 목표는 집게까지 관절 여섯의 것이고 단위는 rad다.
+    """
+
+    def forget(self) -> None:
+        """에피소드가 바뀌면 배운 것을 잊는다."""
+
+    def learn_the_sag(self, angles_before: numpy.ndarray, angles: numpy.ndarray, targets: numpy.ndarray) -> None:
+        """팔이 거의 멈춰 있으면, 목표에서 얼마나 처져 있는지를 배운다."""
+
+    def choose(
+        self, angles: numpy.ndarray, targets_now: numpy.ndarray, wanted_targets: numpy.ndarray
+    ) -> tuple[str, numpy.ndarray]:
+        """까닭과, 팔에 보낼 목표를 돌려준다."""
+
+
+@dataclass(frozen=True)
+class PartsOfAnObservation:
+    """관측을 만드는 재료. 각도와 속도는 행동으로 움직이는 관절 다섯의 것이고, 단위는 rad, rad/s, m다."""
+
+    angles: numpy.ndarray
+    speeds: numpy.ndarray
+    targets_of_the_joints: numpy.ndarray
+    position_of_the_target: numpy.ndarray
+    position_of_the_gripper: numpy.ndarray
+    share_of_the_time_left: float
+
+
+def observation_from(parts: PartsOfAnObservation, settings: SettingsOfTheReachTask) -> numpy.ndarray:
+    """재료를 차례로 이어 관측 하나로 만든다. 학습하는 환경과 팔에서 돌리는 코드가 이 함수를 함께 쓴다.
+
+    순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3,
+    (더하는 설정이면) 지금 목표에 남은 시간 1.
+    """
+    values = [parts.angles]
+    if settings.observation_has_the_joint_speeds:
+        values.append(parts.speeds)
+    values.append(parts.targets_of_the_joints - parts.angles)
+    values.append(parts.position_of_the_target)
+    if settings.observation_has_the_vector_to_the_target:
+        values.append(parts.position_of_the_target - parts.position_of_the_gripper)
+    if settings.observation_has_the_time_left:
+        values.append(numpy.array([parts.share_of_the_time_left]))
+    return numpy.concatenate(values).astype(numpy.float32)
 
 
 def add_the_target_ball(world: mujoco.MjsBody) -> None:
@@ -205,6 +259,7 @@ def reward_of_a_step(
     settings: SettingsOfTheReachTask = DEFAULT_TASK,
     *,
     touches_the_desk: bool = False,
+    size_of_the_correction: float = 0.0,
 ) -> float:
     """한 스텝의 보상. 거리가 멀수록, 행동이 클수록, 관절이 빨리 돌수록 작아지고, 목표 가까이에서 커진다.
 
@@ -220,7 +275,12 @@ def reward_of_a_step(
         reward += settings.weight_of_a_success
     if touches_the_desk:
         reward -= settings.weight_of_touching_the_desk
-    return reward
+    return reward - settings.weight_of_being_corrected * size_of_the_correction
+
+
+def with_the_jaw(values_of_the_reaching_joints: numpy.ndarray) -> numpy.ndarray:
+    """행동으로 움직이는 관절 다섯의 목표에, 시작 자세에 그대로 있는 집게의 목표를 붙인다."""
+    return numpy.append(values_of_the_reaching_joints, START_POSE_OF_THE_ARM_IN_RADIANS[NUMBER_OF_REACHING_JOINTS:])
 
 
 class So101ReachEnvironment(gymnasium.Env):
@@ -228,6 +288,7 @@ class So101ReachEnvironment(gymnasium.Env):
 
     motors를 주면 팔의 모터를 그 값으로 바꾼다. 폭이 1보다 크면 에피소드마다 새로 뽑는다.
     주지 않으면 로봇 파일의 모터 그대로다.
+    keeper는 gaps_are_kept를 켰을 때만 쓴다.
     """
 
     metadata = {"render_modes": [RENDER_MODE_THAT_RETURNS_A_PICTURE], "render_fps": CONTROL_STEPS_PER_SECOND}
@@ -238,6 +299,7 @@ class So101ReachEnvironment(gymnasium.Env):
         render_mode: str | None = None,
         settings: SettingsOfTheReachTask = DEFAULT_TASK,
         motors: MotorsOfTheTraining | None = None,
+        keeper: KeeperOfTheTargets | None = None,
     ) -> None:
         super().__init__()
         self.settings = settings
@@ -246,7 +308,12 @@ class So101ReachEnvironment(gymnasium.Env):
             message = f"모델의 계산 간격이 {SECONDS_OF_ONE_PHYSICS_STEP}초가 아닙니다: {model.opt.timestep}"
             raise ValueError(message)
 
+        if settings.gaps_are_kept and keeper is None:
+            message = "gaps_are_kept를 켜려면 틈을 지키는 것(keeper)도 넣어야 합니다."
+            raise ValueError(message)
+
         self.model = model
+        self.keeper = keeper
         self.motors = motors
         self.physics_steps_of_the_delay = MOTORS_OF_THE_ROBOT_FILE.physics_steps_of_the_delay
         if motors is not None:
@@ -312,6 +379,9 @@ class So101ReachEnvironment(gymnasium.Env):
         self.show_the_target_ball()
         mujoco.mj_forward(self.model, self.data)
         self.angles_measured_one_step_before = self.measured_angles_of_the_joints()
+        self.all_angles_measured_one_step_before = self.measured_angles_of_all_joints()
+        if self.settings.gaps_are_kept:
+            self.keeper.forget()
 
     def targets_asked_by(self, options: dict[str, object] | None) -> numpy.ndarray:
         """reset의 options에 목표들이 있으면 그것을, 없으면 무작위로 뽑은 목표 3개를 돌려준다."""
@@ -386,10 +456,29 @@ class So101ReachEnvironment(gymnasium.Env):
         new_targets = numpy.clip(self.targets_of_the_joints + change_asked, self.lowest_targets, self.highest_targets)
         self.targets_of_the_joints = new_targets
 
+    def keep_the_gaps(self, targets_before: numpy.ndarray) -> float:
+        """행동이 만든 목표를, 안전 장치가 팔에 보낼 목표로 바꾼다. 팔에서 돌릴 때와 같은 차례로 부른다.
+
+        고친 양을 행동의 크기로 셈해 돌려준다. 관절 하나를 한 스텝의 가장 큰 폭(0.05rad)만큼 고쳤으면 1이다.
+        """
+        angles = self.measured_angles_of_all_joints()
+        all_targets_before = with_the_jaw(targets_before)
+        self.keeper.learn_the_sag(self.all_angles_measured_one_step_before, angles, all_targets_before)
+        wanted_targets = self.targets_of_the_joints
+        _, targets = self.keeper.choose(angles, all_targets_before, with_the_jaw(wanted_targets))
+        self.targets_of_the_joints = targets[:NUMBER_OF_REACHING_JOINTS]
+        self.all_angles_measured_one_step_before = angles
+        changes = numpy.abs(self.targets_of_the_joints - wanted_targets)
+        return float(numpy.sum(changes)) / self.settings.largest_change_of_a_joint_target_in_one_step
+
     def step(self, action: numpy.ndarray) -> tuple[numpy.ndarray, float, bool, bool, dict[str, object]]:
         """팔 관절 5개의 목표를 행동만큼 옮기고 1/30초를 계산한다."""
         self.angles_measured_one_step_before = self.measured_angles_of_the_joints()
+        targets_before = self.targets_of_the_joints
         self.move_the_targets_of_the_joints(action)
+        size_of_the_correction = 0.0
+        if self.settings.gaps_are_kept:
+            size_of_the_correction = self.keep_the_gaps(targets_before)
         move_with_a_delay(
             self.model,
             self.data,
@@ -405,7 +494,12 @@ class So101ReachEnvironment(gymnasium.Env):
         speeds_of_the_joints = self.data.qvel[self.addresses_of_the_joint_velocities]
         touches_the_desk = self.settings.weight_of_touching_the_desk > 0.0 and self.arm_touches_the_desk()
         reward = reward_of_a_step(
-            distance_in_meters, action, speeds_of_the_joints, self.settings, touches_the_desk=touches_the_desk
+            distance_in_meters,
+            action,
+            speeds_of_the_joints,
+            self.settings,
+            touches_the_desk=touches_the_desk,
+            size_of_the_correction=size_of_the_correction,
         )
 
         self.number_of_control_steps_done += 1
@@ -424,7 +518,13 @@ class So101ReachEnvironment(gymnasium.Env):
 
     def measured_angles_of_the_joints(self) -> numpy.ndarray:
         """관측에 넣을 관절 각도. 실제 팔처럼 재는 설정이면 센서의 한 칸으로 반올림한다."""
-        angles = self.data.qpos[self.addresses_of_the_joint_positions]
+        return self.measured(self.data.qpos[self.addresses_of_the_joint_positions])
+
+    def measured_angles_of_all_joints(self) -> numpy.ndarray:
+        """집게까지 관절 여섯의 각도. 안전 장치가 쓴다."""
+        return self.measured(self.data.qpos[self.addresses_of_all_joint_positions])
+
+    def measured(self, angles: numpy.ndarray) -> numpy.ndarray:
         if not self.settings.joints_are_measured_as_on_the_real_arm:
             return angles.copy()
         ticks = numpy.round(angles / RADIANS_OF_ONE_TICK_OF_THE_ANGLE_SENSOR)
@@ -447,24 +547,17 @@ class So101ReachEnvironment(gymnasium.Env):
         return self.data_of_the_measured_arm.site(NAME_OF_THE_GRIPPER_SITE).xpos
 
     def observation(self) -> numpy.ndarray:
-        """값 21개를 돌려준다(설정에 따라 빼거나 더한다).
-
-        순서: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 좌표 3, 손끝에서 목표까지의 벡터 3,
-        (더하는 설정이면) 지금 목표에 남은 시간 1.
-        """
-        angles_of_the_joints = self.measured_angles_of_the_joints()
-        position_of_the_target = self.position_of_the_current_target()
-        parts = [angles_of_the_joints]
-        if self.settings.observation_has_the_joint_speeds:
-            parts.append(self.measured_speeds_of_the_joints())
-        parts.append(self.targets_of_the_joints - angles_of_the_joints)
-        parts.append(position_of_the_target)
-        if self.settings.observation_has_the_vector_to_the_target:
-            parts.append(position_of_the_target - self.measured_position_of_the_gripper())
-        if self.settings.observation_has_the_time_left:
-            steps_with_this_target = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET
-            parts.append(numpy.array([1.0 - steps_with_this_target / CONTROL_STEPS_FOR_ONE_TARGET]))
-        return numpy.concatenate(parts).astype(numpy.float32)
+        """값 21개를 돌려준다(설정에 따라 빼거나 더한다). 순서는 observation_from에 있다."""
+        steps_with_this_target = self.number_of_control_steps_done % CONTROL_STEPS_FOR_ONE_TARGET
+        parts = PartsOfAnObservation(
+            angles=self.measured_angles_of_the_joints(),
+            speeds=self.measured_speeds_of_the_joints(),
+            targets_of_the_joints=self.targets_of_the_joints,
+            position_of_the_target=self.position_of_the_current_target(),
+            position_of_the_gripper=self.measured_position_of_the_gripper(),
+            share_of_the_time_left=1.0 - steps_with_this_target / CONTROL_STEPS_FOR_ONE_TARGET,
+        )
+        return observation_from(parts, self.settings)
 
     def information(self) -> dict[str, object]:
         """손끝의 자리, 지금 목표의 자리, 지난 시간, 가장 빨리 도는 관절의 속도를 사전으로 돌려준다."""

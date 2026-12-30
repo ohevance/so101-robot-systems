@@ -192,6 +192,19 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `pick_teacher/block_into_the_box_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 5번) |
 | `pick_teacher/actions_with_noise/` | 결과를 받은 뒤 | `look_at_the_pick_policies.py --noise-of-the-actions 0.3` | 행동에 잡음을 더해 다시 평가한 표와 화면. 다른 PC에서 돌렸다 |
 
+정책과 팔 사이의 안전 장치도 만들어 시뮬레이션에서 시험했다. 정책을 배우고 처음 시험한 것은 데스크톱이고, 문제 둘을 고친 뒤에 다시 시험한 것(`on_another_pc/`)은 다른 PC다. 고친 까닭은 `reinforcement_learning/README.md`의 '안 된 것과 고친 것'에 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `guard_of_the_arm/screen.txt` | 03:45\~04:01 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 105개, 정책 다섯을 안전 장치를 켠 채로 배우는 진행, ONNX로 바꾼 확인, 고치기 전의 안전 장치를 시험한 결과와 판정 |
+| `guard_of_the_arm/policies/` | 같은 실행 | `train_so101_reach_with_ppo.py` | 안전 장치를 켠 채로 배운 정책 다섯(`with_the_guard`)과 거의 배우지 않은 정책 하나(`hardly_trained`, 4,096스텝)의 파일과 설정, 학습의 기록 |
+| `guard_of_the_arm/onnx/` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | 위의 여섯의 ONNX 파일과 확인한 표. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠다. 표의 크기는 지우기 전의 것이다 |
+| `guard_of_the_arm/before_the_fixes/guard_without_faults.csv`, `guard_of_the_arm/before_the_fixes/guard_with_faults.csv` | 같은 실행 | `try_the_guard.py` | 고치기 전의 시험: 고장이 없을 때 정책마다의 결과(22줄)와, 고장을 넣은 시도마다의 결과(360줄). 정책 셋째(`with_the_guard`의 시드 3)에서 책상에 한 번 닿고 멈췄다 |
+| `guard_of_the_arm/on_another_pc/screen.txt` | 11:25\~11:58 | `try_the_guard.py` | 고친 뒤의 시험을 돌린 화면의 원문 |
+| `guard_of_the_arm/on_another_pc/guard_without_faults.csv`, `guard_of_the_arm/on_another_pc/guard_with_faults.csv` | 같은 실행 | `try_the_guard.py` | 고친 뒤의 시험. 형식은 위와 같다. 폴더의 설명서의 표는 이것으로 만들었다 |
+| `guard_of_the_arm/the_arm_with_and_without_the_guard.mp4` | 11:59\~12:01 | `make_the_video_of_the_guard.py` | 설명이 들어간 영상. 안전 장치가 없는 팔과 있는 팔을, 관절이 막힌 때, 책상 아래에 목표를 준 때, 고장이 없는데 제 몸에 닿는 때의 셋으로 견준다. 고친 안전 장치로 다른 PC에서 만들었다 |
+| `guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png` | 같은 때 | `ffmpeg` | 위의 영상의 13초 |
+
 ## 2026-12-29
 
 카메라만 보는 student 정책을 가르치고 평가했다. 실제 팔의 기록에서 모터의 값을 찾고, 그 팔에서 블록 집어 넣기를 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
