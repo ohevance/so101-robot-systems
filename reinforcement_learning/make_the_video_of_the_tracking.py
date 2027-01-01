@@ -96,8 +96,8 @@ class MovesOfARobot:
     frame_of_the_fall: int
 
 
-def model_with_a_tiled_floor() -> mujoco.MjModel:
-    """로봇이 움직이는 것이 보이게 바닥에 무늬를 깐 모델."""
+def model_with_a_tiled_floor(width: int = WIDTH_OF_A_PANEL, height: int = HEIGHT_OF_A_PANEL) -> mujoco.MjModel:
+    """로봇이 움직이는 것이 보이게 바닥에 무늬를 깐 모델. 그 크기의 그림까지 그릴 수 있다."""
     specification = scene.g1_scene_spec()
     texture = specification.add_texture()
     texture.name = "tiles"
@@ -125,8 +125,8 @@ def model_with_a_tiled_floor() -> mujoco.MjModel:
     specification.geom(NAME_OF_THE_FLOOR).material = "tiles"
     specification.visual.headlight.ambient = (0.35, 0.35, 0.35)
     specification.visual.headlight.diffuse = (0.45, 0.45, 0.45)
-    specification.visual.global_.offwidth = WIDTH_OF_A_PANEL
-    specification.visual.global_.offheight = HEIGHT_OF_A_PANEL
+    specification.visual.global_.offwidth = width
+    specification.visual.global_.offheight = height
     return specification.compile()
 
 
@@ -154,12 +154,12 @@ def moves_of(robot: G1ThatTracksAMotion, policy: TrackingPolicy | None) -> Moves
 class PainterOfTheTracking:
     """사람과 로봇을 같은 바닥 위에 그린다."""
 
-    def __init__(self, model: mujoco.MjModel) -> None:
+    def __init__(self, model: mujoco.MjModel, width: int = WIDTH_OF_A_PANEL, height: int = HEIGHT_OF_A_PANEL) -> None:
         self.model = model
         self.data = mujoco.MjData(model)
         # 자리를 한 번 셈해 두어야 바닥이 그려진다. 첫 그림은 로봇보다 사람이 먼저다.
         mujoco.mj_forward(self.model, self.data)
-        self.renderer = mujoco.Renderer(model, HEIGHT_OF_A_PANEL, WIDTH_OF_A_PANEL)
+        self.renderer = mujoco.Renderer(model, height, width)
         self.camera = mujoco.MjvCamera()
         self.camera.elevation = ELEVATION_OF_THE_CAMERA
         self.camera.azimuth = AZIMUTH_OF_THE_CAMERA
@@ -169,31 +169,45 @@ class PainterOfTheTracking:
         self.camera.distance = distance
 
     def robot(self, pose: numpy.ndarray) -> Image.Image:
+        self.look_at(pose, HEIGHT_TO_LOOK_AT_ON_THE_ROBOT, DISTANCE_TO_THE_ROBOT)
+        self.start_with_the_robot(pose)
+        return self.finished_picture()
+
+    def start_with_the_robot(self, pose: numpy.ndarray) -> None:
+        """그 자세의 로봇을 장면에 놓는다. 그 뒤에 막대를 더할 수 있다."""
         self.data.qpos[:] = pose
         mujoco.mj_forward(self.model, self.data)
-        self.look_at(pose, HEIGHT_TO_LOOK_AT_ON_THE_ROBOT, DISTANCE_TO_THE_ROBOT)
         self.renderer.update_scene(self.data, self.camera, self.options_that_show(GROUPS_THAT_SHOW_THE_ROBOT))
+
+    def finished_picture(self) -> Image.Image:
         return Image.fromarray(self.renderer.render().copy())
 
     def person(self, motion: MotionOfAPerson, frame: int) -> Image.Image:
         self.look_at(motion.place_of("Hips")[frame], HEIGHT_TO_LOOK_AT_ON_THE_PERSON, DISTANCE_TO_THE_PERSON)
         self.renderer.update_scene(self.data, self.camera, self.options_that_show(GROUPS_THAT_HIDE_THE_ROBOT))
         for start, end in BONES:
-            self.add_a_bone(motion.place_of(start)[frame], motion.place_of(end)[frame])
-        return Image.fromarray(self.renderer.render().copy())
+            self.add_a_stick(motion.place_of(start)[frame], motion.place_of(end)[frame])
+        return self.finished_picture()
 
     def options_that_show(self, groups: tuple[int, ...]) -> mujoco.MjvOption:
         options = mujoco.MjvOption()
         options.geomgroup[:] = groups
         return options
 
-    def add_a_bone(self, start: numpy.ndarray, end: numpy.ndarray) -> None:
+    def add_a_stick(
+        self,
+        start: numpy.ndarray,
+        end: numpy.ndarray,
+        color: tuple[float, float, float, float] = COLOR_OF_THE_PERSON,
+        radius: float = RADIUS_OF_A_BONE,
+    ) -> None:
+        """두 점을 잇는 막대를 장면에 더한다. 사람의 뼈와 바닥의 자국을 이것으로 그린다."""
         shapes = self.renderer.scene
         shape = shapes.geoms[shapes.ngeom]
-        color = numpy.array(COLOR_OF_THE_PERSON, dtype=numpy.float32)
         capsule = mujoco.mjtGeom.mjGEOM_CAPSULE
-        mujoco.mjv_initGeom(shape, capsule, numpy.zeros(3), numpy.zeros(3), numpy.zeros(9), color)
-        mujoco.mjv_connector(shape, capsule, RADIUS_OF_A_BONE, start, end)
+        rgba = numpy.array(color, dtype=numpy.float32)
+        mujoco.mjv_initGeom(shape, capsule, numpy.zeros(3), numpy.zeros(3), numpy.zeros(9), rgba)
+        mujoco.mjv_connector(shape, capsule, radius, start, end)
         shapes.ngeom += 1
 
     def close(self) -> None:

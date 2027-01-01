@@ -1,0 +1,4 @@
+motion,condition,seconds_of_the_motion,trials,reached_the_end,fallen,average_seconds,error_of_the_joints_in_degrees,error_of_the_places_in_centimeters,passes
+61_01,정책 없이 각도만 보냄,37.36,1,0,1,0.9,4.53345713842011,8.682842106117866,
+61_01,그대로,37.36,1,1,0,37.34,5.209926998941966,2.93184790406955,
+61_01,밀면서,37.36,100,94,0,36.219400000000014,5.419296861818461,3.203686815868069,못 미침

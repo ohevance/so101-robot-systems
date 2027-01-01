@@ -179,7 +179,7 @@ def main() -> None:
     save_the_poses(arguments.output_folder / f"{name}.csv", poses)
     text = json.dumps(asdict(check), ensure_ascii=False, indent=2)
     (arguments.output_folder / f"{name}_check.json").write_text(text + "\n", encoding="utf-8")
-    word = "떨어짐"
+    word = "못 미침"
     if check.passes:
         word = "통과"
     print(f"[옮김] {name}: {len(poses)}프레임, {check.seconds:.1f}초 | {word}")
