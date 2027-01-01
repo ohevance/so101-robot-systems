@@ -364,3 +364,17 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `salsa_right_speed/policies/61_01.npz` | 같은 실행 | `tracking_policy_of_the_g1.py` | 8,000번 배운 정책 |
 | `salsa_right_speed/g1_follows_a_person_61_01_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_tracking.py` | 바로잡은 춤을 따라 하는 로봇 |
 | `salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_wrong_speed.py` | 무엇이 문제였고 어떻게 달라졌는지 |
+
+보행 정책을 추가로 학습시키고 평가했다(`reinforcement_learning/`). 물리 계산과 신경망의 학습 모두 CPU로 했다. 데스크톱에서 실행했다.
+
+표와 학습 기록의 열 이름은 소스의 이름을 바꿀 때 함께 바꿨다(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`). 값은 실행했을 때의 것 그대로다. 화면 기록(`screen.txt`)은 이름을 바꾸기 전의 코드가 출력한 것이라, 옛 파일 이름과 옛 표현이 들어 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `walk_with_delay/before/walk_in_mujoco.csv` | 13:27\~20:06 | `evaluate_walking_in_mujoco.py` | 추가 학습 전의 정책을 평가한 표. 조건마다 에피소드 200번. 같은 실행에서 평가한 울퉁불퉁한 바닥의 줄(`bumps_*`)도 들어 있다 |
+| `walk_with_delay/policies/*/` | 같은 실행 | `train_walking_with_action_delay.py` | 정책(`policy.pt`), 학습 기록(`training_log.csv`), 학습의 요약(`facts_of_the_training.json`). 폴더 이름은 로봇, 학습 방법, 시드 순서다. 저장소에 넣을 때 `policy.pt`에서 소스 파일의 경로 기록을 지웠다(`strip_source_paths`). 정책의 출력은 그대로다 |
+| `walk_with_delay/walks/*/` | 같은 실행 | `evaluate_walking_in_mujoco.py --policy` | 추가 학습한 정책마다 평가한 표. 에피소드마다 한 줄인 표와 조건마다 한 줄인 표 |
+| `walk_with_delay/walk_with_delay.csv`, `walk_with_delay/falls_with_delay.png` | 같은 실행. 그래프는 2027-01-01에 다시 그림 | `compare_walking_with_action_delay.py` | 학습 방법을 비교한 표와 그래프. 그래프는 같은 표로 다시 그렸고, 달라진 것은 글자뿐이다 |
+| `walk_with_delay/walk_with_delay.mp4` | 2027-01-02, 다른 PC | `render_walking_video_with_action_delay.py` | 설명이 들어간 영상. 자막을 고치려고 같은 정책 파일과 같은 시드로 다른 PC에서 다시 만들었다 |
+
+같은 날, 이전에 올린 정책 파일 11개(`2026-12-25/isaac_lab/`, `2026-12-26/isaac_sim/`, `2026-12-26/locomotion/`, `2026-12-27/go2_locomotion/` 아래의 `exported/policy.pt`)에서 소스 파일의 경로 기록을 지웠다(`strip_source_paths`). 파일마다 같은 입력을 넣어 출력이 지우기 전과 같은지 확인했다.

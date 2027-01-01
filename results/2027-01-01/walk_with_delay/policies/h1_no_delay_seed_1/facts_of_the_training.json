@@ -1,0 +1,10 @@
+{
+  "robot": "h1",
+  "method": "no_delay",
+  "seed": 1,
+  "environment_steps": 9977856,
+  "saved_policy_environment_steps": 983040,
+  "environments": 1024,
+  "elapsed_s": 637.7,
+  "device": "cpu"
+}

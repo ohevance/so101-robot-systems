@@ -6,6 +6,7 @@
 에피소드마다 시드(seed)가 정해져 있다. 그래서 조건이 달라도 걸으라고 준 속도와 출발 상태가 같은 에피소드끼리 비교한다.
 
 실행: python evaluate_walking_in_mujoco.py --output <폴더> [--robots h1 g1 go2] [--episodes 200] [--workers 4]
+      [--conditions firm_floor delay_2] [--policy <추가 학습한 policy.pt>]
 만드는 파일: walks.csv(에피소드마다 한 줄), walk_in_mujoco.csv(로봇과 조건마다 한 줄)
 """
 
@@ -45,6 +46,7 @@ class EvaluationJob:
     condition_name: str
     settings: SimulationSettings
     seeds: tuple[int, ...]
+    policy_path: Path | None = None  # 없으면 Isaac Lab에서 학습한 정책을 쓴다
 
 
 @dataclass(frozen=True)
@@ -84,19 +86,22 @@ def evaluation_conditions(robot_name: str) -> dict[str, SimulationSettings]:
 def run_job(job: EvaluationJob) -> list[EpisodeRecord]:
     torch.set_num_threads(1)
     robot = WALKING_ROBOTS[job.robot_name]
-    simulation, policy = WalkingSimulation(robot, job.settings), load_policy(robot)
+    simulation, policy = WalkingSimulation(robot, job.settings), load_policy(robot, job.policy_path)
     records = []
     for seed in job.seeds:
         records.append(EpisodeRecord(job.robot_name, job.condition_name, seed, run_episode(simulation, policy, seed)))
     return records
 
 
-def make_jobs(robot_name: str, condition_name: str, episode_count: int) -> list[EvaluationJob]:
+def make_jobs(
+    robot_name: str, condition_name: str, episode_count: int, policy_path: Path | None = None
+) -> list[EvaluationJob]:
     seeds = tuple(range(FIRST_SEED, FIRST_SEED + episode_count))
     settings = evaluation_conditions(robot_name)[condition_name]
     jobs = []
     for start in range(0, episode_count, EPISODES_PER_JOB):
-        jobs.append(EvaluationJob(robot_name, condition_name, settings, seeds[start : start + EPISODES_PER_JOB]))
+        job_seeds = seeds[start : start + EPISODES_PER_JOB]
+        jobs.append(EvaluationJob(robot_name, condition_name, settings, job_seeds, policy_path))
     return jobs
 
 
@@ -143,18 +148,25 @@ def verdict(row: dict[str, object]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Isaac Lab에서 학습한 보행 정책을 MuJoCo에서 평가한다.")
     parser.add_argument("--robots", nargs="+", default=list(WALKING_ROBOTS), choices=list(WALKING_ROBOTS))
+    parser.add_argument("--conditions", nargs="+", default=None, help="평가할 조건. 적지 않으면 모든 조건을 평가한다")
+    parser.add_argument("--policy", type=Path, default=None, help="추가 학습한 정책 파일. 로봇을 하나만 적었을 때 쓴다")
     parser.add_argument("--episodes", type=int, default=200, help="조건마다 실행할 에피소드 수")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
+    if arguments.policy is not None and len(arguments.robots) != 1:
+        parser.error("--policy는 로봇 하나의 정책입니다. --robots에 그 로봇 하나만 적으세요.")
     arguments.output.mkdir(parents=True, exist_ok=True)
     all_records: list[EpisodeRecord] = []
     rows = []
     with ProcessPoolExecutor(arguments.workers) as pool:
         for robot_name in arguments.robots:
             for condition_name in evaluation_conditions(robot_name):
+                if arguments.conditions is not None and condition_name not in arguments.conditions:
+                    continue
                 records = []
-                for job_records in pool.map(run_job, make_jobs(robot_name, condition_name, arguments.episodes)):
+                jobs = make_jobs(robot_name, condition_name, arguments.episodes, arguments.policy)
+                for job_records in pool.map(run_job, jobs):
                     records.extend(job_records)
                 row = summarize(robot_name, condition_name, records)
                 print(

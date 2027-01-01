@@ -1,0 +1,11 @@
+robot,condition,episodes,falls,fall_rate_percent,velocity_error_mps,yaw_rate_error_radps
+h1,firm_floor,200,2,1.0,0.101,0.128
+h1,push_1.0,200,30,15.0,0.13,0.139
+h1,delay_1,200,0,0.0,0.094,0.096
+h1,delay_2,200,2,1.0,0.101,0.143
+h1,delay_3,200,17,8.5,0.181,0.349
+h1,bumps_2cm,200,0,0.0,0.089,0.115
+h1,bumps_4cm,200,0,0.0,0.097,0.123
+h1,bumps_6cm,200,5,2.5,0.137,0.16
+h1,bumps_8cm,200,13,6.5,0.171,0.2
+h1,bumps_10cm,200,26,13.0,0.232,0.261

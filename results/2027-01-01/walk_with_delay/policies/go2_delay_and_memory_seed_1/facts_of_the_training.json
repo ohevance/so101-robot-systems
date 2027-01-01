@@ -1,0 +1,10 @@
+{
+  "robot": "go2",
+  "method": "delay_and_memory",
+  "seed": 1,
+  "environment_steps": 9977856,
+  "saved_policy_environment_steps": 7864320,
+  "environments": 1024,
+  "elapsed_s": 726.8,
+  "device": "cpu"
+}

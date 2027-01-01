@@ -40,6 +40,8 @@ class WalkingRobot:
     trunk_body_name: str
     forward_velocity_range_mps: tuple[float, float]
     lateral_velocity_range_mps: tuple[float, float]
+    # 발의 이름. 두 발 로봇은 발 부분의 몸체(body) 이름이고, 네 발 로봇은 다리 끝에 달린 공 모양(geom)의 이름이다.
+    foot_names: tuple[str, ...]
 
 
 def per_joint_values(
@@ -91,6 +93,7 @@ UNITREE_H1 = WalkingRobot(
     trunk_body_name="torso_link",
     forward_velocity_range_mps=(0.0, MAX_COMMAND_SPEED_MPS),
     lateral_velocity_range_mps=NO_LATERAL_VELOCITY,
+    foot_names=("left_ankle_link", "right_ankle_link"),
 )
 
 G1_LEG_JOINTS = ("hip_pitch", "hip_roll", "hip_yaw", "knee", "ankle_pitch", "ankle_roll")
@@ -135,6 +138,7 @@ UNITREE_G1 = WalkingRobot(
     trunk_body_name="torso_link",
     forward_velocity_range_mps=(0.0, MAX_COMMAND_SPEED_MPS),
     lateral_velocity_range_mps=(-0.5, 0.5),
+    foot_names=("left_ankle_roll_link", "right_ankle_roll_link"),
 )
 
 
@@ -176,6 +180,7 @@ UNITREE_GO2 = WalkingRobot(
     trunk_body_name="base",
     forward_velocity_range_mps=(-MAX_COMMAND_SPEED_MPS, MAX_COMMAND_SPEED_MPS),
     lateral_velocity_range_mps=(-MAX_COMMAND_SPEED_MPS, MAX_COMMAND_SPEED_MPS),
+    foot_names=("FL", "FR", "RL", "RR"),
 )
 
 WALKING_ROBOTS = {robot.name: robot for robot in (UNITREE_H1, UNITREE_G1, UNITREE_GO2)}
