@@ -1,0 +1,15 @@
+block,fault,seconds_after_the_policy_woke
+2,policy_dies,1.601
+4,policy_freezes,1.35
+6,top_camera_stops,1.338
+8,wrist_camera_stops,1.541
+10,motor_falls_silent,0.874
+12,cable_is_pulled,0.747
+14,motor_gets_hot,1.667
+16,policy_dies,1.186
+18,policy_freezes,1.737
+20,top_camera_stops,1.316
+22,wrist_camera_stops,0.839
+24,motor_falls_silent,1.681
+26,cable_is_pulled,1.746
+28,motor_gets_hot,1.399

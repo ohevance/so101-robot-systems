@@ -1,0 +1,13 @@
+way,delay_ms,trials,successes,share_of_successes,lowest_share_of_a_place,mean_seconds_of_the_successes
+sees_the_moment,0,100,98,0.98,0.9,2.82
+looks_ahead,0,100,98,0.98,0.9,2.82
+sees_the_moment,10,100,93,0.93,0.65,3.03
+looks_ahead,10,100,97,0.97,0.85,3.03
+sees_the_moment,20,100,83,0.83,0.5,3.39
+looks_ahead,20,100,97,0.97,0.85,3.26
+sees_the_moment,30,100,67,0.67,0.3,3.91
+looks_ahead,30,100,96,0.96,0.8,3.07
+sees_the_moment,40,100,98,0.98,0.9,4.7
+looks_ahead,40,100,94,0.94,0.75,3.2
+sees_the_moment,60,100,84,0.84,0.55,5.28
+looks_ahead,60,100,78,0.78,0.3,4.45

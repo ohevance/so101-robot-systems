@@ -12,6 +12,8 @@ outputs/
 !results/**/*.onnx
 *.engine
 *.mcap
+# CI가 다시 돌려 보는 기록 하나는 넣는다.
+!teleop_eval/baseline_of_the_running_arm/*.mcap
 
 # so101/ 의 스크립트가 실행 중에 자기 옆에 만드는 파일. 주소, 사용자 이름, 서버 접속 키가 들어 있어 저장소에 넣지 않는다.
 so101/out/

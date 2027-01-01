@@ -1,0 +1,44 @@
+{
+  "shoulder_pan": {
+    "id": 1,
+    "lowest_ticks": 765,
+    "highest_ticks": 3316,
+    "ticks_at_zero": 2040.5,
+    "radians_per_tick": 0.0015343553863686413
+  },
+  "shoulder_lift": {
+    "id": 2,
+    "lowest_ticks": 525,
+    "highest_ticks": 2839,
+    "ticks_at_zero": 1682.0,
+    "radians_per_tick": 0.0015343553863686413
+  },
+  "elbow_flex": {
+    "id": 3,
+    "lowest_ticks": 919,
+    "highest_ticks": 3033,
+    "ticks_at_zero": 1976.0,
+    "radians_per_tick": 0.0015343553863686413
+  },
+  "wrist_flex": {
+    "id": 4,
+    "lowest_ticks": 888,
+    "highest_ticks": 3102,
+    "ticks_at_zero": 1995.0,
+    "radians_per_tick": 0.0015343553863686413
+  },
+  "wrist_roll": {
+    "id": 5,
+    "lowest_ticks": 0,
+    "highest_ticks": 4095,
+    "ticks_at_zero": 2047.5,
+    "radians_per_tick": 0.0015343553863686413
+  },
+  "gripper": {
+    "id": 6,
+    "lowest_ticks": 2032,
+    "highest_ticks": 3497,
+    "ticks_at_zero": 2165.1797370641607,
+    "radians_per_tick": 0.0013104846416382254
+  }
+}

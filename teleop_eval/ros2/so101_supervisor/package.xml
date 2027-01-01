@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_supervisor</name>
+  <version>0.1.0</version>
+  <description>팔, 카메라, 정책을 지켜보다가 고장이 나면 멈추고 되살리는 노드</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>control_msgs</depend>
+  <depend>controller_manager_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>so101_interfaces</depend>
+  <depend>std_srvs</depend>
+
+  <test_depend>ament_cmake_gmock</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

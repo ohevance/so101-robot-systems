@@ -1,0 +1,47 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "of-every-build",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "development",
+      "displayName": "고치면서 쓰는 빌드(최적화와 디버그 정보)",
+      "inherits": "of-every-build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "MOTOR_BUS_WITH_TESTS": "ON"}
+    },
+    {
+      "name": "release",
+      "displayName": "실제로 쓰고 재는 빌드(테스트는 빼고 최적화만)",
+      "inherits": "of-every-build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "MOTOR_BUS_WITH_TESTS": "OFF"}
+    },
+    {
+      "name": "address-and-undefined",
+      "displayName": "ASan과 UBSan을 넣은 빌드",
+      "inherits": "of-every-build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "MOTOR_BUS_SANITIZER": "address-and-undefined", "MOTOR_BUS_WITH_TESTS": "ON"}
+    },
+    {
+      "name": "thread",
+      "displayName": "TSan을 넣은 빌드",
+      "inherits": "of-every-build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "MOTOR_BUS_SANITIZER": "thread", "MOTOR_BUS_WITH_TESTS": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "development", "configurePreset": "development"},
+    {"name": "release", "configurePreset": "release"},
+    {"name": "address-and-undefined", "configurePreset": "address-and-undefined"},
+    {"name": "thread", "configurePreset": "thread"}
+  ],
+  "testPresets": [
+    {"name": "development", "configurePreset": "development", "output": {"outputOnFailure": true}},
+    {"name": "address-and-undefined", "configurePreset": "address-and-undefined", "output": {"outputOnFailure": true}},
+    {"name": "thread", "configurePreset": "thread", "output": {"outputOnFailure": true}}
+  ]
+}

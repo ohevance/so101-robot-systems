@@ -1,0 +1,11 @@
+# 시뮬레이션의 책상 위에 블록을 새로 놓는다. 팔은 움직이지 않는다.
+
+# 자리(m)와 방향(rad). x는 팔의 앞, y는 팔의 왼쪽이다.
+float64 forward
+float64 left
+float64 turn
+---
+bool is_done
+string why_not
+# BlockJudgment의 number_of_the_placement가 이 값이면 이번에 놓은 블록의 판정이다.
+uint64 number_of_the_placement

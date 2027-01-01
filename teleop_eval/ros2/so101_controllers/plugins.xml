@@ -1,0 +1,6 @@
+<library path="so101_controllers">
+  <class name="so101_controllers/JointTargetController" type="so101::JointTargetController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>정책이 보낸 관절 목표를 검사해 모터에 넘긴다. 목표가 끊기면 제자리를 지킨다.</description>
+  </class>
+</library>

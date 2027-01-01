@@ -1,0 +1,22 @@
+# 감독 노드의 설정. 실제 팔과 시뮬레이션이 같은 것을 쓴다.
+supervisor_of_the_arm:
+  ros__parameters:
+    # 카메라는 1초에 30번 온다. 여섯 장이 이어서 오지 않으면 끊긴 것이다.
+    longest_silence_of_a_camera_s: 0.2
+    # 제어기는 1초에 100번 보고한다.
+    longest_silence_of_the_arm_s: 0.1
+    # 정책이 움직이는 동안 제어기가 새 목표를 이만큼 받지 못하면 고장으로 본다. 제어기는 0.1초에 이미 멈춰 있다.
+    longest_silence_of_the_policy_s: 0.3
+    # 깨운 뒤 첫 목표가 나오기까지는 이만큼 기다린다.
+    longest_start_of_the_policy_s: 1.0
+    # 되살아났다가 곧 다시 끊기는 것을 거르려고, 모두 이만큼 이어서 멀쩡해야 준비된 것으로 본다.
+    time_to_be_well_s: 0.5
+    # 이만큼 지나도 되살아나지 않거나, 1분에 다섯 번보다 많이 고장 나면 사람을 부른다.
+    longest_recovery_s: 90.0
+    most_recoveries: 5
+    recoveries_within_s: 60.0
+    # 모터는 70도에서 스스로 힘을 빼고, 그러면 팔이 떨어진다(12월 12일에 읽은 표의 13번지). 그 전에 멈춘다.
+    hottest_celsius: 60.0
+    cool_enough_celsius: 55.0
+    # 12V 어댑터가 꽂혀 있으면 12.4V로 읽힌다.
+    lowest_volts: 10.5

@@ -1,0 +1,7 @@
+# 시뮬레이션의 카메라 두 대가 같은 순간에 찍고, 그림이 바로 도착한다.
+simulation_of_the_arm:
+  ros__parameters:
+    the_wrist_camera_is_behind_ms: 0.0
+    top_picture_travels_ms: 0.0
+    wrist_picture_travels_ms: 0.0
+    stamps_tell_the_arrival: false

@@ -8,7 +8,8 @@
 | 코드 | 적용하는 규칙 | 자동 검사 |
 | --- | --- | --- |
 | Python(`so101/`, `tests/`, `tools/`) | 언어와 무관한 묶음(1, 2, 4, 5, 6, 7, 8) | ruff, `tools/check_code_rules.py`, pytest |
-| C++(`teleop_eval/picture_ring/`) | 규칙표 전부 | 컴파일 경고 12가지(모두 오류), clang-format, clang-tidy, `tools/check_code_rules.py`, googletest, ASan과 UBSan, TSan |
+| C++(`teleop_eval/picture_ring/`, `teleop_eval/motor_bus/`) | 규칙표 전부 | 컴파일 경고 12가지(모두 오류), clang-format, clang-tidy, `tools/check_code_rules.py`, googletest, ASan과 UBSan, TSan |
+| ROS 2의 C++(`teleop_eval/ros2/`) | 규칙표 전부 | 위와 같습니다. 다만 ASan, UBSan, TSan은 넣지 않습니다. 바이트를 다루는 일은 `motor_bus`에 있어 거기서 보고, 제어기의 두 스레드는 ros2_control의 잠금 없는 줄로만 이어집니다 |
 | 셸 스크립트(`so101/*.sh`) | 7묶음(이름)과 주석 규칙 | 문법 검사(`bash -n`). 셸 전용 정적 분석은 아직 없습니다 |
 | 다른 저장소에 내는 PR | 그 저장소의 규칙과 검사가 먼저입니다 | 그 저장소의 CI |
 
@@ -38,7 +39,7 @@ PYTHONPATH=reinforcement_learning python teleop_eval/check_the_regression_of_the
 | pytest | 판단 함수의 동작, 그리고 위 검사 스크립트가 규칙마다 나쁜 예를 잡는지(`tests/test_code_rules.py`) |
 | `teleop_eval/check_the_regression_of_the_simulation.py` | 시뮬레이션의 결과가 저장소에 남겨 둔 지난 결과와 같은지(시뮬레이션 회귀 시험). 달라진 것이 있으면 종료 코드 1로 끝납니다. 설명은 `teleop_eval/README.md`에 있습니다 |
 
-C++ 코드의 검사는 스크립트 하나가 차례로 돌립니다. CI의 작업 `cpp`가 같은 여섯 단계를 하나씩 부릅니다. 도구는 `pip install -e ".[cpp,dev]"`로 설치하고, 컴파일러(g++)만 운영체제의 것을 씁니다.
+ROS를 모르는 C++ 코드의 검사는 스크립트 하나가 차례로 돌립니다. CI의 작업 `cpp`가 같은 여섯 단계를 하나씩 부릅니다. 도구는 `pip install -e ".[cpp,dev]"`로 설치하고, 컴파일러(g++)만 운영체제의 것을 씁니다.
 
 ```bash
 bash tools/check_the_cpp_code.sh
@@ -52,6 +53,20 @@ bash tools/check_the_cpp_code.sh
 | `address-and-undefined` | ASan과 UBSan: 범위 밖의 메모리, 돌려준 메모리, 정해지지 않은 셈 |
 | `thread` | TSan: 데이터 레이스 |
 | `python` | 최적화해서 빌드한 라이브러리를 Python에서 부르는 테스트 |
+
+ROS 2의 꾸러미는 ROS 2가 있어야 빌드되므로 따로 돌립니다. ROS 2는 `bash teleop_eval/ros2/set_up.sh`가 한 폴더에 설치합니다. CI의 작업 `ros2`가 같은 다섯 단계를 하나씩 부릅니다.
+
+```bash
+bash tools/check_the_ros2_code.sh
+```
+
+| 단계 | 보는 것 |
+| --- | --- |
+| `build` | 위와 같은 컴파일 경고를 모두 오류로 본 colcon 빌드 |
+| `static-checks` | clang-tidy. ROS의 매크로가 만드는 코드는 보지 않습니다 |
+| `tests` | 제어기와 감독의 판단, 행동 트리, 드라이버(googletest), 가짜 모터와 실제 시간으로 도는 세계(pytest) |
+| `recording` | 저장소에 넣어 둔 기록이 온전한지, 정책이 같은 것을 보고 그때와 같은 목표를 내는지 |
+| `arm` | 노드를 모두 켜고, 행동 트리로 블록을 상자에 넣는지와 정책을 죽이고 케이블을 빼도 되살아나는지(launch_testing) |
 
 줄여 쓰기를 권하는 ruff 규칙 묶음(`SIM`)은 켜지 않습니다. 예를 들어 `SIM108`은 if와 else를 조건식으로 줄이라고 권하는데, 이 저장소의 규칙 8-11과 반대입니다.
 검사를 끌 때(`# noqa`)는 이유를 같은 줄에 적습니다.
@@ -171,8 +186,14 @@ bash tools/check_the_cpp_code.sh
 | 읽는 동안 덮지 못하게 맡는 일과 돌려주는 일 | borrow, give back | |
 | 규칙으로 허가하거나 거부하는 판단 | gate, decision | |
 | 실제 장치 대신 쓰는 가짜 구현 | stand-in | |
+| 모터 여섯 대가 함께 쓰는 직렬 선 | bus | LeRobot의 `FeetechMotorsBus` |
+| 모터가 자리를 세는 눈금(한 바퀴가 4,096칸) | tick | |
+| 관절 여섯 개가 갈 각도 | targets | |
+| 팔을 넘겨받을 때마다 새로 정하는 번호와, 그 뒤로 보낸 차례 | session, sequence | |
+| 제어기가 주기마다 내는 팔의 상태 | report | |
+| 장면이 찍힌 때부터 목표가 모터로 나갈 때까지의 시간 | delay | |
 
-policy는 학습된 모델에만 씁니다. 규칙으로 하는 판단은 gate라고 부릅니다. frame은 시범 안의 한 순간이므로, 카메라가 낸 영상 한 장은 picture라고 부릅니다.
+policy는 학습된 모델에만 씁니다. 규칙으로 하는 판단은 gate라고 부릅니다. action은 정책이 낸 값이고, targets는 그것으로 정한 관절의 각도(rad)입니다. frame은 시범 안의 한 순간이므로, 카메라가 낸 영상 한 장은 picture라고 부릅니다.
 
 ## 널리 쓰는 지침과 다르게 가는 곳
 

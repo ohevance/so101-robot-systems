@@ -1,0 +1,17 @@
+# 시뮬레이션의 장치 하나를 고장 내고, 정한 시간이 지나면 고친다. 고장을 알아채고 되살아나는지 시험할 때만 쓴다.
+
+# 그림이 오지 않는다.
+uint8 TOP_CAMERA=0
+uint8 WRIST_CAMERA=1
+# 팔꿈치의 모터가 답하지 않는다.
+uint8 ONE_MOTOR=2
+# 모터 버스의 케이블이 빠진다.
+uint8 CABLE=3
+# 어깨의 모터가 뜨겁다고 답한다.
+uint8 HOT_MOTOR=4
+uint8 what
+
+float64 seconds
+---
+bool is_done
+string why_not

@@ -1,0 +1,39 @@
+# 이 저장소의 ROS 2 꾸러미를 빌드하고 돌리는 데 직접 쓰는 것. 나머지는 이것들이 부르는 꾸러미다.
+# 실제로 설치하는 목록은 linux-64.lock이다. 여기를 고치면 새 환경에 설치해 시험한 뒤 linux-64.lock을 다시 뽑는다.
+# 다른 종류의 PC(aarch64 등)에서는 이 파일로 설치한다: micromamba create -n so101 -f wanted_packages.yml
+channels:
+  - conda-forge
+  - robostack-jazzy
+dependencies:
+  # 언어와 빌드 도구
+  - python=3.12
+  - compilers=2.0.0
+  - cmake=4.5.1
+  - ninja=1.13.2
+  - make
+  - pkg-config
+  - colcon-common-extensions=0.3.0
+  - pip
+  # ROS 2 Jazzy
+  - ros-jazzy-ros-base=0.11.0
+  # 메시지를 나르는 부분. run.sh가 기본(Fast DDS) 대신 이것을 고른다(결정 기록 0024).
+  - ros2-rmw-cyclonedds-cpp=2.2.4
+  - ros-jazzy-ros2-control=4.49.0
+  - ros-jazzy-ros2-controllers=4.43.0
+  - ros-jazzy-realtime-tools=3.13.0
+  - ros-jazzy-robot-state-publisher=3.3.4
+  - ros-jazzy-xacro=2.1.1
+  - ros-jazzy-tf2-tools=0.36.23
+  - ros-jazzy-diagnostic-updater=4.2.7
+  - ros-jazzy-behaviortree-cpp=4.10.0
+  - ros-jazzy-rosbag2-py=0.26.11
+  - ros-jazzy-rosbag2-storage-mcap=0.26.11
+  # 시험
+  - ros-jazzy-ament-cmake-gmock=2.5.6
+  - ros-jazzy-ament-lint-auto=0.17.5
+  - ros-jazzy-hardware-interface-testing=4.49.0
+  - ros-jazzy-launch-testing=3.4.12
+  - ros-jazzy-launch-testing-ament-cmake=3.4.12
+  # 정책의 추론
+  - pytorch-cpu=2.15.0
+  - pillow=13.0.0

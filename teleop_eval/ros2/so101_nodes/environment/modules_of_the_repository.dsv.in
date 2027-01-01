@@ -1,0 +1,3 @@
+prepend-non-duplicate;PYTHONPATH;@repository@/reinforcement_learning
+prepend-non-duplicate;PYTHONPATH;@repository@/teleop_eval
+set;MOTOR_BUS_BUILD;@folder_of_the_stand_in@

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_nodes</name>
+  <version>0.1.0</version>
+  <description>정책의 추론 노드와, 실제 팔과 카메라 대신 도는 시뮬레이션 노드</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>so101_motor_bus</depend>
+
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>lifecycle_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rosbag2_py</exec_depend>
+  <exec_depend>rosbag2_storage_mcap</exec_depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>so101_interfaces</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

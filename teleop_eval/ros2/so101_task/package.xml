@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_task</name>
+  <version>0.1.0</version>
+  <description>블록을 상자에 넣는 일의 차례를 행동 트리로 돌리는 노드</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>ament_index_cpp</depend>
+  <depend>behaviortree_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>so101_interfaces</depend>
+  <depend>std_srvs</depend>
+
+  <test_depend>ament_cmake_gmock</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

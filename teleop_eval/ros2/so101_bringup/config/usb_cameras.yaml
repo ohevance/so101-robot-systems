@@ -1,0 +1,8 @@
+# 시뮬레이션의 카메라가 USB 카메라처럼 군다: 저마다의 때에 찍고, 도착하는 데 시간이 걸리고, 도착한 때를 시각으로 적는다.
+# 값은 지어낸 것이다. 실제 카메라의 값은 find_the_delays_of_the_cameras.py로 그 카메라의 기록에서 찾는다.
+simulation_of_the_arm:
+  ros__parameters:
+    the_wrist_camera_is_behind_ms: 12.0
+    top_picture_travels_ms: 40.0
+    wrist_picture_travels_ms: 25.0
+    stamps_tell_the_arrival: true

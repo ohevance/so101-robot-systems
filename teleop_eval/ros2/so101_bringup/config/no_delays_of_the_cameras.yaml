@@ -1,0 +1,5 @@
+# 카메라의 시각이 찍힌 때다. 도착한 때를 적는 카메라면 find_the_delays_of_the_cameras.py가 쓴 파일을 대신 준다.
+inference_of_the_policy:
+  ros__parameters:
+    delay_of_the_top_camera_ms: 0.0
+    delay_of_the_wrist_camera_ms: 0.0

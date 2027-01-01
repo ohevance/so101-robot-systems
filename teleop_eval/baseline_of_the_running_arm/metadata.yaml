@@ -1,0 +1,242 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  duration:
+    nanoseconds: 13073015171
+  starting_time:
+    nanoseconds_since_epoch: 1798587812537627724
+  message_count: 2758
+  topics_with_message_count:
+    - topic_metadata:
+        name: /cameras/wrist/image_raw
+        type: sensor_msgs/msg/Image
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
+      message_count: 291
+    - topic_metadata:
+        name: /inference_of_the_policy/policy
+        type: so101_interfaces/msg/PolicyInUse
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 1
+            reliability: reliable
+            durability: transient_local
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_fa0b4c9ad0862101a5113a333e46f2d5d8a113124293ffed057ca7648305ec63
+      message_count: 1
+    - topic_metadata:
+        name: /inference_of_the_policy/decisions
+        type: so101_interfaces/msg/DecisionOfThePolicy
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_b10ae4365c277c437cf3f9dff30e2496ee5dded792daaece8c30c611414189c2
+      message_count: 78
+    - topic_metadata:
+        name: /cameras/top/image_raw
+        type: sensor_msgs/msg/Image
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
+      message_count: 291
+    - topic_metadata:
+        name: /simulation/state
+        type: so101_interfaces/msg/StateOfTheSimulation
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_8e55bdf2dd45d22c0aaf9508a787f7a9db30a2ebe4f241e87f37321fe1218017
+      message_count: 292
+    - topic_metadata:
+        name: /simulation/judgment
+        type: so101_interfaces/msg/BlockJudgment
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_ba5933c394df84bc72c1266db1e23c5986de32a39c873484a2cb72e3d9c69f77
+      message_count: 292
+    - topic_metadata:
+        name: /supervisor_of_the_arm/state
+        type: so101_interfaces/msg/SupervisorState
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 1
+            reliability: reliable
+            durability: transient_local
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_e82ed2282c5566125be0a28722b5d9c41219b035d6256fec78f0b7784f651958
+      message_count: 28
+    - topic_metadata:
+        name: /arm_controller/targets
+        type: so101_interfaces/msg/JointTargets
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_cb06525daed6556dfa955dca257063e3b1f50a3b96e0d5c7d989a6f769c34df2
+      message_count: 357
+    - topic_metadata:
+        name: /arm_controller/report
+        type: so101_interfaces/msg/ArmReport
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 1
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_95d4c2b198956a36a4360ba3217dfda515c18eca4c9a2605bd88ee9e7bc6f6ae
+      message_count: 1122
+    - topic_metadata:
+        name: /task_of_the_arm/progress
+        type: so101_interfaces/msg/TaskProgress
+        serialization_format: cdr
+        offered_qos_profiles:
+          - history: keep_last
+            depth: 10
+            reliability: reliable
+            durability: volatile
+            deadline:
+              sec: 9223372036
+              nsec: 854775807
+            lifespan:
+              sec: 9223372036
+              nsec: 854775807
+            liveliness: automatic
+            liveliness_lease_duration:
+              sec: 9223372036
+              nsec: 854775807
+            avoid_ros_namespace_conventions: false
+        type_description_hash: RIHS01_b939b565e7d0ba49307a13b508dcf7f0169799f2fa9becf683f6698afc928850
+      message_count: 6
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - recording_0.mcap
+  files:
+    - path: recording_0.mcap
+      starting_time:
+        nanoseconds_since_epoch: 1798587812537627724
+      duration:
+        nanoseconds: 13073015171
+      message_count: 2758
+  custom_data: ~
+  ros_distro: jazzy

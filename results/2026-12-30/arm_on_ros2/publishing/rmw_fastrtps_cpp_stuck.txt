@@ -1,0 +1,8 @@
+   17:15:38 Sl+  poll_schedule_timeout.co <홈>/.so101_ros2/micromamba run --name so101 bash -c    workspace="$1"   shift   if [ -f "$workspace/install/setup.bash" ]; then     source "$workspace/install/setup.bash"   fi   exec "$@"  run_in_ros <준비물 폴더>/workspace ros2 run so101_nodes time_the_publishing.py --ros-args -p seconds:=150.0 -p table:=<준비물 폴더>/output/run_1/publishing_rmw_fastrtps_cpp.csv
+   17:15:38 Sl+  do_wait                  <홈>/.so101_ros2/root/envs/so101/bin/python <홈>/.so101_ros2/root/envs/so101/bin/ros2 run so101_nodes time_the_publishing.py --ros-args -p seconds:=150.0 -p table:=<준비물 폴더>/output/run_1/publishing_rmw_fastrtps_cpp.csv
+   17:15:37 Sl+  futex_do_wait            python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py --ros-args -p seconds:=150.0 -p table:=<준비물 폴더>/output/run_1/publishing_rmw_fastrtps_cpp.csv
+   17:15:36 Sl+  futex_do_wait            <홈>/.so101_ros2/root/envs/so101/bin/python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py stand_by 0
+   17:15:36 Sl+  futex_do_wait            <홈>/.so101_ros2/root/envs/so101/bin/python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py stand_by 1
+   17:15:36 Sl+  futex_do_wait            <홈>/.so101_ros2/root/envs/so101/bin/python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py stand_by 2
+   17:15:36 Sl+  futex_do_wait            <홈>/.so101_ros2/root/envs/so101/bin/python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py stand_by 3
+   17:15:36 Sl+  futex_do_wait            <홈>/.so101_ros2/root/envs/so101/bin/python3 <준비물 폴더>/workspace/install/so101_nodes/lib/so101_nodes/time_the_publishing.py stand_by 4

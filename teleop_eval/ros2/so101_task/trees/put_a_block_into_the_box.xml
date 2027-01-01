@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- 블록 하나를 상자에 넣는 일의 차례. 잎의 뜻은 so101_task/leaves_of_the_tree.hpp에 있다.
+
+  Sequence              왼쪽(위)부터 차례로 한다. 하나라도 안 되면 그 자리에서 안 된 것이다.
+  Fallback              하나라도 되면 된 것이다. 앞의 것이 안 되었을 때만 다음 것을 한다.
+  RetryUntilSuccessful  될 때까지 정한 횟수만큼 다시 한다.
+
+  블록은 한 번만 놓는다. 다시 할 때는 앞에서 밀려난 자리에 있는 그 블록을 집는다. -->
+<root BTCPP_format="4" main_tree_to_execute="PutABlockIntoTheBox">
+  <BehaviorTree ID="PutABlockIntoTheBox">
+    <Sequence>
+      <SubTree ID="GetReady" />
+      <PutANewBlock block="{block}" />
+      <RetryUntilSuccessful num_attempts="3">
+        <Sequence>
+          <SubTree ID="GetReady" />
+          <Fallback>
+            <!-- 고장이 난 순간에 이미 들어가 있었으면 다시 할 것이 없다. -->
+            <BlockIsInTheBox block="{block}" />
+            <PolicyPutsTheBlockIntoTheBox block="{block}" longest_s="40" />
+          </Fallback>
+        </Sequence>
+      </RetryUntilSuccessful>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- 멀쩡해지기를 기다렸다가 시작 자세로 간다. 가는 도중에 고장이 나면 다시 기다린다. -->
+  <BehaviorTree ID="GetReady">
+    <RetryUntilSuccessful num_attempts="3">
+      <Sequence>
+        <SystemIsReady longest_s="90" />
+        <MoveToTheStartPose />
+      </Sequence>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+</root>
