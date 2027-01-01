@@ -1,0 +1,4 @@
+# 노드가 부르는 Python 모듈은 꾸러미로 설치하지 않고 저장소의 폴더에 둔다. 그 폴더와 가짜 모터의 라이브러리를 알려 준다.
+ament_prepend_unique_value PYTHONPATH "@repository@/reinforcement_learning"
+ament_prepend_unique_value PYTHONPATH "@repository@/teleop_eval"
+export MOTOR_BUS_BUILD="@folder_of_the_stand_in@"

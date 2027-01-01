@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_controllers</name>
+  <version>0.1.0</version>
+  <description>정책이 보낸 관절 목표를 검사해 모터에 넘기는 ros2_control의 제어기</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>controller_interface</depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>realtime_tools</depend>
+  <depend>so101_interfaces</depend>
+
+  <test_depend>ament_cmake_gmock</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_motor_bus</name>
+  <version>0.1.0</version>
+  <description>STS3215 모터의 직렬 버스 드라이버와, 시험과 시뮬레이션에 쓰는 가짜 모터</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>cmake</buildtool_depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>

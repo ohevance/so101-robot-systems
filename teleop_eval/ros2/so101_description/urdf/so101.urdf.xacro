@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!-- SO-101의 설명: 링크와 관절(links_and_joints), 그리고 모터 버스를 잇는 드라이버의 설정.
+     실제 팔과 시뮬레이션이 같은 파일을 쓴다. 다른 것은 port 하나다. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="so101">
+  <xacro:arg name="port" default="/dev/ttyACM0" />
+  <xacro:arg name="calibration" default="$(find so101_description)/config/follower_calibration.json" />
+  <!-- 끌 때 힘을 뺄지. 힘을 빼면 팔이 제 무게에 떨어지므로 보통은 빼지 않는다. -->
+  <xacro:arg name="goes_limp_when_deactivated" default="false" />
+
+  <xacro:include filename="$(find so101_description)/urdf/links_and_joints.urdf.xacro" />
+
+  <!-- 책상. x는 팔의 앞, y는 왼쪽, z는 위다. 뿌리가 되는 링크에 무게가 있으면 KDL이 읽지 못해 따로 둔다. -->
+  <link name="table" />
+  <joint name="base_on_the_table" type="fixed">
+    <parent link="table" />
+    <child link="base_link" />
+  </joint>
+
+  <xacro:property name="calibration_of_the_joints" value="${xacro.load_yaml('$(arg calibration)')}" />
+
+  <xacro:macro name="joint_on_the_bus" params="name">
+    <xacro:property name="joint" value="${calibration_of_the_joints[name]}" />
+    <joint name="${name}">
+      <param name="id">${joint['id']}</param>
+      <param name="lowest_ticks">${joint['lowest_ticks']}</param>
+      <param name="highest_ticks">${joint['highest_ticks']}</param>
+      <param name="ticks_at_zero">${joint['ticks_at_zero']}</param>
+      <param name="radians_per_tick">${joint['radians_per_tick']}</param>
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="load" />
+      <state_interface name="voltage" />
+      <state_interface name="temperature" />
+      <state_interface name="alarms" />
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="so101_arm" type="system">
+    <hardware>
+      <plugin>so101_hardware/So101Arm</plugin>
+      <param name="port">$(arg port)</param>
+      <!-- 포트가 생길 때까지 기다린다. 시뮬레이션은 켜지는 데 몇 초가 걸리고, USB도 꽂은 뒤에 시간이 걸린다. -->
+      <param name="longest_wait_for_the_port_s">60</param>
+      <!-- 여섯 대의 답이 모두 오는 데 2ms쯤 걸린다. 제어 주기(10ms)의 반을 넘게 기다리지 않는다. -->
+      <param name="longest_wait_for_the_answers_ms">5</param>
+      <!-- 5주기는 0.05초다. 그동안에도 나머지 모터는 움직이므로, 길게 두면 그만큼 늦게 멈춘다. -->
+      <param name="most_cycles_without_an_answer">5</param>
+      <param name="goes_limp_when_deactivated">$(arg goes_limp_when_deactivated)</param>
+    </hardware>
+    <xacro:joint_on_the_bus name="shoulder_pan" />
+    <xacro:joint_on_the_bus name="shoulder_lift" />
+    <xacro:joint_on_the_bus name="elbow_flex" />
+    <xacro:joint_on_the_bus name="wrist_flex" />
+    <xacro:joint_on_the_bus name="wrist_roll" />
+    <xacro:joint_on_the_bus name="gripper" />
+  </ros2_control>
+</robot>

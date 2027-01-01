@@ -1,0 +1,10 @@
+# 저장소의 맨 위에 있는 .clang-tidy를 그대로 쓰고, ROS 2의 매크로와 부딪치는 것만 다르게 둔다.
+InheritParentConfig: true
+CheckOptions:
+  # RCLCPP_ERROR 하나가 겹친 조건문 여럿으로 펼쳐진다. 우리가 쓴 줄만 센다.
+  readability-function-cognitive-complexity.IgnoreMacros: true
+Checks: >
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay
+# 뺀 것과 까닭
+#   cppcoreguidelines-pro-bounds-array-to-pointer-decay: ros2_control의 이름(HW_IF_POSITION)이 char 배열이라, 함수에 넘길
+#   때마다 걸린다.

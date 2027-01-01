@@ -266,6 +266,23 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `reach_on_the_real_motors/onnx/onnx_policies.csv` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | ONNX로 바꾼 정책 11개의 확인(팔 뻗기 다섯, 블록 집어 넣기 셋, 카메라만 보는 student 셋) |
 | `reach_on_the_real_motors/onnx/reach_seed_1/` \~ `reach_seed_5/` | 같은 실행 | `export_the_policies_to_onnx.py` | 실제 팔에 올릴 팔 뻗기의 ONNX 파일과, 확인할 때 쓰는 관측 2,000개와 답. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠고, 지운 파일도 답이 같은지 다른 PC에서 다시 확인했다. 표의 크기는 지우기 전의 것이다. 다른 정책 여섯의 ONNX는 크기 때문에 넣지 않았다(`policy.pt`에서 다시 만들 수 있다) |
 
+학습한 정책으로 ROS 2의 팔을 실제 시간으로 움직이고, 고장을 내고, 다시 살아나는지 쟀다(`teleop_eval/ros2/`). 시뮬레이션의 팔이고, 데스크톱과 다른 PC에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `arm_on_ros2/screen.txt` | 14:35\~16:52 | `set_up.sh`, `check_the_ros2_code.sh`, 아래의 도구들 | 화면의 원문: 설치, 빌드와 시험, 재는 진행, 판정 |
+| `arm_on_ros2/delays/` | 같은 실행 | `measure_the_delay_the_policy_bears.py` | 지연 여섯 가지와 정책 둘의 성공률(12줄)과 시도마다의 결과 |
+| `arm_on_ros2/before/`, `arm_on_ros2/after/` | 같은 실행 | `measure_the_running_arm.sh` | 찍힌 순간의 팔을 보는 정책과 앞을 내다보는 정책: 시도, 장면에서 모터까지의 시간, 목표를 끊고 멈춘 시간, 판정. `motion_2.npz`는 2번째 시도의 움직임이다 |
+| `arm_on_ros2/delays_of_the_cameras.csv` | 같은 실행 | `find_the_delays_of_the_cameras.py` | 카메라를 늦춘 시간과 기록에서 찾은 지연, 세 번 |
+| `arm_on_ros2/faults/` | 같은 실행 | `try_the_faults.sh` | 일곱 가지 고장을 10번씩: 멈춘 때, 더 간 거리, 알아챈 때, 되살아난 때 |
+| `arm_on_ros2/task_with_faults/`, `arm_on_ros2/task_of_the_weaker_policy/` | 같은 실행 | `put_the_blocks_into_the_box.sh` | 행동 트리로 넣은 블록 28개(두 개에 한 번씩 고장)와, 지연을 모르는 정책으로 넣은 15개. `block_*.npz`는 블록 2, 10, 12, 20의 움직임과 상태다 |
+| `arm_on_ros2/publishing/` | 같은 실행의 끝(다음 날 11:32\~11:34) | `time_the_publishing.py` | 노드가 죽고 새로 켜지는 동안 그림을 내는 데 걸린 시간(CycloneDDS). Fast DDS는 돌아오지 않아, 끄기 전에 남긴 프로세스의 목록이다 |
+| `arm_on_ros2/success_by_delay.png`, `arm_on_ros2/block_pushed.png` | 결과를 받은 뒤 | `draw_the_running_arm.py` | 지연에 따른 성공률, 같은 자리의 블록이 집히기 전에 밀려난 거리 |
+| `arm_on_ros2/times_after_a_fault.png`, `arm_on_ros2/blocks_and_attempts.png`, `arm_on_ros2/time_to_publish.png` | 결과를 받은 뒤 | `draw_the_recovery.py` | 고장 뒤의 시간, 블록을 몇 번 만에 넣었는지, 그림을 내는 데 걸린 시간(이것만 다른 PC에서 잰 것이다) |
+| `arm_on_ros2/videos/before_and_after.mp4`, `arm_on_ros2/videos/recovery.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_running_arm.py`, `make_the_video_of_the_recovery.py` | 설명이 들어간 영상. 데스크톱의 기록을 다시 그렸다 |
+| `arm_on_ros2/videos/`의 나머지 14개 | 2026-12-30 | `teleop_eval/ros2/README.md`의 '기록을 영상으로' | 설명이 들어간 영상. 다른 PC의 기록을 다시 그렸다 |
+| `arm_on_ros2/on_another_pc/` | 2026-12-30 | 위의 도구들 | 다른 PC에서 잰 표와 판정. 지연은 한 칸에 100번씩이다 |
+
 ## 2026-12-31
 
 손가락이 여럿인 손 둘(LEAP 손, ALLEX의 오른손)로 정육면체를 돌리는 정책 9개를 배우고 시험했다(`reinforcement_learning/`). 데스크톱에서 돌렸다.

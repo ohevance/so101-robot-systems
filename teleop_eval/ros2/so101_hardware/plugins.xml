@@ -1,0 +1,5 @@
+<library path="so101_hardware">
+  <class name="so101_hardware/So101Arm" type="so101::So101Arm" base_class_type="hardware_interface::SystemInterface">
+    <description>SO-101의 모터 버스(STS3215 여섯 대, 1Mbps)를 ros2_control에 잇는다.</description>
+  </class>
+</library>

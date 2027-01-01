@@ -1,0 +1,13 @@
+# 팔을 시작 자세로 옮긴다. 물고 있는 것이 있으면 정책이 아는 자리에 내려놓고 온다. 가다가 걸리면 관절 하나를 조금씩
+# 움직여 빼 본다. 시스템이 READY일 때만 받는다.
+---
+bool is_there
+# 닿지 못했으면 그 까닭.
+string why_not
+# 물고 있던 것을 내려놓고 왔는가.
+bool put_something_down
+# 걸려서 해 본 작은 움직임의 수.
+uint32 small_movements
+---
+# 가장 멀리 있는 관절이 시작 자세에서 떨어진 각도(rad).
+float64 farthest_joint

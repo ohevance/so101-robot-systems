@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>so101_hardware</name>
+  <version>0.1.0</version>
+  <description>SO-101의 모터 버스를 ros2_control에 잇는 드라이버</description>
+  <maintainer email="ohevance@users.noreply.github.com">ohevance</maintainer>
+  <license>All rights reserved</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>so101_motor_bus</depend>
+
+  <test_depend>ament_cmake_gmock</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
