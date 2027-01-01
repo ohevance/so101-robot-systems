@@ -1,0 +1,6 @@
+robot,condition,episodes,falls,fall_rate_percent,velocity_error_mps,yaw_rate_error_radps
+go2,firm_floor,200,6,3.0,0.095,0.082
+go2,push_1.0,200,8,4.0,0.103,0.083
+go2,delay_1,200,3,1.5,0.094,0.085
+go2,delay_2,200,3,1.5,0.126,0.123
+go2,delay_3,200,13,6.5,0.18,0.214

@@ -49,6 +49,7 @@ from explained_video import (
 from locomotion_runs import MOST_PERCENT_OF_FALLS
 from mujoco_walking_simulation import (
     CONTROL_TIMESTEP_S,
+    DEFAULT_SETTINGS,
     EpisodeFrame,
     EpisodeResult,
     SimulationSettings,
@@ -116,9 +117,12 @@ class VideoPanel:
     label_color: tuple[int, int, int]
 
 
-def record_episode(robot: WalkingRobot, settings: SimulationSettings, seed: int) -> RecordedEpisode:
+def record_episode(
+    robot: WalkingRobot, settings: SimulationSettings, seed: int, policy_path: Path | None = None
+) -> RecordedEpisode:
     frames: list[EpisodeFrame] = []
-    result = run_episode(WalkingSimulation(robot, settings), load_policy(robot), seed, on_step=frames.append)
+    policy = load_policy(robot, policy_path)
+    result = run_episode(WalkingSimulation(robot, settings), policy, seed, on_step=frames.append)
     return RecordedEpisode(robot, settings, frames, result)
 
 
@@ -138,9 +142,9 @@ def first_moving_episode(robot: WalkingRobot, settings: SimulationSettings) -> R
 class EpisodeRenderer:
     """걷는 로봇을 카메라가 따라가며 그린다. 머리 위의 초록 화살표는 명령한 속도, 파란 화살표는 몸통의 실제 속도다."""
 
-    def __init__(self, robot: WalkingRobot) -> None:
+    def __init__(self, robot: WalkingRobot, settings: SimulationSettings = DEFAULT_SETTINGS) -> None:
         self.robot = robot
-        self.simulation = WalkingSimulation(robot, SimulationSettings())
+        self.simulation = WalkingSimulation(robot, settings)
         model = self.simulation.model
         model.vis.global_.offwidth = max(PANEL_WIDTH, model.vis.global_.offwidth)
         model.vis.global_.offheight = max(PANEL_HEIGHT, model.vis.global_.offheight)

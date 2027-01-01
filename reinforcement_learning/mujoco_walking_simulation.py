@@ -12,6 +12,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import mujoco
 import numpy
@@ -35,6 +36,9 @@ INITIAL_VELOCITY_RANGE = 0.5
 MIN_PUSH_INTERVAL_S, MAX_PUSH_INTERVAL_S = 10.0, 15.0
 FALL_HEIGHT_RATIO = 0.35
 BASE_DOF_COUNT = 6
+# 평가할 지연(delay)의 최댓값(단위: 스텝). 지연을 넣어 학습한 정책은 직전에 보낸 명령을 이 개수만큼 입력으로 받는다.
+# 그러면 아직 모터에 도착하지 않은 명령이 모두 입력에 들어간다.
+MAX_ACTION_DELAY_STEPS = 3
 FLOOR_BODY_ID = 0
 GRAVITY_DIRECTION = numpy.array([0.0, 0.0, -1.0])
 
@@ -78,7 +82,7 @@ class EpisodeFrame:
     was_just_pushed: bool
 
 
-def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjModel:
+def robot_spec(robot: WalkingRobot) -> mujoco.MjSpec:
     """Menagerie의 로봇 모델에서 모터만 학습할 때의 모터로 바꾼다.
 
     모터의 최대 토크는 두 모델에 적힌 값 가운데 작은 쪽을 쓴다.
@@ -90,9 +94,9 @@ def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjM
     actuator_values = zip(
         robot.joint_names, robot.joint_stiffness, robot.joint_damping, robot.torque_limits, strict=True
     )
-    for joint, stiffness, damping, torque_limit in actuator_values:
-        limit = min(torque_limit, model_limits[joint])
-        actuator_spec = spec.add_actuator(name=joint, target=joint, trntype=mujoco.mjtTrn.mjTRN_JOINT)
+    for joint_name, stiffness, damping, torque_limit in actuator_values:
+        limit = min(torque_limit, model_limits[joint_name])
+        actuator_spec = spec.add_actuator(name=joint_name, target=joint_name, trntype=mujoco.mjtTrn.mjTRN_JOINT)
         actuator_spec.gaintype = mujoco.mjtGain.mjGAIN_FIXED
         actuator_spec.biastype = mujoco.mjtBias.mjBIAS_AFFINE
         actuator_spec.gainprm[0] = stiffness
@@ -102,7 +106,11 @@ def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjM
         actuator_spec.forcerange = [-limit, limit]
     spec.option.timestep = PHYSICS_TIMESTEP_S
     spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
-    model = spec.compile()
+    return spec
+
+
+def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjModel:
+    model = robot_spec(robot).compile()
     apply_settings(model, robot, settings)
     return model
 
@@ -258,7 +266,7 @@ def add_training_noise(
     noisy_parts = []
     for observation_part, noise_range in zip(observation_parts, noise_ranges, strict=True):
         noisy_parts.append(
-            observation_part + random_generator.uniform(-noise_range, noise_range, len(observation_part))
+            observation_part + random_generator.uniform(-noise_range, noise_range, observation_part.shape)
         )
     return noisy_parts
 
@@ -276,6 +284,8 @@ def run_episode(
     settings = simulation.settings
     action = numpy.zeros(len(simulation.robot.joint_names), dtype=numpy.float32)
     delayed_actions = [action] * settings.action_delay_steps
+    action_history = [action] * (MAX_ACTION_DELAY_STEPS - 1)
+    observation_size = policy_observation_size(policy)
     next_push_time_s = random_generator.uniform(MIN_PUSH_INTERVAL_S, MAX_PUSH_INTERVAL_S)
     tracking_errors = []
     command_resampling_steps = round(COMMAND_RESAMPLING_PERIOD_S / CONTROL_TIMESTEP_S)
@@ -300,7 +310,8 @@ def run_episode(
             on_step(EpisodeFrame(simulation.data.qpos.copy(), target_velocity, linear_velocity.copy(), is_pushed))
         if settings.adds_sensor_noise:
             observation_parts = add_training_noise(observation_parts, random_generator)
-        observation = numpy.concatenate(observation_parts).astype(numpy.float32)
+        observation = numpy.concatenate([*observation_parts, *action_history]).astype(numpy.float32)[:observation_size]
+        action_history = [action, *action_history[:-1]]
         with torch.no_grad():
             action = policy(torch.from_numpy(observation[None]))[0].numpy()
         delayed_actions.append(action)
@@ -313,5 +324,17 @@ def run_episode(
     return EpisodeResult(has_fallen, round(duration_s, 2), velocity_error_mps, yaw_rate_error_radps)
 
 
-def load_policy(robot: WalkingRobot) -> torch.jit.ScriptModule:
-    return torch.jit.load(str(robot.policy_path), map_location="cpu").eval()
+def load_policy(robot: WalkingRobot, policy_path: Path | None = None) -> torch.jit.ScriptModule:
+    """Isaac Lab에서 학습한 정책을 읽는다. policy_path를 주면 그 파일의 정책(추가 학습한 정책)을 읽는다."""
+    path = robot.policy_path
+    if policy_path is not None:
+        path = policy_path
+    return torch.jit.load(str(path), map_location="cpu").eval()
+
+
+def policy_observation_size(policy: torch.jit.ScriptModule) -> int:
+    """정책이 입력으로 받는 값의 개수. 신경망 첫 층의 가중치 크기에서 알아낸다.
+
+    추가 학습한 정책은 직전에 보낸 명령뿐 아니라 그 이전에 보낸 명령들도 입력으로 받는다.
+    """
+    return next(iter(policy.parameters())).shape[1]
