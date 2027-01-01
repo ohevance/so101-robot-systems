@@ -1,0 +1,10 @@
+{
+  "robot": "go2",
+  "method": "bumps",
+  "seed": 2,
+  "environment_steps": 9977856,
+  "saved_policy_environment_steps": 7864320,
+  "environments": 1024,
+  "elapsed_s": 791.2,
+  "device": "cpu"
+}

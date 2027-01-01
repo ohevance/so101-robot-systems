@@ -378,3 +378,13 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `walk_with_delay/walk_with_delay.mp4` | 2027-01-02, 다른 PC | `render_walking_video_with_action_delay.py` | 설명이 들어간 영상. 자막을 고치려고 같은 정책 파일과 같은 시드로 다른 PC에서 다시 만들었다 |
 
 같은 날, 이전에 올린 정책 파일 11개(`2026-12-25/isaac_lab/`, `2026-12-26/isaac_sim/`, `2026-12-26/locomotion/`, `2026-12-27/go2_locomotion/` 아래의 `exported/policy.pt`)에서 소스 파일의 경로 기록을 지웠다(`strip_source_paths`). 파일마다 같은 입력을 넣어 출력이 지우기 전과 같은지 확인했다.
+
+울퉁불퉁한 바닥에서 보행 정책을 추가로 학습시키고 평가했다(`reinforcement_learning/`). 물리 계산과 신경망의 학습 모두 CPU로 했다. 데스크톱에서 실행했고, 영상만 다른 PC에서 만들었다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `walk_on_bumps/before/walk_in_mujoco.csv` | 13:27\~20:06 | `evaluate_walking_in_mujoco.py` | 추가 학습 전의 정책을 평가한 표. 조건마다 에피소드 200번. `walk_with_delay/before/`의 표와 같은 파일이다 |
+| `walk_on_bumps/policies/*/` | 같은 실행 | `train_walking_on_uneven_terrain.py` | 정책(`policy.pt`), 학습 기록(`training_log.csv`), 학습의 요약(`facts_of_the_training.json`). 폴더 이름은 로봇, `bumps`, 시드 순서다. 저장소에 넣을 때 `policy.pt`에서 소스 파일의 경로 기록을 지웠다(`strip_source_paths`) |
+| `walk_on_bumps/walks/*/` | 같은 실행 | `evaluate_walking_in_mujoco.py --policy` | 추가 학습한 정책마다 평가한 표. 에피소드마다 한 줄인 표와 조건마다 한 줄인 표 |
+| `walk_on_bumps/walk_on_bumps.csv`, `walk_on_bumps/falls_on_bumps.png` | 같은 실행. 그래프는 2027-01-01에 다시 그림 | `compare_walking_on_uneven_terrain.py` | 정책을 비교한 표와 그래프. 그래프는 같은 표로 다시 그렸고, 달라진 것은 글자뿐이다 |
+| `walk_on_bumps/walk_on_bumps.mp4` | 2027-01-02, 다른 PC | `render_walking_video_on_uneven_terrain.py` | 설명이 들어간 영상. 왼쪽은 지연을 넣어 추가 학습한 정책(시드 1), 오른쪽은 위의 정책(시드 1)이다. 데스크톱에서 만든 영상은 추가 학습 전의 정책이 넘어지는 에피소드를 40번 안에서만 찾아서, H1과 G1은 왼쪽과 오른쪽이 똑같이 걸었다. 400번까지 찾도록 고친 뒤 다른 PC에서 다시 만들었다 |

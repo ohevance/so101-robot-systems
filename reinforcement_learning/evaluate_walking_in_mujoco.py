@@ -35,6 +35,8 @@ PUSH_VELOCITIES_MPS = (0.5, 1.0, 1.5, 2.0)
 FLOOR_FRICTIONS = (0.2, 0.4, 0.6, 0.8)
 TRUNK_MASS_SCALES = (0.7, 1.3, 1.6)
 EVALUATED_ACTION_DELAY_STEPS = (1, 2, 3)
+TERRAIN_HEIGHTS_CM = (2, 4, 6, 8, 10)
+CENTIMETERS_PER_METER = 100.0
 GO2_JOINT_DAMPING_VALUES = (0.0, 0.5, 1.0)
 
 
@@ -80,6 +82,9 @@ def evaluation_conditions(robot_name: str) -> dict[str, SimulationSettings]:
     for delay_steps in EVALUATED_ACTION_DELAY_STEPS:
         conditions[f"delay_{delay_steps}"] = replace(stiff_contact_settings, action_delay_steps=delay_steps)
     conditions["noise"] = replace(stiff_contact_settings, adds_sensor_noise=True)
+    for height_cm in TERRAIN_HEIGHTS_CM:
+        height_m = height_cm / CENTIMETERS_PER_METER
+        conditions[f"bumps_{height_cm}cm"] = replace(stiff_contact_settings, terrain_height_m=height_m)
     return conditions
 
 
