@@ -339,3 +339,13 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `walk_in_mujoco/walks.csv` | 같은 날 | 같다 | 걸을 때마다 한 줄(시드, 넘어졌는가, 몇 초에) |
 | `walk_in_mujoco/falls_when_things_change.png` | 결과를 받은 뒤 | `draw_the_walk_in_mujoco.py` | 조건을 하나씩 바꿀 때 넘어진 비율 |
 | `walk_in_mujoco/walk_in_mujoco.mp4`, `walk_in_mujoco/scenes_walk_in_mujoco.jpg` | 결과를 받은 뒤 | `make_the_video_of_the_walk_in_mujoco.py` | 설명이 들어간 영상과 그 장면들 |
+
+## 2027-01-01
+
+손의 과제에서 하나씩 빼고 다시 배운 결과다(`reinforcement_learning/`). 그대로 배운 것은 `2026-12-30`과 `2026-12-31`의 결과다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `parts_of_the_hand_task/leap/policies/`, `parts_of_the_hand_task/allex/policies/` | 12월 31일 22:00 ~ 1월 1일 07:45 | `train_a_hand_with_ppo.py` | 뺀 것과 시드마다 한 폴더. 정책, 학습 기록, 화면의 글 |
+| `parts_of_the_hand_task/leap/hand_policies.csv`, `parts_of_the_hand_task/allex/hand_policies.csv` | 같은 실행 | `try_the_hand_policies.py` | 정책마다 1,024번씩 25초를 돌린 결과 |
+| `parts_of_the_hand_task/comparison/` | 결과를 받은 뒤, 다른 PC에서 | `compare_the_parts_of_the_hand_task.py` | 바퀴 수, 떨어뜨린 비율, 기준에 닿기까지 든 스텝을 견준 표와 그림. 남긴 정책과 끝까지 배운 정책을 따로 적는다 |

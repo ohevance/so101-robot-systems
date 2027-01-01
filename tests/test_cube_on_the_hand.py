@@ -20,12 +20,14 @@ from check_the_hand_before_learning import turns_the_same_with_finer_physics  # 
 from cube_on_the_hand import (  # noqa: E402  위와 같은 이유다.
     LARGEST_CHANGE_OF_THE_POSE,
     LARGEST_TURN_THAT_COUNTS,
+    NUMBER_OF_VALUES_OF_THE_BEAT,
     NUMBER_OF_VALUES_OF_THE_SEEN_CUBE,
     PENALTY_OF_A_DROP,
     SECONDS_OF_ONE_STEP,
     STEPS_OF_A_BEAT,
     STEPS_OF_AN_EPISODE,
     CubesOnTheHands,
+    RewardOfTheTask,
     directions_a_camera_can_tell,
     random_turns,
     turned_seen_from_above,
@@ -71,6 +73,19 @@ NUMBER_OF_TRIALS = 32
 STEPS_OF_FIVE_SECONDS = 100
 STEPS_OF_THE_NOISE = 400
 LARGEST_TILT_OF_THE_PALM_IN_DEGREES = 35
+
+
+# 처음부터 값을 전체 범위에서 바꾸는 계획.
+PLAN = PlanOfTheTraining(
+    settings=SETTINGS,
+    number_of_updates=100,
+    share_with_one_hand=0.0,
+    share_at_the_full_width=0.0,
+    sees_the_cube=False,
+    hears_the_beat=True,
+    seed=1,
+    device="cpu",
+)
 
 
 @pytest.fixture(scope="module", params=THE_TWO_HANDS)
@@ -261,6 +276,26 @@ def test_the_reward_is_the_turning_and_a_drop_is_punished(hand: HandOfTheTask) -
     numpy.testing.assert_allclose(happened.turned, numpy.array(turned) / (2 * numpy.pi), atol=1e-9)
 
 
+def test_the_reward_can_be_counted_in_another_way(hand: HandOfTheTask) -> None:
+    ours, published = new_environments(hand), new_environments(hand)
+    published.reward = RewardOfTheTask(counts_the_angle_really_turned=False, penalty_of_a_drop=0.0)
+    first = published.first_column_of_the_cube
+    for environments in (ours, published):
+        environments.states[0, first + 2] = hand.height_of_a_dropped_cube - 0.1
+    random_numbers = numpy.random.default_rng(4)
+    # 정육면체가 손에 떨어져 구르기 시작할 때까지 똑같이 움직인다.
+    for _ in range(6):
+        actions = random_numbers.uniform(-1.0, 1.0, (NUMBER_OF_TRIALS, hand.number_of_motors))
+        happened, ours_happened = published.step(actions), ours.step(actions)
+    read = published.values_of("cube_angvel")[:, 2] * SECONDS_OF_ONE_STEP
+    counted = numpy.clip(read, -LARGEST_TURN_THAT_COUNTS, LARGEST_TURN_THAT_COUNTS)
+    assert happened.was_dropped[0]
+    numpy.testing.assert_allclose(happened.rewards, counted, atol=1e-12)
+    # 보상만 다르고, 일어난 일은 같다.
+    numpy.testing.assert_array_equal(happened.turned, ours_happened.turned)
+    assert not numpy.allclose(happened.rewards[1:], ours_happened.rewards[1:])
+
+
 def test_only_the_last_values_tell_where_the_cube_is(hand: HandOfTheTask) -> None:
     environments, moved = new_environments(hand), new_environments(hand)
     first = moved.first_column_of_the_cube
@@ -357,9 +392,7 @@ def test_the_values_go_further_from_the_model_as_the_width_grows(hand: HandOfThe
 
 
 def test_the_actions_are_shaken_less_and_less() -> None:
-    plan = PlanOfTheTraining(
-        SETTINGS, 100, share_with_one_hand=0.2, share_at_the_full_width=0.6, sees_the_cube=False, seed=1, device="cpu"
-    )
+    plan = replace(PLAN, share_with_one_hand=0.2, share_at_the_full_width=0.6)
     assert [plan.largest_deviation_at(share) for share in (0.0, 0.4, 0.7, 1.0)] == pytest.approx(
         [0.7, 0.7, 0.475, 0.25]
     )
@@ -373,19 +406,20 @@ def test_the_actions_are_shaken_less_and_less() -> None:
     )
 
 
-@pytest.mark.parametrize("sees_the_cube", [False, True])
-def test_a_policy_learns_from_what_it_is_allowed_to_see(hand: HandOfTheTask, *, sees_the_cube: bool) -> None:
-    plan = PlanOfTheTraining(
-        SETTINGS, 1, share_with_one_hand=0.0, share_at_the_full_width=0.0, sees_the_cube=sees_the_cube, seed=1,
-        device="cpu",
-    )  # fmt: skip
+@pytest.mark.parametrize(("sees_the_cube", "hears_the_beat"), [(False, True), (True, True), (False, False)])
+def test_a_policy_learns_from_what_it_is_allowed_to_know(
+    hand: HandOfTheTask, *, sees_the_cube: bool, hears_the_beat: bool
+) -> None:
+    plan = replace(PLAN, number_of_updates=1, sees_the_cube=sees_the_cube, hears_the_beat=hears_the_beat)
     learning = LearningOfTheHand(new_environments(hand), plan)
     before = learning.policy()
     learning.update()
     after = learning.policy()
-    # 관절의 각도와 바로 앞의 행동이 모터마다 하나씩, 그리고 박자 둘.
-    known = 2 * hand.number_of_motors + 2
-    assert after.number_of_seen_values == known + NUMBER_OF_VALUES_OF_THE_SEEN_CUBE * int(sees_the_cube)
+    # 관절의 각도와 바로 앞의 행동이 모터마다 하나씩, 그 뒤에 박자, 끝에 카메라로 본 정육면체.
+    known = 2 * hand.number_of_motors
+    known += NUMBER_OF_VALUES_OF_THE_BEAT * int(hears_the_beat)
+    known += NUMBER_OF_VALUES_OF_THE_SEEN_CUBE * int(sees_the_cube)
+    assert after.number_of_seen_values == known
     assert not numpy.allclose(before.weights[0], after.weights[0])
     assert after.actions_for(learning.environments.what_the_policy_knows()).shape == (32, hand.number_of_motors)
 
@@ -420,15 +454,10 @@ def test_the_learning_rate_follows_the_change_of_the_policy() -> None:
 
 
 def test_the_width_grows_between_the_two_moments() -> None:
-    plan = PlanOfTheTraining(
-        SETTINGS, 100, share_with_one_hand=0.2, share_at_the_full_width=0.6, sees_the_cube=False, seed=1, device="cpu"
-    )
+    plan = replace(PLAN, share_with_one_hand=0.2, share_at_the_full_width=0.6)
     widths = [plan.width_of_the_values_at(share) for share in (0.0, 0.2, 0.3, 0.4, 0.6, 1.0)]
     assert widths == pytest.approx([0.0, 0.0, 0.25, 0.5, 1.0, 1.0])
-    from_the_start = PlanOfTheTraining(
-        SETTINGS, 100, share_with_one_hand=0.0, share_at_the_full_width=0.0, sees_the_cube=False, seed=1, device="cpu"
-    )
-    assert from_the_start.width_of_the_values_at(0.0) == 1.0
+    assert PLAN.width_of_the_values_at(0.0) == 1.0
 
 
 def test_the_file_of_the_policy_gives_the_actions_of_the_network(tmp_path: Path) -> None:
