@@ -1,4 +1,4 @@
-robot,condition,seed,has_fallen,seconds,miss_of_the_speed,miss_of_the_turning
+robot,condition,seed,has_fallen,duration_s,velocity_error_mps,yaw_rate_error_radps
 h1,as_it_is,20261231,False,20.0,0.0475,0.026
 h1,as_it_is,20261232,False,20.0,0.0627,0.0292
 h1,as_it_is,20261233,False,20.0,0.095,0.0556

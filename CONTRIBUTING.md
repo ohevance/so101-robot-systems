@@ -37,6 +37,7 @@ squash로 병합하므로 PR의 제목이 `main`의 커밋 제목이 되고, 뒤
 - 범위는 역할의 폴더를 가리킨다: `rl`(`reinforcement_learning/`), `teleop`(`teleop_eval/`). 저장소 전체에 걸친 변경이면 범위를 쓰지 않는다.
 - 커밋의 본문은 영어로 한 줄 72칸 안에 쓴다. 무엇을 했는지, 결과의 숫자, 안 된 것을 적는다.
 - PR의 본문은 한국어로 쓴다. 양식(`.github/pull_request_template.md`)의 차례를 따른다: 첫 문단에 무엇을 왜 바꾸는지, 그 아래에 방법, 결과(숫자), 안 된 것, 확인한 것. 직접 실행한 확인만 완료로 적고, 하지 못한 확인은 따로 적는다.
+- 글의 표현과 소스의 이름은 [`docs/style_guide.md`](docs/style_guide.md)의 기준을 따른다. 전문용어는 [`docs/glossary.md`](docs/glossary.md)에 있는 것만 쓴다.
 
 | 종류 | 쓰는 때 |
 |---|---|

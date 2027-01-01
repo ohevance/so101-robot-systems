@@ -335,10 +335,12 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `walk_in_mujoco/walk_in_mujoco.csv` | 재기 전에 기준을 정함 | `try_the_walk_in_mujoco.py --walks 200` | 로봇과 조건마다 한 줄. 넘어진 비율, 명령한 빠르기와의 차이 |
-| `walk_in_mujoco/walks.csv` | 같은 날 | 같다 | 걸을 때마다 한 줄(시드, 넘어졌는가, 몇 초에) |
-| `walk_in_mujoco/falls_when_things_change.png` | 결과를 받은 뒤 | `draw_the_walk_in_mujoco.py` | 조건을 하나씩 바꿀 때 넘어진 비율 |
-| `walk_in_mujoco/walk_in_mujoco.mp4`, `walk_in_mujoco/scenes_walk_in_mujoco.jpg` | 결과를 받은 뒤 | `make_the_video_of_the_walk_in_mujoco.py` | 설명이 들어간 영상과 그 장면들 |
+| `walk_in_mujoco/walk_in_mujoco.csv` | 평가하기 전에 합격 기준을 정함 | `evaluate_walking_in_mujoco.py --episodes 200` | 로봇과 조건마다 한 줄. 넘어진 비율, 명령한 속도와 실제 속도의 차이 |
+| `walk_in_mujoco/walks.csv` | 같은 날 | 위와 같음 | 에피소드마다 한 줄(시드, 넘어졌는지, 몇 초 동안 걸었는지) |
+| `walk_in_mujoco/falls_when_things_change.png` | 결과를 받은 뒤 | `plot_walking_evaluation.py` | 조건을 하나씩 바꿨을 때 넘어진 비율 |
+| `walk_in_mujoco/walk_in_mujoco.mp4`, `walk_in_mujoco/scenes_walk_in_mujoco.jpg` | 결과를 받은 뒤 | `render_sim_to_sim_walking_video.py` | 설명이 들어간 영상과 그 장면들 |
+
+2027-01-01에 소스의 이름을 바꾸면서(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`) 위 두 표의 열 이름도 함께 바꿨다: `walks` → `episodes`, `percent_of_falls` → `fall_rate_percent`, `miss_of_the_speed` → `velocity_error_mps`, `miss_of_the_turning` → `yaw_rate_error_radps`, `seconds` → `duration_s`. 값은 바뀌지 않았다. 그래프와 영상은 같은 표와 같은 시드로 다시 만들었고, 달라진 것은 화면의 글뿐이다.
 
 ## 2027-01-01
 
