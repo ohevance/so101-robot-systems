@@ -55,6 +55,10 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `make_the_videos_of_the_torque_control.py` | 토크 제어의 설명이 들어간 영상 둘을 만든다 |
 | `isaaclab_runs.py`, `look_at_the_isaaclab_trainings.py` | Isaac Lab으로 돌린 실행의 기록을 읽어 표와 그림으로 정리한다 |
 | `locomotion_runs.py`, `look_at_the_locomotion_trainings.py` | Isaac Lab으로 돌린 보행 학습의 기록을 읽어 판정하고, 표와 그림으로 정리한다 |
+| `walking_robots.py` | Isaac Lab에서 배운 로봇 셋(H1, G1, Go2)의 관절의 차례, 시작 자세, 모터의 값, 명령의 폭 |
+| `walk_in_mujoco.py` | MuJoCo에서 정책이 볼 것을 만들고, 정책이 낸 것을 관절에 준다. 밀기, 마찰, 무게, 지연, 잡음을 바꿀 수 있다 |
+| `try_the_walk_in_mujoco.py` | 조건마다 200번씩 걷게 하고 넘어진 비율과 빠르기의 차이를 표로 쓴다 |
+| `draw_the_walk_in_mujoco.py`, `make_the_video_of_the_walk_in_mujoco.py` | 조건을 바꿀 때 넘어진 비율의 그림과, 두 시뮬레이터를 나란히 보이는 영상을 만든다 |
 | `motion_capture_file.py`, `fetch_the_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 받고 읽는다. 프레임마다 몸의 점들이 어디에 있고 어느 쪽을 보는지 셈한다 |
 | `move_a_motion_to_the_g1.py`, `human_motion_on_the_g1.py`, `footsteps_of_a_person.py`, `check_of_the_moved_motion.py` | 사람의 동작을 G1의 동작으로 옮긴다(모션 리타겟팅). 디딜 자리를 정하고, 관절 각도를 찾고, 쓸 만한지 판정한다 |
 | `tracking_policy_of_the_g1.py`, `records_of_the_tracking_training.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습이 찍은 글에서 숫자를 꺼내 표와 그림으로 만든다 |
@@ -101,6 +105,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
 
 안전 장치의 테스트는 `test_guard_of_the_arm.py`, `test_trials_of_the_guard.py`에, 정책으로 팔을 부리는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에 있다. 사진에서 카메라와 영점을 찾는 것의 테스트는 `test_camera_and_zeros.py`에 있다.
+
+보행 정책을 MuJoCo로 옮기는 것의 테스트는 `test_walk_in_mujoco.py`에 있다. 로봇의 모델을 받지 않은 PC에서는 일부를 건너뛴다.
 
 사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`, `test_friction_a_motion_needs.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
 
@@ -604,7 +610,7 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 
 영상: [Go2의 300번과 1,000번](../results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4), [H1](../results/2026-12-26/locomotion/runs/h1_video/h1_explained.mp4), [G1](../results/2026-12-26/locomotion/runs/g1_video/g1_explained.mp4)
 
-남은 것: 1,000번의 결과는 시드 하나의 것이다. 거친 지면은 학습하지 않았다. 다른 시뮬레이터로 옮겨 확인하지 않았고, 실제 로봇은 없다.
+남은 것: 1,000번의 결과는 시드 하나의 것이다. 거친 지면은 학습하지 않았다. 실제 로봇은 없다. 다른 시뮬레이터로 옮겨 확인한 것은 [아래](#배운-걷기를-다른-시뮬레이터로-옮기기-sim-to-sim)에 있다.
 
 ### 안 된 것
 
@@ -615,6 +621,76 @@ python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder 
 - Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
 
 결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
+
+## 배운 걷기를 다른 시뮬레이터로 옮기기 (sim-to-sim)
+
+Isaac Lab에서 배운 걷기 정책 셋(H1, G1, Go2)을 다시 배우지 않고 CPU의 MuJoCo에서 걷게 한다. 배운 시뮬레이터에서만 되는 정책이면 옮기는 순간 넘어진다. 실제 로봇에 올리기 전에 하는 첫 시험이다.
+
+![Isaac Lab과 MuJoCo의 같은 정책](../results/2026-12-31/walk_in_mujoco/scenes_walk_in_mujoco.jpg)
+
+영상: [두 시뮬레이터의 같은 정책, 모델의 값 하나 때문에 넘어진 Go2, 걷는 도중에 밀기](../results/2026-12-31/walk_in_mujoco/walk_in_mujoco.mp4)
+
+| | 배운 곳 | 옮긴 곳 |
+|---|---|---|
+| 시뮬레이터 | Isaac Lab 3.1, 물리는 GPU의 Newton(MuJoCo Warp) | CPU의 MuJoCo |
+| 로봇의 모델 | Isaac Lab의 USD | MuJoCo Menagerie의 MJCF. 무게, 충돌 모양, 관절의 마찰, 모터의 가장 큰 힘이 다르다 |
+| 바닥 | 닿은 것을 단단하게 밀어낸다(버티는 힘 160,000, 늦추는 힘 1,100). 물리는 2.5ms마다 | 기본값은 0.02초에 걸쳐 밀어낸다. 물리는 5ms마다 |
+
+기준은 배울 때와 같다. 20초씩 걸어 넘어져 끝난 비율이 5% 이하이고, 명령한 빠르기와의 차이의 평균이 0.25m/s 이하이면 걷는다고 적는다. 조건마다 200번 걸었다.
+
+| 로봇 | 옮긴 모델 | 넘어짐 | 명령한 빠르기와의 차이 | 판정 |
+|---|---|---|---|---|
+| H1 | 모델에 적힌 대로 | 200번 가운데 12번(6.0%) | 0.165m/s | 못 미침 |
+| H1 | 바닥을 단단하게 | 200번 가운데 5번(2.5%) | 0.105m/s | 통과 |
+| G1 | 모델에 적힌 대로 | 200번 가운데 0번(0.0%) | 0.088m/s | 통과 |
+| G1 | 바닥을 단단하게 | 200번 가운데 1번(0.5%) | 0.080m/s | 통과 |
+| Go2 | 모델에 적힌 대로 | 200번 가운데 196번(98.0%) | 0.514m/s | 못 미침 |
+| Go2 | 관절의 늦추는 힘을 만든 회사의 값으로 | 200번 가운데 3번(1.5%) | 0.147m/s | 통과 |
+| Go2 | 거기에 바닥도 단단하게 | 200번 가운데 6번(3.0%) | 0.149m/s | 통과 |
+
+조건을 하나씩 바꾼 것이다. 모두 바닥을 단단하게 한 모델에서 바꿨다. 점선이 기준(5%)이고, 가운데가 빈 점은 바꾸지 않은 것이다.
+
+![조건을 바꿀 때 넘어진 비율](../results/2026-12-31/walk_in_mujoco/falls_when_things_change.png)
+
+| 바꾼 것 하나 | H1 | G1 | Go2 |
+|---|---|---|---|
+| 바꾸지 않음 | 2.5% | 0.5% | 3.0% |
+| 밀기 0.5m/s까지(배울 때와 같음) | 2.5% | 0.5% | 2.5% |
+| 밀기 1.0m/s까지 | 11.0% (못 미침) | 12.0% (못 미침) | 4.0% |
+| 밀기 1.5m/s까지 | 27.0% (못 미침) | 29.0% (못 미침) | 12.5% (못 미침) |
+| 밀기 2.0m/s까지 | 42.5% (못 미침) | 40.5% (못 미침) | 23.0% (못 미침) |
+| 바닥의 마찰 0.8 | 2.5% | 0.5% | 3.0% |
+| 바닥의 마찰 0.6 | 2.5% | 0.0% | 3.5% |
+| 바닥의 마찰 0.4 | 6.0% (못 미침) | 1.0% | 13.5% (못 미침) |
+| 바닥의 마찰 0.2 | 95.5% (못 미침) | 60.5% (못 미침) | 58.5% (못 미침) |
+| 몸통의 무게 0.7배 | 2.0% | 1.5% | 0.5% |
+| 몸통의 무게 1.3배 | 6.0% (못 미침) | 0.0% | 6.0% (못 미침) |
+| 몸통의 무게 1.6배 | 8.5% (못 미침) | 1.0% | 10.0% (못 미침) |
+| 행동이 20ms 늦게 닿음 | 7.0% (못 미침) | 28.0% (못 미침) | 2.0% |
+| 행동이 40ms 늦게 닿음 | 66.0% (못 미침) | 96.0% (못 미침) | 43.0% (못 미침) |
+| 행동이 60ms 늦게 닿음 | 100.0% (못 미침) | 100.0% (못 미침) | 97.5% (못 미침) |
+| 관측에 배울 때와 같은 잡음 | 2.0% | 1.5% | 3.5% |
+
+배울 때 겪은 것(밀기 0.5m/s, 무게 0.8\~1.25배, 잡음)은 옮긴 곳에서도 버틴다. 가장 약한 곳은 행동이 늦게 닿는 것이다. 배울 때 지연이 없었기 때문이다. 40ms가 늦으면 H1은 66%, G1은 96%, Go2는 43%가 넘어진다.
+
+```bash
+# 로봇의 모델(저장소에는 넣지 않는다)
+git clone --filter=blob:none --no-checkout https://github.com/google-deepmind/mujoco_menagerie.git reinforcement_learning/external/walking_robots
+git -C reinforcement_learning/external/walking_robots checkout 75baad4 -- unitree_h1 unitree_go2
+git -C reinforcement_learning/external/walking_robots checkout cddb24f -- unitree_g1
+
+python reinforcement_learning/try_the_walk_in_mujoco.py --walks 200 --workers 4 --output <폴더>
+python reinforcement_learning/draw_the_walk_in_mujoco.py --table <폴더>/walk_in_mujoco.csv --picture <폴더>/falls_when_things_change.png
+python reinforcement_learning/make_the_video_of_the_walk_in_mujoco.py --table <폴더>/walk_in_mujoco.csv --output <폴더>/walk_in_mujoco.mp4
+```
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| Go2가 옮기자마자 넘어졌다(200번 가운데 196번) | 옮긴 모델에 관절의 움직임을 늦추는 힘(감쇠)이 2N·m·s/rad로 적혀 있다. 배울 때의 모델은 0이고, 로봇을 만든 회사의 MuJoCo 모델은 0.1이다 | 그 값 하나를 만든 회사의 것으로 바꿨다. 200번 가운데 3번 |
+| H1이 200번 가운데 12번 넘어져 기준(5%)에 못 미쳤다. 모두 시작하고 3초 안이었다 | 배울 때처럼 바닥에서 조금 뜬 채 흔들리며 시작한다. 발이 떨어져 닿을 때 바닥이 눌리는 정도가 배울 때와 다르다. 관절의 관성, 늦추는 힘, 모터의 힘은 바꿔도 그대로였다 | 바닥이 밀어내는 시간을 0.02초에서 0.005초로, 물리의 스텝을 배울 때와 같은 2.5ms로 했다. 200번 가운데 5번 |
+| G1의 관절이 정책과 맞지 않았다 | Menagerie의 G1이 2024년 12월에 새 모델로 바뀌어 관절의 수(29개)와 0도의 자세가 배울 때의 것(37개)과 다르다 | 바뀌기 전의 모델(2024년 7월)을 쓴다 |
 
 ## 사람의 동작을 따라 하는 휴머노이드
 

@@ -330,3 +330,12 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `camera_and_zeros/arm_on_the_pictures.png` | 같은 실행 | `draw_the_arm_on_the_pictures.py` | 시뮬레이션의 팔을 사진의 팔에 겹친 그림. 사진에서는 팔, 블록, 상자의 색만 남겼다 |
 
 사진은 `2026-12-12/`의 데이터셋에서 꺼냈고, 이 저장소에 넣지 않았다.
+
+Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`reinforcement_learning/`). 물리와 정책 모두 CPU로 셈했다. 결과는 다른 PC에서 나온 것이다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `walk_in_mujoco/walk_in_mujoco.csv` | 재기 전에 기준을 정함 | `try_the_walk_in_mujoco.py --walks 200` | 로봇과 조건마다 한 줄. 넘어진 비율, 명령한 빠르기와의 차이 |
+| `walk_in_mujoco/walks.csv` | 같은 날 | 같다 | 걸을 때마다 한 줄(시드, 넘어졌는가, 몇 초에) |
+| `walk_in_mujoco/falls_when_things_change.png` | 결과를 받은 뒤 | `draw_the_walk_in_mujoco.py` | 조건을 하나씩 바꿀 때 넘어진 비율 |
+| `walk_in_mujoco/walk_in_mujoco.mp4`, `walk_in_mujoco/scenes_walk_in_mujoco.jpg` | 결과를 받은 뒤 | `make_the_video_of_the_walk_in_mujoco.py` | 설명이 들어간 영상과 그 장면들 |

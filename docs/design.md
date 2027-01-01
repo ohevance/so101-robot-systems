@@ -394,6 +394,7 @@ CI는 PR마다 ruff 검사, 서식 검사, pytest를 돌리고, 하나라도 실
 | 팔은 ros2_control로 1초에 100번 제어하고, 정책은 따로 돌며 목표만 보냄. 목표는 모터 바로 앞의 제어기가 검사함 | 추론이 늦거나 죽어도 제어가 밀리지 않음. 틀린 수, 옛 장면을 보고 낸 목표가 모터에 닿지 않음(`docs/decisions/0023-arm-on-ros2-control.md`) | 정책이 모터에 바로 쓰기, 받은 값을 검사 없이 넘기는 제어기 |
 | ROS 2의 메시지는 기본(Fast DDS) 대신 CycloneDDS로 나름 | 노드가 죽고 새로 켜지는 동안 Fast DDS는 다른 노드의 그림까지 1.3초 멈춘 일이 있었고, 데스크톱에서는 끝내 돌아오지 않은 일도 있었음(`docs/decisions/0024-cyclonedds-carries-the-messages.md`) | Fast DDS의 공유 메모리만 끄기, 카메라가 끊겼다고 보는 시간을 늘리기 |
 | 멈추는 일은 모터에 가까운 쪽이 스스로, 되살리는 일은 감독이, 다시 하는 일은 행동 트리가 맡음 | 되살리는 쪽이 고장 나도 팔은 섬. 되살아난 뒤에 저절로 다시 움직이지 않음(`docs/decisions/0025-the-arm-stops-by-itself-and-a-supervisor-heals-it.md`) | 모터의 힘을 빼서 멈추기, 하던 움직임을 이어서 하기, launch의 respawn |
+| 배운 걷기는 다른 시뮬레이터(MuJoCo)와 다른 모델에서, 값을 하나씩 바꿔 확인함 | 같은 시뮬레이터에서만 재면 그 버릇에 기댄 것인지 알 수 없음. Go2의 98%가 넘어진 까닭은 정책이 아니라 모델에 적힌 관절의 움직임을 늦추는 힘(감쇠)이었음(`docs/decisions/0026-check-a-learned-walk-in-another-simulator.md`) | 모델에 적힌 값 그대로 판정하기, 넘어지지 않을 때까지 값을 맞추기 |
 
 ## 겪은 문제와 고친 것
 
