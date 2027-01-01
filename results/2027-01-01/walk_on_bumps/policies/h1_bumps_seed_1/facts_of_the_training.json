@@ -1,0 +1,10 @@
+{
+  "robot": "h1",
+  "method": "bumps",
+  "seed": 1,
+  "environment_steps": 9977856,
+  "saved_policy_environment_steps": 9830400,
+  "environments": 1024,
+  "elapsed_s": 947.0,
+  "device": "cpu"
+}

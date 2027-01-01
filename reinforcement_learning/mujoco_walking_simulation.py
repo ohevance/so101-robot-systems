@@ -17,6 +17,7 @@ from pathlib import Path
 import mujoco
 import numpy
 import torch
+from uneven_terrain import MAX_SPAWN_OFFSET_M, add_uneven_terrain, max_terrain_height_under
 from walking_robots import WalkingRobot
 
 CONTROL_TIMESTEP_S = 0.02
@@ -59,6 +60,7 @@ class SimulationSettings:
     uses_stiff_contact: bool = False
     action_delay_steps: int = 0  # 정책이 보낸 명령이 모터에 늦게 도착하는 스텝 수
     adds_sensor_noise: bool = False
+    terrain_height_m: float = 0.0  # 바닥에서 가장 낮은 곳과 가장 높은 곳의 높이 차이(m). 0이면 평평한 바닥
 
 
 DEFAULT_SETTINGS = SimulationSettings()
@@ -82,7 +84,7 @@ class EpisodeFrame:
     was_just_pushed: bool
 
 
-def robot_spec(robot: WalkingRobot) -> mujoco.MjSpec:
+def robot_spec(robot: WalkingRobot, terrain_height_m: float = 0.0) -> mujoco.MjSpec:
     """Menagerie의 로봇 모델에서 모터만 학습할 때의 모터로 바꾼다.
 
     모터의 최대 토크는 두 모델에 적힌 값 가운데 작은 쪽을 쓴다.
@@ -106,11 +108,13 @@ def robot_spec(robot: WalkingRobot) -> mujoco.MjSpec:
         actuator_spec.forcerange = [-limit, limit]
     spec.option.timestep = PHYSICS_TIMESTEP_S
     spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
+    if terrain_height_m > 0.0:
+        add_uneven_terrain(spec, terrain_height_m)
     return spec
 
 
 def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjModel:
-    model = robot_spec(robot).compile()
+    model = robot_spec(robot, settings.terrain_height_m).compile()
     apply_settings(model, robot, settings)
     return model
 
@@ -191,6 +195,14 @@ class WalkingSimulation:
         mujoco.mj_resetData(self.model, self.data)
         heading_rad = random_generator.uniform(-math.pi, math.pi)
         self.data.qpos[2] = self.robot.initial_base_height_m
+        if self.settings.terrain_height_m > 0.0:
+            # 바닥의 모양이 위치마다 다르므로, 에피소드마다 다른 위치에서 출발한다.
+            max_offset = MAX_SPAWN_OFFSET_M
+            position_xy = random_generator.uniform(-max_offset, max_offset, 2)
+            self.data.qpos[:2] = position_xy
+            self.data.qpos[2] += max_terrain_height_under(
+                position_xy[None], numpy.array([self.settings.terrain_height_m])
+            )[0]
         self.data.qpos[3:7] = (math.cos(heading_rad / 2.0), 0.0, 0.0, math.sin(heading_rad / 2.0))
         self.data.qpos[self.joint_qpos_addresses] = self.default_joint_positions
         self.data.qvel[:BASE_DOF_COUNT] = random_generator.uniform(

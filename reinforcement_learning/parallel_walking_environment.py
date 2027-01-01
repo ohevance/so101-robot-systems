@@ -1,17 +1,19 @@
 """같은 로봇 여러 대를 MuJoCo에서 동시에 시뮬레이션하는 환경(environment). 추가 학습에 쓴다.
 
 물리 계산은 CPU 스레드들이 나눠서 한다. 로봇 한 대를 시뮬레이션하는 mujoco_walking_simulation.py와 같은 관측을 만들고,
-넘어졌다고 판정하는 시점도 같다(테스트가 두 결과를 비교한다). 다른 점은 세 가지다.
+넘어졌다고 판정하는 시점도 같다(테스트가 두 결과를 비교한다). 다른 점은 네 가지다.
   1. 학습할 때와 같은 보상(reward)을 계산한다.
   2. 몸통의 무게가 로봇마다 다르다.
   3. 명령(action)이 모터에 늦게 도착하는 스텝 수(지연)가 에피소드마다 다르다.
-정책은 지연이 몇 스텝인지를 입력으로 받지 않는다. 직전에 보낸 명령들과 관절의 움직임을 보고 알아내야 한다.
+  4. 바닥이 울퉁불퉁한 정도가 에피소드마다 다르다.
+정책은 지연이 몇 스텝인지, 바닥이 어떤 모양인지를 입력으로 받지 않는다. 직전에 보낸 명령들과 관절의 움직임을 보고
+알아내야 한다.
 """
 
 import copy
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy
@@ -36,18 +38,21 @@ from mujoco_walking_simulation import (
     apply_settings,
     robot_spec,
 )
+from uneven_terrain import FLOOR_GEOM_NAME, MAX_SPAWN_OFFSET_M, max_terrain_height_under
 from walking_rewards import FootContactState, StepState, WalkingReward
 from walking_robots import WalkingRobot
 
 EPISODE_STEPS = round(EPISODE_DURATION_S / CONTROL_TIMESTEP_S)
 COMMAND_RESAMPLING_STEPS = round(COMMAND_RESAMPLING_PERIOD_S / CONTROL_TIMESTEP_S)
+# 에피소드를 짧게 끝내는 로봇의 에피소드 길이(스텝). 2~4초에 해당한다. 로봇마다 무작위로 하나씩 고른다.
+# 길이를 서로 다르게 하는 것은 로봇들이 한꺼번에 다시 출발하지 않게 하려는 것이다.
+MIN_SHORT_EPISODE_STEPS, MAX_SHORT_EPISODE_STEPS = 100, 200
 # Isaac Lab에서 학습할 때 몸통의 무게에 곱한 배율의 범위(로그 눈금에서 고르게 무작위). 여기서는 이 범위를 8단계로 나눠
 # 로봇들에게 차례로 준다.
 MIN_TRUNK_MASS_SCALE, MAX_TRUNK_MASS_SCALE = 0.8, 1.25
 TRUNK_MASS_VARIANT_COUNT = 8
 CONTACT_FORCE_THRESHOLD_N = 1.0  # 발에 걸린 힘이 이 값(N)보다 커야 발이 바닥을 디딘 것으로 본다
 CONTACT_SAMPLING_PERIOD_S = 0.005
-FLOOR_GEOM_NAME = "floor"
 TRUNK_CONTACT_SENSOR_NAME = "trunk_floor_contact"
 # 접촉 센서가 힘을 계산하는 방식을 정하는 번호(MuJoCo의 reduce="netforce"). 그 몸체에 걸린 접촉 힘을 모두 더한다.
 CONTACT_REDUCE_NET_FORCE = 3
@@ -68,7 +73,7 @@ def build_training_model(robot: WalkingRobot, settings: SimulationSettings) -> m
 
     화면에 보이기만 하는 모양은 빼고, 센서를 단다: 발에 걸리는 힘, 발의 속도, 몸통이 바닥에 닿았는지.
     """
-    spec = robot_spec(robot)
+    spec = robot_spec(robot, settings.terrain_height_m)
     spec.compiler.discardvisual = True
     replace_meshes_with_convex_hulls(spec)
     foot_object_type = mujoco.mjtObj.mjOBJ_BODY
@@ -197,16 +202,39 @@ class ParallelWalkingEnvironment:
         settings: SimulationSettings,
         *,
         max_action_delay_steps: int = 0,
+        terrain_heights_m: tuple[float, ...] = (0.0,),
+        initial_velocity_range: float = INITIAL_VELOCITY_RANGE,
+        short_episode_fraction: float = 0.0,
         thread_count: int | None = None,
     ) -> None:
+        """terrain_heights_m: 바닥 종류마다의 높이 차이(m). 에피소드마다 0번부터 max_terrain_level번까지 가운데 하나를
+        무작위로 고른다.
+
+        initial_velocity_range: 출발할 때 몸통에 주는 초기 속도의 최댓값(m/s, rad/s). 여섯 방향마다 따로 무작위로
+        정한다.
+        short_episode_fraction: 전체 로봇 가운데 이 비율만큼은 2~4초마다 다시 출발시킨다. 출발 직후의 상황을 더 자주
+        학습하게 하려는 것이다.
+        """
         self.robot = robot
         self.environment_count = environment_count
         self.settings = settings
         self.max_action_delay_steps = max_action_delay_steps
         self.random_generator = numpy.random.default_rng(seed)
-        self.model = build_training_model(robot, settings)
-        trunks = trunk_mass_variants(robot, self.model)
-        self.models = [trunks[environment_id % len(trunks)] for environment_id in range(environment_count)]
+        self.terrain_heights_m = numpy.array(terrain_heights_m)
+        self.initial_velocity_range = initial_velocity_range
+        self.max_terrain_level = 0
+        self.terrain_levels = numpy.zeros(environment_count, dtype=numpy.int64)
+        models = [
+            build_training_model(robot, replace(settings, terrain_height_m=terrain_height_m))
+            for terrain_height_m in terrain_heights_m
+        ]
+        self.model = models[0]
+        # 바닥 종류마다, 몸통의 무게마다 모델을 하나씩 만들어 둔다.
+        self.models_by_terrain_level = [trunk_mass_variants(robot, model) for model in models]
+        self.models = [
+            self.models_by_terrain_level[0][environment_id % TRUNK_MASS_VARIANT_COUNT]
+            for environment_id in range(environment_count)
+        ]
         if thread_count is None:
             thread_count = len(os.sched_getaffinity(0))
         self.thread_data = [mujoco.MjData(self.model) for _ in range(thread_count)]
@@ -233,23 +261,45 @@ class ParallelWalkingEnvironment:
         self.action_history = numpy.zeros((environment_count, MAX_ACTION_DELAY_STEPS + 1, len(model_joints)))
         self.action_delay_steps = numpy.zeros(environment_count, dtype=numpy.int64)
         self.episode_steps = numpy.zeros(environment_count, dtype=numpy.int64)
+        self.episode_step_limits = numpy.full(environment_count, EPISODE_STEPS)
+        short_episode_count = round(short_episode_fraction * environment_count)
+        self.episode_step_limits[:short_episode_count] = self.random_generator.integers(
+            MIN_SHORT_EPISODE_STEPS, MAX_SHORT_EPISODE_STEPS, short_episode_count, endpoint=True
+        )
         self.next_push_step = numpy.zeros(environment_count, dtype=numpy.int64)
         self.foot_contact_tracker = FootContactTracker(environment_count, len(robot.foot_names))
         self.velocity_command = BatchedVelocityCommand(robot, environment_count, self.random_generator)
         self.reset(numpy.arange(environment_count))
 
-    def reset(self, environment_ids: numpy.ndarray) -> None:
-        """그 로봇들을 출발 상태로 되돌린다. 방향은 무작위로 정하고, 몸통에 초기 속도를 무작위로 준다."""
+    def reset(self, environment_ids: numpy.ndarray, terrain_levels: numpy.ndarray | None = None) -> None:
+        """그 로봇들을 출발 상태로 되돌린다.
+
+        방향은 무작위로 정하고, 몸통에 초기 속도를 무작위로 준다.
+        terrain_levels(바닥 종류의 번호)를 주지 않으면 무작위로 고른다.
+        """
         count = len(environment_ids)
         headings_rad = self.random_generator.uniform(-math.pi, math.pi, count)
         states = numpy.zeros((count, self.states.shape[1]))
+        if len(self.terrain_heights_m) > 1:
+            if terrain_levels is None:
+                terrain_levels = self.random_generator.integers(0, self.max_terrain_level + 1, count)
+            self.assign_terrain(environment_ids, terrain_levels)
         states[:, self.qpos_start + 2] = self.robot.initial_base_height_m
         states[:, self.qpos_start + 3] = numpy.cos(headings_rad / 2.0)
         states[:, self.qpos_start + 6] = numpy.sin(headings_rad / 2.0)
         states[:, self.joint_position_columns] = self.default_joint_positions
         states[:, self.qvel_start : self.qvel_start + BASE_DOF_COUNT] = self.random_generator.uniform(
-            -INITIAL_VELOCITY_RANGE, INITIAL_VELOCITY_RANGE, (count, BASE_DOF_COUNT)
+            -self.initial_velocity_range, self.initial_velocity_range, (count, BASE_DOF_COUNT)
         )
+        if len(self.terrain_heights_m) > 1:
+            # 바닥의 모양이 위치마다 다르므로, 에피소드마다 다른 위치에서 출발한다.
+            max_offset = MAX_SPAWN_OFFSET_M
+            start = self.qpos_start
+            positions_xy = self.random_generator.uniform(-max_offset, max_offset, (count, 2))
+            states[:, start : start + 2] = positions_xy
+            states[:, start + 2] += max_terrain_height_under(
+                positions_xy, self.terrain_heights_m[self.terrain_levels[environment_ids]]
+            )
         self.states[environment_ids] = states
         self.action_history[environment_ids] = 0.0
         self.episode_steps[environment_ids] = 0
@@ -258,6 +308,14 @@ class ParallelWalkingEnvironment:
         self.resample_action_delay(environment_ids)
         self.next_push_step[environment_ids] = self.sample_push_interval_steps(count)
         self.target_velocities = self.velocity_command.for_heading(self.headings_rad())
+
+    def assign_terrain(self, environment_ids: numpy.ndarray, terrain_levels: numpy.ndarray) -> None:
+        """그 로봇들에게 바닥 종류를 정해 준다. 몸통의 무게는 바꾸지 않는다."""
+        self.terrain_levels[environment_ids] = terrain_levels
+        for environment_id, terrain_level in zip(environment_ids, terrain_levels, strict=True):
+            self.models[environment_id] = self.models_by_terrain_level[terrain_level][
+                environment_id % TRUNK_MASS_VARIANT_COUNT
+            ]
 
     def resample_action_delay(self, environment_ids: numpy.ndarray) -> None:
         self.action_delay_steps[environment_ids] = self.random_generator.integers(
@@ -332,7 +390,7 @@ class ParallelWalkingEnvironment:
         rewards = numpy.where(has_diverged, 0.0, self.reward.total(state))
         velocity_error = numpy.linalg.norm(self.target_velocities[:, :2] - state.base_linear_velocity[:, :2], axis=1)
         self.resample_commands_and_push()
-        return StepResult(rewards, has_fallen, self.episode_steps >= EPISODE_STEPS, velocity_error)
+        return StepResult(rewards, has_fallen, self.episode_steps >= self.episode_step_limits, velocity_error)
 
     def detect_falls(self, sensor_data: numpy.ndarray) -> numpy.ndarray:
         is_too_low = self.states[:, self.qpos_start + 2] < (FALL_HEIGHT_RATIO * self.robot.initial_base_height_m)
