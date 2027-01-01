@@ -26,6 +26,9 @@ fi
 # 바깥 셸에 적용된 다른 Python과 다른 ROS는 버린다. 가상 환경(.venv)이 켜져 있으면 CMake가 그쪽의 Python을 골라 메시지의
 # 코드가 컴파일되지 않고, 시스템에 설치한 ROS가 적용되어 있으면 두 ROS의 라이브러리가 섞인다.
 unset PYTHONPATH PYTHONHOME VIRTUAL_ENV AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH LD_LIBRARY_PATH
+# CMake는 Python3_ROOT_DIR이 가리키는 Python을 PATH의 것보다 먼저 고른다. GitHub의 actions/setup-python이 이 변수들을
+# 넣는다. 그대로 두면 빌드는 되는데, launch 시험이 그 Python으로 돌다가 이 환경의 라이브러리를 찾지 못한다.
+unset Python_ROOT_DIR Python2_ROOT_DIR Python3_ROOT_DIR PKG_CONFIG_PATH
 exec "$folder/micromamba" run --name so101 bash -c '
   workspace="$1"
   shift
