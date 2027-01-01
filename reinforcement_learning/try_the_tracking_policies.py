@@ -81,7 +81,7 @@ def summary_of(
     if is_judged:
         is_enough = reached >= LEAST_SHARE_THAT_REACHES_THE_END * len(results)
         is_close = error_of_the_places <= LARGEST_ERROR_OF_THE_PLACES_IN_CENTIMETERS
-        passes = "떨어짐"
+        passes = "못 미침"
         if is_enough and is_close:
             passes = "통과"
     return SummaryOfAMotion(

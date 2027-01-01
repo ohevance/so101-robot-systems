@@ -65,6 +65,9 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `g1_that_tracks_a_motion.py`, `trials_of_the_tracking.py`, `try_the_tracking_policies.py` | 정책으로 G1을 기준 동작에 맞춰 움직이고, 바닥과 몸을 바꾸고 밀면서 100번 시험해 판정한다 |
 | `push_the_g1_harder.py` | 학습할 때보다 세게 밀어, 얼마까지 서 있는지 잰다 |
 | `friction_a_motion_needs.py` | 동작을 그대로 따라 하는 데 드는 바닥의 마찰을 배우기 전에 셈하고, 떨어진 시도가 바닥 때문인지 본다 |
+| `check_the_speed_of_a_recording.py`, `friction_of_a_moving_body.py` | 모션 캡처 파일에 적힌 빠르기가 맞는지, 그 사람의 무게중심이 요구하는 마찰로 확인한다. 옮기기 전에 먼저 한다 |
+| `slides_of_the_feet.py` | 디딘 발이 바닥에서 미끄러진 거리를 잰다 |
+| `make_the_video_of_the_wrong_speed.py` | 같은 춤을 두 빠르기로 재생하고, 두 바닥에서 로봇이 어떻게 되는지 견주는 영상을 만든다 |
 | `make_the_video_of_the_tracking.py` | 사람, 정책 없는 로봇, 학습한 로봇을 나란히 보이는, 설명이 들어간 영상을 만든다 |
 | `cube_on_the_hand.py` | 손바닥 위의 정육면체를 돌리는 과제다. 1,024벌을 CPU의 스레드들이 나눠 돌린다. 관측, 보상, 끝나는 조건, 벌마다 바꾸는 값이 있다 |
 | `hand_of_the_task.py`, `hand_of_leap.py`, `hand_of_allex.py`, `hands_to_choose.py` | 과제에 넣는 손이다. 모델, 처음 자세, 모터의 값, 정육면체의 크기, 물리의 간격이 손마다 다르다 |
@@ -715,7 +718,7 @@ python reinforcement_learning/make_the_video_of_the_walk_in_mujoco.py --table <�
 |---|---|---|---|---|---|
 | 걷다가 돌아서기(36_02) | 14.0초 | 2.8cm/s | 0.3cm | 2.2도 | 5.5rad/s |
 | 팔 벌려 뛰기와 몸통 비틀기(13_29) | 15.0초 | 1.2cm/s | 0.1cm | 3.9도 | 8.0rad/s |
-| 살사 춤(61_01) | 18.7초 | 4.3cm/s | 1.5cm | 3.8도 | 14.7rad/s |
+| 살사 춤(61_01) | 37.4초 | 4.8cm/s | 0.5cm | 3.0도 | 8.5rad/s |
 | 기준(옮기기 전에 정함) | | 5cm/s 이하 | 2cm 이하 | 5도 이하 | 20rad/s 이하 |
 
 동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 저장소에는 넣지 않고 받는 스크립트(`fetch_the_human_motions.sh`)를 뒀다.
@@ -739,7 +742,7 @@ python reinforcement_learning/make_the_video_of_the_walk_in_mujoco.py --table <�
 |---|---|---|---|---|---|
 | 걷다가 돌아서기 | 0.6초에 넘어짐 | **100 / 100** | 3.0도 | 2.1cm | 통과 |
 | 팔 벌려 뛰기와 몸통 비틀기 | 1.2초에 넘어짐 | **100 / 100** | 4.1도 | 2.5cm | 통과 |
-| 살사 춤 | 0.9초에 넘어짐 | 89 / 100 | 6.7도 | 4.4cm | 못 미침 |
+| 살사 춤 | 0.9초에 넘어짐 | 93 / 100 | 5.4도 | 3.1cm | 못 미침 |
 
 ![왼쪽은 넘어지지 않고 버틴 시간, 오른쪽은 보상이다. 살사 춤(초록)만 1,000번쯤부터 늘기 시작해 4,000번에서도 늘고 있다](../results/2026-12-30/g1_follows_a_person/tracking_training.png)
 
@@ -749,36 +752,55 @@ python reinforcement_learning/make_the_video_of_the_walk_in_mujoco.py --table <�
 |---|---|---|---|---|---|---|
 | 걷다가 돌아서기 | 40 / 40 | 40 / 40 | 40 / 40 | 40 / 40 | 29 / 40 | 16 / 40 |
 | 팔 벌려 뛰기와 몸통 비틀기 | 40 / 40 | 39 / 40 | 26 / 40 | 15 / 40 | 4 / 40 | 2 / 40 |
-| 살사 춤 | 40 / 40 | 40 / 40 | 40 / 40 | 39 / 40 | 32 / 40 | 23 / 40 |
+| 살사 춤 | 40 / 40 | 40 / 40 | 40 / 40 | 35 / 40 | 25 / 40 | 15 / 40 |
 
 ![미는 세기마다, 3초 뒤에도 서 있는 비율](../results/2026-12-30/g1_follows_a_person/on_another_pc/pushes_of_the_g1.png)
 
-학습할 때보다 두 배 세게(1m/s) 밀어도 셋 모두 40번 가운데 39번 이상 서 있다. 걷기와 살사 춤은 네 배(2m/s)에서도 그렇다. 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다. 이 시험에서는 바닥과 무게중심을 바꾸지 않고 관측에 잡음도 섞지 않았다. 위의 표에서 기준에 못 미친 살사 춤이 여기서 잘 버티는 것은 그 차이다.
+학습할 때보다 두 배 세게(1m/s) 밀어도 셋 모두 40번 가운데 39번 이상 서 있다. 걷기는 네 배(2m/s)에서도 그렇다. 바로잡은 살사 춤은 1.5m/s까지 40번 모두 서 있고 2m/s에서는 35번이다. 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다. 이 시험에서는 바닥과 무게중심을 바꾸지 않고 관측에 잡음도 섞지 않았다. 위의 표에서 기준에 못 미친 살사 춤이 여기서 잘 버티는 것은 그 차이다.
 
-### 살사 춤은 왜 떨어지는가
+### 살사 춤은 왜 기준에 못 미쳤는가
 
-학습 곡선이 4,000번에서도 오르고 있었으므로, 이어서 4,000번을 더 배웠다(2시간 8분). 보상은 16.7에서 19.0으로 올랐다(마지막 200번의 평균). 같은 시험에서는 100번 가운데 85번이었다. 앞의 89번보다 나아지지 않았다. 배운 양이 까닭이 아니다.
+까닭은 파일에 적힌 빠르기였다. 1초에 60장으로 찍은 춤에 120장이라고 적혀 있어, 두 배 빠른 춤을 가르쳤다. 거기까지 간 차례는 이렇다.
 
-그래서 떨어진 시도가 다른 시도와 무엇이 달랐는지 보았다. 바닥이었다.
+**1. 덜 배웠나.** 학습 곡선이 4,000번에서도 오르고 있었으므로, 이어서 4,000번을 더 배웠다(2시간 8분). 보상은 16.7에서 19.0으로 올랐지만(마지막 200번의 평균) 같은 시험에서는 100번 가운데 85번이었다. 앞의 89번보다 나아지지 않았다. 아니다.
+
+**2. 어떤 시도에서 넘어지나.** 바닥이 달랐다.
 
 | 정책 | 바닥의 마찰 0.45 이하에서 끝까지 | 그보다 덜 미끄러운 바닥에서 끝까지 |
 |---|---|---|
 | 4,000번 배움 | 5 / 16 | 84 / 84 |
 | 8,000번 배움 | 2 / 16 | 83 / 84 |
 
-미끄러운 바닥에서 떨어지는 까닭은 동작에 있다. 무게중심을 옆으로 빠르게 하려면 바닥이 발을 그만큼 옆으로 밀어야 하는데, 그 힘은 '마찰 x 위로 받치는 힘'을 넘지 못한다. 그래서 동작을 그대로 따라 하는 데 드는 마찰을 기준 동작의 무게중심에서 셈할 수 있다(`friction_a_motion_needs.py`).
+**3. 춤에 드는 마찰.** 무게중심을 옆으로 빠르게 하려면 바닥이 발을 그만큼 옆으로 밀어야 하는데, 그 힘은 '마찰 x 위로 받치는 힘'을 넘지 못한다. 그래서 동작을 그대로 따라 하는 데 드는 마찰을 무게중심의 길에서 셈할 수 있다(`friction_a_motion_needs.py`). 이 춤은 1.35였다. 걷다가 돌아서기는 0.22, 팔 벌려 뛰기는 0.39다. 마찰이 0.4인 바닥에서 이 춤을 그대로 출 수 있는 정책은 없다.
 
-| 동작 | 그대로 따라 하는 데 드는 마찰(가장 큰 때) | 마찰 0.45 이하의 바닥에서 끝까지(4,000번 배운 정책) |
+**4. 사람은 어떻게 추었나.** 사람이 실제로 춘 춤이다. 그래서 옮기기 전의 원본에서 사람의 무게중심을 셈했다(`check_the_speed_of_a_recording.py`). 몸의 마디 열둘의 자리를 무게대로 섞은 것이다.
+
+| 동작 | 대학의 목록에 적힌 빠르기 | 파일에 적힌 빠르기 | 파일대로일 때 사람에게 드는 마찰 | 판정 |
+|---|---|---|---|---|
+| 걷다가 돌아서기(36_02) | 120장 | 120장 | 0.19 | 맞음 |
+| 팔 벌려 뛰기와 몸통 비틀기(13_29) | 120장 | 120장 | 0.21 | 맞음 |
+| 살사 춤(61_01) | 60장 | 120장 | **1.49** | 두 배 빠름 |
+
+사람도 마찰 1.49를 낼 수 없다(가장 힘찬 운동에도 0.8이면 충분하다고 본다). 파일을 BVH로 바꾼 사람이 모든 파일에 120장이라고 적어 두었고, 대학의 목록(mocap.cs.cmu.edu)에는 이 춤이 60장으로 적혀 있다. 빠르기가 두 배면 가속도는 네 배라서 드는 마찰도 그만큼 커진다.
+
+**5. 바로잡은 뒤.** 목록에서 확인한 빠르기를 코드에 적어 파일의 것보다 먼저 쓰게 하고, 춤을 다시 옮겨 처음부터 다시 배웠다.
+
+| 살사 춤 | 두 배 빠를 때 | 바로잡은 뒤 |
 |---|---|---|
-| 걷다가 돌아서기 | 0.22 | 16 / 16 |
-| 팔 벌려 뛰기와 몸통 비틀기 | 0.39 | 16 / 16 |
-| 살사 춤 | 1.35(4.4초, 한 발로 0.1초쯤 딛고 방향을 바꾸는 순간) | 5 / 16 |
+| 춤의 길이 | 18.7초 | 37.4초 |
+| 사람에게 드는 마찰(가장 클 때) | 1.49 | 0.39 |
+| 로봇에게 드는 마찰(가장 클 때) | 1.35 | 0.56(0.1초쯤 이어지는 한 순간. 시간의 99%는 0.39 아래) |
+| 배운 양 | 4,000번 / 8,000번 | 8,000번 |
+| 밀면서 끝까지 따라 함 | 89 / 100, 85 / 100 | **93 / 100** |
+| 관절의 어긋남 | 6.7도 | 5.4도 |
+| 몸체의 자리 어긋남 | 4.4cm | 3.1cm |
+| 판정(95번 이상, 6cm 이하) | 못 미침 | 못 미침 |
 
-![왼쪽은 시간에 따라 드는 마찰이다. 회색 띠는 시험하는 바닥의 마찰이다. 살사 춤(검정)은 한 발로 짧게 딛고 방향을 바꾸는 순간마다 크게 올라, 네 번 1을 넘는다. 오른쪽은 살사 춤의 시도마다 바닥의 마찰과 버틴 시간이다. 빨강이 떨어진 것이다](../results/2026-12-31/salsa_again/on_another_pc/friction_and_the_trials.png)
+영상: [두 배 빠른 춤과 바로잡은 춤](../results/2027-01-01/salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4)
 
-떨어진 26번 가운데 25번이 마찰 0.45 이하의 바닥에서였고, 21번이 드는 마찰이 가장 큰 4\~5.5초에 끝났다. 마찰이 0.4인 바닥에서는 어떤 정책도 이 순간을 그대로 따라 할 수 없다. 발이 미끄러지는 만큼 손발이 기준에서 벗어난다.
+빠르기를 바로잡으니 89번, 85번이던 것이 4,000번 배운 뒤 94번, 8,000번까지 배운 뒤 93번이 됐다. 넘어진 것은 없다. 기준(95번)에는 아직 못 미친다. 기준은 바꾸지 않는다.
 
-이 셈은 배우기 전에 할 수 있고, 동작 하나에 몇 초가 걸린다. GPU로 두 시간을 더 배우기 전에 했어야 한다. 기준(95번)은 바꾸지 않고 '못 미침'으로 둔다. 이 바닥에서도 되게 하려면 춤을 늦추거나, 미끄러지는 바닥에서 할 수 있는 동작으로 다시 옮겨야 한다. 하지 않았다.
+확인하는 데 몇 초가 걸린다. GPU로 두 번, 모두 네 시간 넘게 배우기 전에 원본부터 확인했어야 한다. 지금은 옮기기 전에 이 확인을 먼저 한다.
 
 ### 안 된 것과 고친 것
 
@@ -787,10 +809,11 @@ python reinforcement_learning/make_the_video_of_the_walk_in_mujoco.py --table <�
 | 걷는 동작의 프레임 79%에서 내린 손이 허벅지에 5mm 넘게 파묻혔다(가장 깊이 5.3cm) | 로봇은 사람보다 허벅지와 손이 크다. 팔의 방향만 베끼면 겹친다 | 두 부분의 틈이 1cm보다 좁아지면 벌리는 조건을 더했다. 0%가 됐고, 대신 팔다리의 방향 차이가 1.4도에서 2.2도로 늘었다 |
 | 디딘 발의 바닥이 1.3cm 잠겼다 | T자로 선 자세의 발이 실제로 선 발과 몇 도 달라, 발바닥이 기울었다 | 발바닥이 다 닿은 때의 방향을 찾아 그것이 평평해지게 돌리고, 가장 낮은 점의 높이만큼 발의 목표를 올려 다시 푼다. 0.3cm가 됐다 |
 | 팔을 머리 위로 올릴 때 어깨가 26.6rad/s로 튀었다 | 팔이 똑바로 위를 가리키면 어깨의 각도가 여럿으로 풀려(특이점), 프레임 사이에서 답이 바뀐다 | 앞 프레임에 머무르려는 힘을 0.05에서 0.15로 올렸다. 8.0rad/s가 됐다 |
+| 두 배 빠른 살사 춤을 두 번, 모두 네 시간 넘게 배웠다 | 1초에 60장으로 찍은 파일에 120장이라고 적혀 있었다. 목록과 맞춰 보지 않고, 덜 배움과 바닥과 동작의 차례로 로봇 쪽만 의심했다 | 목록에서 확인한 빠르기를 먼저 쓰고, 옮기기 전에 사람에게 드는 마찰로 빠르기를 확인한다. 드는 마찰이 1.35에서 0.56이 됐다 |
 
 남은 것도 있다.
 
-- 살사 춤은 기준(95번)에 못 미친다. 4,000번 배워 89번, 8,000번 배워 85번이다. 떨어진 시도는 하나를 빼고 모두 미끄러운 바닥에서였다(위의 '살사 춤은 왜 떨어지는가').
+- 살사 춤은 빠르기를 바로잡은 뒤에도 기준(95번)에 못 미친다. 100번 가운데 4,000번 배운 뒤 94번, 8,000번까지 배운 뒤 93번이다.
 - 정책 하나가 동작 하나를 따라 한다. 여러 동작을 한 정책으로 묶지 않았다.
 - 실제 G1은 없다. 시뮬레이션에서만 확인했다.
 
@@ -801,7 +824,7 @@ pip install --no-deps --target outputs/packages_of_the_tracking -r reinforcement
 export PYTHONPATH=reinforcement_learning:outputs/packages_of_the_tracking MUJOCO_GL=egl MUJOCO_PLAYGROUND_LOCAL_DIR=$PWD/outputs/models_of_the_playground
 bash reinforcement_learning/fetch_the_human_motions.sh
 export SO101_FILE_OF_THE_G1=$(python -c "from mujoco_playground import asset; from mujoco_playground.robots.g1.sim import device; print(asset.get(device.G1_XML_URI).path)")
-pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py tests/test_friction_a_motion_needs.py
+pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py tests/test_friction_a_motion_needs.py tests/test_friction_of_a_moving_body.py tests/test_checking_the_speed_of_a_recording.py tests/test_slides_of_the_feet.py
 python reinforcement_learning/move_a_motion_to_the_g1.py --motion reinforcement_learning/external/human_motions/36_02.bvh --robot $SO101_FILE_OF_THE_G1 --output-folder outputs/motions --first-second 0 --last-second 14
 python -m mujoco_playground.tasks.whole_body.tracking.csv_to_npz --input_csv=outputs/motions/36_02.csv --output_npz=outputs/motions/36_02.npz --input_fps=50
 python reinforcement_learning/friction_a_motion_needs.py --motions outputs/motions/36_02.npz --output-folder outputs

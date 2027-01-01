@@ -349,3 +349,16 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `parts_of_the_hand_task/leap/policies/`, `parts_of_the_hand_task/allex/policies/` | 12월 31일 22:00 ~ 1월 1일 07:45 | `train_a_hand_with_ppo.py` | 뺀 것과 시드마다 한 폴더. 정책, 학습 기록, 화면의 글 |
 | `parts_of_the_hand_task/leap/hand_policies.csv`, `parts_of_the_hand_task/allex/hand_policies.csv` | 같은 실행 | `try_the_hand_policies.py` | 정책마다 1,024번씩 25초를 돌린 결과 |
 | `parts_of_the_hand_task/comparison/` | 결과를 받은 뒤, 다른 PC에서 | `compare_the_parts_of_the_hand_task.py` | 바퀴 수, 떨어뜨린 비율, 기준에 닿기까지 든 스텝을 견준 표와 그림. 남긴 정책과 끝까지 배운 정책을 따로 적는다 |
+
+살사 춤의 빠르기를 바로잡아 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `salsa_right_speed/screen.txt` | 1월 1일 00:21 ~ 05시 20분쯤 | 학습, 아래의 도구들 | 화면의 원문: 빠르기 확인, 옮기기, 배우는 진행, 100번의 시험, 세게 밀기 |
+| `salsa_right_speed/tracking_training.csv`, `salsa_right_speed/tracking_training.png` | 결과를 받은 뒤 | `records_of_the_tracking_training.py` | 반복마다의 버틴 시간, 보상, 어긋남 |
+| `salsa_right_speed/tracking_of_the_motions.csv`, `salsa_right_speed/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 시험의 요약과, 시도마다 한 줄 |
+| `salsa_right_speed/pushes_of_the_g1.csv`, `salsa_right_speed/pushes_of_the_g1.png` | 같은 실행 | `push_the_g1_harder.py` | 학습할 때보다 세게 한 번 민 것 |
+| `salsa_right_speed/friction_the_motions_need.csv` | 같은 실행 | `friction_a_motion_needs.py` | 바로잡은 춤을 그대로 따라 하는 데 드는 마찰 |
+| `salsa_right_speed/policies/61_01.npz` | 같은 실행 | `tracking_policy_of_the_g1.py` | 8,000번 배운 정책 |
+| `salsa_right_speed/g1_follows_a_person_61_01_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_tracking.py` | 바로잡은 춤을 따라 하는 로봇 |
+| `salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_wrong_speed.py` | 무엇이 문제였고 어떻게 달라졌는지 |

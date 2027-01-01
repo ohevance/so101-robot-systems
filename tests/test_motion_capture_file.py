@@ -86,3 +86,13 @@ def test_the_turns_are_measured_from_the_first_pose(small_motion: object) -> Non
 def test_a_quarter_turn_follows_the_right_hand(axis: str, before: list[int], after: list[int]) -> None:
     turn = rotations_about(axis, numpy.array([90.0]))[0]
     assert turn @ before == pytest.approx(after, abs=1e-12)
+
+
+@pytest.mark.parametrize(("name", "pictures_in_a_second"), [("61_01", 60.0), ("36_02", 120.0), ("99_01", 119.99)])
+def test_the_speed_comes_from_the_list_of_the_university(
+    tmp_path: Path, name: str, pictures_in_a_second: float
+) -> None:
+    """목록에서 확인한 피험자는 파일에 적힌 것보다 목록이 먼저다. 모르는 피험자는 파일을 따른다."""
+    path = tmp_path / f"{name}.bvh"
+    path.write_text(SMALL_FILE, encoding="utf-8")
+    assert 1.0 / read_the_motion(path).seconds_of_a_frame == pytest.approx(pictures_in_a_second, abs=0.02)

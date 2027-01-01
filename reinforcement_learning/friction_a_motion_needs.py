@@ -30,17 +30,13 @@ from compare_the_reach_learning_of_ppo_and_sac import (
     COLOR_OF_THE_TEXT,
     DOTS_PER_INCH,
 )
+from friction_of_a_moving_body import friction_needed
 from g1_that_tracks_a_motion import SECONDS_OF_ONE_ACTION, G1ThatTracksAMotion, ReferenceMotion, load_the_reference
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from push_the_g1_harder import COLORS_OF_THE_MOTIONS
 from trials_of_the_tracking import HIGHEST_FRICTION, LOWEST_FRICTION, DisturbancesOfATrial
 
-GRAVITY = 9.81
-# 무게중심의 자리를 두 번 미분하면 프레임 사이의 작은 떨림이 커진다. 이만큼의 시간(초)으로 고르게 한 뒤에 미분한다.
-SECONDS_TO_SMOOTH_OVER = 0.26
-# 뛰어올라 바닥이 받치지 않는 때에는 마찰이 뜻이 없다. 받치는 힘이 몸무게의 이 비율보다 작은 프레임은 뺀다.
-SMALLEST_SUPPORT = 0.2
 # 시도의 바닥을 이 마찰에서 둘로 나눈다. 살사 춤의 떨어진 시도가 몰린 곳이다.
 FRICTION_OF_A_SLIPPERY_FLOOR = 0.45
 NAME_OF_THE_TABLE_OF_THE_MOTIONS = "friction_the_motions_need.csv"
@@ -79,32 +75,6 @@ def centers_of_mass(reference: ReferenceMotion) -> numpy.ndarray:
         mujoco.mj_comPos(robot.model, robot.data)
         centers[frame] = robot.data.subtree_com[whole_robot]
     return centers
-
-
-def smoothed_over_time(values: numpy.ndarray, frames: int) -> numpy.ndarray:
-    """앞뒤의 프레임을 종 모양의 무게로 섞는다."""
-    weights = numpy.hanning(frames + 2)[1:-1]
-    weights /= weights.sum()
-    padded = numpy.pad(values, ((frames // 2, frames // 2), (0, 0)), mode="edge")
-    return numpy.stack([numpy.convolve(column, weights, mode="valid") for column in padded.T], axis=1)
-
-
-def friction_needed(centers: numpy.ndarray, seconds_of_a_frame: float) -> numpy.ndarray:
-    """프레임마다, 무게중심이 그렇게 움직이는 데 드는 가장 작은 마찰.
-
-    바닥이 거의 받치지 않는 프레임과, 앞뒤의 프레임이 모자라 고르게 할 수 없는 처음과 끝은 0으로 둔다.
-    """
-    frames = 2 * round(SECONDS_TO_SMOOTH_OVER / seconds_of_a_frame / 2) + 1
-    smooth = smoothed_over_time(centers, frames)
-    speeds = numpy.gradient(smooth, seconds_of_a_frame, axis=0)
-    accelerations = numpy.gradient(speeds, seconds_of_a_frame, axis=0)
-    support = GRAVITY + accelerations[:, 2]
-    sideways = numpy.linalg.norm(accelerations[:, :2], axis=1)
-    is_supported = support > SMALLEST_SUPPORT * GRAVITY
-    needed = numpy.where(is_supported, sideways / numpy.maximum(support, SMALLEST_SUPPORT * GRAVITY), 0.0)
-    needed[: frames // 2 + 2] = 0.0
-    needed[-frames // 2 - 2 :] = 0.0
-    return needed
 
 
 def friction_of_the_floor(reference: ReferenceMotion, seed: int) -> float:

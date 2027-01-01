@@ -2,6 +2,10 @@
 
 BVH는 두 부분이다. 앞은 뼈대다: 관절의 이름, 부모, 부모에서의 거리, 움직이는 축. 뒤는 프레임마다 그 축들의 값이다.
 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)를 BVH로 바꾼 파일은 첫 프레임이 T자로 선 자세다(양팔을 옆으로 폄).
+
+파일에 적힌 빠르기를 그대로 믿지 않는다. 원래의 파일(AMC)에는 1초에 몇 장인지가 없어, BVH로 바꾼 사람이 모든 파일에
+120장이라고 적었다. 그런데 대학의 목록에는 60장으로 찍은 것도 있다. 그런 동작은 두 배 빠르게 재생된다. 그래서 목록에서
+확인한 빠르기를 아래에 적어 두고, 그것이 있으면 파일의 것 대신 쓴다.
 """
 
 from dataclasses import dataclass
@@ -19,6 +23,9 @@ FROM_THE_FILE_TO_THE_ROBOT = numpy.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0
 
 # 이 데이터의 길이 1은 1/0.45인치다. 1인치는 0.0254m다.
 METERS_OF_ONE_UNIT = 0.0254 / 0.45
+
+# 피험자마다 1초에 찍은 장수. 대학의 목록(mocap.cs.cmu.edu/search.php?subjectnumber=61 등)의 framerate다.
+PICTURES_IN_A_SECOND_OF_THE_SUBJECTS = {"13": 120.0, "36": 120.0, "61": 60.0}
 
 
 @dataclass(frozen=True)
@@ -145,12 +152,20 @@ def places_and_turns(joints: list[JointOfTheSkeleton], values: numpy.ndarray) ->
     return places, turns
 
 
+def seconds_between_the_pictures(path: Path, written_in_the_file: float) -> float:
+    """목록에서 확인한 피험자면 그 빠르기, 아니면 파일에 적힌 것. 파일의 이름은 '피험자_번호'다."""
+    subject = path.stem.partition("_")[0]
+    if subject in PICTURES_IN_A_SECOND_OF_THE_SUBJECTS:
+        return 1.0 / PICTURES_IN_A_SECOND_OF_THE_SUBJECTS[subject]
+    return written_in_the_file
+
+
 def read_the_motion(path: Path) -> MotionOfAPerson:
     """BVH 파일 하나를 읽는다. 첫 프레임(T자로 선 자세)도 들어 있다."""
     hierarchy, motion = path.read_text(encoding="utf-8", errors="replace").split("MOTION")
     joints = ReaderOfTheSkeleton(hierarchy.split()).read()
     lines = motion.strip().splitlines()
-    seconds_of_a_frame = float(lines[1].split(":")[1])
+    seconds_of_a_frame = seconds_between_the_pictures(path, float(lines[1].split(":")[1]))
     rows = []
     for line in lines[2:]:
         rows.append([float(word) for word in line.split()])
