@@ -1,0 +1,31 @@
+policy,condition,trials,share_of_drops,median_turns,tenth_percentile_of_the_turns,ninetieth_percentile_of_the_turns,passes
+still hand,as it is,1024,0.001,-0.003,-0.123,0.129,False
+random hand,as it is,1024,0.2393,0.116,-0.528,0.8,False
+no_beat_seed_1,as it is,1024,0.0605,17.843,16.169,19.145,True
+no_beat_seed_2,as it is,1024,0.001,21.005,20.141,21.417,True
+no_curriculum_seed_1,as it is,1024,0.0078,25.698,24.784,26.44,True
+no_curriculum_seed_2,as it is,1024,0.0029,21.426,20.934,21.698,True
+no_penalty_seed_1,as it is,1024,0.002,0.016,-0.151,0.162,False
+no_penalty_seed_2,as it is,1024,0.001,0.022,-0.135,0.164,False
+read_speed_seed_1,as it is,1024,0.0029,10.127,9.821,10.315,True
+read_speed_seed_2,as it is,1024,0.0488,11.119,9.849,11.983,True
+still hand,finer physics,1024,0.001,-0.007,-0.123,0.129,False
+random hand,finer physics,1024,0.0781,0.086,-0.456,0.61,False
+no_beat_seed_1,finer physics,1024,0.0117,17.015,15.728,18.261,True
+no_beat_seed_2,finer physics,1024,0.002,20.654,19.614,21.138,True
+no_curriculum_seed_1,finer physics,1024,0.001,27.114,26.396,27.624,True
+no_curriculum_seed_2,finer physics,1024,0.0029,21.487,20.988,21.769,True
+no_penalty_seed_1,finer physics,1024,0.0029,0.003,-0.17,0.152,False
+no_penalty_seed_2,finer physics,1024,0.001,0.006,-0.159,0.152,False
+read_speed_seed_1,finer physics,1024,0.0,10.169,9.856,10.38,True
+read_speed_seed_2,finer physics,1024,0.0078,10.545,9.54,11.419,True
+still hand,randomized,1024,0.001,-0.008,-0.121,0.128,False
+random hand,randomized,1024,0.2412,0.115,-0.542,0.771,False
+no_beat_seed_1,randomized,1024,0.1055,14.61,11.201,16.685,False
+no_beat_seed_2,randomized,1024,0.0254,18.312,14.374,20.223,True
+no_curriculum_seed_1,randomized,1024,0.0518,21.979,18.406,24.647,True
+no_curriculum_seed_2,randomized,1024,0.0146,20.347,18.475,21.312,True
+no_penalty_seed_1,randomized,1024,0.002,0.018,-0.158,0.175,False
+no_penalty_seed_2,randomized,1024,0.001,0.002,-0.165,0.159,False
+read_speed_seed_1,randomized,1024,0.0322,9.856,8.878,10.447,True
+read_speed_seed_2,randomized,1024,0.1084,9.71,6.7,11.164,False

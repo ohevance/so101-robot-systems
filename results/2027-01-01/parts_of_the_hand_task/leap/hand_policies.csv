@@ -1,0 +1,43 @@
+policy,condition,trials,share_of_drops,median_turns,tenth_percentile_of_the_turns,ninetieth_percentile_of_the_turns,passes
+still hand,as it is,1024,0.0264,-0.014,-0.102,0.075,False
+random hand,as it is,1024,0.1201,-0.014,-0.108,0.088,False
+no_beat_seed_1,as it is,1024,0.0127,4.381,3.836,4.636,True
+no_beat_seed_2,as it is,1024,0.0215,2.604,2.031,2.789,True
+no_beat_seed_3,as it is,1024,0.0107,3.637,2.993,3.824,True
+no_curriculum_seed_1,as it is,1024,0.0576,3.009,2.444,3.258,True
+no_curriculum_seed_2,as it is,1024,0.0107,5.379,4.99,5.562,True
+no_curriculum_seed_3,as it is,1024,0.0088,3.231,2.899,3.37,True
+no_penalty_seed_1,as it is,1024,0.0654,0.433,0.184,0.587,False
+no_penalty_seed_2,as it is,1024,0.0059,0.176,0.042,0.315,False
+no_penalty_seed_3,as it is,1024,0.0059,0.104,0.001,0.219,False
+read_speed_seed_1,as it is,1024,0.0107,5.731,5.35,5.884,True
+read_speed_seed_2,as it is,1024,0.0078,4.94,4.299,5.102,True
+read_speed_seed_3,as it is,1024,0.0049,5.196,4.87,5.352,True
+still hand,finer physics,1024,0.0215,-0.016,-0.104,0.072,False
+random hand,finer physics,1024,0.1016,-0.016,-0.116,0.084,False
+no_beat_seed_1,finer physics,1024,0.0059,4.292,3.855,4.552,True
+no_beat_seed_2,finer physics,1024,0.0225,2.51,1.906,2.726,True
+no_beat_seed_3,finer physics,1024,0.0088,3.565,2.937,3.772,True
+no_curriculum_seed_1,finer physics,1024,0.0332,2.946,2.378,3.193,True
+no_curriculum_seed_2,finer physics,1024,0.0059,5.385,4.872,5.566,True
+no_curriculum_seed_3,finer physics,1024,0.0068,3.209,2.784,3.349,True
+no_penalty_seed_1,finer physics,1024,0.0361,0.434,0.207,0.588,False
+no_penalty_seed_2,finer physics,1024,0.0049,0.176,0.038,0.312,False
+no_penalty_seed_3,finer physics,1024,0.0049,0.102,-0.002,0.223,False
+read_speed_seed_1,finer physics,1024,0.0049,5.577,5.257,5.729,True
+read_speed_seed_2,finer physics,1024,0.0078,4.915,4.371,5.062,True
+read_speed_seed_3,finer physics,1024,0.0029,5.177,4.833,5.325,True
+still hand,randomized,1024,0.0371,-0.015,-0.105,0.073,False
+random hand,randomized,1024,0.1289,-0.014,-0.116,0.091,False
+no_beat_seed_1,randomized,1024,0.0137,3.806,2.209,4.35,True
+no_beat_seed_2,randomized,1024,0.0996,2.177,0.951,2.668,True
+no_beat_seed_3,randomized,1024,0.0234,3.159,1.998,3.685,True
+no_curriculum_seed_1,randomized,1024,0.0781,2.775,1.861,3.173,True
+no_curriculum_seed_2,randomized,1024,0.0166,4.703,3.842,5.287,True
+no_curriculum_seed_3,randomized,1024,0.0361,2.787,1.593,3.276,True
+no_penalty_seed_1,randomized,1024,0.1113,0.382,0.101,0.555,False
+no_penalty_seed_2,randomized,1024,0.0078,0.179,0.024,0.344,False
+no_penalty_seed_3,randomized,1024,0.0078,0.09,-0.01,0.217,False
+read_speed_seed_1,randomized,1024,0.0078,5.125,3.704,5.679,True
+read_speed_seed_2,randomized,1024,0.0127,4.26,0.54,4.93,True
+read_speed_seed_3,randomized,1024,0.0078,4.631,3.419,5.163,True

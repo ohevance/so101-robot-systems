@@ -1,0 +1,16 @@
+{
+  "hand": "leap",
+  "seed": 3,
+  "steps": 29982720,
+  "steps_of_the_saved_policy": 29982720,
+  "environments": 1024,
+  "share_with_one_hand": 0.2,
+  "share_at_the_full_width": 0.6,
+  "sees_the_cube": false,
+  "hears_the_beat": false,
+  "counts_the_angle_really_turned": true,
+  "penalty_of_a_drop": 100.0,
+  "weight_of_the_entropy": 0.001,
+  "seconds": 4552.1,
+  "device_of_the_networks": "cpu"
+}

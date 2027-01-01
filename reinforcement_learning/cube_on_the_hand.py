@@ -29,6 +29,7 @@ from mujoco import rollout
 SECONDS_OF_ONE_STEP = 0.05
 STEPS_OF_AN_EPISODE = 500
 STEPS_OF_A_BEAT = 20
+NUMBER_OF_VALUES_OF_THE_BEAT = 2
 # 행동 1이 처음 자세에서 옮기는 목표의 각도(rad).
 LARGEST_CHANGE_OF_THE_POSE = 0.6
 # 떨어뜨리면 받는 벌. 1초에 이만큼 거꾸로 돌린 것과 같다(rad/s).
@@ -48,6 +49,20 @@ LARGEST_TURN_THAT_COUNTS = 2 * numpy.pi * SECONDS_OF_ONE_STEP
 
 # 값이 다른 손의 수. 벌마다 하나씩 두면 메모리를 많이 쓴다(ALLEX의 손은 모델 하나가 7MB). 여러 벌이 나눠 쓴다.
 NUMBER_OF_DIFFERENT_HANDS = 64
+
+
+@dataclass(frozen=True)
+class RewardOfTheTask:
+    """보상을 세는 법. 기본값이 이 저장소가 쓰는 것이다. 하나씩 바꿔 가며 배워 보면 무엇이 얼마나 도왔는지 안다."""
+
+    # 참이면 스텝의 앞과 뒤의 자세를 견주어 실제로 돌아간 각도를 센다. 거짓이면 공개된 과제처럼 스텝의 끝에 읽은 도는
+    # 빠르기를 센다.
+    counts_the_angle_really_turned: bool = True
+    # 단위는 rad/s다. 0이면 떨어뜨려도 벌이 없고, 거기서 끝나기만 한다.
+    penalty_of_a_drop: float = PENALTY_OF_A_DROP
+
+
+REWARD_OF_THIS_REPOSITORY = RewardOfTheTask()
 
 
 @dataclass(frozen=True)
@@ -183,7 +198,9 @@ class CubesOnTheHands:
         *,
         width_of_the_values: float = 1.0,
         number_of_threads: int | None = None,
+        reward: RewardOfTheTask = REWARD_OF_THIS_REPOSITORY,
     ) -> None:
+        self.reward = reward
         self.hand = hand
         self.number = number
         self.home = numpy.array(hand.home)
@@ -270,15 +287,22 @@ class CubesOnTheHands:
         self.steps_done += 1
         self.step_of_the_beat = (self.step_of_the_beat + 1) % STEPS_OF_A_BEAT
         turned = numpy.where(went_wrong, 0.0, turned)
-        counted = numpy.clip(turned, -LARGEST_TURN_THAT_COUNTS, LARGEST_TURN_THAT_COUNTS)
         was_dropped = went_wrong | (self.states[:, first + 2] < self.hand.height_of_a_dropped_cube)
         self.turns += turned / (2 * numpy.pi)
         return WhatHappenedInAStep(
-            rewards=counted - PENALTY_OF_A_DROP * SECONDS_OF_ONE_STEP * was_dropped,
+            rewards=self.turning_that_counts(turned)
+            - self.reward.penalty_of_a_drop * SECONDS_OF_ONE_STEP * was_dropped,
             was_dropped=was_dropped,
             time_is_up=self.steps_done >= STEPS_OF_AN_EPISODE,
             turned=self.turns.copy(),
         )
+
+    def turning_that_counts(self, turned: numpy.ndarray) -> numpy.ndarray:
+        """보상으로 셀 회전(rad). turned는 이 스텝에 실제로 돌아간 각도다."""
+        counted = turned
+        if not self.reward.counts_the_angle_really_turned:
+            counted = self.values_of("cube_angvel")[:, 2] * SECONDS_OF_ONE_STEP
+        return numpy.clip(counted, -LARGEST_TURN_THAT_COUNTS, LARGEST_TURN_THAT_COUNTS)
 
     def what_the_policy_knows(self) -> numpy.ndarray:
         """정책이 받는 것: 잡음이 섞인 관절 각도, 바로 앞의 행동, 박자. 실제 손에서도 모두 안다.

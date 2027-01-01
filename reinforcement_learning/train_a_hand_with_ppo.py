@@ -8,6 +8,12 @@
 가끔 잡음 없이 따로 돌려 본다. 마찰과 무게와 모터의 값을 바꾼 손에서 한다. 믿을 숫자는 이것이다. 저장하는 정책도 이때
 가장 잘한 것이다. 마지막 평가(try_the_hand_policies.py)는 다른 손과 다른 시작에서 하므로, 고른 덕을 보지 않는다.
 
+과제의 어느 부분이 얼마나 도왔는지 보려면 하나만 바꾸고 배운다.
+  - 커리큘럼을 끈다: --share-with-one-hand 0 --share-at-the-full-width 0
+  - 박자를 주지 않는다: --without-the-beat
+  - 떨어뜨려도 벌이 없다: --without-the-penalty-of-a-drop
+  - 실제로 돌아간 각도 대신 읽은 빠르기를 센다(공개된 과제의 보상): --counts-the-speed-it-reads
+
 실행: python train_a_hand_with_ppo.py --hand <leap 또는 allex> --output <폴더> [--seed 1] [--steps 30000000]
       [--sees-the-cube]
 """
@@ -22,7 +28,13 @@ from pathlib import Path
 
 import numpy
 import torch
-from cube_on_the_hand import NUMBER_OF_VALUES_OF_THE_SEEN_CUBE, STEPS_OF_AN_EPISODE, CubesOnTheHands
+from cube_on_the_hand import (
+    NUMBER_OF_VALUES_OF_THE_BEAT,
+    NUMBER_OF_VALUES_OF_THE_SEEN_CUBE,
+    STEPS_OF_AN_EPISODE,
+    CubesOnTheHands,
+    RewardOfTheTask,
+)
 from hand_of_the_task import HandOfTheTask
 from hands_to_choose import add_the_options_of_the_hand, hand_that_was_asked_for
 from policy_of_the_hand import NAME_OF_THE_POLICY_FILE, NetworksOfTheHand, PolicyOfTheHand, save_the_policy
@@ -95,6 +107,8 @@ class PlanOfTheTraining:
     share_at_the_full_width: float
     # 정책이 카메라로 본 정육면체의 자리와 방향도 받는가.
     sees_the_cube: bool
+    # 정책이 1초에 한 바퀴 도는 박자를 받는가.
+    hears_the_beat: bool
     seed: int
     # 신경망을 고칠 장치(cpu 또는 cuda). 물리는 언제나 CPU가 셈한다.
     device: str
@@ -106,6 +120,14 @@ class PlanOfTheTraining:
         if share_done <= self.share_with_one_hand:
             return 0.0
         return (share_done - self.share_with_one_hand) / (self.share_at_the_full_width - self.share_with_one_hand)
+
+    def number_of_values_left_out(self) -> int:
+        """관측의 끝에서 정책에게 주지 않는 값의 수. 끝에는 박자, 정육면체의 차례로 놓여 있다."""
+        if self.sees_the_cube:
+            return 0
+        if self.hears_the_beat:
+            return NUMBER_OF_VALUES_OF_THE_SEEN_CUBE
+        return NUMBER_OF_VALUES_OF_THE_BEAT + NUMBER_OF_VALUES_OF_THE_SEEN_CUBE
 
     def largest_deviation_at(self, share_done: float) -> float:
         """행동을 흔들어 보는 크기의 한도."""
@@ -187,9 +209,8 @@ class LearningOfTheHand:
         self.ended = EndedEpisodes()
 
     def look(self) -> tuple[numpy.ndarray, numpy.ndarray]:
-        seen = self.environments.what_the_policy_knows()
-        if not self.plan.sees_the_cube:
-            seen = seen[:, :-NUMBER_OF_VALUES_OF_THE_SEEN_CUBE]
+        everything = self.environments.what_the_policy_knows()
+        seen = everything[:, : everything.shape[1] - self.plan.number_of_values_left_out()]
         return seen, self.environments.what_only_the_simulation_knows()
 
     def tensor_of(self, seen: numpy.ndarray, hidden: numpy.ndarray) -> torch.Tensor:
@@ -351,6 +372,13 @@ def main() -> None:
         help="값을 바꾸는 폭이 전체가 되는 때. 이 둘을 모두 0으로 주면 처음부터 전체 범위에서 값을 바꾼다",
     )
     parser.add_argument("--sees-the-cube", action="store_true", help="정책에 카메라로 본 정육면체의 자리와 방향도 준다")
+    parser.add_argument("--without-the-beat", action="store_true", help="정책에 박자를 주지 않는다")
+    parser.add_argument("--without-the-penalty-of-a-drop", action="store_true", help="떨어뜨려도 벌을 주지 않는다")
+    parser.add_argument(
+        "--counts-the-speed-it-reads",
+        action="store_true",
+        help="실제로 돌아간 각도 대신, 공개된 과제처럼 스텝의 끝에 읽은 빠르기를 보상으로 센다",
+    )
     parser.add_argument(
         "--goes-on-without-the-look",
         action="store_true",
@@ -360,15 +388,17 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=None, help="물리를 셈할 CPU 스레드의 수")
     parser.add_argument("--device", default="cpu", help="신경망을 고칠 장치")
     arguments = parser.parse_args()
+    if arguments.sees_the_cube and arguments.without_the_beat:
+        parser.error("--sees-the-cube와 --without-the-beat는 함께 쓰지 않습니다.")
     arguments.output.mkdir(parents=True, exist_ok=True)
 
     torch.manual_seed(arguments.seed)
     hand = hand_that_was_asked_for(arguments)
+    reward = RewardOfTheTask(counts_the_angle_really_turned=not arguments.counts_the_speed_it_reads)
+    if arguments.without_the_penalty_of_a_drop:
+        reward = replace(reward, penalty_of_a_drop=0.0)
     environments = CubesOnTheHands(
-        hand,
-        arguments.environments,
-        arguments.seed,
-        number_of_threads=arguments.threads,
+        hand, arguments.environments, arguments.seed, number_of_threads=arguments.threads, reward=reward
     )
     number_of_updates = arguments.steps // (arguments.environments * STEPS_PER_COLLECTION)
     plan = PlanOfTheTraining(
@@ -377,6 +407,7 @@ def main() -> None:
         share_with_one_hand=arguments.share_with_one_hand,
         share_at_the_full_width=arguments.share_at_the_full_width,
         sees_the_cube=arguments.sees_the_cube,
+        hears_the_beat=not arguments.without_the_beat,
         seed=arguments.seed,
         device=arguments.device,
     )
@@ -408,6 +439,8 @@ def main() -> None:
         "share_with_one_hand": arguments.share_with_one_hand,
         "share_at_the_full_width": arguments.share_at_the_full_width,
         "sees_the_cube": arguments.sees_the_cube,
+        "hears_the_beat": not arguments.without_the_beat,
+        **asdict(reward),
         "weight_of_the_entropy": arguments.weight_of_the_entropy,
         "seconds": rows[-1].seconds,
         "device_of_the_networks": arguments.device,

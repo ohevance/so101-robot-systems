@@ -1,0 +1,11 @@
+hand,way,seeds,seeds_that_pass,turns,turns_with_finer_physics,turns_with_other_values,worst_share_of_drops,million_steps_until_the_criteria,turns_at_the_end,worst_share_of_drops_at_the_end
+leap,by_feel,3,3,3.17,3.06,2.8,0.0449,20.5,2.78,0.0781
+leap,no_curriculum,3,3,3.23,3.21,2.79,0.0781,14.3,2.87,0.0938
+leap,no_beat,3,3,3.64,3.56,3.16,0.0996,20.5,3.16,0.1406
+leap,no_penalty,3,0,0.18,0.18,0.18,0.1113,,2.35,0.3125
+leap,read_speed,3,3,5.2,5.18,4.63,0.0127,8.2,4.69,0.0078
+allex,by_feel,3,3,13.98,13.69,13.47,0.0234,4.1,13.25,0.0703
+allex,no_curriculum,2,2,23.56,24.3,21.16,0.0518,4.1,21.18,0.0391
+allex,no_beat,2,2,19.42,18.83,16.46,0.1055,4.1,16.32,0.0703
+allex,no_penalty,2,0,0.02,0.0,0.01,0.0029,,14.43,0.2109
+allex,read_speed,2,2,10.62,10.36,9.78,0.1084,22.5,10.7,0.125

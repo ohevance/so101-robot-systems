@@ -93,6 +93,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `measure_the_arrival_and_the_stay_of_the_reach_policies.py` | 정책마다 목표 300개를 다시 돌려, 기준 안에 들어왔는지와 들어온 뒤에 머물렀는지를 잰다 |
 | `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눠 오차를 본다 |
 | `table_of_the_four_trainings.py`, `large_misses_of_the_evaluation.py` | 학습 묶음 여럿을 시드마다의 표와 가운데값으로 한 표에 놓고, 평가에서 크게 빗나간 목표(5cm를 넘게 남김)를 뽑는다 |
+| `compare_the_parts_of_the_hand_task.py` | 손의 과제에서 하나씩 빼고 배운 정책들을 같은 자로 견준 표와 그림을 만든다 |
 
 테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
 
@@ -111,6 +112,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`, `test_friction_a_motion_needs.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
 
 손으로 정육면체를 돌리는 것의 테스트는 `test_cube_on_the_hand.py`에, 블록 집기를 더 촘촘한 물리에서 시험하는 것의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 곳에서는 그것이 필요한 것을 건너뛴다.
+
+손의 과제에서 하나씩 빼는 것의 테스트는 `test_compare_the_parts_of_the_hand_task.py`와 `test_cube_on_the_hand.py`에 있다.
 
 ## 쓰는 법
 
@@ -940,6 +943,61 @@ python reinforcement_learning/measure_the_speed_of_the_fingers.py --movements <�
 ```
 
 실제 손은 없다. ALLEX의 모델에는 마찰과 손가락 모터의 가장 빠른 속도가 적혀 있지 않다. 마찰은 LEAP 손의 과제에 공개된 값을 썼고, 실물의 손가락이 8.1rad/s로 움직이는지는 확인하지 않았다.
+
+## 손의 과제에서 하나씩 빼기: 무엇이 얼마나 도왔나
+
+손 둘이 정육면체를 돌리게 하려고 과제에 네 가지를 넣었다. 넷이 모두 필요했는지는 빼고 다시 배워 봐야 안다. 하나씩만 빼고, 나머지는 스텝의 수와 시드까지 그대로 두고 다시 배웠다(절제 실험).
+
+| 뺀 것 | 그대로 배울 때 | 빼면 |
+|---|---|---|
+| 커리큘럼 | 마찰, 무게, 모터의 값을 바꾸는 폭을 배우는 동안 조금씩 넓힌다 | 처음부터 전체 폭에서 바꾼다 |
+| 박자(관측) | 1초에 한 바퀴 도는 박자를 정책에게 준다 | 주지 않는다 |
+| 떨어뜨린 벌(보상) | 떨어뜨리면 보상을 깎고 끝낸다 | 끝내기만 한다 |
+| 돈 각도(보상) | 한 스텝에 실제로 돌아간 각도에 보상을 준다 | 공개된 과제처럼, 스텝의 끝에 읽은 도는 빠르기에 보상을 준다 |
+
+보상을 바꾸면 보상의 합은 서로 견줄 수 없다. 그래서 어느 보상으로 배웠든 실제로 돌아간 바퀴 수와 떨어뜨린 비율로 잰다. 1,024번씩 25초를 돌렸다. 기준은 앞과 같다(가운데값 2바퀴 이상, 떨어뜨림 10% 이하).
+
+| 손 | 뺀 것 | 기준을 넘은 시드 | 남긴 정책이 돌린 바퀴 | 가장 많이 떨어뜨린 비율 | 끝까지 배운 정책이 돌린 바퀴 | 그 정책이 가장 많이 떨어뜨린 비율 | 기준에 닿은 때 |
+|---|---|---|---|---|---|---|---|
+| LEAP | 없음(그대로) | 3 / 3 | 3.17 | 4.5% | 2.78 | 7.8% | 2,050만 스텝 |
+| LEAP | 커리큘럼 | 3 / 3 | 3.23 | 7.8% | 2.87 | 9.4% | 1,430만 스텝 |
+| LEAP | 박자 | 3 / 3 | 3.64 | 10.0% | 3.16 | 14.1% | 2,050만 스텝 |
+| LEAP | **떨어뜨린 벌** | 0 / 3 | 0.18 | 11.1% | 2.35 | 31.2% | 닿지 못함 |
+| LEAP | 돈 각도(읽은 빠르기로 바꿈) | 3 / 3 | 5.20 | 1.3% | 4.69 | 0.8% | 820만 스텝 |
+| ALLEX | 없음(그대로) | 3 / 3 | 13.98 | 2.3% | 13.25 | 7.0% | 410만 스텝 |
+| ALLEX | 커리큘럼 | 2 / 2 | 23.56 | 5.2% | 21.18 | 3.9% | 410만 스텝 |
+| ALLEX | 박자 | 2 / 2 | 19.42 | 10.5% | 16.32 | 7.0% | 410만 스텝 |
+| ALLEX | **떨어뜨린 벌** | 0 / 2 | 0.02 | 0.3% | 14.43 | 21.1% | 닿지 못함 |
+| ALLEX | 돈 각도(읽은 빠르기로 바꿈) | 2 / 2 | 10.62 | 10.8% | 10.70 | 12.5% | 2,250만 스텝 |
+
+![하나씩 뺐을 때의 바퀴 수, 떨어뜨린 비율, 배우는 동안의 곡선](../results/2027-01-01/parts_of_the_hand_task/comparison/parts_of_the_hand_task.png)
+
+표를 읽는 법이다. 판정은 배운 대로의 손과, 물리를 두 배 촘촘하게 셈한 손에서 한다. '가장 많이 떨어뜨린 비율'은 시도마다 무게, 마찰, 모터의 값을 바꾼 손까지 넣어 가장 큰 것이라, 10%가 넘는데도 통과한 줄이 있다(ALLEX의 박자 10.5%, 돈 각도 10.8%). 학습 프로그램이 남기는 정책은 마지막 것이 아니라, 떨어뜨림이 기준 안인 것 가운데 가장 많이 돌린 것이다. 그래서 남긴 정책과 끝까지 배운 정책을 따로 적었다. 끝까지 배운 정책의 숫자는 배우는 동안 잡음 없이 잰 마지막 값이다.
+
+- **꼭 있어야 했던 것은 떨어뜨린 벌 하나다.** 벌을 빼도 손은 돌린다. 끝까지 배운 정책은 LEAP가 2.35바퀴, ALLEX가 14.43바퀴를 돌렸다. 그런데 LEAP는 31.2%, ALLEX는 21.1%까지 떨어뜨렸다. 떨어뜨림이 10% 이하이면서 2바퀴를 넘긴 때가 배우는 동안 한 번도 없어 다섯 모두 기준에 못 미쳤다. 남긴 정책의 0.18바퀴와 0.02바퀴는 아직 돌리지 못하던 초반(200만\~820만 스텝)의 것이다.
+- **커리큘럼은 없어도 됐다.** 처음부터 전체 폭에서 바꿔도 다섯 모두 기준을 넘었다. LEAP는 기준에 닿기까지의 스텝이 2,050만에서 1,430만으로 줄었고, ALLEX는 13.98바퀴가 23.56바퀴가 됐다.
+- **박자도 없어도 됐다.** 다섯 모두 기준을 넘었고 더 많이 돌렸다(LEAP 3.17 → 3.64바퀴, ALLEX 13.98 → 19.42바퀴). 대신 가장 많이 떨어뜨린 비율이 늘었다(LEAP 4.5% → 10.0%, ALLEX 2.3% → 10.5%).
+- **돈 각도의 보상은 손마다 달랐다.** 공개된 과제처럼 읽은 빠르기에 보상을 주면 LEAP는 더 많이 돌리고 더 일찍 기준에 닿았다(3.17 → 5.20바퀴, 2,050만 → 820만 스텝). ALLEX는 덜 돌리고 더 늦게 닿았다(13.98 → 10.62바퀴, 410만 → 2,250만 스텝).
+- 넣은 넷 가운데 하나만 꼭 필요했다. 넷을 한꺼번에 넣고 되는 것만 확인했을 때는 알 수 없던 것이다.
+
+### 안 된 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 표만 보면 떨어뜨린 벌을 뺀 손이 거의 돌리지 못한 것(0.18바퀴, 0.02바퀴)으로 읽혔다. 같은 정책의 학습 곡선은 2바퀴와 14바퀴까지 올라가 있었다 | 표가 잰 것은 남긴 정책이다. 벌이 없으면 끝으로 갈수록 떨어뜨림이 기준을 넘어, 남은 것은 초반의 정책이었다 | `compare_the_parts_of_the_hand_task.py`가 끝까지 배운 정책의 바퀴 수와 떨어뜨린 비율을 학습 기록에서 읽어 따로 적는다. 둘을 구별하는 테스트를 더했다 |
+| ALLEX는 시드 둘씩만 배웠다(LEAP는 셋씩) | 배우기 전에 그렇게 정했다. 학습은 모두 20번이다 | 고치지 않았다. 표에 시드의 수를 적었다 |
+
+### 돌리는 법
+
+```bash
+pytest tests/test_compare_the_parts_of_the_hand_task.py tests/test_cube_on_the_hand.py
+for part in "--share-with-one-hand 0 --share-at-the-full-width 0" --without-the-beat --without-the-penalty-of-a-drop --counts-the-speed-it-reads; do
+  python reinforcement_learning/train_a_hand_with_ppo.py --hand leap --seed 1 --steps 30000000 --output "outputs/leap/policies/<뺀 것>_seed_1" $part
+done
+python reinforcement_learning/compare_the_parts_of_the_hand_task.py --as-it-is <그대로 배운 결과의 폴더> --changed outputs --output outputs/comparison
+```
+
+결과와 기록은 `results/2027-01-01/parts_of_the_hand_task/`에 있다.
 
 ## 카메라만 보고 블록을 집어 상자에 넣기
 
