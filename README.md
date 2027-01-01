@@ -48,7 +48,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 토크로 팔을 움직이는 제어(중력 보상, 임피던스 제어, 힘 제어)도 넣었다. 학습한 정책의 팔을 100배 부드럽게 해도, 중력을 보상하면 목표의 98.3%에 닿는다(보상하지 않으면 43.7%).
 
-휴머노이드 H1과 G1, 네 발 로봇 Go2의 평지 걷기도 Isaac Lab에서 학습했다. Go2는 처음에 걷지 못했다. 값을 하나씩 바꾼 다섯 번의 학습으로 까닭(학습의 부족)을 가려 걷게 했다. 배운 정책을 다시 배우지 않고 MuJoCo의 다른 모델로 옮겨도 셋 모두 걷는다(sim-to-sim). 옮기자마자 넘어진 Go2의 까닭은 정책이 아니라 모델에 적힌 관절의 움직임을 늦추는 힘(감쇠)이었다.
+휴머노이드 H1과 G1, 네 발 로봇 Go2의 평지 보행도 Isaac Lab에서 학습했다. Go2는 처음에 걷지 못했다. 값을 하나씩 바꿔 가며 다섯 번 학습해서 원인(학습이 부족했던 것)을 찾았고, 걷게 했다. 학습한 정책은 다시 학습시키지 않고 MuJoCo의 다른 로봇 모델로 옮겨도 세 로봇 모두 걷는다(sim-to-sim). Go2가 옮기자마자 넘어진 원인은 정책이 아니라, 모델에 적힌 관절의 움직임을 늦추는 힘(감쇠)의 값이었다.
 
 휴머노이드 G1이 사람의 동작을 온몸으로 따라 하게도 했다(MuJoCo Playground). 사람의 모션 캡처를 로봇의 관절로 옮기고, 균형을 잡으면서 그 동작을 따라 하도록 학습했다. 바닥을 바꾸고 1\~3초마다 밀면서 100번 시험해, 걷다가 돌아서기와 팔 벌려 뛰기는 100번 모두 끝까지 따라 했다. 살사 춤은 처음에 89번이라 기준(95번)에 못 미쳤다. 까닭은 파일에 적힌 빠르기였다. 1초에 60장으로 찍은 춤에 120장이라고 적혀 있어 두 배 빠른 춤을 가르쳤다. 사람에게 드는 마찰을 셈해 찾았고, 바로잡아 다시 배우니 93번이 됐다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#사람의-동작을-따라-하는-휴머노이드)에 있다.
 
@@ -101,7 +101,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 정상 | [ALLEX의 오른손으로 정육면체 돌리기](results/2026-12-31/cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4) | 오른쪽 손에서 정육면체의 색이 계속 바뀌고, 돈 바퀴 수가 늘어난다. 왼쪽은 아무렇게나 움직이는 손이다 |
 | 정상 | [LEAP 손으로 정육면체 돌리기](results/2026-12-31/cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4) | 위와 같다 |
 | 고침 | [네 발 로봇 Go2의 학습 300번과 1,000번](results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4) | 왼쪽은 제자리에 서 있고, 오른쪽은 명령대로 걷는다 |
-| 고침 | [같은 걷기 정책을 두 시뮬레이터에서](results/2026-12-31/walk_in_mujoco/walk_in_mujoco.mp4) | 왼쪽의 Go2는 모델에 적힌 값 하나 때문에 넘어지고, 그 값을 바로잡은 오른쪽은 걷는다 |
+| 고침 | [같은 보행 정책을 두 시뮬레이터에서 실행](results/2026-12-31/walk_in_mujoco/walk_in_mujoco.mp4) | 왼쪽의 Go2는 모델에 적힌 값 하나 때문에 넘어지고, 그 값을 고친 오른쪽은 걷는다 |
 | 비교 | [토크로 움직이는 ALLEX의 오른팔](results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4) | 중력 보상을 끄면 떨어지고 켜면 버틴다. 부드러운 제어는 벽을 약하게 누른다 |
 | 비교 | [같은 정책, 강성 100분의 1](results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4) | 중력을 보상한 쪽만 목표에 닿는다 |
 | 확인 | [Isaac Lab에서 학습한 SO-101](results/2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4) | 팔 16대가 떨지 않고 움직인다. 목표가 그려지지 않아 닿았는지는 기록의 숫자로 본다 |
@@ -121,7 +121,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 프로세스 사이의 통신: 카메라 장면을 복사하지 않고 다른 프로세스로 넘기는 C++ 라이브러리([`picture_ring/`](teleop_eval/picture_ring/README.md)). ROS 2: 모터 드라이버, 제어기, 추론을 노드로 나눠 팔을 실제 시간으로 움직인다. 고장이 나면 팔이 스스로 서고, 감독(상태 머신)이 되살리고, 행동 트리가 하던 일을 다시 한다. 모두 MCAP으로 기록하고, 기록으로 정책의 판단을 다시 해 본다([`ros2/`](teleop_eval/ros2/README.md)). 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`), C++와 ROS 2의 검사를 차례로 돌리는 스크립트(`check_the_cpp_code.sh`, `check_the_ros2_code.sh`), 변경 기록에서 릴리즈의 글을 꺼내는 도구(`notes_of_a_release.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
-| `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 결정 기록(`decisions/`) |
+| `docs/` | 설계서(`design.md`), 코드 규칙(`coding-rules.md`), 표현과 이름의 기준(`style_guide.md`), 용어 사전(`glossary.md`), 결정 기록(`decisions/`) |
 | `results/` | 실행 결과의 원문 |
 
 ## 장비
@@ -154,6 +154,7 @@ pip install -e ".[robot,dev]"
 - 변경을 넣는 차례(브랜치, PR, 리뷰, 릴리즈)는 [`CONTRIBUTING.md`](CONTRIBUTING.md)에, 판마다 바뀐 것은 [`CHANGELOG.md`](CHANGELOG.md)에 있다.
 - 모든 변경은 브랜치에서 작업해 PR로 올리고, CI의 `test`(Python), `cpp`(C++), `ros2`(ROS 2)가 모두 통과한 뒤 squash로 병합한다.
 - main에는 직접 push할 수 없다. 규칙은 `.github/rulesets/main-protection.json`에 있다.
+- 글과 이름을 쓰는 기준은 [`docs/style_guide.md`](docs/style_guide.md)에, 이 저장소에서 쓰는 전문용어의 뜻은 [`docs/glossary.md`](docs/glossary.md)에 있다.
 - 코드 규칙은 [`docs/coding-rules.md`](docs/coding-rules.md)에 있다. PR을 올리기 전에 아래 다섯 가지가 통과해야 한다. 마지막 것은 시뮬레이션 회귀 시험이다. C++ 코드를 고쳤으면 `bash tools/check_the_cpp_code.sh`도, ROS 2의 꾸러미를 고쳤으면 `bash tools/check_the_ros2_code.sh`도 돌린다.
 
 ```bash

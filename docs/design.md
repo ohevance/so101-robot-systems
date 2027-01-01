@@ -396,6 +396,7 @@ CI는 PR마다 ruff 검사, 서식 검사, pytest를 돌리고, 하나라도 실
 | ROS 2의 메시지는 기본(Fast DDS) 대신 CycloneDDS로 나름 | 노드가 죽고 새로 켜지는 동안 Fast DDS는 다른 노드의 그림까지 1.3초 멈춘 일이 있었고, 데스크톱에서는 끝내 돌아오지 않은 일도 있었음(`docs/decisions/0024-cyclonedds-carries-the-messages.md`) | Fast DDS의 공유 메모리만 끄기, 카메라가 끊겼다고 보는 시간을 늘리기 |
 | 멈추는 일은 모터에 가까운 쪽이 스스로, 되살리는 일은 감독이, 다시 하는 일은 행동 트리가 맡음 | 되살리는 쪽이 고장 나도 팔은 섬. 되살아난 뒤에 저절로 다시 움직이지 않음(`docs/decisions/0025-the-arm-stops-by-itself-and-a-supervisor-heals-it.md`) | 모터의 힘을 빼서 멈추기, 하던 움직임을 이어서 하기, launch의 respawn |
 | 배운 걷기는 다른 시뮬레이터(MuJoCo)와 다른 모델에서, 값을 하나씩 바꿔 확인함 | 같은 시뮬레이터에서만 재면 그 버릇에 기댄 것인지 알 수 없음. Go2의 98%가 넘어진 까닭은 정책이 아니라 모델에 적힌 관절의 움직임을 늦추는 힘(감쇠)이었음(`docs/decisions/0026-check-a-learned-walk-in-another-simulator.md`) | 모델에 적힌 값 그대로 판정하기, 넘어지지 않을 때까지 값을 맞추기 |
+| 글은 쉬운 우리말로 쓰고, 소스의 이름은 분야에서 쓰는 영어 단어로 지음. 이미 있는 코드는 import로 이어진 묶음 단위로 나눠 이름만 바꿈 | 새로 만든 표현과 문장처럼 이은 이름은 읽는 사람이 뜻을 되물어야 했음(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`) | 글만 고치기, 전체를 PR 하나로 바꾸기, 결과 표의 열 이름은 그대로 두기 |
 
 ## 겪은 문제와 고친 것
 

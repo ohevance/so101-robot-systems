@@ -1,4 +1,4 @@
-robot,condition,walks,falls,percent_of_falls,miss_of_the_speed,miss_of_the_turning
+robot,condition,episodes,falls,fall_rate_percent,velocity_error_mps,yaw_rate_error_radps
 h1,as_it_is,200,12,6.0,0.165,0.094
 h1,firm_floor,200,5,2.5,0.105,0.084
 h1,push_0.5,200,5,2.5,0.109,0.085
