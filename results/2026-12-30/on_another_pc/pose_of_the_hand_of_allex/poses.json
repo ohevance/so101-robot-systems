@@ -2,13 +2,13 @@
  {
   "score": 4.270765643416404,
   "pose": {
-   "toward_the_fingers": 0.20719511801769408,
-   "toward_the_thumb": 0.7360396630064713,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.20719511801769408,
+   "tilt_toward_thumb_rad": 0.7360396630064713,
+   "cube_position_m": [
     0.13480046454497013,
     0.012096888749620354
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.4063345294719607,
     0.5509269209117981,
     0.004615324206779944,
@@ -30,13 +30,13 @@
  {
   "score": 4.264221938751012,
   "pose": {
-   "toward_the_fingers": 0.23239021942394267,
-   "toward_the_thumb": 0.6420086253858246,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.23239021942394267,
+   "tilt_toward_thumb_rad": 0.6420086253858246,
+   "cube_position_m": [
     0.12917095106332965,
     0.006911896749415174
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.36513762025561,
     0.6302469748903836,
     0.0,
@@ -58,13 +58,13 @@
  {
   "score": 4.258183275218964,
   "pose": {
-   "toward_the_fingers": 0.29395163942334673,
-   "toward_the_thumb": 0.8372920413863473,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.29395163942334673,
+   "tilt_toward_thumb_rad": 0.8372920413863473,
+   "cube_position_m": [
     0.12483554570686653,
     0.010904641174151207
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.4313695045033947,
     0.21289924588918302,
     0.0,
@@ -86,13 +86,13 @@
  {
   "score": 4.251866243525194,
   "pose": {
-   "toward_the_fingers": 0.4186983472660733,
-   "toward_the_thumb": 0.71725575198225,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.4186983472660733,
+   "tilt_toward_thumb_rad": 0.71725575198225,
+   "cube_position_m": [
     0.1196283672302175,
     0.009198465809786177
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.2810248160392632,
     0.5441513751758347,
     0.12683487156635842,
@@ -114,13 +114,13 @@
  {
   "score": 4.249782192241278,
   "pose": {
-   "toward_the_fingers": 0.35478715384866666,
-   "toward_the_thumb": 0.7229150363752173,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.35478715384866666,
+   "tilt_toward_thumb_rad": 0.7229150363752173,
+   "cube_position_m": [
     0.13045988714203025,
     0.015060364241956958
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.5433389293738675,
     0.25692310484607955,
     0.0,
@@ -142,13 +142,13 @@
  {
   "score": 4.245372317253737,
   "pose": {
-   "toward_the_fingers": 0.2959566177953717,
-   "toward_the_thumb": 0.8713874182535581,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.2959566177953717,
+   "tilt_toward_thumb_rad": 0.8713874182535581,
+   "cube_position_m": [
     0.13037479610284855,
     0.01433210305041116
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.2331492205799583,
     0.18178498754943678,
     0.0,
@@ -170,13 +170,13 @@
  {
   "score": 4.244140527322399,
   "pose": {
-   "toward_the_fingers": 0.2585078850545284,
-   "toward_the_thumb": 0.7535846289384867,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.2585078850545284,
+   "tilt_toward_thumb_rad": 0.7535846289384867,
+   "cube_position_m": [
     0.12590050876721406,
     0.007497273957949685
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.443037193424463,
     0.3098563990368829,
     0.0,
@@ -198,13 +198,13 @@
  {
   "score": 4.2425559840943095,
   "pose": {
-   "toward_the_fingers": 0.3136147287182724,
-   "toward_the_thumb": 0.48973659869730884,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3136147287182724,
+   "tilt_toward_thumb_rad": 0.48973659869730884,
+   "cube_position_m": [
     0.11509813130769463,
     -0.0035131127292620237
    ],
-   "angles": [
+   "joint_angles_rad": [
     -0.941032049547887,
     0.6314166733169784,
     0.5753259493828181,
@@ -226,13 +226,13 @@
  {
   "score": 4.24079953200887,
   "pose": {
-   "toward_the_fingers": 0.41623998242367827,
-   "toward_the_thumb": 0.6586150414340591,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.41623998242367827,
+   "tilt_toward_thumb_rad": 0.6586150414340591,
+   "cube_position_m": [
     0.12194117852830828,
     0.015231168872981477
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.356614149415427,
     0.5259791239000868,
     0.05827082359306117,
@@ -254,13 +254,13 @@
  {
   "score": 4.240060287314358,
   "pose": {
-   "toward_the_fingers": 0.3490134813153069,
-   "toward_the_thumb": 0.7577283645026059,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3490134813153069,
+   "tilt_toward_thumb_rad": 0.7577283645026059,
+   "cube_position_m": [
     0.12667163232442727,
     0.007114186782111473
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.5782184752702009,
     0.10405379718268735,
     0.0,
@@ -282,13 +282,13 @@
  {
   "score": 4.238843436813253,
   "pose": {
-   "toward_the_fingers": 0.3851714160557932,
-   "toward_the_thumb": 0.6827364744063158,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3851714160557932,
+   "tilt_toward_thumb_rad": 0.6827364744063158,
+   "cube_position_m": [
     0.1146974283475685,
     0.007378590396136942
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.2074625506335495,
     0.582648003071377,
     0.22813872837351576,
@@ -310,13 +310,13 @@
  {
   "score": 4.238557041381879,
   "pose": {
-   "toward_the_fingers": 0.27885612809892063,
-   "toward_the_thumb": 0.7579010589368456,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.27885612809892063,
+   "tilt_toward_thumb_rad": 0.7579010589368456,
+   "cube_position_m": [
     0.13158058879794607,
     0.016973268461192344
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.2540586149808364,
     0.21248999592595186,
     0.005763508587579619,
@@ -338,13 +338,13 @@
  {
   "score": 4.2374051023159565,
   "pose": {
-   "toward_the_fingers": 0.35917586915000865,
-   "toward_the_thumb": 0.5080349142209979,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.35917586915000865,
+   "tilt_toward_thumb_rad": 0.5080349142209979,
+   "cube_position_m": [
     0.10250120593229314,
     0.006451571036331677
    ],
-   "angles": [
+   "joint_angles_rad": [
     -0.9992876868392652,
     0.43177387316802707,
     0.5002887140527266,
@@ -366,13 +366,13 @@
  {
   "score": 4.235562841688019,
   "pose": {
-   "toward_the_fingers": 0.3695705804809009,
-   "toward_the_thumb": 0.44116771291793866,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3695705804809009,
+   "tilt_toward_thumb_rad": 0.44116771291793866,
+   "cube_position_m": [
     0.1095004601373779,
     -0.000953304061776173
    ],
-   "angles": [
+   "joint_angles_rad": [
     -0.9894416320019112,
     0.4920238761238175,
     0.5400113070792876,
@@ -394,13 +394,13 @@
  {
   "score": 4.234759375901131,
   "pose": {
-   "toward_the_fingers": 0.19653354215540164,
-   "toward_the_thumb": 0.6121945002981173,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.19653354215540164,
+   "tilt_toward_thumb_rad": 0.6121945002981173,
+   "cube_position_m": [
     0.13420963104972314,
     0.014635262299268412
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.4499935406119022,
     0.5863619441293438,
     0.0,
@@ -422,13 +422,13 @@
  {
   "score": 4.234455822309691,
   "pose": {
-   "toward_the_fingers": 0.4687060494672933,
-   "toward_the_thumb": 0.6814883724639698,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.4687060494672933,
+   "tilt_toward_thumb_rad": 0.6814883724639698,
+   "cube_position_m": [
     0.1170769817702896,
     0.008547129706320322
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.3418718071001663,
     0.6815434355245017,
     0.1304489339173578,
@@ -450,13 +450,13 @@
  {
   "score": 4.231366274226496,
   "pose": {
-   "toward_the_fingers": 0.3025792988329519,
-   "toward_the_thumb": 0.7639070413867485,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3025792988329519,
+   "tilt_toward_thumb_rad": 0.7639070413867485,
+   "cube_position_m": [
     0.12560782574862184,
     0.01458738196262837
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.5604306710051632,
     0.5155807587451661,
     0.028167861273353186,
@@ -478,13 +478,13 @@
  {
   "score": 4.2308920761424025,
   "pose": {
-   "toward_the_fingers": 0.4792388984688192,
-   "toward_the_thumb": 0.6051435405674201,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.4792388984688192,
+   "tilt_toward_thumb_rad": 0.6051435405674201,
+   "cube_position_m": [
     0.12734503621077536,
     0.014174434889777683
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.2180046056808238,
     0.3034320843365902,
     0.24371489061297585,
@@ -506,13 +506,13 @@
  {
   "score": 4.2307186911694945,
   "pose": {
-   "toward_the_fingers": 0.263954346766307,
-   "toward_the_thumb": 0.7356788746890268,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.263954346766307,
+   "tilt_toward_thumb_rad": 0.7356788746890268,
+   "cube_position_m": [
     0.1355600467563693,
     0.01992898314408443
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.5505081693521527,
     0.27553104663591954,
     0.0,
@@ -534,13 +534,13 @@
  {
   "score": 4.23002530585539,
   "pose": {
-   "toward_the_fingers": 0.27252585945603064,
-   "toward_the_thumb": 0.6560013567340179,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.27252585945603064,
+   "tilt_toward_thumb_rad": 0.6560013567340179,
+   "cube_position_m": [
     0.12165777775101647,
     0.008883722829989008
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.161275514388516,
     0.5960674097595355,
     0.20285696389249394,
@@ -562,13 +562,13 @@
  {
   "score": 4.229497150904422,
   "pose": {
-   "toward_the_fingers": 0.22292567060058066,
-   "toward_the_thumb": 0.6860360975868532,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.22292567060058066,
+   "tilt_toward_thumb_rad": 0.6860360975868532,
+   "cube_position_m": [
     0.12542208173771902,
     0.003973961686278503
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.5621207279855038,
     0.24213017494027222,
     0.0,
@@ -590,13 +590,13 @@
  {
   "score": 4.229362462473638,
   "pose": {
-   "toward_the_fingers": 0.24789235872006982,
-   "toward_the_thumb": 0.5289423558984223,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.24789235872006982,
+   "tilt_toward_thumb_rad": 0.5289423558984223,
+   "cube_position_m": [
     0.1057883233456248,
     -0.0007703978139129812
    ],
-   "angles": [
+   "joint_angles_rad": [
     -0.8807798251628479,
     0.27713733131050444,
     0.3229404945052122,
@@ -618,13 +618,13 @@
  {
   "score": 4.229184614948961,
   "pose": {
-   "toward_the_fingers": 0.37600006548340353,
-   "toward_the_thumb": 0.7559446569626089,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.37600006548340353,
+   "tilt_toward_thumb_rad": 0.7559446569626089,
+   "cube_position_m": [
     0.11463646483958773,
     0.005505037863024777
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.147308234427482,
     0.5911117724659357,
     0.17836482786849356,
@@ -646,13 +646,13 @@
  {
   "score": 4.227619828794021,
   "pose": {
-   "toward_the_fingers": 0.22448386031683962,
-   "toward_the_thumb": 0.7754999893129337,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.22448386031683962,
+   "tilt_toward_thumb_rad": 0.7754999893129337,
+   "cube_position_m": [
     0.1302896273780481,
     0.008266538485724225
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.3640984096568154,
     0.5971142607384766,
     0.11501210716907943,
@@ -674,13 +674,13 @@
  {
   "score": 4.2265540555416985,
   "pose": {
-   "toward_the_fingers": 0.3610044656719783,
-   "toward_the_thumb": 0.7134491734165447,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3610044656719783,
+   "tilt_toward_thumb_rad": 0.7134491734165447,
+   "cube_position_m": [
     0.11560855686815284,
     0.008205709789829724
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.3319165779973765,
     0.36056081139291285,
     0.30329213459827864,
@@ -702,13 +702,13 @@
  {
   "score": 4.225789197615146,
   "pose": {
-   "toward_the_fingers": 0.2709168377393833,
-   "toward_the_thumb": 0.7193422458121222,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.2709168377393833,
+   "tilt_toward_thumb_rad": 0.7193422458121222,
+   "cube_position_m": [
     0.13353682646206771,
     0.0022516725823095267
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.27734282881496,
     0.566528842673617,
     0.022680608863875695,
@@ -730,13 +730,13 @@
  {
   "score": 4.225560398590309,
   "pose": {
-   "toward_the_fingers": 0.4515887037018003,
-   "toward_the_thumb": 0.6313877771374847,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.4515887037018003,
+   "tilt_toward_thumb_rad": 0.6313877771374847,
+   "cube_position_m": [
     0.1150891245723817,
     0.01058288753853085
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.0850114879263264,
     0.43200820282857094,
     0.1158983854910639,
@@ -758,13 +758,13 @@
  {
   "score": 4.224224396335506,
   "pose": {
-   "toward_the_fingers": 0.4612814210324495,
-   "toward_the_thumb": 0.7224170534688654,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.4612814210324495,
+   "tilt_toward_thumb_rad": 0.7224170534688654,
+   "cube_position_m": [
     0.11848681392117698,
     0.0058715977428493065
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.247290478018086,
     0.7064430514659487,
     0.24837020010391941,
@@ -786,13 +786,13 @@
  {
   "score": 4.223791491584032,
   "pose": {
-   "toward_the_fingers": 0.3425682082678687,
-   "toward_the_thumb": 0.7957909140836676,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.3425682082678687,
+   "tilt_toward_thumb_rad": 0.7957909140836676,
+   "cube_position_m": [
     0.11815096595165524,
     0.006418338029440961
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.3549132065798966,
     0.7575465301160094,
     0.09679809887896955,
@@ -814,13 +814,13 @@
  {
   "score": 4.223777269012135,
   "pose": {
-   "toward_the_fingers": 0.41274923123443225,
-   "toward_the_thumb": 0.801884704645442,
-   "place_of_the_cube": [
+   "tilt_toward_fingers_rad": 0.41274923123443225,
+   "tilt_toward_thumb_rad": 0.801884704645442,
+   "cube_position_m": [
     0.10995895914946621,
     0.01748982994156845
    ],
-   "angles": [
+   "joint_angles_rad": [
     -1.370630732890745,
     0.6536755396156444,
     0.11988135180928541,

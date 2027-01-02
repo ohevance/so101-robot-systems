@@ -1,13 +1,13 @@
 {
   "hand": "allex",
   "seed": 3,
-  "steps": 29982720,
-  "steps_of_the_saved_policy": 28672000,
-  "environments": 1024,
-  "share_with_one_hand": 0.2,
-  "share_at_the_full_width": 0.6,
-  "sees_the_cube": true,
-  "weight_of_the_entropy": 0.001,
-  "seconds": 5241.9,
-  "device_of_the_networks": "cpu"
+  "environment_steps": 29982720,
+  "saved_policy_environment_steps": 28672000,
+  "environment_count": 1024,
+  "nominal_hand_fraction": 0.2,
+  "full_randomization_fraction": 0.6,
+  "observes_cube": true,
+  "entropy_weight": 0.001,
+  "elapsed_s": 5241.9,
+  "network_device": "cpu"
 }

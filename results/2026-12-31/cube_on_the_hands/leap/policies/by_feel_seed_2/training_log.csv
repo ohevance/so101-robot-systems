@@ -1,4 +1,4 @@
-update,steps,seconds,median_turns_without_noise,share_of_drops_without_noise,median_turns,ninetieth_percentile_of_the_turns,share_of_drops,standard_deviation_of_the_actions,approximate_divergence,learning_rate
+update,environment_steps,elapsed_s,evaluation_median_revolutions,evaluation_drop_rate,median_revolutions,revolutions_percentile_90,drop_rate,action_standard_deviation,approximate_kl_divergence,learning_rate
 50,2048000,223.5,0.009,0.0078,-0.006,0.092,0.0361,0.673,0.01378,0.001
 100,4096000,430.2,0.106,0.0078,0.156,0.272,0.0302,0.6454,0.01649,0.001
 150,6144000,640.1,0.22,0.0234,0.269,0.429,0.0663,0.6277,0.02352,0.001

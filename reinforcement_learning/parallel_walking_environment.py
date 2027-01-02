@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 import mujoco
 import numpy
 from convex_hull_meshes import replace_meshes_with_convex_hulls
-from cube_on_the_hand import rotations_of
+from cube_rotation_environment import compute_rotation_matrices
 from mujoco import rollout
 from mujoco_walking_simulation import (
     BASE_DOF_COUNT,
@@ -328,7 +328,7 @@ class ParallelWalkingEnvironment:
 
     def base_rotations(self) -> numpy.ndarray:
         start = self.qpos_start + 3
-        return rotations_of(self.states[:, start : start + 4])
+        return compute_rotation_matrices(self.states[:, start : start + 4])
 
     def headings_rad(self) -> numpy.ndarray:
         rotations = self.base_rotations()

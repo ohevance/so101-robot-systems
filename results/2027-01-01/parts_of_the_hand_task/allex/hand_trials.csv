@@ -1,4 +1,4 @@
-policy,condition,trial,turns,seconds_until_the_end,was_dropped
+policy,condition,episode_index,revolutions,episode_duration_s,is_dropped
 still hand,as it is,0,-0.1022,25.0,False
 still hand,as it is,1,0.0292,25.0,False
 still hand,as it is,2,0.0042,25.0,False

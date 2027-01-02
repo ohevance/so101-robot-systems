@@ -285,25 +285,25 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 
 ## 2026-12-31
 
-손가락이 여럿인 손 둘(LEAP 손, ALLEX의 오른손)로 정육면체를 돌리는 정책 9개를 배우고 시험했다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+손가락이 여럿인 두 손(LEAP 손, ALLEX의 오른손)으로 정육면체를 돌리는 정책 9개를 학습하고 평가했다(`reinforcement_learning/`). 데스크톱에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `cube_on_the_hands/screen.txt` | 12월 30일 23:23\~31일 03:34 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 43개, 배우기 전의 확인, 정책 9개를 배우는 진행, 시험과 판정 |
-| `cube_on_the_hands/leap/hand_policies.csv`, `cube_on_the_hands/allex/hand_policies.csv` | 같은 실행 | `try_the_hand_policies.py` | 정책마다, 세 가지 손(모델 그대로, 물리를 두 배 촘촘하게, 값을 바꿈)에서 돌린 바퀴 수와 떨어뜨린 비율 |
-| `cube_on_the_hands/leap/hand_trials.csv`, `cube_on_the_hands/allex/hand_trials.csv` | 같은 실행 | `try_the_hand_policies.py` | 시도마다 한 줄 |
-| `cube_on_the_hands/leap/speed_of_the_joints.csv`, `cube_on_the_hands/allex/speed_of_the_joints.csv` | 결과를 받은 뒤 | `measure_the_speed_of_the_fingers.py` | 손가락의 관절이 움직인 빠르기. 위의 시험에서 정책마다 8번의 움직임을 적어 둔 것에서 쟀다 |
-| `cube_on_the_hands/leap/policies/`, `cube_on_the_hands/allex/policies/` | 같은 실행 | `train_a_hand_with_ppo.py` | 정책의 파일, 설정, 배우는 동안의 기록. `by_feel`은 정육면체를 보지 않은 것, `by_sight`는 본 것 |
-| `cube_on_the_hands/leap/learning_of_the_hand.png`, `cube_on_the_hands/allex/learning_of_the_hand.png` | 같은 실행 | `draw_the_learning_of_the_hand.py` | 배우는 동안의 바퀴 수와 떨어뜨린 비율, 배운 뒤의 시험 |
-| `cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4`, `cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_hand.py` | 설명이 들어간 영상: 아무렇게나 움직이는 손과 배운 손. 움직임은 위의 시험에서 적은 것이다 |
-| `cube_on_the_hands/moment.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 14초 |
+| `cube_on_the_hands/screen.txt` | 12월 30일 23:23\~31일 03:34 | `pytest`, 아래의 프로그램들 | 화면에 출력된 그대로의 기록: 테스트 43개, 학습하기 전의 확인, 정책 9개를 학습하는 과정, 평가와 판정. 프로그램의 이름은 실행할 때의 이름이다 |
+| `cube_on_the_hands/leap/hand_policies.csv`, `cube_on_the_hands/allex/hand_policies.csv` | 같은 실행 | `evaluate_cube_rotation_policies.py` | 세 조건(원래 모델, 물리 계산의 시간 간격을 절반으로 줄인 모델, 값을 바꾼 모델)에서 정책마다 돌린 바퀴 수와 떨어뜨린 비율 |
+| `cube_on_the_hands/leap/hand_trials.csv`, `cube_on_the_hands/allex/hand_trials.csv` | 같은 실행 | `evaluate_cube_rotation_policies.py` | 에피소드마다 한 행 |
+| `cube_on_the_hands/leap/speed_of_the_joints.csv`, `cube_on_the_hands/allex/speed_of_the_joints.csv` | 결과를 받은 뒤 | `measure_finger_joint_speeds.py` | 손가락 관절이 움직인 속도. 위의 평가에서 정책마다 기록한 에피소드 8개의 움직임으로 측정했다 |
+| `cube_on_the_hands/leap/policies/`, `cube_on_the_hands/allex/policies/` | 같은 실행 | `train_cube_rotation_with_ppo.py` | 정책 파일, 설정, 학습하는 동안의 기록. `by_feel`은 정육면체를 보지 않은 것, `by_sight`는 본 것이다 |
+| `cube_on_the_hands/leap/learning_of_the_hand.png`, `cube_on_the_hands/allex/learning_of_the_hand.png` | 결과를 받은 뒤 | `plot_cube_rotation_learning.py` | 학습하는 동안의 바퀴 수와 떨어뜨린 비율, 학습한 뒤의 평가 결과 |
+| `cube_on_the_hands/leap/cube_on_the_hand_of_leap.mp4`, `cube_on_the_hands/allex/cube_on_the_hand_of_allex.mp4` | 결과를 받은 뒤 | `render_cube_rotation_video.py` | 설명이 들어간 영상: 무작위로 움직이는 손과 학습한 손. 움직임은 위의 평가에서 기록한 것이다 |
+| `cube_on_the_hands/moment.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 14초 장면 |
 
-다른 PC에서 잰 것도 있다. 배우기 전에 자세를 찾은 기록과, 앞서 배운 블록 집기의 정책을 더 촘촘한 물리에서 다시 시험한 것이다.
+다른 PC에서 실행한 것도 있다. 학습하기 전에 자세를 찾은 기록과, 2026-12-27에 학습한 블록 집기 정책을 물리 계산의 시간 간격을 줄여서 다시 평가한 결과다.
 
 | 파일 | 명령 | 내용 |
 |---|---|---|
-| `on_another_pc/pose_of_the_hand_of_allex/` | `find_a_pose_to_hold_the_cube.py` | ALLEX의 손이 정육면체를 받치는 자세를 찾은 기록 |
-| `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 배운 블록 집기의 정책 다섯을 1/300초, 1/600초, 1/1200초마다 셈한 물리에서 300번씩 |
+| `on_another_pc/pose_of_the_hand_of_allex/` | `search_cube_holding_pose.py` | ALLEX의 손이 정육면체를 받쳐 드는 자세를 찾은 기록 |
+| `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 학습한 블록 집기 정책 5개를 평가한 결과. 물리를 1/300초, 1/600초, 1/1200초 간격으로 계산하면서 에피소드 300개씩 실행했다 |
 
 살사 춤을 따라 하는 정책을 이어서 4,000번 더 배우고, 떨어지는 까닭을 찾았다(`reinforcement_learning/`). 학습과 시험은 데스크톱에서, 까닭을 찾는 셈은 다른 PC에서 돌렸다.
 
@@ -373,13 +373,13 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 
 ## 2027-01-01
 
-손의 과제에서 하나씩 빼고 다시 배운 결과다(`reinforcement_learning/`). 그대로 배운 것은 `2026-12-30`과 `2026-12-31`의 결과다.
+손의 과제에서 하나씩 빼고 다시 학습한 결과다(`reinforcement_learning/`). 빼지 않고 학습한 것은 `2026-12-31`의 결과다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `parts_of_the_hand_task/leap/policies/`, `parts_of_the_hand_task/allex/policies/` | 12월 31일 22:00 ~ 1월 1일 07:45 | `train_a_hand_with_ppo.py` | 뺀 것과 시드마다 한 폴더. 정책, 학습 기록, 화면의 글 |
-| `parts_of_the_hand_task/leap/hand_policies.csv`, `parts_of_the_hand_task/allex/hand_policies.csv` | 같은 실행 | `try_the_hand_policies.py` | 정책마다 1,024번씩 25초를 돌린 결과 |
-| `parts_of_the_hand_task/comparison/` | 결과를 받은 뒤, 다른 PC에서 | `compare_the_parts_of_the_hand_task.py` | 바퀴 수, 떨어뜨린 비율, 기준에 닿기까지 든 스텝을 견준 표와 그림. 남긴 정책과 끝까지 배운 정책을 따로 적는다 |
+| `parts_of_the_hand_task/leap/policies/`, `parts_of_the_hand_task/allex/policies/` | 12월 31일 22:00\~1월 1일 07:45 | `train_cube_rotation_with_ppo.py` | 뺀 것과 시드마다 폴더 하나. 정책, 학습 기록, 화면에 출력된 기록 |
+| `parts_of_the_hand_task/leap/hand_policies.csv`, `parts_of_the_hand_task/allex/hand_policies.csv` | 같은 실행 | `evaluate_cube_rotation_policies.py` | 정책마다 25초짜리 에피소드 1,024개로 평가한 결과 |
+| `parts_of_the_hand_task/comparison/` | 결과를 받은 뒤, 다른 PC에서 | `compare_cube_rotation_ablations.py` | 바퀴 수, 떨어뜨린 비율, 처음으로 기준을 통과한 시점을 비교한 표와 그림. 저장한 정책과 학습을 마쳤을 때의 정책을 따로 적는다 |
 
 살사 춤의 빠르기를 바로잡아 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
 

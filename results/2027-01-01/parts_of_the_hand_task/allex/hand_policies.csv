@@ -1,4 +1,4 @@
-policy,condition,trials,share_of_drops,median_turns,tenth_percentile_of_the_turns,ninetieth_percentile_of_the_turns,passes
+policy,condition,episode_count,drop_rate,median_revolutions,revolutions_percentile_10,revolutions_percentile_90,meets_criteria
 still hand,as it is,1024,0.001,-0.003,-0.123,0.129,False
 random hand,as it is,1024,0.2393,0.116,-0.528,0.8,False
 no_beat_seed_1,as it is,1024,0.0605,17.843,16.169,19.145,True
