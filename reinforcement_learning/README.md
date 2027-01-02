@@ -49,10 +49,10 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `check_the_search_with_known_answers.py`, `pictures_with_a_known_answer.py` | 답을 아는 사진을 시뮬레이션으로 그려, 같은 방법으로 답을 되찾는지 본다 |
 | `try_the_zeros_of_the_real_arm.py` | 영점을 알 때와 모를 때, 팔 뻗기 정책이 목표에 얼마나 가까이 가는지 견준다 |
 | `draw_the_arm_on_the_pictures.py` | 시뮬레이션의 팔을 사진의 팔에 겹친 그림을 그린다. 사진은 팔과 블록의 색만 남긴다 |
-| `allex_arm_by_torque.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
-| `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
-| `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
-| `make_the_videos_of_the_torque_control.py` | 토크 제어의 설명이 들어간 영상 둘을 만든다 |
+| `allex_torque_control.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
+| `measure_allex_torque_control.py` | 그 팔을 여덟 가지로 평가하고 이론값과 비교한다 |
+| `evaluate_reach_policy_with_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 넣고, 강성과 제어 주기를 바꿔 가며 평가한다 |
+| `render_torque_control_videos.py` | 토크 제어를 설명하는 영상 2개를 만든다 |
 | `isaaclab_runs.py`, `summarize_isaaclab_trainings.py` | Isaac Lab에서 실행한 학습의 기록을 읽어서 표와 그림으로 정리한다 |
 | `locomotion_runs.py`, `summarize_locomotion_trainings.py` | Isaac Lab에서 실행한 보행 학습의 기록을 읽어서 걷는지 판정하고, 표와 그림으로 정리한다 |
 | `walking_robots.py` | Isaac Lab에서 보행을 학습한 로봇 세 종류(H1, G1, Go2)의 정보: 관절의 순서, 기본 자세, 모터 설정값, 걸으라고 주는 속도의 범위 |
@@ -1855,33 +1855,33 @@ python reinforcement_learning/render_three_layer_video.py --scene $scene --motor
 
 ## 토크로 팔을 움직이기
 
-모터에 각도가 아니라 토크를 주어 팔을 움직인다. 두 가지를 쟀다. 모두 MuJoCo 시뮬레이션이다.
+모터에 목표 각도가 아니라 토크를 보내서 팔을 움직인다. ALLEX 모델의 오른팔과, 학습한 팔 뻗기 정책의 하위 제어기 두 가지로 확인했다. 모두 MuJoCo 시뮬레이션이다.
 
-![중력 보상을 끈 팔과 켠 팔, 벽을 딱딱하게 누르는 팔과 부드럽게 누르는 팔](../results/2026-12-27/torque_control/torque_control_moments.png)
+![중력 보상을 끈 팔과 켠 팔, 벽을 세게 누르는 팔과 약하게 누르는 팔](../results/2026-12-27/torque_control/torque_control_moments.png)
 
 ### ALLEX 모델의 오른팔
 
-오른팔의 관절 7개에 토크만 건다. 기준은 재기 전에 정했고, 식에서 나온 값과 견준다. 기준을 둔 22개가 모두 통과했다.
+오른팔의 관절 7개에 토크만 보낸다. 합격 기준은 평가하기 전에 정했고, 이론식으로 계산한 값과 비교한다. 합격 기준을 정한 22개 항목을 모두 통과했다.
 
-| 재는 것 | 결과 | 식의 값이나 기준 |
+| 평가한 것 | 결과 | 이론값이나 기준 |
 |---|---|---|
-| 중력 보상(팔의 무게만큼 토크로 받치기) | 끄면 손이 2초에 52.6cm 움직이고, 켜면 0.000cm | 끄면 10cm 이상, 켜면 0.1cm 이하 |
-| 임피던스 제어(손에 가상의 용수철을 단 것처럼): 20N으로 밀 때 | 200N/m에서 10.0cm, 2,000N/m에서 1.0cm 물러남(마찰 없음) | 힘 ÷ 강성: 10.0cm, 1.0cm |
-| 감쇠비 0.2와 1.0에서 놓았을 때 넘어간 양 | 51.8%, 0.0% | 52.7%, 0.0% |
-| 모델에 없는 2kg의 짐(500N/m) | 3.924cm 처짐 | 3.924cm |
-| 벽 속 3cm를 목표로 줄 때 벽을 누르는 힘 | 200N/m에서 6.0N, 5,000N/m에서 134.9N | 6.0N, 133.3N |
+| 중력 보상(팔의 무게를 토크로 버티기) | 끄면 손이 2초에 52.6cm 움직이고, 켜면 0.000cm 움직인다 | 끄면 10cm 이상, 켜면 0.1cm 이하 |
+| 임피던스 제어(손을 가상의 스프링으로 연결한 것처럼 움직이는 제어): 20N으로 밀 때 | 200N/m에서 10.0cm, 2,000N/m에서 1.0cm 밀려난다(마찰 없음) | 힘 ÷ 강성: 10.0cm, 1.0cm |
+| 감쇠비 0.2와 1.0에서, 손을 놓았을 때 목표를 지나친 양 | 51.8%, 0.0% | 52.7%, 0.0% |
+| 모델에 없는 2kg의 짐(강성 500N/m) | 3.924cm 처진다 | 3.924cm |
+| 벽 안쪽 3cm를 목표로 줄 때 벽을 누르는 힘 | 200N/m에서 6.0N, 5,000N/m에서 134.9N | 6.0N, 133.3N |
 | 힘 제어: 10N으로 벽 밀기 | 10.000N | 10N |
 
-- 모델에 든 관절 마찰(1Nm)을 켜면 200N/m의 팔은 10.0cm가 아니라 7.5cm 물러나고, 놓은 뒤 2.6cm를 덜 돌아온다.
-- 토크를 1초에 62번 이상 계산하면 팔이 멈춘다. 31번이면 멈추지 못하고 흔들린다.
+- 모델에 있는 관절 마찰(1Nm)을 켜면, 강성이 200N/m인 팔은 10.0cm가 아니라 7.5cm 밀려난다. 손을 놓은 뒤에는 처음 위치에서 2.6cm 떨어진 곳에 멈춘다.
+- 토크를 1초에 62번 이상 계산하면 팔이 멈춘다. 31번만 계산하면 멈추지 못하고 흔들린다.
 
-영상: [`torque_control_of_the_allex_arm.mp4`](../results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4)(영상은 마찰을 켠 것이라 표의 값과 조금 다르다)
+영상: [`torque_control_of_the_allex_arm.mp4`](../results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4)(영상은 마찰을 켜고 실행한 것이라서 표의 값과 조금 다르다)
 
 ### 학습한 정책과 모터 사이의 토크 제어기
 
-팔 뻗기 정책(PPO, 시드 1)은 1초에 30번 관절 목표를 낸다. 모델의 위치 구동기 대신 토크 제어기가 그 목표를 따라가게 하고, 같은 목표 300개로 평가했다. 정책은 다시 학습하지 않았다.
+팔 뻗기 정책(PPO, 시드 1)은 1초에 30번 관절의 목표 위치를 낸다. 모델의 위치 구동기 대신 토크 제어기가 그 목표를 따라가게 하고, 같은 목표 300개로 평가했다. 정책은 다시 학습하지 않았다.
 
-| 제어기 | 평균 오차 | 기준 오차(1.5cm) 안 |
+| 제어기 | 평균 오차 | 성공률(오차 1.5cm 이내) |
 |---|---|---|
 | 모델의 위치 구동기 | 0.44cm | 99.7% |
 | 같은 값의 토크 제어기(1초에 300번) | 0.43cm | 99.7% |
@@ -1891,31 +1891,31 @@ python reinforcement_learning/render_three_layer_video.py --scene $scene --motor
 | 1초에 60번 | 1.44cm | 62.0% |
 | 1초에 30번 | 3.09cm | 15.0% |
 
-- 같은 값의 토크 제어기는 평균 오차의 차이가 0.011cm(기준 0.1cm 이하), 성공의 차이가 0.0%포인트(기준 1%포인트 이하)다.
-- 팔을 100배 부드럽게 해도 중력을 보상하면 정책이 거의 그대로 된다.
-- 강성은 제자리를 버티는 힘의 세기다. 실제 팔에서는 이 모델의 63분의 1이었다([위의 절](#실제-팔의-모터에-맞춰-다시-배우기)). 표의 '강성 100분의 1'에 가깝고, 실제 팔에는 중력 보상이 없다.
-- 하위 제어를 드물게 계산하면 같은 정책이 나빠진다. 1초에 60번이면 62.0%, 30번이면 15.0%만 닿는다.
+- 같은 값의 토크 제어기와 모델의 위치 구동기는 평균 오차의 차이가 0.011cm(기준 0.1cm 이하), 성공률의 차이가 0.0%포인트(기준 1%포인트 이하)다.
+- 강성을 100분의 1로 낮춰도, 중력을 보상하면 정책의 성공률은 99.7%에서 98.3%로 조금만 줄어든다.
+- 강성은 위치를 유지하려고 버티는 힘의 크기다. 실제 팔의 강성은 이 모델의 63분의 1이었다([위의 절](#실제-팔의-모터에-맞춰-다시-배우기)). 표의 '강성 100분의 1'에 가깝고, 실제 팔에는 중력 보상이 없다.
+- 하위 제어기가 토크를 드물게 계산하면 같은 정책의 성공률이 낮아진다. 1초에 60번이면 62.0%, 30번이면 15.0%다.
 
 영상: [`reach_policy_through_a_torque_controller.mp4`](../results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4)
 
 ### 안 된 것과 고친 것
 
-| 안 된 것 | 고친 것 |
-|---|---|
-| 처음 밀었을 때 10cm가 아니라 1.2cm만 물러났다. 허리를 고정하자 몸통과 어깨의 접촉이 새로 세어져 팔이 걸려 있었다 | 그 짝을 접촉에서 뺀다 |
-| 보이기만 하는 모양을 지우니 중력 토크가 21.39Nm에서 21.33Nm로 달라졌다. 무게가 적혀 있지 않은 마디는 모양에서 무게를 셈한다 | 그런 마디의 모양은 남긴다 |
-| 팔을 거의 편 자세에서는 손이 벽에 닿지 못했고, 감쇠비 0.2가 기준에 들지 못했다(47.6%, 식은 52.7%) | 팔꿈치를 더 굽힌 자세로 바꿔 모두 다시 쟀다 |
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 처음 밀었을 때 10cm가 아니라 1.2cm만 밀려났다 | 허리를 고정하자 몸통과 어깨의 접촉이 새로 계산되어서, 둘이 서로 밀고 있었다 | 몸통과 어깨의 접촉을 계산에서 뺐다 |
+| 화면에만 보이는 모양을 지우니 중력 보상 토크가 21.39Nm에서 21.33Nm로 달라졌다 | 무게가 파일에 적혀 있지 않은 몸체는 모양으로 무게를 계산한다 | 그런 몸체의 모양은 남겼다 |
+| 팔을 거의 편 자세에서는 손이 벽에 닿지 못했다. 감쇠비 0.2는 기준에 못 미쳤다(47.6%, 이론값 52.7%) | 처음 정한 자세가 이 평가에 맞지 않았다. 자세를 바꾸니 두 가지가 모두 없어졌고, 더 자세한 원인은 확인하지 않았다 | 팔꿈치를 더 굽힌 자세로 바꾸고 모두 다시 평가했다 |
 
-실제 팔에서는 아직 확인하지 않았다. 이 모델에는 모터의 지연과 힘 측정의 잡음이 없다.
+남은 것: 실제 팔에서는 확인하지 않았다. 이 시뮬레이션에는 모터의 지연과 힘 센서의 노이즈가 없다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 bash teleop_eval/fetch_allex_model.sh
 export MUJOCO_GL=egl
-python reinforcement_learning/measure_the_torque_control_of_the_allex_arm.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --output-folder outputs/torque_control
-python reinforcement_learning/run_the_reach_policy_through_a_torque_controller.py --policy-folder results/2026-12-24/reach_ppo --output-folder outputs/torque_control
-python reinforcement_learning/make_the_videos_of_the_torque_control.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --policy-folder results/2026-12-24/reach_ppo --output-folder outputs/torque_control
+python reinforcement_learning/measure_allex_torque_control.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --output-directory outputs/torque_control
+python reinforcement_learning/evaluate_reach_policy_with_torque_controller.py --policy-directory results/2026-12-24/reach_ppo --output-directory outputs/torque_control
+python reinforcement_learning/render_torque_control_videos.py --allex-scene teleop_eval/external/allex_model/mjcf/scene.xml --policy-directory results/2026-12-24/reach_ppo --output-directory outputs/torque_control
 ```
 
 ## 장면과 과제 환경의 결과

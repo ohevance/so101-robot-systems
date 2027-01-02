@@ -75,6 +75,9 @@
 |---|---|---|---|
 | 버티는 힘(강성) | stiffness | 관절이 목표 각도에서 벗어났을 때 되돌리려는 힘의 세기. 클수록 단단하게 버틴다 | Isaac Lab의 설정 파일(`params/env.yaml`)의 `stiffness` |
 | 움직임을 늦추는 힘(감쇠) | damping | 관절이 빠르게 움직일수록 그 움직임을 줄이는 힘의 세기 | Isaac Lab의 설정 파일의 `damping`, MuJoCo 모델의 관절 속성 `damping` |
+| 감쇠비 | damping ratio | 스프링처럼 되돌아가는 움직임이 얼마나 빨리 멈추는지를 나타내는 값. 1이면 목표를 지나치지 않고 멈추고, 1보다 작으면 목표를 지나쳤다가 돌아온다 | MathWorks 문서 [Joint-Space Motion Model](https://www.mathworks.com/help/robotics/ug/joint-space-motion-model.html) |
+| 중력 보상 | gravity compensation | 팔의 무게 때문에 관절에 걸리는 토크를 계산해서, 그만큼을 모터가 더 내게 하는 것. 팔이 자기 무게로 처지지 않는다 | 한국어 논문 [기어유닛 기반 중력보상장치를 갖는 머니퓰레이터](https://koreascience.kr/article/JAKO201409739052527.pdf)("중력보상") |
+| 임피던스 제어 | impedance control | 손을 밀었을 때 스프링과 감쇠기로 연결된 것처럼 밀려났다가 돌아오게 하는 제어. 스프링의 강성을 정해서, 물건에 닿을 때의 힘을 조절한다 | 한국어 논문 [6축 머니퓰레이터를 이용한 임피던스 제어 기반의 원형 펙 조립](https://koreascience.kr/article/JAKO201111034722425.pdf)("임피던스 제어", "힘제어") |
 | 메시 | mesh | 물체의 겉모양을 작은 삼각형들로 나타낸 것. 화면에 그릴 때와 충돌을 계산할 때 쓴다 | Unity 한국어 매뉴얼("메시"), MuJoCo 모델의 `mesh` |
 | 볼록 껍질 | convex hull | 점들을 모두 감싸는 가장 작은 볼록한 모양. MuJoCo는 메시끼리의 충돌을 이 모양으로 계산한다 | MathWorks 한국어 문서 [convhull](https://kr.mathworks.com/help/matlab/ref/polyshape.convhull.html), AWS 한국어 문서 [ST_ConvexHull](https://docs.aws.amazon.com/ko_kr/redshift/latest/dg/ST_ConvexHull-function.html) |
 | 지형 | terrain | 로봇이 걷는 바닥의 모양. 이 저장소의 글에서는 "울퉁불퉁한 바닥"처럼 풀어 쓰고, 소스의 이름에 terrain을 쓴다 | Isaac Lab의 `TerrainImporter` |

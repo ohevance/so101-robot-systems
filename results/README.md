@@ -176,11 +176,11 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `retargeting/retargeting_errors_and_times.png`, `retargeting/retargeting_moments.png` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 오차, 계산 시간, 몸과의 거리의 그림과, 영상의 네 장면 |
 | `retargeting/retargeting_so101_to_allex.mp4` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 두 로봇을 나란히 그린 영상(에피소드 1개, 12초) |
 | `retargeting/retargeting_so101_to_allex_explained.mp4` | 결과를 받은 뒤 | `add_video_explanation.py` | 위의 영상에 설명을 넣은 것 |
-| `torque_control/screen.txt` | 13:12\~13:24 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 8개, 여덟 가지의 값과 판정, 제어기 14가지의 평가 |
-| `torque_control/torque_control_of_the_allex_arm.csv` | 같은 실행 | `measure_the_torque_control_of_the_allex_arm.py` | ALLEX의 오른팔에서 잰 값(52줄) |
-| `torque_control/reach_policy_through_a_torque_controller.csv` | 같은 실행 | `run_the_reach_policy_through_a_torque_controller.py` | 제어기마다의 평가(14줄) |
-| `torque_control/torque_control_of_the_allex_arm.mp4`, `torque_control/reach_policy_through_a_torque_controller.mp4` | 같은 실행 | `make_the_videos_of_the_torque_control.py` | 설명이 들어간 영상 둘 |
-| `torque_control/torque_control_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 첫 영상의 두 장면(중력 보상, 벽에 닿기) |
+| `torque_control/screen.txt` | 13:12\~13:24 | `pytest`와 아래의 프로그램 3개 | 화면 기록: 테스트 8개, 여덟 가지 평가의 값과 판정, 제어기 14가지의 평가 |
+| `torque_control/torque_control_of_the_allex_arm.csv` | 같은 실행 | `measure_allex_torque_control.py` | ALLEX의 오른팔을 평가한 값(52줄). 2027-01-02에 열 이름만 바꿨다 |
+| `torque_control/reach_policy_through_a_torque_controller.csv` | 같은 실행 | `evaluate_reach_policy_with_torque_controller.py` | 제어기마다 평가한 결과(14줄). 2027-01-02에 열 이름만 바꿨다 |
+| `torque_control/torque_control_of_the_allex_arm.mp4`, `torque_control/reach_policy_through_a_torque_controller.mp4` | 2027-01-02 | `render_torque_control_videos.py` | 설명을 넣은 영상 2개. 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `torque_control/torque_control_moments.png` | 2027-01-02 | `ffmpeg` | 첫 영상의 두 장면(중력 보상, 벽에 닿기) |
 | `go2_locomotion/screen.txt`, `go2_locomotion/server/` | 15:12\~16:03 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2를 값을 바꿔 가며 5번 학습하고 평가한 기록과 설치 기록 |
 | `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 평가 10개, 영상 5개) |
 | `go2_locomotion/tables/` | 결과를 받은 뒤 | `summarize_locomotion_trainings.py` | 이틀 동안 실행한 학습 8개의 표와, Go2의 학습 6개의 그림 |

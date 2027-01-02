@@ -1,4 +1,4 @@
-experiment,condition,measured,unit,expected,criterion,passed
+experiment,condition,measured_value,unit,expected_value,criterion,verdict
 1 gravity,share 0.0,52.60079928850717,cm moved,,>= 10.0 cm,yes
 1 gravity,share 0.5,47.716263034305484,cm moved,,,
 1 gravity,share 0.8,63.520751462477065,cm moved,,,
