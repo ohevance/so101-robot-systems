@@ -21,7 +21,7 @@ from demonstration_replay import (
     load_real_arm_demonstrations,
 )
 from motors_of_the_so101 import MotorsOfTheTraining, MotorValues
-from scene_in_the_pictures import SceneInThePictures
+from scene_in_the_pictures import DeskScene
 from scene_in_the_pictures import load_the_scene as load_the_scene_in_the_pictures
 from so101_pick_environments import (
     DEFAULT_REWARDS,
@@ -173,15 +173,15 @@ def load_scene(path: Path) -> DemonstrationScene:
     return SceneFromJointRecords(**values)
 
 
-def build_scene_from_images(measured_scene: SceneInThePictures) -> SceneFromImages:
-    """사진에서 측정한 값에, 사진으로는 알 수 없는 집게 턱의 마찰을 더한다. 상자의 방향(5도쯤)은 쓰지 않는다."""
+def build_scene_from_images(measured_scene: DeskScene) -> SceneFromImages:
+    """이미지로 추정한 값에, 이미지로는 알 수 없는 집게 턱의 마찰을 더한다. 상자의 방향(5도쯤)은 쓰지 않는다."""
     block_poses_by_episode = {}
-    for episode_index, measured_pose in measured_scene.places_of_the_blocks.items():
+    for episode_index, measured_pose in measured_scene.block_poses.items():
         if episode_index not in EPISODES_WITH_BLOCK_MOVED_BY_HAND:
             block_poses_by_episode[episode_index] = BlockPose(
-                measured_pose.forward, measured_pose.left, measured_pose.turn
+                measured_pose.forward_m, measured_pose.left_m, measured_pose.yaw_rad
             )
-    box_center = (measured_scene.place_of_the_box.forward, measured_scene.place_of_the_box.left)
+    box_center = (measured_scene.box_pose.forward_m, measured_scene.box_pose.left_m)
     return SceneFromImages(measured_scene.zeros, JAW_FRICTION, box_center, block_poses_by_episode)
 
 

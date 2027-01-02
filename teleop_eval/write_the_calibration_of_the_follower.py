@@ -4,8 +4,8 @@
   real_arm_calibration.json    로봇 파일의 0도에 맞춘 것. 실제 팔이 쓴다
 
 두 0도는 다르다(어깨 +5.7도, 손목 회전 -87.8도 등). 그대로 쓰면 정책도 계획도 손끝이 몇 cm 어긋난다. 차이는 책상을 찍은
-사진에서 찾은 것이다(reinforcement_learning/find_the_camera_and_the_zeros.py, 결정 기록 0022). 집게의 폭도 실제로 도는
-각도로 바꾼다.
+카메라의 이미지로 추정한 것이다(reinforcement_learning/estimate_camera_and_joint_zeros.py, 결정 기록 0022).
+집게의 폭도 실제로 도는 각도로 바꾼다.
 
 값은 results/2026-12-12/01_state_and_bus_reads.txt의 follower.json 줄에 있다. 팔을 다시 보정하면 아래의 표를 고치고,
 영점도 다시 찾은 뒤에 다시 돌린다.

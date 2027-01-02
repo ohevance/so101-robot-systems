@@ -16,7 +16,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as pyplot
-from draw_the_arm_on_the_pictures import DOTS_PER_INCH, POINTS_OF_THE_SMALL_TEXT, use_a_korean_font
+from draw_arm_overlay import DOTS_PER_INCH, SMALL_FONT_SIZE, use_korean_font
 from evaluate_walking_in_mujoco import (
     EVALUATED_ACTION_DELAY_STEPS,
     FLOOR_FRICTIONS,
@@ -119,7 +119,7 @@ def plot_panel(axes: Axes, panel: ConditionPanel, fall_rates: dict[tuple[str, st
             markerfacecolor="white",
             markeredgewidth=2.0,
         )
-    axes.set_title(panel.title, fontsize=POINTS_OF_THE_SMALL_TEXT + 2)
+    axes.set_title(panel.title, fontsize=SMALL_FONT_SIZE + 2)
     axes.set_xlabel(panel.axis_label)
     axes.set_xticks(sorted(set(axis_values)))
     axes.set_ylim(-3.0, MAX_PLOTTED_PERCENT)
@@ -132,7 +132,7 @@ def main() -> None:
     parser.add_argument("--table", type=Path, required=True)
     parser.add_argument("--figure", type=Path, required=True)
     arguments = parser.parse_args()
-    use_a_korean_font()
+    use_korean_font()
     fall_rates = load_fall_rates(arguments.table)
     figure, all_axes = pyplot.subplots(1, len(PANELS), figsize=(13.0, 3.9), sharey=True)
     for axes, panel in zip(all_axes, PANELS, strict=True):
