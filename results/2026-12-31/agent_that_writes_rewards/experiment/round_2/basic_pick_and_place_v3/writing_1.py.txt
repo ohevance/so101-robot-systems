@@ -1,0 +1,15 @@
+def reward(seen):
+    # 두 턱이 모두 블록에 닿으면 '쥔' 상태
+    is_holding = numpy.logical_and(seen.fixed_jaw_touches_the_block, seen.moving_jaw_touches_the_block)
+    
+    # 집게가 완전히 닫혀있지 않으면 보상을 줌 (집게를 오므리는 과정에서도 보상)
+    open_gripper = 0.3 * seen.how_open_the_jaws_are
+    
+    # 두 턱이 블록에 닿기 시작하면 `lift` 보상을 유지
+    lift_block = 0.6 * seen.height_of_the_block_above_the_desk * (0.5 + 0.5 * is_holding)
+    
+    move_to_block = -0.1 * seen.distance_from_the_hand_to_the_block
+    approach_box = -0.2 * seen.distance_from_the_block_to_above_the_box
+    release = 1.0 * seen.block_rests_in_the_box
+    
+    return {"move": move_to_block, "open": open_gripper, "lift": lift_block, "approach": approach_box, "release": release}

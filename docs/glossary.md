@@ -44,6 +44,17 @@
 | 데이터 증강 | data augmentation | 가진 데이터를 조금씩 바꿔서 수를 늘리는 것. 이 저장소에서는 시범의 시작 자세와 블록의 위치를 바꿔 다시 재생한다 | 텐서플로 한국어 튜토리얼 [데이터 증강](https://www.tensorflow.org/tutorials/images/data_augmentation?hl=ko) |
 | 정규화 | normalization | 값에서 평균을 빼고 표준편차로 나눠서, 크기가 서로 다른 값들을 비슷한 범위로 맞추는 것 | 텐서플로 한국어 문서 [정규화](https://www.tensorflow.org/addons/tutorials/layers_normalizations?hl=ko) |
 
+## 언어 모델과 에이전트
+
+| 용어 | 영어 | 뜻 | 쓰는 곳 |
+|---|---|---|---|
+| 언어 모델 | large language model, LLM | 아주 많은 글로 학습해서, 받은 글에 이어질 글을 만들어 내는 신경망. "대규모 언어 모델"을 줄여 쓴 말이다. 이 저장소에서는 PC에서 실행할 수 있는 공개 모델을 쓴다 | Google 머신러닝 단기집중과정 한국어판 [LLM: 대규모 언어 모델이란 무엇인가요?](https://developers.google.com/machine-learning/crash-course/llm/transformers?hl=ko) |
+| 프롬프트 | prompt | 언어 모델에게 주는 글. 이 저장소에서는 과제, 쓸 수 있는 도구, 지켜야 할 한도를 적는다 | Oracle 한국어 문서 [대규모 언어 모델이란 무엇인가?](https://www.oracle.com/kr/artificial-intelligence/large-language-model/) |
+| 에이전트 | agent | 목표를 받은 언어 모델이 도구를 스스로 골라 호출하면서 여러 단계의 일을 해 나가게 만든 프로그램 | IBM 한국어 문서 [AI 에이전트란 무엇인가요?](https://www.ibm.com/kr-ko/topics/ai-agents) |
+| 도구 호출 | tool calling, function calling | 언어 모델이 글로 답하는 대신 "이 도구를 이 인자로 실행해 달라"고 요청하는 것. 실행은 우리 코드가 하고, 결과를 글로 돌려준다 | Ollama 문서 [Tool calling](https://docs.ollama.com/capabilities/tool-calling), IBM 한국어 튜토리얼 [Ollama를 통한 도구 호출](https://www.ibm.com/kr-ko/think/tutorials/local-tool-calling-ollama-granite) |
+| 보상 설계 | reward design | 과제를 잘할수록 보상이 커지도록 보상 함수를 만드는 일. 언어 모델에게 보상 코드를 쓰게 한 연구로 Eureka가 있다 | 논문 [Eureka: Human-Level Reward Design via Coding Large Language Models](https://arxiv.org/abs/2310.12931) |
+| 추상 구문 트리 | abstract syntax tree, AST | 코드를 문법 요소의 나무 구조로 나타낸 것. 이 저장소에서는 에이전트가 쓴 코드에 허용한 문법만 있는지 검사하는 데 쓴다 | 파이썬 한국어 문서 [ast — 추상 구문 트리](https://docs.python.org/ko/3.9/library/ast.html) |
+
 ## 시뮬레이션과 로봇 모델
 
 | 용어 | 영어 | 뜻 | 쓰는 곳 |
@@ -56,3 +67,6 @@
 | 장면 | scene | 시뮬레이션에 놓은 로봇과 물체들의 배치. 이 저장소에서는 블록과 상자의 위치, 관절의 영점, 집게 턱의 마찰까지 묶어서 이렇게 부른다 | MuJoCo Menagerie의 모델마다 있는 `scene.xml`, Isaac Lab의 `InteractiveScene` |
 | 역기구학 | inverse kinematics | 손이 가야 할 위치에서 관절의 각도를 계산하는 것 | MathWorks 한국어 문서 [2링크 로봇 팔의 역기구학 유도 및 적용](https://kr.mathworks.com/help/symbolic/derive-and-apply-inverse-kinematics-to-robot-arm.html) |
 | Real2Sim | real-to-sim | 실제 환경을 측정해서 시뮬레이션에 같게 만드는 일. sim-to-real의 반대 방향이다 | 논문 [Reconciling Reality through Simulation: A Real-to-Sim-to-Real Approach for Robust Manipulation](https://arxiv.org/abs/2403.03949), [Scalable Real2Sim](https://arxiv.org/abs/2503.00370) |
+| System ID | system identification | 실제 로봇을 움직인 기록에서, 모터의 값처럼 시뮬레이션에 넣을 값을 찾는 일. 한국어 문서에서는 "시스템 식별"이라고 쓴다 | MathWorks 한국어 문서 [System Identification Toolbox 시작하기](https://kr.mathworks.com/help/ident/getting-started-1.html) |
+| 정상 상태 오차 | steady-state error | 명령이 더 바뀌지 않고 시간이 충분히 지난 뒤에도 남아 있는, 목표값과 실제값의 차이. 이 저장소에서는 관절이 멈춰 있을 때 명령한 각도에서 벗어난 각도로 측정한다 | IT위키 [정상 상태 오차](https://itwiki.kr/w/정상_상태_오차) |
+| (1+1) 진화 전략 | (1+1) evolution strategy, (1+1)-ES | 지금까지 가장 좋았던 값을 무작위로 조금 바꿔 보고, 더 좋으면 그 값으로 옮겨 가는 탐색 방법. 좋아지면 바꾸는 크기를 키우고, 좋아지지 않으면 줄인다 | 논문 [Global Convergence of the (1+1) Evolution Strategy](https://arxiv.org/abs/1706.02887) |

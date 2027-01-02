@@ -1,0 +1,16 @@
+def reward(seen):
+    calm = -0.01 * seen.speed_of_the_joints
+    approach = -0.1 * seen.distance_from_the_hand_to_the_block
+    height_above_desk = 2.0 * seen.height_of_the_block_above_the_desk
+    distance_to_box = numpy.maximum(0, 2.0 * (0.1 - seen.distance_from_the_block_to_above_the_box))
+    in_box = 2.0 * seen.block_rests_in_the_box
+    fixed_touch_and_moving_touch = numpy.logical_and(seen.fixed_jaw_touches_the_block, seen.moving_jaw_touches_the_block)
+    jaw_opening_cond = numpy.where(fixed_touch_and_moving_touch, 0.0, 0.5 * seen.how_open_the_jaws_are)
+    return {
+        "calm": calm,
+        "approach": approach,
+        "jaw_opening": jaw_opening_cond,
+        "height_above_desk": height_above_desk,
+        "distance_to_box": distance_to_box,
+        "in_box": in_box
+    }

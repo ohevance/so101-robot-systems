@@ -1,0 +1,11 @@
+def reward(seen):
+    dist_to_box = seen.distance_from_the_block_to_above_the_box
+    height = seen.height_of_the_block_above_the_desk
+    
+    # 상자에 가까워질수록 보상 증가
+    box_proximity = -0.1 * dist_to_box
+    
+    # 블록을 들어올리면 추가 보상
+    lift_bonus = 0.05 * height
+    
+    return {"box_proximity": box_proximity, "lift_bonus": lift_bonus}

@@ -1,0 +1,15 @@
+def reward(seen):
+    # 집는 것: 두 턱이 블록에 닿았으면 좋음
+    jaws_on_block = seen.fixed_jaw_touches_the_block * 0.5 + seen.moving_jaw_touches_the_block * 0.5
+    
+    # 집어 올리는 것: 높이를 높이면 좋음 (목표 0.12)
+    height_diff = seen.height_of_the_block_above_the_desk - 0.12
+    lift_reward = -numpy.abs(height_diff)
+    
+    # 상자에 넣는 것: 상자 안에 있으면 좋음
+    in_box = seen.block_rests_in_the_box
+    
+    # 부드럽게: 관절 속도 제곱에 음수 값
+    calm = -0.005 * seen.speed_of_the_joints
+    
+    return {"jaws_on_block": jaws_on_block, "lift_reward": lift_reward, "in_box": in_box, "calm": calm}

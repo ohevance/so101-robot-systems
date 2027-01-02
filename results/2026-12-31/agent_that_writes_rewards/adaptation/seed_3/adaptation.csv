@@ -1,0 +1,7 @@
+completed_trainings,arm_moved_duration_s,arm_success_rate,min_difference_deg,stiffness,damping_of_the_controller,damping_of_the_joint,friction,inertia_of_the_rotor,delay_in_milliseconds
+0,0.0,0.1967,,998.22,2.731,0.6,0.052,0.028,0.0
+1,184.6,0.0,0.815,15.46,0.769,0.6,0.052,0.028,24.31
+2,384.6,0.6867,0.432,15.76,0.9703,0.6,0.052,0.028,19.3
+3,464.8,0.4133,1.101,14.59,0.8592,0.6,0.052,0.028,16.38
+4,586.2,0.4067,2.251,12.37,0.5375,0.6,0.052,0.028,16.38
+5,730.4,0.85,2.529,12.45,0.5323,0.6,0.052,0.028,15.81

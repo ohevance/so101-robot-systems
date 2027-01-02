@@ -1,0 +1,1 @@
+'블록이 상자의 벽 사이 위'에서도 합이 커지도록 lift_reward 를 더 크게 함. approach_reward 를 상자 근처에서는 거의 0 으로 만듦. jaws_on_block 이 줄어들어도 합이 커지도록 보상을 설계함.

@@ -1,0 +1,16 @@
+def reward(seen):
+    # 집는 것: 두 턱이 모두 블록에 닿았으면 좋음
+    jaws_on_block = numpy.where(numpy.logical_and(seen.fixed_jaw_touches_the_block, seen.moving_jaw_touches_the_block), 1.0, 0.0)
+    
+    # 집어 올리는 것: 높이가 목표(0.12)보다 작으면 음수, 크면 0
+    target_height = 0.12
+    height_diff = seen.height_of_the_block_above_the_desk - target_height
+    lift_reward = numpy.maximum(-numpy.abs(height_diff), -0.5)
+    
+    # 상자에 넣는 것: 상자 안에 있으면 좋음
+    in_box = seen.block_rests_in_the_box
+    
+    # 부드럽게: 관절 속도 제곱에 음수 값
+    calm = -0.01 * seen.speed_of_the_joints
+    
+    return {"jaws_on_block": jaws_on_block, "lift_reward": lift_reward, "in_box": in_box, "calm": calm}

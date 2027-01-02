@@ -1,0 +1,20 @@
+def reward(seen):
+    held = seen.fixed_jaw_touches_the_block * seen.moving_jaw_touches_the_block
+    over_the_box = seen.block_is_between_the_walls_of_the_box
+    rests = seen.block_rests_in_the_box
+    before_the_box = 1 - over_the_box
+    height = seen.height_of_the_block_above_the_desk
+    is_around = numpy.where(seen.distance_from_the_hand_to_the_block < 0.015, 1, 0)
+    share_of_the_closing = numpy.where(held > 0, 1, 1 - seen.how_open_the_jaws_are)
+    is_lifted = held * numpy.where(height > 0.015, 1, 0)
+    near_the_box = 1 - numpy.tanh(seen.distance_from_the_block_to_above_the_box / 0.2)
+    return {
+        "coming_near": before_the_box * (1 - numpy.tanh(seen.distance_from_the_hand_to_the_block / 0.1)),
+        "closing": before_the_box * is_around * share_of_the_closing,
+        "grasping": before_the_box * held,
+        "lifting": before_the_box * 2 * held * numpy.clip(height / 0.015, 0, 1),
+        "carrying": before_the_box * 4 * is_lifted * near_the_box,
+        "opening": over_the_box * (1 - rests) * (9 + 3 * seen.how_open_the_jaws_are),
+        "success": 15 * rests,
+        "effort": -0.01 * seen.size_of_the_action - 0.0005 * seen.speed_of_the_joints,
+    }

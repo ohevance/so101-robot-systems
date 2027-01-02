@@ -1,0 +1,7 @@
+def reward(seen):
+    move_to_block = -0.1 * seen.distance_from_the_hand_to_the_block
+    open_gripper = 0.2 * seen.how_open_the_jaws_are * (1.0 - seen.fixed_jaw_touches_the_block)
+    lift_block = 0.3 * seen.height_of_the_block_above_the_desk
+    approach_box = -0.15 * seen.distance_from_the_block_to_above_the_box
+    release = 0.2 * seen.block_rests_in_the_box
+    return {"move": move_to_block, "open": open_gripper, "lift": lift_block, "approach": approach_box, "release": release}

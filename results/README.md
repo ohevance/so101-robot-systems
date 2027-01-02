@@ -357,6 +357,20 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `learning_from_the_demonstrations/following_of_the_demonstrations.csv` | 같은 실행 | `evaluate_demonstration_tracking.py` | 정책이 기준 동작에서 벗어난 거리와 각도 |
 | `learning_from_the_demonstrations/imitation_and_correction.mp4`, `learning_from_the_demonstrations/replay_and_following.mp4` | 2027-01-02 | `render_demonstration_learning_videos.py` | 설명이 들어간 영상. 자막을 고치려고 같은 정책 파일과 같은 평가 에피소드로 다시 만들었다 |
 
+언어 모델이 강화학습의 보상을 쓰고 고친 실험의 기록이다(`reinforcement_learning/`). 모두 시뮬레이션이다. 데스크톱에서 실행했다.
+
+표의 열 이름, 학습 결과 파일(`result.json`)의 항목 이름, 대화 기록(`conversation.jsonl`)에서 프로그램이 붙인 항목 이름(걸린 시간, 도구 호출, 토큰 수)은 소스의 이름을 바꿀 때 함께 바꿨다(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`). 값과 신경망의 가중치는 그대로다. 에이전트에게 준 글과 에이전트가 쓴 글, 학습할 때 화면에 나온 글(`training_screen.txt`)도 실행했을 때 그대로다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `agent_that_writes_rewards/experiment/` | 13:58\~21:59 | `run_agent_reward_experiment.py` | 회차마다 에이전트가 쓴 보상 코드(`reward.py.txt`. 언어 모델이 쓴 그대로다. 저장소의 코드 규칙 검사를 받지 않도록 .txt를 붙였다), 환경 설정, 학습 결과, 주고받은 메시지(`conversation.jsonl`), 후보 목록(`candidates.csv`) |
+| `agent_that_writes_rewards/policies/` | 같은 실행 | `train_candidate.py` | 에이전트가 고른 후보와 사람이 설계한 보상으로 끝까지 학습한 정책. 시드마다 신경망, 학습 기록, 화면 기록이 있다 |
+| `agent_that_writes_rewards/adaptation/` | 같은 실행 | `run_agent_arm_adaptation.py` | 학습한 정책을 모터 값이 다른 팔에 맞춘 기록. 회차마다의 모터 값, 정책, 결과가 있다 |
+| `agent_that_writes_rewards/scene/scene_of_the_records.json` | 같은 실행 | 이전 결과를 복사 | 실험에 쓴 시뮬레이션의 책상. 시범의 관절 기록에서 추정한 배치다 |
+| `agent_that_writes_rewards/rewards_of_the_agent_and_a_person.csv` | 같은 실행 | `compare_agent_and_human_rewards.py` | 두 보상으로 학습한 정책을 같은 평가 에피소드로 비교한 표 |
+| `agent_that_writes_rewards/work_of_the_agent.png` | 2027-01-02에 다시 그림 | `plot_agent_experiment.py` | 실험 결과를 그린 그림. 같은 기록으로 그렸다 |
+| `agent_that_writes_rewards/work_of_the_agent.mp4` | 2027-01-02 | `render_agent_experiment_video.py` | 설명이 들어간 영상. 자막을 고치려고 같은 정책과 기록으로 다시 만들었다 |
+
 ## 2027-01-01
 
 손의 과제에서 하나씩 빼고 다시 배운 결과다(`reinforcement_learning/`). 그대로 배운 것은 `2026-12-30`과 `2026-12-31`의 결과다.

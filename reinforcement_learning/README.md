@@ -112,6 +112,12 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `demonstration_tracking_environment.py`, `train_tracking_policy_with_ppo.py`, `evaluate_demonstration_tracking.py` | 시범과 같이 움직일수록 보상을 많이 주는 환경과 그 학습, 그리고 시범을 얼마나 잘 따라가는지 평가하는 코드 |
 | `evaluate_policies_on_real_table.py` | 시범으로 학습한 정책들을 같은 평가 에피소드로 비교한다 |
 | `plot_learning_from_demonstrations.py`, `episode_video_panels.py`, `render_demonstration_learning_videos.py` | 결과를 그림 한 장으로 그리고, 두 정책을 나란히 보여 주는 영상을 만든다 |
+| `run_agent_reward_experiment.py`, `agent_conversation.py`, `agent_prompts.py`, `reward_experiment_tools.py` | 에이전트가 보상 코드와 환경 설정을 쓰고, 학습을 실행하고, 결과를 읽고 고치는 일을 반복한다. 호출할 수 있는 도구와 그 한도는 정해져 있다 |
+| `local_language_model.py`, `check_language_model_tool_calls.py` | 이 PC에서 실행하는 공개 언어 모델에 요청을 보내고 답을 받는다. 모델이 도구를 호출할 수 있는지, 얼마나 빠른지 미리 확인한다 |
+| `candidate_reward.py`, `reward_along_demonstrations.py`, `candidate_environment.py`, `train_candidate.py` | 에이전트가 쓴 보상 코드를 검사하고, 시범을 따라가는 동안 보상이 계속 커지는지 확인하고, 학습시키고 평가한다 |
+| `run_agent_arm_adaptation.py`, `arm_adaptation_tools.py`, `hidden_motor_arm.py`, `motor_parameter_search.py` | 학습한 정책을 모터 값이 다른 팔에 맞춘다. 그 팔의 모터 값은 에이전트에게 알려 주지 않는다 |
+| `human_designed_reward.py`, `compare_agent_and_human_rewards.py` | 사람이 설계한 보상으로 학습한 정책과 같은 평가 에피소드로 비교한다 |
+| `plot_agent_experiment.py`, `render_agent_experiment_video.py` | 에이전트가 한 실험의 결과를 그림 한 장과 영상으로 만든다 |
 
 테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
 
@@ -138,6 +144,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 손의 과제에서 하나씩 빼는 것의 테스트는 `test_compare_the_parts_of_the_hand_task.py`와 `test_cube_on_the_hand.py`에 있다.
 
 시범에서 시작하는 강화학습의 테스트는 `test_demonstration_replay.py`, `test_real_table_environment.py`, `test_act_imitation_policy.py`, `test_residual_action.py`, `test_demonstration_tracking_environment.py`, `test_render_demonstration_learning_videos.py`에 있다. ACT를 쓰는 테스트는 LeRobot이 설치된 가상 환경에서만 실행된다.
+
+보상을 쓰는 에이전트의 테스트는 `test_agent_reward_experiment.py`에, 학습한 정책을 다른 팔에 맞추는 에이전트의 테스트는 `test_agent_arm_adaptation.py`에 있다. 언어 모델 대신, 미리 정해 둔 답을 돌려주는 가짜 서버로 실행한다. 영상의 마지막 카드는 `test_render_agent_experiment_video.py`에서 확인한다.
 
 ## 쓰는 법
 
@@ -1634,6 +1642,87 @@ python reinforcement_learning/evaluate_demonstration_tracking.py --scene $scene 
 결과는 `results/2026-12-31/learning_from_the_demonstrations/`에 있다. 결과 표의 열 이름은 지금의 코드가 쓰는 이름이고, 시드마다의 화면 기록(`training_screen.txt`)은 실행했을 때의 화면 그대로다.
 
 남은 것: 이 정책들을 실제 팔에서 실행하는 것은 아직 하지 못했다.
+
+## 보상을 스스로 쓰고 고치는 에이전트
+
+블록을 집어 상자에 넣는 과제의 보상은 사람이 다섯 단계로 설계했다. 보상을 쓰고, 학습시켜 보고, 왜 안 되는지 확인하고, 고치는 일을 여러 번 반복했다. 여기서는 그 반복을 언어 모델에게 맡긴다. 언어 모델은 공개 모델(Qwen3.5 9B)이고 이 PC의 GPU에서 실행한다. 사람이 하는 일은 과제를 프롬프트로 적어 주고, 언어 모델이 호출할 도구를 만드는 것이다. 이렇게 도구를 호출하면서 여러 단계의 일을 해 나가는 언어 모델을 에이전트라고 한다.
+
+1. **보상 쓰기:** 에이전트가 보상 코드와 환경 설정을 쓰고, 학습을 실행하고, 결과를 글로 받아서 고친다. 8회차까지 하고, 회차마다 후보를 4개까지 쓸 수 있다. 후보는 에이전트가 쓴 보상 코드와 환경 설정 한 벌이다.
+2. **다른 팔에 맞추기:** 시뮬레이션에서 학습한 정책을 모터 값이 다른 팔로 옮긴다. 그 팔에서 몇 번 실행해 보고, 두 팔이 다르게 움직이는 만큼 시뮬레이션의 모터 값을 고친 다음, 그 시뮬레이션에서 정책을 추가로 학습시킨다.
+
+여기서는 실제 팔을 쓰지 않았다. 둘째 실험의 '다른 팔'은 실제 팔의 기록에서 찾은 모터 값을 넣은 시뮬레이션이고, 그 값은 에이전트에게 알려 주지 않는다.
+
+영상: [에이전트가 쓴 보상, 그리고 다른 팔에 맞추기 전과 후](../results/2026-12-31/agent_that_writes_rewards/work_of_the_agent.mp4)
+
+### 방법
+
+- 에이전트가 호출할 수 있는 도구는 4개다: 후보 쓰기, 이전 후보 읽기, 학습시키기, 끝내기. 학습 스텝 수와 평가 방법은 도구 안에 정해져 있어서 에이전트가 바꿀 수 없다. 바꿀 수 있으면 보상을 고치는 대신 평가를 쉽게 만들 수 있기 때문이다.
+- 에이전트가 쓴 코드는 그대로 실행하지 않는다. 코드를 추상 구문 트리(AST)로 바꿔서, 계산에 필요한 문법만 있는지 검사한다. 호출할 수 있는 것은 numpy 함수 18개이고, 읽을 수 있는 값은 미리 정해 둔 11개다. 학습은 별도의 프로세스에서 실행한다.
+- 학습 한 번에 10분이 걸린다. 그래서 학습 전에 몇 초 걸리는 검사를 한다. 실제 팔의 시범을 시뮬레이션에서 재생한 기록에 보상을 적용해서, 과제를 8단계로 나눈 각 단계에서 '그 단계에 머물러 있으면 보상을 얼마나 받는지'를 계산한다. 다음 단계로 넘어가도 보상이 커지지 않는 단계가 있으면, 어느 단계인지 글로 알려 주고 그 후보를 거부한다.
+- 학습 결과는 성공률만 돌려주지 않는다. 실패한 에피소드가 8단계 가운데 어느 단계에서 끝났는지, 그때 집게가 얼마나 벌어져 있었는지, 보상의 항마다 값이 얼마였는지도 글로 돌려준다.
+- 사람이 설계한 보상은 에이전트에게 알려 주지 않는다. 다만 위의 검사와, '과제의 중간 상태에서 시작하는 에피소드의 비율'을 반드시 적게 한 것은 사람이 첫 번째 실행의 실패를 보고 넣은 것이다. 에이전트가 스스로 찾아낸 것이 아니다.
+- 에이전트에게 준 프롬프트, 도구의 이름과 설명, 도구가 돌려주는 글은 실험을 실행했을 때의 것 그대로 소스에 두었다. 이 글들은 대화 기록(`conversation.jsonl`)에 남아 있어서, 바꾸면 소스와 기록이 서로 달라지기 때문이다. 그래서 이 글들에는 이 저장소의 다른 글과 다른 표현이 있다. 예를 들어 후보를 '안'이라고 하고 단계를 '때'라고 한다.
+
+### 결과
+
+합격 기준은 에이전트를 실행하기 전에 정했다. 평가는 시범에서 블록이 놓였던 위치들 사이에서 에피소드 300개로 한다.
+
+**보상 쓰기.** 에이전트가 고른 후보로 1,000만 스텝씩 3번(시드 3개) 학습한 정책의 성공률 중앙값이 85% 이상이면 통과다.
+
+| 보상을 쓴 쪽 | 시범 위치 주변(시드 3개) | 시범 위치들 사이(시드 3개) | 중앙값(시범 위치들 사이) | 합격 기준 85% |
+|---|---|---|---|---|
+| 에이전트가 고른 후보 | 0.0%, 0.0%, 0.0% | 0.0%, 0.0%, 0.0% | 0.0% | 기준에 못 미침 |
+| 사람이 다섯 단계로 설계한 보상 | 99.3%, 99.7%, 94.3% | 99.0%, 100.0%, 97.3% | 99.0% | 통과 |
+
+- 합격 기준에 못 미쳤다. 에이전트가 고른 후보로 학습한 정책 3개가 모두 0%다.
+- 에이전트는 8회차 가운데 6회차에서 스스로 끝냈다. 이름이 다른 후보를 22개 썼고, 검사를 통과한 후보는 1개다(4회차, 5번째로 쓴 코드). 그 후보는 600만 스텝을 학습한 뒤 성공률이 7%였다.
+- 거부된 도구 호출이 144번이다. 80번은 한 회차에 쓸 수 있는 후보 4개를 다 쓰고도 더 쓰려고 한 것이고, 31번은 검사를 통과하지 못한 것, 22번은 통과한 후보가 없는데 학습을 호출한 것, 11번은 허용하지 않는 문법이나 없는 이름을 쓴 것이다.
+- 검사가 알려 준 단계는 에이전트가 고쳤다. 하지만 그 단계를 고치면서, 다른 단계에서 보상이 다시 커지지 않게 됐다.
+
+**다른 팔에 맞추기.** 정책 3개를 각각 다른 팔에 맞춘 뒤, 다른 팔에서 평가한 성공률의 중앙값이 85% 이상이면 통과다.
+
+| 정책 | 맞추기 전 | 1회차 뒤 | 2회차 뒤 | 3회차 뒤 | 4회차 뒤 | 5회차 뒤(마지막) | 마지막에 찾은 버티는 힘(강성, N·m/rad) |
+|---|---|---|---|---|---|---|---|
+| 시드 1 | 69.0% | 0.0% | 86.3% | 60.3% | 93.0% | 0.0% | 13.30 |
+| 시드 2 | 36.3% | 90.3% | 84.0% | 83.7% | 90.3% | 72.0% | 12.55 |
+| 시드 3 | 19.7% | 0.0% | 68.7% | 41.3% | 40.7% | 85.0% | 12.45 |
+
+![왼쪽은 회차마다 에이전트가 쓴 후보의 성공률, 가운데는 에이전트가 고른 보상과 사람이 설계한 보상, 오른쪽은 다른 팔에서의 성공률](../results/2026-12-31/agent_that_writes_rewards/work_of_the_agent.png)
+
+- 에이전트가 고른 후보가 합격 기준에 못 미쳤으므로, 미리 정한 대로 사람이 설계한 보상으로 학습한 정책 3개를 다른 팔에 맞췄다. 표의 숫자는 다른 팔에서 에피소드 300개 가운데 성공한 비율이다.
+- 합격 기준에 못 미쳤다. 마지막 회차 뒤의 중앙값이 72.0%다.
+- 숨겨 둔 모터 값에 가까운 값을 찾았다. 로봇 파일에 적힌 버티는 힘(강성) 998.2에서 시작해서, 3번 모두 마지막 회차에 12\~14 사이의 값을 찾았다(13.30, 12.55, 12.45). 숨겨 둔 값은 15.9다. 회차마다 찾은 값은 시드 1의 1회차(321.7)를 빼면 모두 12.4\~19.0이다.
+- 가장 좋았던 회차의 성공률은 93.0%, 90.3%, 85.0%였다. 시드 1은 4회차 뒤 93.0%였는데 5회차 뒤 0.0%가 됐다. 5회차에서 추가로 학습한 정책은 시뮬레이션에서도 에피소드 100개 가운데 하나도 성공하지 못했고, 그것이 마지막 회차여서 그대로 끝났다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 첫 번째 실행에서 에이전트가 쓴 후보 13개는 모두 0%였다. 블록을 한 번도 쥐지 못했다 | 다음 단계로 넘어가도 보상이 커지지 않았다. 검사 결과를 표로 돌려줬지만 에이전트가 그 의미를 알아차리지 못했다. 13개 모두 보상이 커지지 않는 단계가 1\~4곳 있었다 | 검사가 표를 해석해서, 보상이 커지지 않는 단계를 글로 알려 준다. 고칠 때까지 그 후보를 거부한다 |
+| 13개 가운데 10개는 '과제의 중간 상태에서 시작하는 에피소드의 비율'을 적지 않았다. 적지 않으면 0이다 | 사람이 설계한 보상으로도, 항상 처음 자세에서 시작하면 학습이 되지 않는다. 그것을 에이전트에게 알려 주지 않았다 | 이 비율을 반드시 적게 하고, 0이면 어떻게 되는지 알려 준다 |
+| 다른 팔에 맞추는 실험은 성공률 0%에서 시작해서 0%로 끝났다 | 처음부터 과제를 못 하는 정책으로는, 다른 팔에 맞추는 일이 잘됐는지 평가할 수 없다 | 에이전트가 고른 후보가 합격 기준에 못 미치면, 사람이 설계한 보상으로 학습한 정책에서 시작한다. 재생을 자동으로 반복해서 모터 값을 찾는 도구를 추가했다 |
+| 에이전트가 '집게가 움직이지 않는다'고 판단하고, 집게를 벌리면 보상을 주는 항을 넣었다(첫 번째 실행의 2\~5회차) | 실패한 에피소드의 마지막 상태에서 집게가 완전히 오므려져 있는 것만 보고, 손이 블록에서 12\~24cm 떨어져 있는 것은 놓쳤다 | 실패한 에피소드가 8단계 가운데 어느 단계에서 끝났는지 세어서 돌려준다 |
+| 두 번째 실행에서도 에이전트가 고른 후보로 학습한 정책 3개가 모두 0%였다 | 검사를 통과한 후보가 22개 가운데 1개였고, 그 후보도 600만 스텝을 학습한 뒤 7%였다 | 고치지 않았다. 다시 실행하는 횟수는 2번까지로 미리 정했다 |
+| 다른 팔에 맞춘 정책의 마지막 회차 뒤 성공률이 0.0%, 72.0%, 85.0%였다. 가장 좋았던 회차에는 93.0%, 90.3%, 85.0%였다 | 회차마다 추가로 학습한 정책이 항상 더 좋아지는 것은 아닌데, 마지막 회차의 정책을 최종 결과로 썼다 | 고치지 않았다. 가장 좋았던 회차의 정책을 남기고, 정책을 고르는 평가와 합격을 판정하는 평가를 나누는 것이 다음에 할 일이다 |
+| 영상의 마지막 카드에 시드 1의 숫자만 나왔다(69.0% → 0.0%). 정책 3개의 중앙값은 72.0%다 | 영상을 만드는 프로그램이 항상 첫 번째 시드를 보여 줬다 | 마지막 회차 뒤의 성공률이 중앙값인 시드를 보여 주고, 카드에 정책 3개의 숫자와 가장 좋았던 회차의 숫자를 모두 적는다 |
+
+### 실행 방법
+
+언어 모델을 실행하는 서버 프로그램(Ollama 0.40.26)을 먼저 켠다. 내려받는 모델 파일은 1.8GB와 6.6GB다.
+
+```bash
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+motors=results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json
+scene=results/2026-12-31/agent_that_writes_rewards/scene/scene_of_the_records.json
+pytest tests/test_agent_reward_experiment.py tests/test_agent_arm_adaptation.py
+python reinforcement_learning/check_language_model_tool_calls.py --model qwen3.5:9b
+python reinforcement_learning/run_agent_reward_experiment.py --scene $scene --motors $motors --output outputs/experiment --rounds 8 --steps 6000000 --threads 2 --parallel-trainings 4
+candidate=outputs/experiment/$(cat outputs/experiment/best_candidate.txt)
+python reinforcement_learning/train_candidate.py --candidate $candidate --scene $scene --motors $motors --steps 10000000 --seed 1 --output outputs/policies/agent/seed_1
+python reinforcement_learning/run_agent_arm_adaptation.py --scene $scene --hidden-motors $motors --candidate $candidate --policy outputs/policies/agent_on_the_robot_file/seed_1/policy.pt --seed 1 --output outputs/adaptation/seed_1
+```
+
+결과와 기록은 `results/2026-12-31/agent_that_writes_rewards/`에 있다. 에이전트와 주고받은 메시지도 모두 있다(`conversation.jsonl`).
 
 ## 토크로 팔을 움직이기
 

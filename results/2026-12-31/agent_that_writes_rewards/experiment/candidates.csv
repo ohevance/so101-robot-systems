@@ -1,0 +1,23 @@
+round,candidate,write_count,accepted,success_rate,environment_steps,reason
+1,approach_the_box,2,False,,,"보상이 단계별로 증가하도록 조정했습니다. 상자의 거리는 높낮이와 가로 거리를 모두 고려하고, 블록을 들어올릴 때 보상을 더 크게 주어 로봇이 적극적으로 블록을 들어 올리도록 유도합니다. 또한 집게가 블록에 닿았을 때 추가 보상을 부여합니다."
+1,lift_and_place,2,False,,,보상이 시범을 따라가며 커지도록 재설계했습니다. distance_from_the_block_to_above_the_box를 1/(1+dist)로 변환하여 거리가 줄어들수록 보상이 커지도록 합니다. 또한 height를 더 크게 주어 블록을 들어올릴 때 보상을 명확하게 증가시킵니다. 성공 보상도 유지합니다.
+1,lift_and_place_v2,1,False,,,"box_proximity가 거리 감소분만큼 증가하도록 재설계했습니다. lift_bonus도 height 증가분만큼 보상하도록 했습니다. 또한 jaw_contact와 success_reward도 유지하면서, 각 단계마다 보상이 명확하게 커지도록 조정했습니다."
+1,lift_and_place_v3,1,False,,,"box_proximity와 lift_bonus가 시범을 따라가며 명확하게 증가하도록 재설계했습니다. box_proximity는 dist_to_box의 감소분을 고려하여 보상하고, lift_bonus는 height의 증가분을 고려하여 보상을 줍니다. 또한 jaw_contact와 success_reward도 유지합니다."
+2,basic_pick_and_place,3,False,,,"집게가 블록에 닿았는지 (`fixed_jaw_touches_the_block`, `moving_jaw_touches_the_block`)를 확인하여, 두 턱이 모두 닿아 있을 때만 `open` 항을 줄이고, `lift` 항을 크게 줍니다. 또한 블록이 상자에 들어갔을 때 `lift` 값을 유지하며 `release` 보상을 줍니다."
+2,basic_pick_and_place_v2,2,False,,,"집게를 오므리는 과정에서 보상이 급격히 줄어드는 문제를 해결합니다. 두 턱이 블록에 닿기 시작하는 시점부터도 `lift` 보상을 유지하고, `open` 보상도 집게가 완전히 닫혀있지 않으면 일정하게 줍니다."
+2,basic_pick_and_place_v3,1,False,,,'블록 둘레에서 집게를 오므림' 상태에서 `how_open_the_jaws_are` 가 이미 작아서 `open_gripper` 보상이 작은 문제를 해결합니다. 또한 '두 턱으로 쥠' 상태에서 `lift_block` 보상을 더 크게 줍니다.
+2,basic_pick_and_place_v4,1,False,,,"집게를 오므리는 과정에서 보상이 충분히 커지지 않는 문제를 해결합니다. '블록 둘레에서 집게를 오므림' 상태에서 `how_open_the_jaws_are` 가 0.3 이상이면 `open_gripper` 보상을 더 크게 줍니다. 또한, '두 턱으로 쥠' 상태에서도 `lift_block` 보상을 유지합니다."
+3,start_simple_approach,1,False,,,"처음에는 블록에 접근하고 집는 기본적인 동작을 학습합니다. 손과 블록 사이의 거리와 집게를 벌리는 정도, 그리고 두 턱이 블록에 닿았는지 등을 보상으로 줍니다."
+3,start_simple_approach_v2,1,False,,,"고정된 턱과 움직이는 턱이 블록에 닿는 상태를 유지하는 것이 아니라, 블록을 들고 있는 높이와 상자의 위치를 기준으로 보상을 줍니다. 또한 상자에 넣은 후에도 보상을 주어서 성공을 유지합니다."
+3,start_simple_approach_v3,2,False,,,"두 턱이 블록에 닿았을 때 집게를 벌리는 것을 막고, 블록을 들어 올렸을 때 보상을 줍니다. 또한 상자에 넣으면 큰 보상을 주어 성공을 유지합니다."
+3,start_simple_approach_v4,1,False,,,"두 턱이 블록에 닿았을 때는 집게를 벌리지 않고, 블록을 들어 올렸을 때 보상을 줍니다. 또한 상자에 가까워질수록 더 큰 보상을 주어 성공을 유지합니다."
+4,first_catch_then_lift,6,False,,,"'블록이 상자의 벽 사이 위' 이후에도 집게가 블록에 붙어 있으면 jaws_on_block 을 유지하고, lift_reward 는 상자에 넣을 때까지는 목표 높이 기준으로 보상을 함. approach_reward 는 마지막 단계에서는 0 으로 함."
+4,catch_lift_and_place,5,True,0.07,5996544,'블록이 상자의 벽 사이 위'에서도 합이 커지도록 lift_reward 를 더 크게 함. approach_reward 를 상자 근처에서는 거의 0 으로 만듦. jaws_on_block 이 줄어들어도 합이 커지도록 보상을 설계함.
+5,catch_lift_place_with_approach_bonus,3,False,,,"'블록이 상자의 벽 사이 위'에서 '상자에 놓고 손을 뗌'으로 갈 때 합이 줄어듭니다. `jaws_on_block` 항이 1→0, `lift_bonus` 가 -0.038→-0.115, `approach_reward` 가 -0.012→-0.228 로 줄었습니다. 이를 고치기 위해: 1) `jaws_off_block`(놓는 중) 시에도 일부 보상을 주어 합이 유지되도록 함, 2) `lift_bonus` 를 높일 때 집게 상태와 무관하게 함, 3) `approach_reward` 를 상자에 있을 때는 블록이 상자 밖에서 안으로 갈 때만 음수를 줌(놓는 중에는 보상)."
+5,catch_lift_place_with_approach_bonus_v2,1,False,,,'블록이 상자의 벽 사이 위'에서 '상자에 놓고 손을 뗌'으로 갈 때 합이 줄어드는 문제를 해결합니다. `lift_bonus` 를 집게 상태와 무관하게 항상 0 이상의 값을 주어 합을 유지하도록 함. 또한 `jaws_off_block`(놓은 상태) 시에도 일부 보상을 주어 합이 줄어들지 않도록 함.
+5,catch_lift_place_with_approach_bonus_v3,1,False,,,'손이 블록 5cm 안'에서 '블록 둘레에서 집게를 오므림'으로 갈 때 합이 커지지 않는 문제를 해결합니다. `lift_bonus` 를 항상 양수 값(0.0) 으로 유지하여 합 증가에 기여하도록 함. 또한 `approach_reward` 를 상자에 있을 때는 블록이 상자 밖에서 안으로 갈 때만 음수를 주어 합을 감소시키지 않도록 함.
+5,catch_lift_place_with_approach_bonus_v4,1,False,,,'손이 블록 5cm 안'에서 '블록 둘레에서 집게를 오므림'으로 갈 때 합이 커지지 않는 문제를 해결합니다. `lift_bonus` 를 항상 0 이상의 값으로 유지하도록 수정 (예: -0.5 대신 0). 또한 `jaws_on_block` 이 0 인 경우에도 합이 줄어들지 않도록 보상을 설계 (예: 놓는 중에도 일부 보상).
+6,lift_place_only_success,2,False,,,"'손이 블록에서 10cm 밖' → '손이 블록에서 5~10cm' 에서 합이 감소하는 문제를 해결하기 위해, approach_reward 의 계수를 크게 함 (0.6). 또한 lift_reward 를 더 부드럽게 하려면, target_height 에 가까울수록 보상을 줄이지 않고 0 으로 만듦. calm 을 더 크게 함 (음수 값 증가)"
+6,lift_place_only_success_v2,1,False,,,"접근 단계에서 합이 감소하는 문제를 해결하기 위해, approach_reward 를 더 크게 함 (0.8). 또한 lift_reward 를 높게 하되, height_diff 에 따른 보상 증가를 조정함 (-numpy.abs(height_diff) * 1.5). calm 을 작게 함 (-0.005)."
+6,lift_place_only_success_v3,1,False,,,"'손이 블록에서 10cm 밖' → '손이 블록 5cm 안' 단계에서 합이 감소하는 문제를 해결하기 위해, approach_reward 를 더 크게 함 (1.2). 또한 lift_reward 를 높게 하되, height_diff 에 따른 보상 증가를 조정함 (-numpy.abs(height_diff) * 2.0). calm 을 작게 함 (-0.003)."
+6,lift_place_only_success_v4,1,False,,,"접근 단계에서 합이 감소하는 문제를 해결하기 위해, approach_reward 를 더 크게 함 (1.5). 또한 lift_reward 를 높게 하되, height_diff 에 따른 보상 증가를 조정함 (-numpy.abs(height_diff) * 3.0). calm 을 작게 함 (-0.002)."

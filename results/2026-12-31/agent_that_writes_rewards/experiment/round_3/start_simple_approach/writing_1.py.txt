@@ -1,0 +1,13 @@
+def reward(seen):
+    calm = -0.01 * seen.speed_of_the_joints
+    approach = -0.1 * seen.distance_from_the_hand_to_the_block
+    jaw_opening = 0.5 * seen.how_open_the_jaws_are
+    fixed_touch = 1.0 * seen.fixed_jaw_touches_the_block
+    moving_touch = 1.0 * seen.moving_jaw_touches_the_block
+    return {
+        "calm": calm,
+        "approach": approach,
+        "jaw_opening": jaw_opening,
+        "fixed_touch": fixed_touch,
+        "moving_touch": moving_touch
+    }

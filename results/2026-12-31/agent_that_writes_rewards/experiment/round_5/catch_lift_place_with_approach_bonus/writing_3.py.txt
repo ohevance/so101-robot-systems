@@ -1,0 +1,35 @@
+def reward(seen):
+    # 집는 것: 두 턱이 모두 블록에 닿았으면 좋음
+    jaws_on_block = numpy.where(numpy.logical_and(seen.fixed_jaw_touches_the_block, seen.moving_jaw_touches_the_block), 1.0, 0.0)
+    
+    # 집어 올리는 것: 높이가 목표(0.12)보다 작으면 음수, 크면 0
+    target_height = 0.12
+    height_diff = seen.height_of_the_block_above_the_desk - target_height
+    lift_reward = numpy.maximum(-numpy.abs(height_diff), -0.5)
+    
+    # 상자에 넣는 것: 상자 안에 있으면 좋음
+    in_box = seen.block_rests_in_the_box
+    
+    # 집게가 블록에서 떨어질 때 보상 (성공!)
+    jaws_off_block = numpy.logical_not(jaws_on_block)
+    success_bonus = numpy.where(numpy.logical_and(in_box, jaws_off_block), 0.25, 0.0)
+    
+    # 부드럽게: 관절 속도 제곱에 음수 값
+    calm = -0.01 * seen.speed_of_the_joints
+    
+    # 상자에 블록을 놓는 동작을 명확하게 보상
+    hand_to_block_max = 0.35
+    hand_to_block_ratio = numpy.clip(seen.distance_from_the_hand_to_the_block / hand_to_block_max, 0, 1)
+    
+    # 아직 상자 밖에서는 접근 보상을 줄 수 있지만, 너무 강하지 않게
+    outside_approach = -0.2 * hand_to_block_ratio
+    # 상자 내부에서는 집게가 블록에서 멀어지도록 유도 (놓는 동작)
+    inside_approach = -0.4 * hand_to_block_ratio
+    
+    approach_reward = numpy.where(in_box, inside_approach, outside_approach)
+    
+    # 블록이 상자의 벽 사이 위에서도 상승 보상을 줌
+    box_area_lift = numpy.where(numpy.logical_and(numpy.logical_not(in_box), seen.block_is_between_the_walls_of_the_box), 0.3, 0.0)
+    lift_bonus = numpy.maximum(lift_reward + box_area_lift, -0.5)
+    
+    return {"jaws_on_block": jaws_on_block, "lift_bonus": lift_bonus, "in_box": in_box, "calm": calm, "approach_reward": approach_reward, "success_bonus": success_bonus}

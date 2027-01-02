@@ -1,0 +1,20 @@
+def reward(seen):
+    # 두 턱이 모두 블록에 닿으면 '쥔' 상태
+    is_holding = seen.fixed_jaw_touches_the_block and seen.moving_jaw_touches_the_block
+    
+    # 이동 보상: 손과 블록 사이의 거리가 줄어들면 보상이 커짐
+    move_to_block = -0.1 * seen.distance_from_the_hand_to_the_block
+    
+    # 집게 열기 보상: 아직 '쥔' 상태가 아니면, 집게가 열수록 보상이 커짐 (하지만 이미 붙어 있으면 안 씀)
+    open_gripper = 0.2 * seen.how_open_the_jaws_are * (1.0 - is_holding)
+    
+    # 들어 올리기 보상: 블록이 책상에서 뜬 높이, '쥔' 상태라면 더 크게 줌
+    lift_block = 0.5 * seen.height_of_the_block_above_the_desk * (1.0 + is_holding)
+    
+    # 상자로 이동 보상: 블록이 상자 위에서 아래로 내려가면 보상이 커짐
+    approach_box = -0.2 * seen.distance_from_the_block_to_above_the_box
+    
+    # 놓기 보상: 상자에 있고 떨어졌을 때 큰 보상
+    release = 1.0 * seen.block_rests_in_the_box
+    
+    return {"move": move_to_block, "open": open_gripper, "lift": lift_block, "approach": approach_box, "release": release}

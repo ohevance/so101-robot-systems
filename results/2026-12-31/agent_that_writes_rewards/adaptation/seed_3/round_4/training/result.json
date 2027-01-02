@@ -1,0 +1,108 @@
+{
+  "episodes": 100,
+  "success_rate": 0.71,
+  "median_success_duration_s": 5.17,
+  "failure_counts": {
+    "grasped, never lifted": 18,
+    "lifted, not in the box": 5,
+    "never grasped": 6
+  },
+  "last_failure_observation": {
+    "distance_from_the_hand_to_the_block": 0.089,
+    "height_of_the_block_above_the_desk": 0.0,
+    "distance_from_the_block_to_above_the_box": 0.246,
+    "how_open_the_jaws_are": 0.305,
+    "block_is_between_the_walls_of_the_box": 0.0
+  },
+  "failure_phase_counts": {
+    "손이 블록에서 10cm 밖": 6,
+    "손이 블록에서 5~10cm": 7,
+    "손이 블록 5cm 안": 15,
+    "블록 둘레에서 집게를 오므림": 1
+  },
+  "seed": 3,
+  "environment_steps": 3993600,
+  "training_duration_s": 782.8,
+  "training_phases": [
+    {
+      "environment_steps": 798720,
+      "grasped_fraction": 0.01119541266025641,
+      "lifted_fraction": 0.010834835737179487,
+      "in_box_fraction": 0.05572290665064102,
+      "terms": {
+        "coming_near": 0.3614512864969572,
+        "closing": 0.0020669399802826748,
+        "grasping": 0.005795522836538462,
+        "lifting": 0.011150796764310595,
+        "carrying": 0.004874417071442668,
+        "opening": 0.06658849986746379,
+        "success": 0.8360126201923077,
+        "effort": -0.018384020252429713
+      }
+    },
+    {
+      "environment_steps": 1597440,
+      "grasped_fraction": 0.03779922876602564,
+      "lifted_fraction": 0.03419220753205129,
+      "in_box_fraction": 0.14921875,
+      "terms": {
+        "coming_near": 0.4712401908649297,
+        "closing": 0.013226934501999027,
+        "grasping": 0.01647636217948718,
+        "lifting": 0.027085388468089167,
+        "carrying": 0.016996192460998188,
+        "opening": 0.26814743863030877,
+        "success": 2.238469050480769,
+        "effort": -0.017769353631931564
+      }
+    },
+    {
+      "environment_steps": 2396160,
+      "grasped_fraction": 0.04078525641025641,
+      "lifted_fraction": 0.02861328125,
+      "in_box_fraction": 0.33622045272435896,
+      "terms": {
+        "coming_near": 0.3494993997886325,
+        "closing": 0.01665268536748138,
+        "grasping": 0.026779096554487177,
+        "lifting": 0.03328467550442845,
+        "carrying": 0.016942504392901098,
+        "opening": 0.18636789077246263,
+        "success": 5.043325570913462,
+        "effort": -0.01852079126136243
+      }
+    },
+    {
+      "environment_steps": 3194880,
+      "grasped_fraction": 0.047007712339743594,
+      "lifted_fraction": 0.02729241786858974,
+      "in_box_fraction": 0.4367838541666667,
+      "terms": {
+        "coming_near": 0.2858951767844948,
+        "closing": 0.018782063771486255,
+        "grasping": 0.03551056690705128,
+        "lifting": 0.03761478685687468,
+        "carrying": 0.01759197388592244,
+        "opening": 0.1523178849606484,
+        "success": 6.551776592548077,
+        "effort": -0.019132370572455794
+      }
+    },
+    {
+      "environment_steps": 3993600,
+      "grasped_fraction": 0.052068309294871794,
+      "lifted_fraction": 0.031188651842948716,
+      "in_box_fraction": 0.5308368389423077,
+      "terms": {
+        "coming_near": 0.2530763829687981,
+        "closing": 0.021952490946708935,
+        "grasping": 0.03910006009615385,
+        "lifting": 0.0435423036774697,
+        "carrying": 0.021866559442753997,
+        "opening": 0.16407808735748527,
+        "success": 7.962552584134615,
+        "effort": -0.019222973306554966
+      }
+    }
+  ]
+}
