@@ -1,0 +1,17 @@
+def reward(seen):
+    dist_to_box = seen.distance_from_the_block_to_above_the_box
+    height = seen.height_of_the_block_above_the_desk
+    
+    # 상자에 가까워질수록 보상 증가 (거리가 줄어들수록 더 큰 수)
+    box_proximity = 0.5 * (1 - 1/(1 + dist_to_box))
+    
+    # 블록을 들어올리면 추가 보상 (높이가 높을수록 더 큰 수)
+    lift_bonus = 0.3 * height
+    
+    # 집게가 블록에 닿았을 때 추가 보상
+    jaw_contact = 0.2 * seen.fixed_jaw_touches_the_block + 0.2 * seen.moving_jaw_touches_the_block
+    
+    # 블록이 상자 안에 있고 집게가 떨어졌으면 큰 성공 보상
+    success_reward = 3.0 * seen.block_rests_in_the_box
+    
+    return {"box_proximity": box_proximity, "lift_bonus": lift_bonus, "jaw_contact": jaw_contact, "success_reward": success_reward}

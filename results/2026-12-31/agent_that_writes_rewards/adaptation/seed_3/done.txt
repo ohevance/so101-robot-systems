@@ -1,0 +1,64 @@
+  맞추기 앞: 다른 팔에서 300번 가운데 19.7%
+  회차 1 / 5
+    ask_for_trials: 1회차 시작, 시뮬레이션의 정책을 다른 팔에서 10번 돌려 기록 받는다
+    팔을 움직이는 까닭: 1회차 시작, 시뮬레이션의 정책을 다른 팔에서 10번 돌려 기록 받는다
+      → 다른 팔에서 10번 가운데 1번 성공. 쥐지 못함 7번, 쥐었지만 들지 못함 1번, 들었지만 넣지 못함 1번.
+    search_in_the_simulation: 다른 팔의 관절 각도 차이를 줄이기 위해 stiffness와 damping을 찾는다
+      → 되풀이 150번으로 찾았습니다.
+    replay_in_the_simulation: 다른 팔의 delay 값을 시뮬레이션에 적용하여 두 팔의 관절 각도를 같게 만든다
+      → 받지 못함: 'delay_in_milliseconds'은 0.0에서 60.0 사이의 수여야 합니다: 100
+    replay_in_the_simulation: 다른 팔의 delay 값을 시뮬레이션에 적용하여 두 팔의 관절 각도를 같게 만든다
+      → 두 팔의 관절 각도의 차이: 1.32도(작을수록 같다).
+    search_in_the_simulation: 남은 시도 횟수로 두 팔의 관절 각도 차이를 더 줄이기 위해 stiffness, damping_of_the_controller, delay_in_milliseconds를 찾는다
+      → 되풀이 150번으로 찾았습니다.
+    train_again: 찾은 모터 값으로 시뮬레이션에서 정책을 계속 가르친다
+      → 가르쳤습니다. 이 값의 시뮬레이션에서는 100번 가운데 0% 성공합니다.
+  1회차 뒤: 다른 팔에서 300번 가운데 0.0%
+  회차 2 / 5
+    ask_for_trials: 2회차: 지금의 정책으로 다른 팔에서 10번 실행하여 기록 받음
+    팔을 움직이는 까닭: 2회차: 지금의 정책으로 다른 팔에서 10번 실행하여 기록 받음
+      → 다른 팔에서 10번 가운데 0번 성공. 쥐지 못함 10번, 쥐었지만 들지 못함 0번, 들었지만 넣지 못함 0번.
+    replay_in_the_simulation: 다른 팔의 명령과 시뮬레이션 값을 비교하기 위해 현재 모터 값 그대로 적용하여 차이 확인
+      → 두 팔의 관절 각도의 차이: 0.45도(작을수록 같다).
+    search_in_the_simulation: 다른 팔의 명령 지연 시간(67~100ms)과 시뮬레이션 값을 맞추기 위해 delay_in_milliseconds를 자동으로 최적화
+      → 되풀이 150번으로 찾았습니다.
+    search_in_the_simulation: delay_optimized_후에도 차이 남으므로 stiffness와 damping_of_the_controller도 자동 최적화하여 두 팔 각도 맞춤
+      → 되풀이 150번으로 찾았습니다.
+    train_again: 2회차: 최적화된 모터 값으로 정책 계속 훈련하여 다른 팔과 움직임 맞춤
+      → 가르쳤습니다. 이 값의 시뮬레이션에서는 100번 가운데 76% 성공합니다.
+  2회차 뒤: 다른 팔에서 300번 가운데 68.7%
+  회차 3 / 5
+    ask_for_trials: 3회차 다른 팔에서 정책 테스트
+    팔을 움직이는 까닭: 3회차 다른 팔에서 정책 테스트
+      → 다른 팔에서 10번 가운데 9번 성공. 쥐지 못함 0번, 쥐었지만 들지 못함 0번, 들었지만 넣지 못함 1번.
+    replay_in_the_simulation: 다른 팔에서 9번 성공, 시뮬레이션과 모터 값 맞춰보기
+      → 두 팔의 관절 각도의 차이: 1.93도(작을수록 같다).
+    search_in_the_simulation: 다른 팔과 시뮬레이션의 delay 차이로 인해 두 팔 운동 차이가 발생함. 이를 보정하기 위해 delay 값을 탐색
+      → 되풀이 150번으로 찾았습니다.
+    search_in_the_simulation: gripper 관절의 큰 차이를 줄이기 위해 stiffness 와 damping 을 함께 탐색
+      → 되풀이 150번으로 찾았습니다.
+    train_again: 3회차 시뮬레이션에서 다른 팔과 모터 값 맞춰 정책 교육
+      → 가르쳤습니다. 이 값의 시뮬레이션에서는 100번 가운데 47% 성공합니다.
+  3회차 뒤: 다른 팔에서 300번 가운데 41.3%
+  회차 4 / 5
+    ask_for_trials: 시뮬레이션의 4회차 정책이 다른 팔에서 잘 작동하는지 확인한다.
+    팔을 움직이는 까닭: 시뮬레이션의 4회차 정책이 다른 팔에서 잘 작동하는지 확인한다.
+      → 다른 팔에서 10번 가운데 5번 성공. 쥐지 못함 3번, 쥐었지만 들지 못함 2번, 들었지만 넣지 못함 0번.
+    replay_in_the_simulation: 시뮬레이션 팔에 다른 팔의 명령을 주고, 모터 값을 바꿔가며 두 팔의 관절 각도를 같게 맞춘다.
+      → 두 팔의 관절 각도의 차이: 2.68도(작을수록 같다).
+    search_in_the_simulation: stiffness 와 damping_of_the_controller 를 바꿔가며 두 팔의 관절 각도 차이가 가장 작아지는 값을 찾습니다.
+      → 되풀이 150번으로 찾았습니다.
+    train_again: stiffness 와 damping_of_the_controller 를 최적화하여 두 팔의 관절 각도를 잘 맞췄습니다.
+      → 가르쳤습니다. 이 값의 시뮬레이션에서는 100번 가운데 71% 성공합니다.
+  4회차 뒤: 다른 팔에서 300번 가운데 40.7%
+  회차 5 / 5
+    ask_for_trials: 5회차 정책이 다른 팔에서 잘 되는지 10번 돌려 봄
+    팔을 움직이는 까닭: 5회차 정책이 다른 팔에서 잘 되는지 10번 돌려 봄
+      → 다른 팔에서 10번 가운데 4번 성공. 쥐지 못함 3번, 쥐었지만 들지 못함 2번, 들었지만 넣지 못함 1번.
+    search_in_the_simulation: 각 관절의 명령 대비 각도 차이가 크므로 stiffness, damping_of_the_controller, delay_in_milliseconds를 최적화합니다.
+      → 되풀이 150번으로 찾았습니다.
+    search_in_the_simulation: shoulder_pan, shoulder_lift, elbow_flex에서 차이가 큼. delay를 줄이고 stiffness을 약간 높여봄
+      → 되풀이 150번으로 찾았습니다.
+    train_again: search 1번 결과로 정책 이어 가르침. shoulder_pan, shoulder_lift 차이 줄이기 위해 stiffness 약간 조정
+      → 가르쳤습니다. 이 값의 시뮬레이션에서는 100번 가운데 93% 성공합니다.
+  5회차 뒤: 다른 팔에서 300번 가운데 85.0%

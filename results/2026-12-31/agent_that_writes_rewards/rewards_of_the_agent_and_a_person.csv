@@ -1,0 +1,13 @@
+area,reward,policy,episodes,success_rate,min_success_rate_per_position,median_success_duration_s,meets_criteria
+near,agent,1,300,0.0,0.0,,False
+near,agent,2,300,0.0,0.0,,False
+near,agent,3,300,0.0,0.0,,False
+near,person,1,300,0.9933333333333333,0.9666666666666667,3.27,True
+near,person,2,300,0.9966666666666667,0.9833333333333333,2.93,True
+near,person,3,300,0.9433333333333334,0.8166666666666667,3.07,True
+wide,agent,1,300,0.0,0.0,,False
+wide,agent,2,300,0.0,0.0,,False
+wide,agent,3,300,0.0,0.0,,False
+wide,person,1,300,0.99,0.9622641509433962,3.33,True
+wide,person,2,300,1.0,1.0,3.0,True
+wide,person,3,300,0.9733333333333334,0.9142857142857143,3.17,True

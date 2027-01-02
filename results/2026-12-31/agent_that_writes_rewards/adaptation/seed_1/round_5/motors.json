@@ -1,0 +1,56 @@
+{
+  "joints": [
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll",
+    "gripper"
+  ],
+  "motors": {
+    "stiffness": [
+      13.3,
+      13.3,
+      13.3,
+      13.3,
+      13.3,
+      13.3
+    ],
+    "damping_of_the_controller": [
+      0.8977,
+      0.8977,
+      0.8977,
+      0.8977,
+      0.8977,
+      0.8977
+    ],
+    "damping_of_the_joint": [
+      0.7551,
+      0.7551,
+      0.7551,
+      0.7551,
+      0.7551,
+      0.7551
+    ],
+    "friction": [
+      0.05359,
+      0.05359,
+      0.05359,
+      0.05359,
+      0.05359,
+      0.05359
+    ],
+    "inertia_of_the_rotor": [
+      0.06735,
+      0.06735,
+      0.06735,
+      0.06735,
+      0.06735,
+      0.06735
+    ],
+    "physics_steps_of_the_delay": 0
+  },
+  "facts": {
+    "chosen_by": "the agent"
+  }
+}

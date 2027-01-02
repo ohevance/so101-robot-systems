@@ -1,0 +1,7 @@
+{
+  "share_of_the_starts_in_the_middle_at_first": 0.0,
+  "share_of_the_starts_in_the_middle_at_the_end": 0.0,
+  "seconds_of_one_episode": 15.0,
+  "share_of_the_blocks_near_the_demonstrations": 0.5,
+  "spread_of_the_motors": 1.0
+}

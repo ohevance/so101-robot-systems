@@ -1,0 +1,45 @@
+{
+  "scene": {
+    "shoulder_lift_offset_deg": 2.0,
+    "elbow_offset_deg": 3.7,
+    "jaw_friction": 2.0,
+    "block_ahead_of_hand_m": 0.005,
+    "box_offset_from_releases_m": [
+      0.02,
+      0.02
+    ]
+  },
+  "box_center_m": [
+    0.3165,
+    0.1929
+  ],
+  "block_positions_m": {
+    "1": [
+      0.2666,
+      0.0655
+    ],
+    "2": [
+      0.3259,
+      0.0131
+    ],
+    "3": [
+      0.2819,
+      -0.0445
+    ],
+    "4": [
+      0.3516,
+      -0.1086
+    ],
+    "5": [
+      0.3103,
+      -0.1943
+    ]
+  },
+  "facts": {
+    "search_success_rate": 0.88,
+    "validation_success_rate": 0.7917,
+    "min_success_rate": 0.8,
+    "uncorrected_grasp_height_m": 0.0437,
+    "grasp_height_m": 0.0205
+  }
+}
