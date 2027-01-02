@@ -35,6 +35,7 @@ from so101_table_judgment import HEIGHT_OF_THE_RIM_OF_THE_BOX, inner_limits_of_t
 from so101_table_scene import (
     CENTER_OF_THE_BOX,
     NAME_OF_THE_BLOCK,
+    NAME_OF_THE_BOX,
     NAME_OF_THE_GRIPPER_SITE,
     NAMES_OF_THE_ARM_JOINTS,
     SIDE_OF_THE_BLOCK,
@@ -50,6 +51,7 @@ NAME_OF_THE_BODY_WITH_THE_MOVING_JAW = "moving_jaw_so101_v1"
 LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP = (0.05, 0.05, 0.05, 0.05, 0.05, 0.15)
 
 INDEX_OF_THE_JAW = NAMES_OF_THE_ARM_JOINTS.index("gripper")
+ELBOW_JOINT_INDEX = NAMES_OF_THE_ARM_JOINTS.index("elbow_flex")
 # 이만큼 벌리면(rad) 다 벌린 것으로 본다. 오므린 정도를 0에서 1로 재는 데 쓴다.
 ANGLE_OF_AN_OPEN_JAW = 1.2
 
@@ -107,6 +109,26 @@ class RewardsOfThePickTask:
 
 
 DEFAULT_REWARDS = RewardsOfThePickTask()
+
+
+@dataclass(frozen=True)
+class TaskTable:
+    """책상 위의 배치와 팔의 조건. 기본값은 실제 책상을 측정하기 전에 쓰던 값이고, 과제 환경과 같다."""
+
+    box_center_m: tuple[float, float] = CENTER_OF_THE_BOX
+    start_joint_positions_rad: tuple[float, ...] = START_POSE_OF_THE_ARM_IN_RADIANS
+    episode_length_steps: int = CONTROL_STEPS_OF_ONE_EPISODE
+    # 아래 세 값이 None이면 로봇 파일의 값을 쓴다.
+    gripper_max_torque_nm: float | None = None
+    jaw_friction: float | None = None
+    folded_elbow_limit_rad: float | None = None
+
+    def get_position_above_box(self) -> numpy.ndarray:
+        """블록을 들고 옮길 때 손이 향하는 목표 위치(상자 위)."""
+        return numpy.array([*self.box_center_m, HEIGHT_TO_CARRY_THE_BLOCK])
+
+
+DEFAULT_TASK_TABLE = TaskTable()
 
 
 @dataclass(frozen=True)
@@ -211,6 +233,20 @@ def build_the_model_of_the_pick_environments(*, without_the_looks: bool = False)
     return model
 
 
+def apply_task_table(model: mujoco.MjModel, task_table: TaskTable) -> None:
+    """상자를 옮기고, 집게의 최대 토크, 집게 턱의 마찰, 팔꿈치를 다 접었을 때 멈추는 각도를 바꾼다."""
+    model.body(NAME_OF_THE_BOX).pos[:2] = task_table.box_center_m
+    if task_table.gripper_max_torque_nm is not None:
+        max_torque_nm = task_table.gripper_max_torque_nm
+        model.actuator(NAMES_OF_THE_ARM_JOINTS[INDEX_OF_THE_JAW]).forcerange[:] = (-max_torque_nm, max_torque_nm)
+    if task_table.jaw_friction is not None:
+        for name in (NAME_OF_THE_BODY_WITH_THE_FIXED_JAW, NAME_OF_THE_BODY_WITH_THE_MOVING_JAW):
+            is_jaw_geom = model.geom_bodyid == model.body(name).id
+            model.geom_friction[is_jaw_geom, 0] = task_table.jaw_friction
+    if task_table.folded_elbow_limit_rad is not None:
+        model.joint(NAMES_OF_THE_ARM_JOINTS[ELBOW_JOINT_INDEX]).range[1] = task_table.folded_elbow_limit_rad
+
+
 def first_two_columns_of_the_rotations(quaternions: numpy.ndarray) -> numpy.ndarray:
     """쿼터니언(w, x, y, z)마다 회전 행렬의 앞 두 열을 한 줄(값 6개)로 돌려준다."""
     scalar, along_x, along_y, along_z = quaternions.T
@@ -237,11 +273,13 @@ class So101PickEnvironments:
         rewards: RewardsOfThePickTask = DEFAULT_REWARDS,
         number_of_threads: int | None = None,
         motors: MotorsOfTheTraining | None = None,
+        task_table: TaskTable = DEFAULT_TASK_TABLE,
     ) -> None:
         if motors is None:
             motors = MotorsOfTheTraining(MOTORS_OF_THE_ROBOT_FILE)
         self.motors = motors
         self.model = build_the_model_of_the_pick_environments(without_the_looks=motors.are_random())
+        self.set_task_table(task_table)
         if motors.center != MOTORS_OF_THE_ROBOT_FILE:
             put_the_motors_into(self.model, motors.center)
         # 모터가 에피소드마다 다르면 벌마다 모델을 따로 둔다. 같으면 모델 하나를 함께 쓴다.
@@ -280,18 +318,27 @@ class So101PickEnvironments:
         ]
         self.first_column_of_the_block = first_position + int(self.model.joint(NAME_OF_THE_BLOCK).qposadr[0])
         self.state_at_the_start = self.state_with_the_arm_at_the_start()
-        self.limits_of_the_box = inner_limits_of_the_box()
         self.seen = self.start_again(numpy.arange(number_of_environments))
         # 모든 벌이 같은 때에 끝나지 않게, 첫 에피소드는 저마다 다른 길이로 끝낸다. 그러지 않으면 한 번에 모은 경험이
         # 모두 에피소드의 같은 때(앞이나 뒤)의 것이 된다.
-        self.steps_done = self.random_numbers.integers(0, CONTROL_STEPS_OF_ONE_EPISODE, number_of_environments)
+        self.steps_done = self.random_numbers.integers(0, task_table.episode_length_steps, number_of_environments)
+
+    def set_task_table(self, task_table: TaskTable) -> None:
+        """책상 위의 배치와 팔의 조건을 바꾼다.
+
+        에피소드마다 모터 값을 바꾸는 학습에서는 환경을 만들 때 준 값만 쓴다.
+        """
+        self.task_table = task_table
+        self.position_above_box = task_table.get_position_above_box()
+        self.limits_of_the_box = inner_limits_of_the_box(task_table.box_center_m)
+        apply_task_table(self.model, task_table)
 
     def state_with_the_arm_at_the_start(self) -> numpy.ndarray:
         data = self.scratch_of_the_threads[0]
         mujoco.mj_resetData(self.model, data)
         state = numpy.zeros(self.states.shape[1])
         mujoco.mj_getState(self.model, data, state, self.kind_of_the_state)
-        state[self.columns_of_the_angles] = START_POSE_OF_THE_ARM_IN_RADIANS
+        state[self.columns_of_the_angles] = self.task_table.start_joint_positions_rad
         return state
 
     def random_places_of_the_block(self, number: int) -> tuple[numpy.ndarray, numpy.ndarray]:
@@ -307,7 +354,7 @@ class So101PickEnvironments:
     def put_the_blocks(self, indices: numpy.ndarray, places: numpy.ndarray, turns: numpy.ndarray) -> None:
         """그 벌들을 처음 상태로 돌리고 블록을 책상 위의 그 자리와 방향에 놓는다."""
         self.states[indices] = self.state_at_the_start
-        self.targets_of_the_joints[indices] = START_POSE_OF_THE_ARM_IN_RADIANS
+        self.targets_of_the_joints[indices] = self.task_table.start_joint_positions_rad
         self.steps_done[indices] = 0
         first = self.first_column_of_the_block
         height = HEIGHT_OF_THE_BLOCK_ON_THE_DESK + SMALLEST_GAP_BETWEEN_THE_BLOCK_AND_THE_DESK
@@ -316,6 +363,12 @@ class So101PickEnvironments:
         self.states[indices, first + 3 : first + 7] = 0.0
         self.states[indices, first + 3] = numpy.cos(turns / 2)
         self.states[indices, first + 6] = numpy.sin(turns / 2)
+
+    def set_arm_joint_positions(self, indices: numpy.ndarray, joint_positions: numpy.ndarray) -> None:
+        """indices의 환경에서 팔의 관절을 joint_positions로 옮기고, 멈춘 상태로 둔다."""
+        self.states[indices[:, None], self.columns_of_the_angles] = joint_positions
+        self.states[indices[:, None], self.columns_of_the_speeds] = 0.0
+        self.targets_of_the_joints[indices] = joint_positions
 
     def change_the_motors(self, indices: numpy.ndarray) -> None:
         """그 벌들의 모터를 새로 뽑는다."""
@@ -377,7 +430,7 @@ class So101PickEnvironments:
                 seen.places_of_the_block,
                 first_two_columns_of_the_rotations(seen.quaternions_of_the_block),
                 seen.places_of_the_block - seen.places_of_the_gripper,
-                numpy.asarray(PLACE_ABOVE_THE_BOX) - seen.places_of_the_block,
+                self.position_above_box - seen.places_of_the_block,
                 touches,
             ],
             axis=1,
@@ -439,7 +492,7 @@ class So101PickEnvironments:
         share_of_the_closing = numpy.where(is_grasped, 1.0, share_of_the_closing)
         height_to_gain = HEIGHT_OF_A_LIFTED_BLOCK - HEIGHT_OF_THE_BLOCK_ON_THE_DESK
         share_of_the_height = numpy.clip((height - HEIGHT_OF_THE_BLOCK_ON_THE_DESK) / height_to_gain, 0.0, 1.0)
-        distance_to_the_box = numpy.linalg.norm(numpy.asarray(PLACE_ABOVE_THE_BOX) - seen.places_of_the_block, axis=1)
+        distance_to_the_box = numpy.linalg.norm(self.position_above_box - seen.places_of_the_block, axis=1)
         carrying = 1.0 - numpy.tanh(distance_to_the_box / weights.distance_where_carrying_counts)
         reward_before_the_success = (
             weights.weight_of_coming_near * coming_near
@@ -463,7 +516,7 @@ class So101PickEnvironments:
         rewards = rewards - weights.weight_of_the_joint_speed * numpy.sum(speeds**2, axis=1)
 
         last_observations = self.observations()
-        episode_ended = self.steps_done >= CONTROL_STEPS_OF_ONE_EPISODE
+        episode_ended = self.steps_done >= self.task_table.episode_length_steps
         indices_of_the_ended = numpy.flatnonzero(episode_ended)
         if len(indices_of_the_ended) > 0:
             self.seen = self.start_again(indices_of_the_ended)

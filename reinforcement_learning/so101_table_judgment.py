@@ -49,9 +49,9 @@ class JudgmentOfTheBlock:
         return self.is_between_the_walls and self.is_below_the_rim and self.is_released_by_the_arm
 
 
-def inner_limits_of_the_box() -> InnerLimitsOfTheBox:
+def inner_limits_of_the_box(box_center_m: tuple[float, float] = CENTER_OF_THE_BOX) -> InnerLimitsOfTheBox:
     """상자의 가운데와 안쪽 치수로 안쪽 벽면 네 곳의 자리를 계산한다."""
-    x_of_the_center, y_of_the_center = CENTER_OF_THE_BOX
+    x_of_the_center, y_of_the_center = box_center_m
     half_inner_length_along_x = INNER_LENGTH_OF_THE_BOX_ALONG_X / 2
     half_inner_length_along_y = INNER_LENGTH_OF_THE_BOX_ALONG_Y / 2
     return InnerLimitsOfTheBox(

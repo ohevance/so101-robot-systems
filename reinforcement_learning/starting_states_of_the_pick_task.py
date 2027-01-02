@@ -20,11 +20,9 @@ from so101_pick_environments import (
     LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP,
     LOWEST_ACTION,
     NUMBER_OF_JOINTS,
-    PLACE_ABOVE_THE_BOX,
     So101PickEnvironments,
     StartingStates,
 )
-from so101_table_environment import START_POSE_OF_THE_ARM_IN_RADIANS
 
 HEIGHT_ABOVE_THE_BLOCK = 0.09
 HEIGHT_TO_GRASP = 0.018
@@ -39,6 +37,18 @@ STEPS_AT_THE_END = 15
 SHARE_OF_THE_LARGEST_CHANGE = 0.8
 HEIGHTS_ON_THE_WAY_DOWN = (0.09, 0.06, 0.04, HEIGHT_TO_GRASP)
 DISTANCE_FROM_WHICH_THE_STATES_COUNT = 0.10
+# 정육면체는 90도 회전시키면 같은 모양이다.
+QUARTER_TURN_RAD = math.pi / 2
+
+
+def compute_smallest_equivalent_cube_yaw(yaw_rad: float) -> float:
+    """블록이 45도보다 많이 회전해 있으면, 같은 모양이 되는 가장 작은 각도로 바꾼다.
+
+    그러면 손목을 덜 회전시켜도 된다.
+    """
+    if abs(yaw_rad) <= QUARTER_TURN_RAD / 2:
+        return yaw_rad
+    return (yaw_rad + QUARTER_TURN_RAD / 2) % QUARTER_TURN_RAD - QUARTER_TURN_RAD / 2
 
 
 def targets_over(
@@ -52,10 +62,16 @@ def targets_over(
     return targets
 
 
-def path_of_one_attempt(follower: So101HandFollower, place: numpy.ndarray, turn: float) -> numpy.ndarray:
-    """한 시도에서 스텝마다 낼 관절 목표들."""
+def path_of_one_attempt(
+    follower: So101HandFollower,
+    place: numpy.ndarray,
+    turn: float,
+    start_joint_positions: numpy.ndarray,
+    position_above_box: numpy.ndarray,
+) -> numpy.ndarray:
+    """한 번의 시도에서 스텝마다 보낼 관절 목표들. start_joint_positions는 팔의 시작 자세다."""
     largest_changes = SHARE_OF_THE_LARGEST_CHANGE * numpy.asarray(LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP)
-    now = numpy.asarray(START_POSE_OF_THE_ARM_IN_RADIANS, dtype=numpy.float64)
+    now = numpy.asarray(start_joint_positions, dtype=numpy.float64)
     path = []
 
     def go_to(goal: numpy.ndarray) -> None:
@@ -78,9 +94,9 @@ def path_of_one_attempt(follower: So101HandFollower, place: numpy.ndarray, turn:
     closed[INDEX_OF_THE_JAW] = ANGLE_OF_THE_CLOSED_JAW
     go_to(closed)
     wait(STEPS_TO_CLOSE)
-    lifted = targets_over(follower, (forward, left, PLACE_ABOVE_THE_BOX[2]), turn, now.copy())
+    lifted = targets_over(follower, (forward, left, position_above_box[2]), turn, now.copy())
     go_to(lifted)
-    go_to(targets_over(follower, PLACE_ABOVE_THE_BOX, 0.0, now.copy()))
+    go_to(targets_over(follower, tuple(position_above_box), 0.0, now.copy()))
     opened = now.copy()
     opened[INDEX_OF_THE_JAW] = ANGLE_OF_THE_OPEN_JAW
     go_to(opened)
@@ -91,8 +107,13 @@ def path_of_one_attempt(follower: So101HandFollower, place: numpy.ndarray, turn:
 def make_the_starting_states(
     number_of_attempts: int, seed: int, motors: MotorsOfTheTraining | None = None
 ) -> tuple[StartingStates, float]:
-    """정해 둔 동작을 여러 번 돌려, 성공한 시도가 지나간 상태들과 성공한 비율을 돌려준다."""
-    environments = So101PickEnvironments(number_of_attempts, seed, motors=motors)
+    """실제 책상을 측정하기 전의 배치에서, 미리 만든 동작을 여러 번 실행한다."""
+    return collect_scripted_motion_states(So101PickEnvironments(number_of_attempts, seed, motors=motors))
+
+
+def collect_scripted_motion_states(environments: So101PickEnvironments) -> tuple[StartingStates, float]:
+    """미리 만든 동작을 환경마다 한 번씩 실행해서, 성공한 시도가 지나간 상태들과 성공한 비율을 돌려준다."""
+    number_of_attempts = environments.number_of_environments
     places, turns = environments.random_places_of_the_block(number_of_attempts)
     everything = numpy.arange(number_of_attempts)
     environments.put_the_blocks(everything, places, turns)
@@ -100,7 +121,13 @@ def make_the_starting_states(
     follower = So101HandFollower(environments.model, SettingsOfTheHandFollower())
     paths = []
     for index in range(number_of_attempts):
-        paths.append(path_of_one_attempt(follower, places[index], float(turns[index])))
+        yaw_rad = compute_smallest_equivalent_cube_yaw(float(turns[index]))
+        start_joint_positions = environments.targets_of_the_joints[index]
+        paths.append(
+            path_of_one_attempt(
+                follower, places[index], yaw_rad, start_joint_positions, environments.position_above_box
+            )
+        )
     longest = max(len(path) for path in paths)
     changes = numpy.asarray(LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP)
 

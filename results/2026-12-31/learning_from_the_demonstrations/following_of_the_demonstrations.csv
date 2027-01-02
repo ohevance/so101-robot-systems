@@ -1,0 +1,13 @@
+method,seed,motors,episodes,joint_error_deg,hand_error_cm,success_rate
+replay,0,same,48,0.0,0.0,1.0
+follower,1,same,48,2.277,0.671,0.9792
+follower,2,same,48,2.909,1.062,0.9583
+follower,3,same,48,2.186,0.541,0.9583
+follower,4,same,48,2.549,0.809,0.9583
+follower,5,same,48,2.894,0.714,0.9375
+replay,0,shaken,240,0.631,1.468,0.9417
+follower,1,shaken,240,2.419,0.681,0.9667
+follower,2,shaken,240,2.083,0.601,0.9875
+follower,3,shaken,240,2.721,0.789,0.9333
+follower,4,shaken,240,2.643,0.813,0.9625
+follower,5,shaken,240,2.408,0.558,0.95

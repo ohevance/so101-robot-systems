@@ -342,6 +342,21 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 
 2027-01-01에 소스의 이름을 바꾸면서(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`) 위 두 표의 열 이름도 함께 바꿨다: `walks` → `episodes`, `percent_of_falls` → `fall_rate_percent`, `miss_of_the_speed` → `velocity_error_mps`, `miss_of_the_turning` → `yaw_rate_error_radps`, `seconds` → `duration_s`. 값은 바뀌지 않았다. 그래프와 영상은 같은 표와 같은 시드로 다시 만들었고, 달라진 것은 화면의 글뿐이다.
 
+실제 팔의 시범에서 시작하는 강화학습의 결과다(`reinforcement_learning/`). 시범은 실제 팔로 기록한 것이고, 학습과 평가는 모두 시뮬레이션에서 했다. 데스크톱에서 실행했다.
+
+표의 열 이름과, 정책 파일(`correction.pt`, `follower.pt`)에 함께 저장된 학습 설정의 항목 이름은 소스의 이름을 바꿀 때 함께 바꿨다(`docs/decisions/0030-write-plain-korean-and-name-with-domain-terms.md`). 값과 신경망의 가중치는 실행했을 때의 것 그대로다. 화면 기록(`training_screen.txt`)은 이름을 바꾸기 전의 코드가 출력한 것이라, 옛 파일 이름과 옛 표현이 들어 있다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `learning_from_the_demonstrations/desk/replays_on_two_desks.csv` | 06:05\~11:27 | `compare_demonstration_replay_on_two_scenes.py` | 시범마다 두 가지 책상에서 재생한 결과. 관절의 기록만으로 추정한 책상과 사진에서 측정한 책상이다 |
+| `learning_from_the_demonstrations/policies/imitation/` | 같은 실행 | `train_act_on_demonstrations.py` | 시범을 모방하도록 학습한 정책(ACT)의 학습 기록과, 학습에 쓴 시범의 목록. 신경망 파일(`act.pt`)은 91MB라서 넣지 않았다 |
+| `learning_from_the_demonstrations/policies/corrected/` | 같은 실행 | `train_residual_policy_with_ppo.py` | 모방 정책의 출력에 더하는 보정. 시드마다 신경망(`correction.pt`), 학습 기록, 화면 기록이 있다 |
+| `learning_from_the_demonstrations/policies/follower/` | 같은 실행 | `train_tracking_policy_with_ppo.py` | 시범을 따라가도록 학습한 정책. 시드마다 신경망(`follower.pt`), 기준 동작으로 쓴 시범의 목록, 학습 기록이 있다 |
+| `learning_from_the_demonstrations/policies/scratch_success/`, `learning_from_the_demonstrations/policies/scratch_stages/` | 같은 실행 | `train_residual_policy_with_ppo.py` | 비교 대상 둘. 모방 정책 없이 같은 보상으로 학습한 정책과, 사람이 다섯 단계로 설계한 보상으로 학습한 정책이다 |
+| `learning_from_the_demonstrations/policies_on_the_real_desk.csv`, `learning_from_the_demonstrations/learning_from_the_demonstrations.png` | 같은 실행. 그림은 2027-01-02에 다시 그림 | `evaluate_policies_on_real_table.py`, `plot_learning_from_demonstrations.py` | 정책마다 두 구역에서 에피소드 300개씩 평가한 성공률과 그 그림. 그림은 같은 표로 다시 그렸고, 달라진 것은 글자뿐이다 |
+| `learning_from_the_demonstrations/following_of_the_demonstrations.csv` | 같은 실행 | `evaluate_demonstration_tracking.py` | 정책이 기준 동작에서 벗어난 거리와 각도 |
+| `learning_from_the_demonstrations/imitation_and_correction.mp4`, `learning_from_the_demonstrations/replay_and_following.mp4` | 2027-01-02 | `render_demonstration_learning_videos.py` | 설명이 들어간 영상. 자막을 고치려고 같은 정책 파일과 같은 평가 에피소드로 다시 만들었다 |
+
 ## 2027-01-01
 
 손의 과제에서 하나씩 빼고 다시 배운 결과다(`reinforcement_learning/`). 그대로 배운 것은 `2026-12-30`과 `2026-12-31`의 결과다.
