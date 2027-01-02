@@ -1,4 +1,4 @@
-value,answer,found,difference
+quantity,true_value,estimated_value,difference
 zero of shoulder_pan (degrees),0.0,0.0,0.0
 zero of shoulder_lift (degrees),5.674,5.695,0.021
 zero of elbow_flex (degrees),-3.537,-3.561,0.024

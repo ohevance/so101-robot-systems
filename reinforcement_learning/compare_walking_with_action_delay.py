@@ -21,7 +21,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as pyplot
 import numpy
-from draw_the_arm_on_the_pictures import DOTS_PER_INCH, POINTS_OF_THE_SMALL_TEXT, use_a_korean_font
+from draw_arm_overlay import DOTS_PER_INCH, SMALL_FONT_SIZE, use_korean_font
 from evaluate_walking_in_mujoco import EVALUATED_ACTION_DELAY_STEPS, STIFF_CONTACT_CONDITION
 from locomotion_runs import MAX_FALL_RATE_PERCENT, MAX_VELOCITY_ERROR_MPS
 from matplotlib.axes import Axes
@@ -159,7 +159,7 @@ def plot_robot(axes: Axes, rows: list[ComparisonRow], comparison: Comparison, ro
         textcoords="offset points",
         ha="center",
         color=THRESHOLD_LINE_COLOR,
-        fontsize=POINTS_OF_THE_SMALL_TEXT,
+        fontsize=SMALL_FONT_SIZE,
     )
     for method, (label, color) in comparison.methods.items():
         fall_rates = fall_rates_by_seed(rows, comparison, robot_name, method)
@@ -176,7 +176,7 @@ def plot_robot(axes: Axes, rows: list[ComparisonRow], comparison: Comparison, ro
             markersize=7,
             label=label,
         )
-    axes.set_title(ROBOT_LABELS_AND_COLORS[robot_name][0], fontsize=POINTS_OF_THE_SMALL_TEXT + 2)
+    axes.set_title(ROBOT_LABELS_AND_COLORS[robot_name][0], fontsize=SMALL_FONT_SIZE + 2)
     axes.set_xlabel(comparison.axis_label)
     axes.set_xticks(comparison.axis_values)
     axes.set_ylim(-3.0, MAX_PLOTTED_PERCENT)
@@ -185,7 +185,7 @@ def plot_robot(axes: Axes, rows: list[ComparisonRow], comparison: Comparison, ro
 
 
 def plot_figure(rows: list[ComparisonRow], comparison: Comparison, figure_path: Path) -> None:
-    use_a_korean_font()
+    use_korean_font()
     robots_in_rows = {row.robot for row in rows}
     robot_names = [robot_name for robot_name in ROBOT_LABELS_AND_COLORS if robot_name in robots_in_rows]
     figure, all_axes = pyplot.subplots(

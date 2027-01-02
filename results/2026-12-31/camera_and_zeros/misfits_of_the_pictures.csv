@@ -1,4 +1,4 @@
-used,episode,step,misfit_of_the_arm_in_pixels,overlap_of_the_arm
+group,episode,step,median_outline_error_px,overlap_ratio
 to find,6,0,1.22,0.5713
 to find,6,221,1.31,0.5475
 to find,6,387,1.25,0.4151
