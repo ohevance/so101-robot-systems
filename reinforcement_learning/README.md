@@ -67,16 +67,16 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `uneven_terrain.py` | 울퉁불퉁한 바닥을 만든다. 20cm 간격의 점마다 높이를 무작위로 정하고, 로봇을 놓을 높이를 계산한다 |
 | `train_walking_on_uneven_terrain.py` | 지연을 넣어 추가 학습한 신경망에서 시작해, 바닥의 높이 차이를 조금씩 올리면서 PPO로 추가 학습한다 |
 | `compare_walking_on_uneven_terrain.py`, `render_walking_video_on_uneven_terrain.py` | 바닥의 높이 차이에 따라 넘어진 비율을 비교하는 표와 그래프, 추가 학습 전과 후를 나란히 보이는 영상을 만든다 |
-| `motion_capture_file.py`, `fetch_the_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 받고 읽는다. 프레임마다 몸의 점들이 어디에 있고 어느 쪽을 보는지 셈한다 |
-| `move_a_motion_to_the_g1.py`, `human_motion_on_the_g1.py`, `footsteps_of_a_person.py`, `check_of_the_moved_motion.py` | 사람의 동작을 G1의 동작으로 옮긴다(모션 리타겟팅). 디딜 자리를 정하고, 관절 각도를 찾고, 쓸 만한지 판정한다 |
-| `tracking_policy_of_the_g1.py`, `records_of_the_tracking_training.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습이 찍은 글에서 숫자를 꺼내 표와 그림으로 만든다 |
-| `g1_that_tracks_a_motion.py`, `trials_of_the_tracking.py`, `try_the_tracking_policies.py` | 정책으로 G1을 기준 동작에 맞춰 움직이고, 바닥과 몸을 바꾸고 밀면서 100번 시험해 판정한다 |
-| `push_the_g1_harder.py` | 학습할 때보다 세게 밀어, 얼마까지 서 있는지 잰다 |
-| `friction_a_motion_needs.py` | 동작을 그대로 따라 하는 데 드는 바닥의 마찰을 배우기 전에 셈하고, 떨어진 시도가 바닥 때문인지 본다 |
-| `check_the_speed_of_a_recording.py`, `friction_of_a_moving_body.py` | 모션 캡처 파일에 적힌 빠르기가 맞는지, 그 사람의 무게중심이 요구하는 마찰로 확인한다. 옮기기 전에 먼저 한다 |
-| `slides_of_the_feet.py` | 디딘 발이 바닥에서 미끄러진 거리를 잰다 |
-| `make_the_video_of_the_wrong_speed.py` | 같은 춤을 두 빠르기로 재생하고, 두 바닥에서 로봇이 어떻게 되는지 견주는 영상을 만든다 |
-| `make_the_video_of_the_tracking.py` | 사람, 정책 없는 로봇, 학습한 로봇을 나란히 보이는, 설명이 들어간 영상을 만든다 |
+| `motion_capture_file.py`, `fetch_the_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 내려받고 읽는다. 프레임마다 몸의 관절들의 위치와 방향을 계산한다 |
+| `retarget_motion_to_g1.py`, `g1_retargeting_solver.py`, `footstep_retargeting.py`, `retargeted_motion_quality.py` | 사람의 동작을 G1의 동작으로 바꾼다(모션 리타겟팅). 발을 디딜 위치를 정하고, 관절 각도를 찾고, 결과가 학습에 쓸 만한지 측정한다 |
+| `g1_tracking_policy.py`, `extract_tracking_training_log.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습하면서 화면에 출력한 글에서 숫자를 읽어 표와 그림으로 만든다 |
+| `g1_tracking_simulation.py`, `tracking_episodes.py`, `evaluate_tracking_policies.py` | 정책으로 G1이 기준 동작을 따라 하게 한다. 바닥과 몸의 값을 바꾸고 밀면서 에피소드 100개로 평가해서 합격 여부를 판정한다 |
+| `evaluate_g1_push_recovery.py` | 학습할 때보다 세게 밀어서, 어느 세기까지 넘어지지 않는지 평가한다 |
+| `analyze_motion_friction.py` | 동작을 그대로 따라 하는 데 필요한 바닥의 마찰 계수를 학습하기 전에 계산하고, 실패한 에피소드가 바닥 때문인지 확인한다 |
+| `check_recording_frame_rate.py`, `required_friction.py` | 모션 캡처 파일의 재생 속도가 맞는지 확인한다. 그 속도로 움직일 때 사람에게 필요한 마찰을 계산해서 판단한다. 로봇의 동작으로 바꾸기 전에 먼저 한다 |
+| `foot_slip.py` | 바닥을 딛고 있는 발이 미끄러진 거리를 측정한다 |
+| `render_wrong_speed_video.py` | 2배 빠른 춤을 학습한 로봇이 왜 넘어졌는지, 속도를 바로잡으면 어떻게 달라지는지 보여 주는 영상을 만든다 |
+| `render_tracking_video.py` | 사람, 정책이 없는 로봇, 학습한 로봇을 나란히 보여 주는, 설명이 들어간 영상을 만든다 |
 | `cube_rotation_environment.py` | 손바닥 위의 정육면체를 돌리는 과제의 시뮬레이션 환경이다. 환경 1,024개를 CPU의 여러 스레드가 나눠서 계산한다. 관측, 보상, 에피소드가 끝나는 조건, 환경마다 바꾸는 값이 들어 있다 |
 | `rotation_hand.py`, `leap_hand.py`, `allex_hand.py`, `hand_options.py` | 과제에 쓰는 손이다. 모델, 처음 자세, 모터의 값, 정육면체의 크기, 물리 계산의 시간 간격이 손마다 다르다 |
 | `fetch_leap_hand_model.sh` | LEAP 손의 모델을 내려받고, 정해 둔 버전인지 확인한다 |
@@ -141,7 +141,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 
 울퉁불퉁한 바닥에서의 보행 테스트는 `test_walking_on_uneven_terrain.py`에 있다. 바닥의 높이 차이가 설정한 값과 같은지, 로봇마다 정해 준 종류의 바닥에서 걷는지, 학습이 진행되면서 바닥이 조금씩 더 울퉁불퉁해지는지를 확인한다.
 
-사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footsteps_of_a_person.py`, `test_moving_a_motion_to_the_g1.py`, `test_records_of_the_tracking_training.py`, `test_tracking_policy_of_the_g1.py`, `test_g1_that_tracks_a_motion.py`, `test_friction_a_motion_needs.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 곳에서는 그것이 필요한 것을 건너뛴다.
+사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footstep_retargeting.py`, `test_retarget_motion_to_g1.py`, `test_extract_tracking_training_log.py`, `test_g1_tracking_policy.py`, `test_g1_tracking_simulation.py`, `test_analyze_motion_friction.py`, `test_required_friction.py`, `test_check_recording_frame_rate.py`, `test_foot_slip.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 PC에서는 그것이 필요한 테스트를 건너뛴다.
 
 손으로 정육면체를 돌리는 코드의 테스트는 `test_cube_rotation.py`에 있다. 물리 계산의 시간 간격을 줄여서 블록 집기 정책을 평가하는 코드의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 PC에서는 그 모델이 필요한 테스트를 건너뛴다.
 
@@ -863,53 +863,55 @@ python reinforcement_learning/render_walking_video_on_uneven_terrain.py --table 
 
 ## 사람의 동작을 따라 하는 휴머노이드
 
-앞의 보행 정책은 '이 속도로 걸어라'는 명령을 따랐다. 여기서는 사람의 동작 셋(걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤)을 온몸으로 따라 한다. 로봇은 Unitree G1(관절 29개)이고 시뮬레이션에서만 했다.
+앞의 보행 정책은 '이 속도로 걸어라'는 명령을 따랐다. 여기서는 사람의 동작 3가지(걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤)를 온몸으로 따라 한다. 로봇은 Unitree G1(관절 29개)이고, 시뮬레이션에서만 실행했다.
 
-![왼쪽은 사람의 모션 캡처, 가운데는 관절의 각도만 받아 넘어진 로봇, 오른쪽은 배운 정책으로 같은 자세를 하고 서 있는 로봇이다](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29_moment.png)
+![왼쪽은 사람의 모션 캡처, 가운데는 관절 각도만 받아서 넘어진 로봇, 오른쪽은 학습한 정책으로 같은 자세를 하고 서 있는 로봇이다](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29_moment.png)
 
-영상: [걷다가 돌아서기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_36_02.mp4), [팔 벌려 뛰기와 몸통 비틀기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29.mp4), [살사 춤](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_61_01.mp4)
+영상: [걷다가 돌아서기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_36_02.mp4), [팔 벌려 뛰기와 몸통 비틀기](../results/2026-12-30/g1_follows_a_person/g1_follows_a_person_13_29.mp4), [살사 춤](../results/2027-01-01/salsa_right_speed/g1_follows_a_person_61_01_right_speed.mp4)
 
-### 사람의 동작을 로봇의 동작으로 옮기기
+### 사람의 동작을 로봇의 동작으로 바꾸기
 
-사람과 로봇은 뼈의 길이와 관절의 범위가 다르다. 관절 각도를 베끼지 않고, 프레임마다 다음을 가장 잘 맞추는 로봇의 각도를 찾는다(역기구학, 가우스-뉴턴 10번).
+사람과 로봇은 뼈의 길이와 관절이 움직이는 범위가 다르다. 그래서 사람의 관절 각도를 그대로 쓰지 않고, 프레임마다 아래의 목표를 가장 잘 맞추는 로봇의 관절 각도를 찾는다(역기구학). 가우스-뉴턴 방법을 프레임마다 10번 반복한다. 이렇게 사람의 동작을 로봇의 동작으로 바꾸는 일을 모션 리타겟팅(motion retargeting)이라고 한다.
 
-- 두 발의 자리: 사람의 발자국을 다리 길이의 비(약 0.7)로 줄인 자리.
-- 골반, 가슴, 두 발의 방향과, 허벅지, 정강이, 위팔, 아래팔이 가리키는 방향.
-- 로봇의 두 부분 사이의 틈 1cm. 방향만 베끼면 내린 손이 허벅지에 파묻힌다.
+- 두 발의 위치: 사람의 발 위치를 다리 길이의 비율(약 0.7)로 줄인 위치.
+- 골반, 가슴, 두 발의 방향과, 허벅지, 정강이, 위팔, 아래팔의 방향.
+- 로봇의 몸끼리의 간격 1cm. 방향만 맞추면 내린 손이 허벅지와 겹친다.
 
-| 동작 | 길이 | 디딘 발의 미끄러짐 | 바닥에 잠긴 깊이 | 팔다리의 방향 차이 | 가장 빠른 관절 |
+| 동작 | 길이 | 바닥을 딛고 있는 발이 미끄러진 속도 | 발바닥이 바닥 아래로 내려간 깊이 | 사람과 로봇의 팔다리 방향의 차이 | 관절의 가장 빠른 속도 |
 |---|---|---|---|---|---|
 | 걷다가 돌아서기(36_02) | 14.0초 | 2.8cm/s | 0.3cm | 2.2도 | 5.5rad/s |
 | 팔 벌려 뛰기와 몸통 비틀기(13_29) | 15.0초 | 1.2cm/s | 0.1cm | 3.9도 | 8.0rad/s |
 | 살사 춤(61_01) | 37.4초 | 4.8cm/s | 0.5cm | 3.0도 | 8.5rad/s |
-| 기준(옮기기 전에 정함) | | 5cm/s 이하 | 2cm 이하 | 5도 이하 | 20rad/s 이하 |
+| 기준(바꾸기 전에 정함) | | 5cm/s 이하 | 2cm 이하 | 5도 이하 | 20rad/s 이하 |
 
-동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 저장소에는 넣지 않고 받는 스크립트(`fetch_the_human_motions.sh`)를 뒀다.
+동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 파일은 저장소에 넣지 않고, 내려받는 스크립트(`fetch_the_human_motions.sh`)를 두었다.
 
-### 따라 하게 배우기
+### 동작을 따라 하도록 학습하기
 
-옮긴 각도를 모터에 그대로 보내면 1.2초 안에 넘어진다. 균형은 동작에 적혀 있지 않기 때문이다. 그래서 기준 동작과 가까울수록 보상을 받고 넘어지면 끝내면서 배운다.
+바꾼 관절 각도를 모터에 그대로 보내면 1.2초 안에 넘어진다. 균형을 잡는 방법은 동작에 들어 있지 않기 때문이다. 그래서 강화학습으로 학습한다. 따라 할 동작(기준 동작)과 가까울수록 보상을 많이 주고, 넘어지면 에피소드를 끝낸다.
 
-- 과제는 MuJoCo Playground 1.1.1의 `G1WholeBodyTracking`(BeyondMimic의 방법)이다. 로봇 4,096대를 GPU에서 한꺼번에 돌리고, 동작마다 4,000번 반복한다(3억 9천만 스텝, 노트북의 GPU로 2시간쯤).
-- 정책은 1초에 50번, 기준 동작의 각도와 속도, 몸통의 자리와 방향의 차이, 자기 관절의 각도와 속도(숫자 160개)를 받아 관절 29개의 목표를 낸다.
-- 동작의 아무 순간에서나 시작한다. 자주 넘어지는 구간에서는 더 자주 시작한다.
-- 바닥의 마찰, 몸통의 무게중심을 바꾸고 1\~3초마다 민다.
+- 과제는 MuJoCo Playground 1.1.1의 `G1WholeBodyTracking`(BeyondMimic의 방법)이다. 로봇 4,096대를 GPU에서 동시에 실행하고, 동작마다 학습을 4,000번 반복한다(3억 9천만 스텝, 노트북의 GPU로 약 2시간).
+- 정책은 1초에 50번 명령을 낸다. 입력은 기준 동작의 관절 각도와 속도, 몸통의 위치와 방향이 기준 동작과 다른 정도, 자기 관절의 각도와 속도다(숫자 160개). 출력은 관절 29개의 목표 각도다.
+- 에피소드는 동작의 무작위 시점에서 시작한다. 자주 넘어지는 구간에서는 더 자주 시작한다.
+- 바닥의 마찰과 몸통의 무게중심을 바꾸고, 1\~3초마다 민다.
 
-학습은 MuJoCo Warp에서 하고, 평가는 보통의 MuJoCo에서 한다. 물리 엔진을 바꿔도 되는지도 함께 본다.
+학습은 MuJoCo Warp에서 하고, 평가는 일반 MuJoCo에서 한다. 물리 엔진이 바뀌어도 동작을 따라 할 수 있는지 함께 확인하려는 것이다.
 
 ### 결과
 
-기준은 학습하기 전에 정했다. 바닥의 마찰(0.3\~1.2)과 무게중심을 바꾸고 1\~3초마다 밀면서 100번. 95번 이상 끝까지 가고, 몸통에서 본 열네 몸체의 자리 어긋남의 평균이 6cm 이하.
+합격 기준은 학습하기 전에 정했다. 바닥의 마찰(0.3\~1.2)과 무게중심을 바꾸고 1\~3초마다 밀면서 에피소드 100개를 실행한다. 95개 이상 끝까지 가고, 몸통에서 본 몸체 14개의 위치가 기준 동작과 평균 6cm 이하로 다르면 통과다.
 
-| 동작 | 각도만 보내면 | 밀면서 끝까지 따라 함 | 관절의 어긋남 | 몸체의 자리 어긋남 | 판정 |
+| 동작 | 관절 각도만 보내면 | 밀면서 끝까지 따라 한 에피소드 | 관절 각도의 차이 | 몸체 위치의 차이 | 판정 |
 |---|---|---|---|---|---|
 | 걷다가 돌아서기 | 0.6초에 넘어짐 | **100 / 100** | 3.0도 | 2.1cm | 통과 |
 | 팔 벌려 뛰기와 몸통 비틀기 | 1.2초에 넘어짐 | **100 / 100** | 4.1도 | 2.5cm | 통과 |
-| 살사 춤 | 0.9초에 넘어짐 | 93 / 100 | 5.4도 | 3.1cm | 못 미침 |
+| 살사 춤 | 0.9초에 넘어짐 | 93 / 100 | 5.4도 | 3.1cm | 기준에 못 미침 |
 
-![왼쪽은 넘어지지 않고 버틴 시간, 오른쪽은 보상이다. 살사 춤(초록)만 1,000번쯤부터 늘기 시작해 4,000번에서도 늘고 있다](../results/2026-12-30/g1_follows_a_person/tracking_training.png)
+살사 춤은 속도를 바로잡고 다시 학습한 정책의 결과다. 처음에는 춤의 속도가 2배로 잘못되어 있었다(아래의 '살사 춤은 왜 기준에 못 미쳤는가').
 
-**더 세게 밀기.** 학습할 때 민 세기는 골반의 속도를 0.5m/s 바꾸는 것까지다. 그보다 세게 한 번 밀고, 3초 뒤에도 서 있는지 봤다. 세기마다 여덟 방향, 동작의 다섯 때, 모두 마흔 번이다.
+![속도를 바로잡기 전의 학습 과정. 왼쪽은 넘어지지 않고 따라 한 시간, 오른쪽은 보상이다. 살사 춤(초록색)만 약 1,000번부터 늘기 시작해서 4,000번에서도 늘고 있다](../results/2026-12-30/g1_follows_a_person/tracking_training.png)
+
+**더 세게 밀기.** 학습할 때는 골반의 속도를 0.5m/s까지만 바꿔서 밀었다. 그보다 세게 한 번 밀고, 3초 뒤에도 서 있는지 확인했다. 세기마다 8개 방향과 동작의 5개 시각에서, 모두 40번 밀었다. 표의 숫자는 서 있던 횟수다.
 
 | 동작 | 0.5m/s | 1.0m/s | 1.5m/s | 2.0m/s | 2.5m/s | 3.0m/s |
 |---|---|---|---|---|---|---|
@@ -919,82 +921,86 @@ python reinforcement_learning/render_walking_video_on_uneven_terrain.py --table 
 
 ![미는 세기마다, 3초 뒤에도 서 있는 비율](../results/2026-12-30/g1_follows_a_person/on_another_pc/pushes_of_the_g1.png)
 
-학습할 때보다 두 배 세게(1m/s) 밀어도 셋 모두 40번 가운데 39번 이상 서 있다. 걷기는 네 배(2m/s)에서도 그렇다. 바로잡은 살사 춤은 1.5m/s까지 40번 모두 서 있고 2m/s에서는 35번이다. 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다. 이 시험에서는 바닥과 무게중심을 바꾸지 않고 관측에 잡음도 섞지 않았다. 위의 표에서 기준에 못 미친 살사 춤이 여기서 잘 버티는 것은 그 차이다.
+- 학습할 때보다 2배 세게(1m/s) 밀어도, 세 동작 모두 40번 가운데 39번 이상 서 있다.
+- 걷다가 돌아서기는 4배(2m/s)로 밀어도 40번 모두 서 있다. 속도를 바로잡은 살사 춤은 1.5m/s까지 40번 모두 서 있고, 2m/s에서는 35번 서 있다.
+- 제자리에서 뛰는 동작은 1.5m/s부터 넘어지기 시작한다.
+- 살사 춤은 위의 표에서는 기준에 못 미쳤는데 여기서는 잘 버틴다. 이 평가에서는 바닥과 무게중심을 바꾸지 않고, 관측에 잡음도 더하지 않기 때문이다.
 
 ### 살사 춤은 왜 기준에 못 미쳤는가
 
-까닭은 파일에 적힌 빠르기였다. 1초에 60장으로 찍은 춤에 120장이라고 적혀 있어, 두 배 빠른 춤을 가르쳤다. 거기까지 간 차례는 이렇다.
+원인은 파일에 적힌 재생 속도였다. 1초에 60프레임으로 찍은 춤에 120프레임이라고 적혀 있어서, 2배 빠른 춤을 학습시켰다. 아래의 순서로 원인을 찾았다.
 
-**1. 덜 배웠나.** 학습 곡선이 4,000번에서도 오르고 있었으므로, 이어서 4,000번을 더 배웠다(2시간 8분). 보상은 16.7에서 19.0으로 올랐지만(마지막 200번의 평균) 같은 시험에서는 100번 가운데 85번이었다. 앞의 89번보다 나아지지 않았다. 아니다.
+**1. 학습이 모자랐나.** 학습 곡선이 4,000번에서도 오르고 있어서, 4,000번을 더 학습시켰다(2시간 8분). 보상은 16.7에서 19.0으로 올랐다(마지막 200번의 평균). 그런데 같은 평가에서 끝까지 간 에피소드는 89개에서 85개로 줄었다. 학습이 모자란 것은 원인이 아니었다.
 
-**2. 어떤 시도에서 넘어지나.** 바닥이 달랐다.
+**2. 어떤 에피소드에서 실패하나.** 바닥의 마찰이 작은 에피소드에서 실패했다. 표의 숫자는 끝까지 간 에피소드다.
 
-| 정책 | 바닥의 마찰 0.45 이하에서 끝까지 | 그보다 덜 미끄러운 바닥에서 끝까지 |
+| 정책 | 바닥의 마찰 계수가 0.45 이하 | 바닥의 마찰 계수가 0.45보다 큼 |
 |---|---|---|
-| 4,000번 배움 | 5 / 16 | 84 / 84 |
-| 8,000번 배움 | 2 / 16 | 83 / 84 |
+| 4,000번 학습 | 5 / 16 | 84 / 84 |
+| 8,000번 학습 | 2 / 16 | 83 / 84 |
 
-**3. 춤에 드는 마찰.** 무게중심을 옆으로 빠르게 하려면 바닥이 발을 그만큼 옆으로 밀어야 하는데, 그 힘은 '마찰 x 위로 받치는 힘'을 넘지 못한다. 그래서 동작을 그대로 따라 하는 데 드는 마찰을 무게중심의 길에서 셈할 수 있다(`friction_a_motion_needs.py`). 이 춤은 1.35였다. 걷다가 돌아서기는 0.22, 팔 벌려 뛰기는 0.39다. 마찰이 0.4인 바닥에서 이 춤을 그대로 출 수 있는 정책은 없다.
+**3. 춤에 필요한 마찰은 얼마인가.** 무게중심을 수평으로 가속하려면 바닥이 발을 그만큼 수평으로 밀어야 한다. 그 힘은 '마찰 계수 x 위로 받치는 힘'을 넘지 못한다. 그래서 무게중심의 움직임을 보면, 동작을 그대로 따라 하는 데 필요한 마찰 계수를 계산할 수 있다(`analyze_motion_friction.py`). 이 춤은 1.35였다. 걷다가 돌아서기는 0.22, 팔 벌려 뛰기는 0.39다. 마찰 계수가 0.4인 바닥에서는 어떤 정책도 이 춤을 그대로 출 수 없다.
 
-**4. 사람은 어떻게 추었나.** 사람이 실제로 춘 춤이다. 그래서 옮기기 전의 원본에서 사람의 무게중심을 셈했다(`check_the_speed_of_a_recording.py`). 몸의 마디 열둘의 자리를 무게대로 섞은 것이다.
+**4. 그러면 사람은 어떻게 췄나.** 사람이 실제로 춘 춤이다. 그래서 로봇의 동작으로 바꾸기 전의 원본에서 사람의 무게중심을 계산했다(`check_recording_frame_rate.py`). 몸을 12개 부분으로 나누고, 부분마다의 위치를 무게에 비례해서 평균 낸 것이다.
 
-| 동작 | 대학의 목록에 적힌 빠르기 | 파일에 적힌 빠르기 | 파일대로일 때 사람에게 드는 마찰 | 판정 |
+| 동작 | 대학의 목록에 적힌 값 | 파일에 적힌 값 | 파일에 적힌 속도일 때 사람에게 필요한 마찰 계수 | 판정 |
 |---|---|---|---|---|
-| 걷다가 돌아서기(36_02) | 120장 | 120장 | 0.19 | 맞음 |
-| 팔 벌려 뛰기와 몸통 비틀기(13_29) | 120장 | 120장 | 0.21 | 맞음 |
-| 살사 춤(61_01) | 60장 | 120장 | **1.49** | 두 배 빠름 |
+| 걷다가 돌아서기(36_02) | 120프레임 | 120프레임 | 0.19 | 맞음 |
+| 팔 벌려 뛰기와 몸통 비틀기(13_29) | 120프레임 | 120프레임 | 0.21 | 맞음 |
+| 살사 춤(61_01) | 60프레임 | 120프레임 | **1.49** | 2배 빠름 |
 
-사람도 마찰 1.49를 낼 수 없다(가장 힘찬 운동에도 0.8이면 충분하다고 본다). 파일을 BVH로 바꾼 사람이 모든 파일에 120장이라고 적어 두었고, 대학의 목록(mocap.cs.cmu.edu)에는 이 춤이 60장으로 적혀 있다. 빠르기가 두 배면 가속도는 네 배라서 드는 마찰도 그만큼 커진다.
+마찰 계수 1.49가 필요한 춤은 사람도 출 수 없다(가장 격렬한 운동에도 0.8이면 충분하다고 한다). 파일을 BVH로 바꾼 사람이 모든 파일에 120프레임이라고 적었고, 대학의 목록(mocap.cs.cmu.edu)에는 이 춤이 60프레임으로 적혀 있다. 속도가 2배면 가속도는 4배라서, 필요한 마찰도 그만큼 커진다.
 
-**5. 바로잡은 뒤.** 목록에서 확인한 빠르기를 코드에 적어 파일의 것보다 먼저 쓰게 하고, 춤을 다시 옮겨 처음부터 다시 배웠다.
+**5. 속도를 바로잡으면 어떻게 되나.** 목록에서 확인한 값을 코드에 적어 파일의 값보다 먼저 쓰게 했다. 그리고 춤을 로봇의 동작으로 다시 바꿔서 처음부터 다시 학습시켰다.
 
-| 살사 춤 | 두 배 빠를 때 | 바로잡은 뒤 |
+| 살사 춤 | 2배 빠를 때 | 바로잡은 뒤 |
 |---|---|---|
 | 춤의 길이 | 18.7초 | 37.4초 |
-| 사람에게 드는 마찰(가장 클 때) | 1.49 | 0.39 |
-| 로봇에게 드는 마찰(가장 클 때) | 1.35 | 0.56(0.1초쯤 이어지는 한 순간. 시간의 99%는 0.39 아래) |
-| 배운 양 | 4,000번 / 8,000번 | 8,000번 |
-| 밀면서 끝까지 따라 함 | 89 / 100, 85 / 100 | **93 / 100** |
-| 관절의 어긋남 | 6.7도 | 5.4도 |
-| 몸체의 자리 어긋남 | 4.4cm | 3.1cm |
-| 판정(95번 이상, 6cm 이하) | 못 미침 | 못 미침 |
+| 사람에게 필요한 마찰 계수(최댓값) | 1.49 | 0.39 |
+| 로봇에게 필요한 마찰 계수(최댓값) | 1.35 | 0.56(약 0.1초 동안만. 전체 시간의 99%에서 0.39보다 작다) |
+| 학습한 반복 | 4,000번 / 8,000번 | 8,000번 |
+| 밀면서 끝까지 따라 한 에피소드 | 89 / 100, 85 / 100 | **93 / 100** |
+| 관절 각도의 차이 | 6.7도 | 5.4도 |
+| 몸체 위치의 차이 | 4.4cm | 3.1cm |
+| 판정(95개 이상, 6cm 이하) | 기준에 못 미침 | 기준에 못 미침 |
 
-영상: [두 배 빠른 춤과 바로잡은 춤](../results/2027-01-01/salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4)
+영상: [2배 빠른 춤과 속도를 바로잡은 춤](../results/2027-01-01/salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4)
 
-빠르기를 바로잡으니 89번, 85번이던 것이 4,000번 배운 뒤 94번, 8,000번까지 배운 뒤 93번이 됐다. 넘어진 것은 없다. 기준(95번)에는 아직 못 미친다. 기준은 바꾸지 않는다.
+속도를 바로잡자 끝까지 간 에피소드가 89개와 85개에서, 4,000번 학습한 뒤 94개, 8,000번까지 학습한 뒤 93개로 늘었다. 넘어진 에피소드는 없다. 아직 기준(95개)에는 못 미친다. 기준은 바꾸지 않는다.
 
-확인하는 데 몇 초가 걸린다. GPU로 두 번, 모두 네 시간 넘게 배우기 전에 원본부터 확인했어야 한다. 지금은 옮기기 전에 이 확인을 먼저 한다.
+원본을 확인하는 데에는 몇 초밖에 걸리지 않는다. GPU로 두 번, 모두 4시간 넘게 학습시키기 전에 원본부터 확인했어야 한다. 지금은 로봇의 동작으로 바꾸기 전에 이 확인을 먼저 한다.
 
-### 안 된 것과 고친 것
+### 안 된 것
 
 | 안 된 것 | 원인 | 고친 것 |
 |---|---|---|
-| 걷는 동작의 프레임 79%에서 내린 손이 허벅지에 5mm 넘게 파묻혔다(가장 깊이 5.3cm) | 로봇은 사람보다 허벅지와 손이 크다. 팔의 방향만 베끼면 겹친다 | 두 부분의 틈이 1cm보다 좁아지면 벌리는 조건을 더했다. 0%가 됐고, 대신 팔다리의 방향 차이가 1.4도에서 2.2도로 늘었다 |
-| 디딘 발의 바닥이 1.3cm 잠겼다 | T자로 선 자세의 발이 실제로 선 발과 몇 도 달라, 발바닥이 기울었다 | 발바닥이 다 닿은 때의 방향을 찾아 그것이 평평해지게 돌리고, 가장 낮은 점의 높이만큼 발의 목표를 올려 다시 푼다. 0.3cm가 됐다 |
-| 팔을 머리 위로 올릴 때 어깨가 26.6rad/s로 튀었다 | 팔이 똑바로 위를 가리키면 어깨의 각도가 여럿으로 풀려(특이점), 프레임 사이에서 답이 바뀐다 | 앞 프레임에 머무르려는 힘을 0.05에서 0.15로 올렸다. 8.0rad/s가 됐다 |
-| 두 배 빠른 살사 춤을 두 번, 모두 네 시간 넘게 배웠다 | 1초에 60장으로 찍은 파일에 120장이라고 적혀 있었다. 목록과 맞춰 보지 않고, 덜 배움과 바닥과 동작의 차례로 로봇 쪽만 의심했다 | 목록에서 확인한 빠르기를 먼저 쓰고, 옮기기 전에 사람에게 드는 마찰로 빠르기를 확인한다. 드는 마찰이 1.35에서 0.56이 됐다 |
+| 걷는 동작의 프레임 79%에서, 내린 손이 허벅지와 5mm 넘게 겹쳤다(최대 5.3cm) | 로봇은 사람보다 허벅지와 손이 크다. 팔의 방향만 맞추면 겹친다 | 몸끼리의 간격이 1cm보다 좁아지면 벌리는 조건을 더했다. 겹치는 프레임이 0%가 됐다. 대신 팔다리 방향의 차이가 1.4도에서 2.2도로 늘었다 |
+| 바닥을 딛고 있는 발이 바닥 아래로 1.3cm 내려갔다 | T자로 선 자세의 발은 실제로 바닥을 딛고 선 발과 방향이 몇 도 다르다. 그래서 발바닥이 기울어졌다 | 발바닥이 바닥에 다 닿았을 때의 방향을 찾아서, 그때 평평해지도록 돌린다. 그리고 바닥 아래로 내려간 만큼 발의 목표를 올려서 다시 계산한다. 0.3cm가 됐다 |
+| 팔을 머리 위로 올릴 때 어깨 관절의 속도가 26.6rad/s까지 커졌다 | 팔이 똑바로 위를 가리키면 답이 되는 어깨 각도가 여러 개다(특이점). 그래서 프레임 사이에서 답이 갑자기 바뀐다 | 이전 프레임의 자세에서 크게 벗어나지 않게 하는 가중치를 0.05에서 0.15로 올렸다. 8.0rad/s가 됐다 |
+| 2배 빠른 살사 춤을 두 번, 모두 4시간 넘게 학습시켰다 | 1초에 60프레임으로 찍은 파일에 120프레임이라고 적혀 있었다. 목록과 비교하지 않고 학습량, 바닥, 동작의 순서로 로봇 쪽만 의심했다 | 목록에서 확인한 값을 먼저 쓴다. 로봇의 동작으로 바꾸기 전에, 사람에게 필요한 마찰을 계산해서 속도를 확인한다. 로봇에게 필요한 마찰 계수가 1.35에서 0.56이 됐다 |
 
-남은 것도 있다.
+남은 것:
 
-- 살사 춤은 빠르기를 바로잡은 뒤에도 기준(95번)에 못 미친다. 100번 가운데 4,000번 배운 뒤 94번, 8,000번까지 배운 뒤 93번이다.
-- 정책 하나가 동작 하나를 따라 한다. 여러 동작을 한 정책으로 묶지 않았다.
-- 실제 G1은 없다. 시뮬레이션에서만 확인했다.
+- 살사 춤은 속도를 바로잡은 뒤에도 기준(95개)에 못 미친다. 에피소드 100개 가운데 4,000번 학습한 뒤에는 94개, 8,000번까지 학습한 뒤에는 93개다.
+- 정책 하나가 동작 하나만 따라 한다. 여러 동작을 정책 하나로 학습하지 않았다.
+- 실제 G1에서는 확인하지 않았다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 pip install --no-deps --target outputs/packages_of_the_tracking -r reinforcement_learning/requirements_of_the_tracking.txt
 export PYTHONPATH=reinforcement_learning:outputs/packages_of_the_tracking MUJOCO_GL=egl MUJOCO_PLAYGROUND_LOCAL_DIR=$PWD/outputs/models_of_the_playground
 bash reinforcement_learning/fetch_the_human_motions.sh
 export SO101_FILE_OF_THE_G1=$(python -c "from mujoco_playground import asset; from mujoco_playground.robots.g1.sim import device; print(asset.get(device.G1_XML_URI).path)")
-pytest tests/test_motion_capture_file.py tests/test_footsteps_of_a_person.py tests/test_moving_a_motion_to_the_g1.py tests/test_records_of_the_tracking_training.py tests/test_tracking_policy_of_the_g1.py tests/test_g1_that_tracks_a_motion.py tests/test_friction_a_motion_needs.py tests/test_friction_of_a_moving_body.py tests/test_checking_the_speed_of_a_recording.py tests/test_slides_of_the_feet.py
-python reinforcement_learning/move_a_motion_to_the_g1.py --motion reinforcement_learning/external/human_motions/36_02.bvh --robot $SO101_FILE_OF_THE_G1 --output-folder outputs/motions --first-second 0 --last-second 14
+pytest tests/test_motion_capture_file.py tests/test_footstep_retargeting.py tests/test_retarget_motion_to_g1.py tests/test_extract_tracking_training_log.py tests/test_g1_tracking_policy.py tests/test_g1_tracking_simulation.py tests/test_analyze_motion_friction.py tests/test_required_friction.py tests/test_check_recording_frame_rate.py tests/test_foot_slip.py
+python reinforcement_learning/check_recording_frame_rate.py --motions reinforcement_learning/external/human_motions/36_02.bvh
+python reinforcement_learning/retarget_motion_to_g1.py --motion reinforcement_learning/external/human_motions/36_02.bvh --robot $SO101_FILE_OF_THE_G1 --output-directory outputs/motions --start-second 0 --end-second 14
 python -m mujoco_playground.tasks.whole_body.tracking.csv_to_npz --input_csv=outputs/motions/36_02.csv --output_npz=outputs/motions/36_02.npz --input_fps=50
-python reinforcement_learning/friction_a_motion_needs.py --motions outputs/motions/36_02.npz --output-folder outputs
+python reinforcement_learning/analyze_motion_friction.py --motions outputs/motions/36_02.npz --output-directory outputs
 python -m mujoco_playground.rl.rsl_rl.train --env=G1WholeBodyTracking --seed=1 --env_overrides='{"trajectory_path": "outputs/motions/36_02.npz"}' --logdir=outputs/training_36_02 --overrides='{"nworld": 4096, "max_iterations": 4000}' > outputs/training_36_02.txt
-python reinforcement_learning/tracking_policy_of_the_g1.py outputs/training_36_02/model_3999.pt outputs/policies/36_02.npz
-python reinforcement_learning/try_the_tracking_policies.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-folder outputs --trials 100 --workers 10
-python reinforcement_learning/push_the_g1_harder.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-folder outputs
+python reinforcement_learning/g1_tracking_policy.py outputs/training_36_02/model_3999.pt outputs/policies/36_02.npz
+python reinforcement_learning/evaluate_tracking_policies.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-directory outputs --episodes 100 --workers 10
+python reinforcement_learning/evaluate_g1_push_recovery.py --motions outputs/motions/36_02.npz --policies outputs/policies/36_02.npz --output-directory outputs
 ```
 
 ## 블록을 집어 상자에 넣기

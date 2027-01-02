@@ -1,4 +1,4 @@
-motion,condition,seconds_of_the_motion,trials,reached_the_end,fallen,average_seconds,error_of_the_joints_in_degrees,error_of_the_places_in_centimeters,passes
+motion,condition,motion_duration_s,episode_count,completed_count,fallen_count,mean_duration_s,joint_error_deg,body_position_error_cm,verdict
 61_01,정책 없이 각도만 보냄,18.66,1,0,1,0.9,4.153555292298899,7.971704408037609,
 61_01,그대로,18.66,1,1,0,18.64,6.405133956551036,3.632789024681034,
 61_01,밀면서,18.66,100,85,0,16.6904,6.848172963204255,4.207361708812016,떨어짐

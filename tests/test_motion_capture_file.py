@@ -1,10 +1,10 @@
-"""모션 캡처 파일(BVH)을 읽는 부분의 테스트: 자리, 회전의 차례, 단위와 축."""
+"""모션 캡처 파일(BVH)을 바르게 읽는지 확인한다: 위치, 회전을 곱하는 순서, 단위와 축."""
 
 from pathlib import Path
 
 import numpy
 import pytest
-from motion_capture_file import METERS_OF_ONE_UNIT, read_the_motion, rotations_about
+from motion_capture_file import METERS_PER_FILE_UNIT, HumanMotion, compute_axis_rotations, read_motion_file
 
 SMALL_FILE = """HIERARCHY
 ROOT Hips
@@ -44,55 +44,53 @@ Frame Time: .0083333
 
 
 @pytest.fixture
-def small_motion(tmp_path: Path) -> object:
+def small_motion(tmp_path: Path) -> HumanMotion:
     path = tmp_path / "small.bvh"
     path.write_text(SMALL_FILE, encoding="utf-8")
-    return read_the_motion(path)
+    return read_motion_file(path)
 
 
-def test_the_joints_and_their_order_are_read(small_motion: object) -> None:
-    assert small_motion.names == ("Hips", "LeftUpLeg", "LeftLeg", "Spine1")
-    assert small_motion.seconds_of_a_frame == pytest.approx(1 / 120, abs=1e-5)
+def test_joints_are_read_in_file_order(small_motion: HumanMotion) -> None:
+    assert small_motion.joint_names == ("Hips", "LeftUpLeg", "LeftLeg", "Spine1")
+    assert small_motion.frame_period_s == pytest.approx(1 / 120, abs=1e-5)
 
 
-def test_the_first_pose_stands_with_the_left_side_to_the_left(small_motion: object) -> None:
+def test_first_pose_uses_robot_axes(small_motion: HumanMotion) -> None:
     """파일의 위(Y)는 로봇의 z, 앞(Z)은 x, 왼쪽(X)은 y가 된다."""
-    in_units = small_motion.places[0] / METERS_OF_ONE_UNIT
-    assert in_units[0] == pytest.approx([0.0, 0.0, 10.0])
-    assert in_units[1] == pytest.approx([0.0, 1.0, 10.0])
-    assert in_units[2] == pytest.approx([0.0, 1.0, 6.0])
-    assert in_units[3] == pytest.approx([0.0, 0.0, 12.0])
+    positions_in_file_units = small_motion.positions_m[0] / METERS_PER_FILE_UNIT
+    assert positions_in_file_units[0] == pytest.approx([0.0, 0.0, 10.0])
+    assert positions_in_file_units[1] == pytest.approx([0.0, 1.0, 10.0])
+    assert positions_in_file_units[2] == pytest.approx([0.0, 1.0, 6.0])
+    assert positions_in_file_units[3] == pytest.approx([0.0, 0.0, 12.0])
 
 
-def test_a_turn_of_the_hips_carries_the_leg_with_it(small_motion: object) -> None:
-    """골반이 위쪽 축으로 90도 돌면, 왼쪽(y)에 있던 다리는 뒤쪽(-x)으로 간다."""
-    in_units = small_motion.places[1] / METERS_OF_ONE_UNIT
-    assert in_units[0] == pytest.approx([5.0, 0.0, 10.0])
-    assert in_units[1] == pytest.approx([4.0, 0.0, 10.0])
-    assert numpy.linalg.norm(in_units[2] - in_units[1]) == pytest.approx(4.0)
-    assert in_units[2, 2] == pytest.approx(10.0)
+def test_hip_rotation_moves_leg(small_motion: HumanMotion) -> None:
+    """골반이 수직축을 중심으로 90도 돌면, 왼쪽(y)에 있던 다리가 뒤쪽(-x)으로 간다."""
+    positions_in_file_units = small_motion.positions_m[1] / METERS_PER_FILE_UNIT
+    assert positions_in_file_units[0] == pytest.approx([5.0, 0.0, 10.0])
+    assert positions_in_file_units[1] == pytest.approx([4.0, 0.0, 10.0])
+    assert numpy.linalg.norm(positions_in_file_units[2] - positions_in_file_units[1]) == pytest.approx(4.0)
+    assert positions_in_file_units[2, 2] == pytest.approx(10.0)
 
 
-def test_the_turns_are_measured_from_the_first_pose(small_motion: object) -> None:
-    assert small_motion.turns[0] == pytest.approx(numpy.tile(numpy.eye(3), (4, 1, 1)))
-    ahead_of_the_hips = small_motion.turns[1, 0] @ [1.0, 0.0, 0.0]
-    assert ahead_of_the_hips == pytest.approx([0.0, 1.0, 0.0], abs=1e-9)
+def test_rotations_are_relative_to_first_pose(small_motion: HumanMotion) -> None:
+    assert small_motion.rotations[0] == pytest.approx(numpy.tile(numpy.eye(3), (4, 1, 1)))
+    hip_forward = small_motion.rotations[1, 0] @ [1.0, 0.0, 0.0]
+    assert hip_forward == pytest.approx([0.0, 1.0, 0.0], abs=1e-9)
 
 
 @pytest.mark.parametrize(
     ("axis", "before", "after"),
     [("X", [0, 1, 0], [0, 0, 1]), ("Y", [0, 0, 1], [1, 0, 0]), ("Z", [1, 0, 0], [0, 1, 0])],
 )
-def test_a_quarter_turn_follows_the_right_hand(axis: str, before: list[int], after: list[int]) -> None:
-    turn = rotations_about(axis, numpy.array([90.0]))[0]
-    assert turn @ before == pytest.approx(after, abs=1e-12)
+def test_quarter_turn_follows_right_hand_rule(axis: str, before: list[int], after: list[int]) -> None:
+    rotation = compute_axis_rotations(axis, numpy.array([90.0]))[0]
+    assert rotation @ before == pytest.approx(after, abs=1e-12)
 
 
-@pytest.mark.parametrize(("name", "pictures_in_a_second"), [("61_01", 60.0), ("36_02", 120.0), ("99_01", 119.99)])
-def test_the_speed_comes_from_the_list_of_the_university(
-    tmp_path: Path, name: str, pictures_in_a_second: float
-) -> None:
-    """목록에서 확인한 피험자는 파일에 적힌 것보다 목록이 먼저다. 모르는 피험자는 파일을 따른다."""
+@pytest.mark.parametrize(("name", "frame_rate_hz"), [("61_01", 60.0), ("36_02", 120.0), ("99_01", 119.99)])
+def test_frame_rate_comes_from_verified_subject_list(tmp_path: Path, name: str, frame_rate_hz: float) -> None:
+    """목록에서 확인한 사람이면, 파일에 적힌 값이 아니라 목록의 값을 쓴다. 모르는 사람이면 파일의 값을 쓴다."""
     path = tmp_path / f"{name}.bvh"
     path.write_text(SMALL_FILE, encoding="utf-8")
-    assert 1.0 / read_the_motion(path).seconds_of_a_frame == pytest.approx(pictures_in_a_second, abs=0.02)
+    assert 1.0 / read_motion_file(path).frame_period_s == pytest.approx(frame_rate_hz, abs=0.02)

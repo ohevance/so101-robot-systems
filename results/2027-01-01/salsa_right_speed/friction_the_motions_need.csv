@@ -1,2 +1,2 @@
-motion,seconds,largest_friction,second_of_the_largest
+motion,duration_s,max_required_friction,max_friction_time_s
 61_01,37.36,0.559,18.94

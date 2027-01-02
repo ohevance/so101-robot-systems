@@ -1,7 +1,7 @@
 {
-  "seconds": 15.0,
-  "slip_while_standing_in_centimeters_per_second": 1.1741933449172726,
-  "deepest_sole_in_centimeters": -0.06475340978118108,
-  "angle_between_the_limbs_in_degrees": 3.8574443609274858,
-  "fastest_joint_in_radians_per_second": 7.9930837259590115
+  "duration_s": 15.0,
+  "stance_slip_cmps": 1.1741933449172726,
+  "min_sole_height_cm": -0.06475340978118108,
+  "limb_angle_error_deg": 3.8574443609274858,
+  "max_joint_speed_radps": 7.9930837259590115
 }
