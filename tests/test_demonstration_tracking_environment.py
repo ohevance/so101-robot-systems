@@ -16,17 +16,17 @@ from demonstration_tracking_environment import (
     compute_path_fractions,
     pad_with_last_value,
 )
-from motors_of_the_so101 import MotorsOfTheTraining, load_the_motors
+from motors_of_the_so101 import TrainingMotors, load_the_motors
 from normalized_policy import make_policy
 from real_table_environment import BlockPose, RealTable, build_real_table
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_table_scene import SO101_MODEL_FILE
 
 REAL_ARM_MOTORS_PATH = (
     Path(__file__).resolve().parents[1] / "results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json"
 )
 SCENE = SceneFromJointRecords(2.0, 3.7, 2.0, 0.005, (0.02, 0.02))
 
-requires_robot_model = pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않았다")
+requires_robot_model = pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 받지 않았다")
 
 
 @pytest.fixture(scope="module")
@@ -90,16 +90,16 @@ def test_most_demonstrations_replay_successfully(demonstrations: list[TrainingDe
 def test_recorded_commands_earn_nearly_full_reward(
     demonstrations: list[TrainingDemonstration], references: ReferenceMotions, real_table: RealTable
 ) -> None:
-    motors = MotorsOfTheTraining(load_the_motors(REAL_ARM_MOTORS_PATH))
+    motors = TrainingMotors(load_the_motors(REAL_ARM_MOTORS_PATH))
     environment = DemonstrationTrackingEnvironment(2, 1, real_table, references, motors)
     all_ids = numpy.array([0, 1])
     environment.reset_to_reference_states(all_ids, all_ids, numpy.array([0, 0]))
     pick_environment = environment.pick_environment
-    pick_environment.seen = pick_environment.sensors_without_moving()
+    pick_environment.seen = pick_environment.read_sensors_without_moving()
     rewards = []
     for step in range(200):
         desired = numpy.stack([demonstrations[index].desired_targets[step] for index in all_ids])
-        result = environment.step(compute_actions_toward(desired, pick_environment.targets_of_the_joints))
+        result = environment.step(compute_actions_toward(desired, pick_environment.joint_targets))
         rewards.append(result.rewards)
         assert not result.is_terminated.any()
         assert result.joint_errors_rad.max() < 1e-6
@@ -108,27 +108,27 @@ def test_recorded_commands_earn_nearly_full_reward(
 
 @requires_robot_model
 def test_losing_reference_terminates_episode(references: ReferenceMotions, real_table: RealTable) -> None:
-    motors = MotorsOfTheTraining(load_the_motors(REAL_ARM_MOTORS_PATH))
+    motors = TrainingMotors(load_the_motors(REAL_ARM_MOTORS_PATH))
     environment = DemonstrationTrackingEnvironment(4, 1, real_table, references, motors)
     all_ids = numpy.arange(4)
     environment.reset_to_reference_states(all_ids, all_ids, numpy.zeros(4, dtype=numpy.int64))
     pick_environment = environment.pick_environment
-    pick_environment.seen = pick_environment.sensors_without_moving()
+    pick_environment.seen = pick_environment.read_sensors_without_moving()
     was_terminated = numpy.zeros(4, dtype=bool)
     for _ in range(250):
         was_terminated |= environment.step(numpy.zeros((4, 6))).is_terminated
     assert was_terminated.all()
-    assert environment.observations().shape == (4, TRACKING_OBSERVATION_SIZE)
+    assert environment.make_observations().shape == (4, TRACKING_OBSERVATION_SIZE)
 
 
 @requires_robot_model
 def test_rotating_block_keeps_unit_quaternion(references: ReferenceMotions, real_table: RealTable) -> None:
-    motors = MotorsOfTheTraining(load_the_motors(REAL_ARM_MOTORS_PATH))
+    motors = TrainingMotors(load_the_motors(REAL_ARM_MOTORS_PATH))
     environment = DemonstrationTrackingEnvironment(1, 1, real_table, references, motors)
     single_id = numpy.array([0])
     environment.reset_to_reference_states(single_id, single_id, single_id)
     pick_environment = environment.pick_environment
-    block_column = pick_environment.first_column_of_the_block
+    block_column = pick_environment.block_first_column
     before = 2.0 * numpy.arctan2(
         pick_environment.states[0, block_column + 6], pick_environment.states[0, block_column + 3]
     )

@@ -16,11 +16,11 @@ import csv
 from pathlib import Path
 
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -78,9 +78,9 @@ def plot_training_curves(axes: Axes, policies_directory: Path) -> None:
         if curves:
             axes.plot(million_steps, numpy.median(curves, axis=0), color=color, linewidth=2.4, label=label)
     axes.set_ylim(-2.0, MAX_PLOTTED_PERCENT)
-    axes.set_xlabel("environment steps (million)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_ylabel("success rate (%), 100 evaluation episodes", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_title("During training", fontsize=11.5, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_xlabel("environment steps (million)", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_ylabel("success rate (%), 100 evaluation episodes", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("During training", fontsize=11.5, color=TEXT_COLOR, loc="left")
     axes.legend(fontsize=8.5, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.14))
 
 
@@ -98,13 +98,13 @@ def plot_evaluation(axes: Axes, summary_path: Path) -> None:
         axes.scatter(
             percents, y_positions, s=34, color=color, edgecolors="white", linewidths=0.7, label=label, zorder=3
         )
-    axes.axvline(MIN_SUCCESS_RATE * PERCENT, color=COLOR_OF_THE_SECONDARY_TEXT, linestyle=(0, (4, 3)), linewidth=1.0)
+    axes.axvline(MIN_SUCCESS_RATE * PERCENT, color=SECONDARY_TEXT_COLOR, linestyle=(0, (4, 3)), linewidth=1.0)
     labels = [label for _, label in POLICY_LABELS]
-    axes.set_yticks(range(len(labels)), labels, fontsize=9, color=COLOR_OF_THE_TEXT)
+    axes.set_yticks(range(len(labels)), labels, fontsize=9, color=TEXT_COLOR)
     axes.invert_yaxis()
     axes.set_xlim(-2.0, MAX_PLOTTED_PERCENT)
-    axes.set_xlabel("success rate (%), 300 evaluation episodes; dashed: 85%", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_title("After training, one dot per seed", fontsize=11.5, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_xlabel("success rate (%), 300 evaluation episodes; dashed: 85%", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("After training, one dot per seed", fontsize=11.5, color=TEXT_COLOR, loc="left")
     axes.legend(fontsize=8.5, frameon=False, loc="upper center", bbox_to_anchor=(0.4, -0.14), ncols=2)
 
 
@@ -120,9 +120,9 @@ def main() -> None:
     plot_evaluation(right_axes, arguments.summary)
     for axes in (left_axes, right_axes):
         axes.set_axisbelow(True)
-        axes.grid(visible=True, color=COLOR_OF_THE_GRID, linewidth=0.8)
+        axes.grid(visible=True, color=GRID_COLOR, linewidth=0.8)
         axes.spines[["top", "right"]].set_visible(False)
-        axes.tick_params(labelsize=9, colors=COLOR_OF_THE_TEXT)
+        axes.tick_params(labelsize=9, colors=TEXT_COLOR)
     arguments.figure.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(arguments.figure)
     print(f"[그림] 저장: {arguments.figure}")

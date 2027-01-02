@@ -1,4 +1,4 @@
-trained_on,policy,arm,share_of_the_targets_reached,mean_error,high_end_of_the_error,largest_error,speed_of_the_joints_in_the_last_second,targets_that_still_moved,targets_that_touched_the_desk,passes
+trained_on,policy,arm,target_success_rate,mean_error_cm,high_percentile_error_cm,max_error_cm,last_second_joint_speed_radps,moving_target_count,desk_contact_target_count,is_passing
 robot file,discount_0.9/seed_1,robot file,0.9966666666666667,0.11864551075959232,0.23445970626135818,2.1956175840465897,0.03915057939107601,0,6,True
 robot file,discount_0.9/seed_1,records,0.73,1.2644673652518141,2.535376406350898,3.263748443132354,0.42356349377543145,1,23,False
 robot file,discount_0.9/seed_1,varied,0.6933333333333334,1.4240585107052026,3.41442688998638,22.14045801072156,0.4469536827047994,2,23,False

@@ -59,7 +59,7 @@ class EpisodeRecord:
     result: EpisodeResult
 
 
-def evaluation_conditions(robot_name: str) -> dict[str, SimulationSettings]:
+def make_evaluation_conditions(robot_name: str) -> dict[str, SimulationSettings]:
     """그 로봇을 평가할 조건들.
 
     첫 조건은 모델에 적힌 그대로다. 나머지는 바닥을 단단하게 설정한 상태에서 값을 하나씩 바꾼 것이다.
@@ -102,7 +102,7 @@ def make_jobs(
     robot_name: str, condition_name: str, episode_count: int, policy_path: Path | None = None
 ) -> list[EvaluationJob]:
     seeds = tuple(range(FIRST_SEED, FIRST_SEED + episode_count))
-    settings = evaluation_conditions(robot_name)[condition_name]
+    settings = make_evaluation_conditions(robot_name)[condition_name]
     jobs = []
     for start in range(0, episode_count, EPISODES_PER_JOB):
         job_seeds = seeds[start : start + EPISODES_PER_JOB]
@@ -143,7 +143,7 @@ def write_summary_table(rows: list[dict[str, object]], path: Path) -> None:
         writer.writerows(rows)
 
 
-def verdict(row: dict[str, object]) -> str:
+def format_verdict(row: dict[str, object]) -> str:
     fall_rate_passes = float(row["fall_rate_percent"]) <= MAX_FALL_RATE_PERCENT
     if fall_rate_passes and float(row["velocity_error_mps"]) <= MAX_VELOCITY_ERROR_MPS:
         return "통과"
@@ -166,7 +166,7 @@ def main() -> None:
     rows = []
     with ProcessPoolExecutor(arguments.workers) as pool:
         for robot_name in arguments.robots:
-            for condition_name in evaluation_conditions(robot_name):
+            for condition_name in make_evaluation_conditions(robot_name):
                 if arguments.conditions is not None and condition_name not in arguments.conditions:
                     continue
                 records = []
@@ -177,7 +177,7 @@ def main() -> None:
                 print(
                     f"{robot_name:4s} {condition_name:22s} 넘어짐 {row['falls']}/{row['episodes']}"
                     f"({row['fall_rate_percent']}%) | "
-                    f"명령한 속도와의 차이 {row['velocity_error_mps']}m/s | {verdict(row)}",
+                    f"명령한 속도와의 차이 {row['velocity_error_mps']}m/s | {format_verdict(row)}",
                     flush=True,
                 )
                 all_records.extend(records)

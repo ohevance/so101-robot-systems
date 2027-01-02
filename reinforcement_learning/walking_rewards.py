@@ -54,9 +54,9 @@ class StepState:
 
     base_height_m: numpy.ndarray
     base_linear_velocity: numpy.ndarray  # 몸통의 속도(m/s). 몸통을 기준으로 한 좌표계
-    heading_frame_velocity: numpy.ndarray  # 로봇이 향한 방향을 앞으로 했을 때의 앞뒤 속도와 좌우 속도
+    velocity_in_heading_frame: numpy.ndarray  # 로봇이 향한 방향을 앞으로 했을 때의 앞뒤 속도와 좌우 속도
     base_angular_velocity: numpy.ndarray  # 몸통의 회전 속도(rad/s). 몸통을 기준으로 한 좌표계
-    world_yaw_rate: numpy.ndarray  # 바닥에 수직인 축을 중심으로 도는 속도(rad/s)
+    yaw_rate_in_world_frame: numpy.ndarray  # 바닥에 수직인 축을 중심으로 도는 속도(rad/s)
     projected_gravity: numpy.ndarray  # 몸통을 기준으로 본 중력 방향. 몸통이 기울어진 정도를 나타낸다
     target_velocity: numpy.ndarray
     joint_positions: numpy.ndarray
@@ -87,7 +87,7 @@ def track_linear_velocity(state: StepState, term: RewardTerm, joints: TermJoints
 
 
 def track_linear_velocity_in_heading_frame(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
-    squared_error = numpy.sum((state.target_velocity[:, :2] - state.heading_frame_velocity) ** 2, axis=1)
+    squared_error = numpy.sum((state.target_velocity[:, :2] - state.velocity_in_heading_frame) ** 2, axis=1)
     return numpy.exp(-squared_error / term.standard_deviation**2)
 
 
@@ -97,27 +97,27 @@ def track_yaw_rate(state: StepState, term: RewardTerm, joints: TermJoints) -> nu
     )
 
 
-def track_world_yaw_rate(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
-    return numpy.exp(-((state.target_velocity[:, 2] - state.world_yaw_rate) ** 2) / term.standard_deviation**2)
+def track_yaw_rate_in_world_frame(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+    return numpy.exp(-((state.target_velocity[:, 2] - state.yaw_rate_in_world_frame) ** 2) / term.standard_deviation**2)
 
 
-def vertical_velocity_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_vertical_velocity_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return state.base_linear_velocity[:, 2] ** 2
 
 
-def roll_pitch_rate_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_roll_pitch_rate_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(state.base_angular_velocity[:, :2] ** 2, axis=1)
 
 
-def joint_torque_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_joint_torque_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(state.joint_torques[:, joints.indices] ** 2, axis=1)
 
 
-def joint_acceleration_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_joint_acceleration_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(state.joint_accelerations[:, joints.indices] ** 2, axis=1)
 
 
-def action_rate_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_action_rate_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum((state.action - state.last_action) ** 2, axis=1)
 
 
@@ -125,7 +125,7 @@ def is_commanded_to_move(state: StepState) -> numpy.ndarray:
     return numpy.linalg.norm(state.target_velocity[:, :2], axis=1) > MIN_COMMAND_SPEED_FOR_STEPPING_MPS
 
 
-def biped_air_time_reward(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_biped_air_time_reward(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     """두 발 로봇용. 한 발로 서 있는 동안, 발을 디딘 시간과 공중에 떠 있던 시간 가운데 짧은 쪽을 보상으로 준다."""
     foot_contacts = state.foot_contacts
     phase_time = numpy.where(foot_contacts.is_in_contact, foot_contacts.contact_time_s, foot_contacts.air_time_s)
@@ -134,29 +134,29 @@ def biped_air_time_reward(state: StepState, term: RewardTerm, joints: TermJoints
     return shortest_phase_time * is_single_support * is_commanded_to_move(state)
 
 
-def foot_air_time_reward(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_foot_air_time_reward(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     """네 발 로봇용. 발이 바닥에 닿는 순간, 공중에 떠 있던 시간이 기준보다 길수록 보상이 크다."""
     foot_contacts = state.foot_contacts
     excess_air_time = (foot_contacts.last_air_time_s - term.threshold) * foot_contacts.has_just_landed
     return numpy.sum(excess_air_time, axis=1) * is_commanded_to_move(state)
 
 
-def air_time_variance_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_air_time_variance_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     """두 발이 공중에 떠 있던 시간과 바닥을 디딘 시간이 서로 얼마나 다른지(분산). 다를수록 벌점이 크다."""
     air_time = numpy.minimum(state.foot_contacts.last_air_time_s, MAX_COMPARED_PHASE_TIME_S)
     contact_time = numpy.minimum(state.foot_contacts.last_contact_time_s, MAX_COMPARED_PHASE_TIME_S)
     return numpy.var(air_time, axis=1, ddof=1) + numpy.var(contact_time, axis=1, ddof=1)
 
 
-def foot_slide_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_foot_slide_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(state.foot_contacts.sliding_speeds_mps * state.foot_contacts.is_in_contact, axis=1)
 
 
-def flat_orientation_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_flat_orientation_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(state.projected_gravity[:, :2] ** 2, axis=1)
 
 
-def joint_limit_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_joint_limit_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     joint_positions = state.joint_positions[:, joints.indices]
     violation = numpy.maximum(joints.lower_limits - joint_positions, 0.0) + numpy.maximum(
         joint_positions - joints.upper_limits, 0.0
@@ -164,15 +164,15 @@ def joint_limit_penalty(state: StepState, term: RewardTerm, joints: TermJoints) 
     return numpy.sum(violation, axis=1)
 
 
-def joint_deviation_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_joint_deviation_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return numpy.sum(numpy.abs(state.relative_joint_positions[:, joints.indices]), axis=1)
 
 
-def base_height_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_base_height_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return (state.base_height_m - term.target_height_m) ** 2
 
 
-def termination_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
+def compute_termination_penalty(state: StepState, term: RewardTerm, joints: TermJoints) -> numpy.ndarray:
     return state.has_fallen.astype(numpy.float64)
 
 
@@ -180,21 +180,21 @@ REWARD_FUNCTIONS: dict[str, RewardFunction] = {
     "track_lin_vel_xy_exp": track_linear_velocity,
     "track_lin_vel_xy_yaw_frame_exp": track_linear_velocity_in_heading_frame,
     "track_ang_vel_z_exp": track_yaw_rate,
-    "track_ang_vel_z_world_exp": track_world_yaw_rate,
-    "lin_vel_z_l2": vertical_velocity_penalty,
-    "ang_vel_xy_l2": roll_pitch_rate_penalty,
-    "joint_torques_l2": joint_torque_penalty,
-    "joint_acc_l2": joint_acceleration_penalty,
-    "action_rate_l2": action_rate_penalty,
-    "feet_air_time_positive_biped": biped_air_time_reward,
-    "feet_air_time": foot_air_time_reward,
-    "feet_air_time_variance": air_time_variance_penalty,
-    "feet_slide": foot_slide_penalty,
-    "flat_orientation_l2": flat_orientation_penalty,
-    "joint_pos_limits": joint_limit_penalty,
-    "joint_deviation_l1": joint_deviation_penalty,
-    "base_height_l2": base_height_penalty,
-    "is_terminated": termination_penalty,
+    "track_ang_vel_z_world_exp": track_yaw_rate_in_world_frame,
+    "lin_vel_z_l2": compute_vertical_velocity_penalty,
+    "ang_vel_xy_l2": compute_roll_pitch_rate_penalty,
+    "joint_torques_l2": compute_joint_torque_penalty,
+    "joint_acc_l2": compute_joint_acceleration_penalty,
+    "action_rate_l2": compute_action_rate_penalty,
+    "feet_air_time_positive_biped": compute_biped_air_time_reward,
+    "feet_air_time": compute_foot_air_time_reward,
+    "feet_air_time_variance": compute_air_time_variance_penalty,
+    "feet_slide": compute_foot_slide_penalty,
+    "flat_orientation_l2": compute_flat_orientation_penalty,
+    "joint_pos_limits": compute_joint_limit_penalty,
+    "joint_deviation_l1": compute_joint_deviation_penalty,
+    "base_height_l2": compute_base_height_penalty,
+    "is_terminated": compute_termination_penalty,
 }
 
 G1_FINGER_JOINT_PATTERNS = tuple(
@@ -265,21 +265,21 @@ class WalkingReward:
         self.terms = TRAINING_REWARD_TERMS[robot.name]
         self.term_joints = []
         for term in self.terms:
-            indices = matching_joint_indices(robot, term.joint_patterns)
+            indices = find_matching_joint_indices(robot, term.joint_patterns)
             self.term_joints.append(
                 TermJoints(
                     indices, (range_center - soft_half_range)[indices], (range_center + soft_half_range)[indices]
                 )
             )
 
-    def total(self, state: StepState) -> numpy.ndarray:
+    def compute_total(self, state: StepState) -> numpy.ndarray:
         rewards = numpy.zeros(len(state.base_height_m))
         for term, joints in zip(self.terms, self.term_joints, strict=True):
             rewards += term.weight * REWARD_FUNCTIONS[term.name](state, term, joints)
         return rewards * CONTROL_TIMESTEP_S
 
 
-def matching_joint_indices(robot: WalkingRobot, patterns: tuple[str, ...]) -> numpy.ndarray:
+def find_matching_joint_indices(robot: WalkingRobot, patterns: tuple[str, ...]) -> numpy.ndarray:
     indices = []
     for index, joint_name in enumerate(robot.joint_names):
         if any(re.fullmatch(pattern, joint_name) for pattern in patterns):

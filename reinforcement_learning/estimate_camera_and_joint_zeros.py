@@ -37,7 +37,7 @@ from color_segmentation import (
     find_edge_distances,
 )
 from cuboid_outline import BLOCK, BOX, ObjectPose, compute_cuboid_outline
-from joint_records_of_the_follower import LIMITS_OF_THE_REAL_JAW, JointRecord, records_of_the_real_arm
+from joint_records_of_the_follower import LIMITS_OF_THE_REAL_JAW, JointRecord, load_real_arm_records
 from overhead_camera import OverheadCamera, make_camera_looking_at
 from PIL import Image
 from scene_in_the_pictures import (
@@ -127,7 +127,7 @@ def split_by_episode(images: list[DeskImage]) -> tuple[list[DeskImage], list[Des
     )
 
 
-def overlap_of_the_arm(estimator: SceneEstimator, scene: DeskScene, image: DeskImage) -> float:
+def compute_arm_overlap(estimator: SceneEstimator, scene: DeskScene, image: DeskImage) -> float:
     """시뮬레이션의 팔이 보이는 영역과 이미지의 보라색 영역이 겹친 비율(교집합 넓이 / 합집합 넓이)."""
     parts = estimator.arm.render_geom_ids(
         scene.camera, scene.compute_joint_positions(image, estimator.records_by_episode)
@@ -138,7 +138,7 @@ def overlap_of_the_arm(estimator: SceneEstimator, scene: DeskScene, image: DeskI
 
 
 def compute_mean_overlap(estimator: SceneEstimator, scene: DeskScene, images: Sequence[DeskImage]) -> float:
-    return float(numpy.mean([overlap_of_the_arm(estimator, scene, image) for image in images]))
+    return float(numpy.mean([compute_arm_overlap(estimator, scene, image) for image in images]))
 
 
 def choose_evenly_spaced_images(images: list[DeskImage], image_count: int) -> list[DeskImage]:
@@ -361,7 +361,7 @@ def evaluate_images(estimator: SceneEstimator, scene: DeskScene, images: list[De
             image.purple_ratio, MIN_PURPLE_RATIO, outline.pixels, outline.normals, VALIDATION_SEARCH_RANGE_PX
         )
         absolute_errors = numpy.nan_to_num(numpy.abs(distances), nan=VALIDATION_SEARCH_RANGE_PX)
-        overlap_ratio = overlap_of_the_arm(estimator, scene, image)
+        overlap_ratio = compute_arm_overlap(estimator, scene, image)
         image_results.append(ImageResult(image, float(numpy.median(absolute_errors)), overlap_ratio))
     return image_results
 
@@ -393,7 +393,7 @@ def select_moving_results(image_results: list[ImageResult]) -> list[ImageResult]
 
 
 def read_real_arm_records() -> list[JointRecord]:
-    return records_of_the_real_arm(LIMITS_OF_THE_REAL_JAW)
+    return load_real_arm_records(LIMITS_OF_THE_REAL_JAW)
 
 
 def main() -> None:
@@ -405,7 +405,7 @@ def main() -> None:
     arguments.output.mkdir(parents=True, exist_ok=True)
 
     records = read_real_arm_records()
-    episode_indices = {record.number_of_the_episode for record in records}
+    episode_indices = {record.episode_index for record in records}
     images = read_images(arguments.images, arguments.camera, episode_indices)
     estimation_images, validation_images = split_by_episode(images)
     print(f"이미지 {len(images)}장: 추정용 {len(estimation_images)}장, 검증용 {len(validation_images)}장")

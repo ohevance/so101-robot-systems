@@ -15,11 +15,11 @@ import csv
 from pathlib import Path
 
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from evaluate_cube_rotation_policies import (
     CONDITION_NOMINAL,
@@ -48,13 +48,13 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 
 
 def style_axes(panel: Axes, title: str, x_label: str) -> None:
-    panel.set_title(title, fontsize=11, color=COLOR_OF_THE_TEXT, loc="left")
-    panel.set_xlabel(x_label, fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    panel.tick_params(colors=COLOR_OF_THE_SECONDARY_TEXT, labelsize=8.5)
+    panel.set_title(title, fontsize=11, color=TEXT_COLOR, loc="left")
+    panel.set_xlabel(x_label, fontsize=9.5, color=TEXT_COLOR)
+    panel.tick_params(colors=SECONDARY_TEXT_COLOR, labelsize=8.5)
     for side, line in panel.spines.items():
         line.set_visible(side in ("left", "bottom"))
-        line.set_color(COLOR_OF_THE_GRID)
-    panel.grid(color=COLOR_OF_THE_GRID, linewidth=0.8)
+        line.set_color(GRID_COLOR)
+    panel.grid(color=GRID_COLOR, linewidth=0.8)
     panel.set_axisbelow(True)
 
 
@@ -85,7 +85,7 @@ def plot_policy_results(panel: Axes, results: Path) -> None:
     rows = [row for row in read_rows(results / RESULTS_TABLE_NAME) if row["condition"] == CONDITION_NOMINAL]
     policy_labels = []
     for row_index, row in enumerate(rows):
-        color = COLOR_OF_THE_SECONDARY_TEXT
+        color = SECONDARY_TEXT_COLOR
         policy_label = row["policy"]
         if get_variant_name(policy_label) in VARIANTS:
             color = VARIANTS[get_variant_name(policy_label)][1]
@@ -107,11 +107,11 @@ def plot_policy_results(panel: Axes, results: Path) -> None:
             textcoords="offset points",
             va="center",
             fontsize=8.5,
-            color=COLOR_OF_THE_TEXT,
+            color=TEXT_COLOR,
         )
         policy_labels.append(policy_label)
-    panel.axvline(MIN_REVOLUTIONS, color=COLOR_OF_THE_SECONDARY_TEXT, linewidth=1.1, linestyle="--")
-    panel.set_yticks(range(len(policy_labels)), policy_labels, fontsize=9, color=COLOR_OF_THE_TEXT)
+    panel.axvline(MIN_REVOLUTIONS, color=SECONDARY_TEXT_COLOR, linewidth=1.1, linestyle="--")
+    panel.set_yticks(range(len(policy_labels)), policy_labels, fontsize=9, color=TEXT_COLOR)
     panel.invert_yaxis()
     panel.margins(x=0.18)
     style_axes(panel, f"After learning, {int(rows[0]['episode_count']):,} episodes each", "revolutions in 25 s")

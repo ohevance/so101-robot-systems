@@ -1,4 +1,4 @@
-trained_on,policy,arm,share_of_successes,lowest_share_of_a_place,median_seconds_of_a_success,passes
+trained_on,policy,arm,success_rate,min_position_success_rate,median_success_time_s,is_passing
 robot file,middle_seed_1,robot file,0.9333333333333333,0.7333333333333333,3.4833333333333334,True
 robot file,middle_seed_1,records,0.07666666666666666,0.0,23.7,False
 robot file,middle_seed_1,varied,0.09,0.016666666666666666,12.166666666666666,False

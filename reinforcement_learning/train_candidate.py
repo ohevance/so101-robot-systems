@@ -127,7 +127,7 @@ def evaluate_candidate_policy(
     last_observations: list[numpy.ndarray] = []
 
     def keep_last_observations(_: EpisodeProgressTracker) -> None:
-        last_observations[:] = [evaluation.environment.observations()]
+        last_observations[:] = [evaluation.environment.make_observations()]
 
     results = evaluation.run(ImitationWithResidual(None, policy, len(episodes)), keep_last_observations)
     progress_counts = Counter(result.progress for result in results)
@@ -137,7 +137,7 @@ def evaluate_candidate_policy(
     if has_failed.any():
         observations = last_observations[0][has_failed]
         zero_actions = numpy.zeros((len(observations), 6))
-        box_limits = evaluation.environment.limits_of_the_box
+        box_limits = evaluation.environment.box_limits
         reward_observation = compute_reward_observation(
             observations, zero_actions, numpy.zeros(len(observations)), box_limits
         )
@@ -192,9 +192,7 @@ def main() -> None:
         arguments.threads,
     )
     demonstrations = collect_successful_demonstrations(real_table.scene, motors, arguments.threads)
-    environment.set_mid_task_start_states(
-        collect_states_before_reaching_box(demonstrations, environment.limits_of_the_box)
-    )
+    environment.set_mid_task_start_states(collect_states_before_reaching_box(demonstrations, environment.box_limits))
     policy = make_residual_policy(has_imitation=False)
     if arguments.start_from is not None:
         policy, _ = load_policy(arguments.start_from)

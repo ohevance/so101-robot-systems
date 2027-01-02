@@ -13,7 +13,7 @@ train_walking_with_action_delay.py의 delay_and_memory 방법으로 학습한 �
 
 실행: python train_walking_on_uneven_terrain.py --robot h1 --start-from <networks.pt가 있는 폴더>
       --output <폴더> [--seed 1]
-만드는 파일: policy.pt, networks.pt, training_log.csv, facts_of_the_training.json
+만드는 파일: policy.pt, networks.pt, training_log.csv, training_facts.json
 """
 
 import argparse
@@ -28,7 +28,7 @@ import torch
 from evaluate_walking_in_mujoco import CENTIMETERS_PER_METER, TERRAIN_HEIGHTS_CM
 from mujoco_walking_simulation import MAX_ACTION_DELAY_STEPS
 from parallel_walking_environment import EPISODE_STEPS, ParallelWalkingEnvironment
-from ppo import ResultOfAnUpdate
+from ppo import UpdateResult
 from train_walking_with_action_delay import (
     DEFAULT_ENVIRONMENT_COUNT,
     DEFAULT_TOTAL_STEPS,
@@ -41,8 +41,8 @@ from train_walking_with_action_delay import (
     TRAINING_LOG_NAME,
     TrainingConfig,
     WalkingTrainer,
+    make_training_settings,
     save_training_log,
-    training_settings,
 )
 from walking_actor_critic import load_checkpoint, save_checkpoint
 from walking_robots import WALKING_ROBOTS
@@ -84,7 +84,7 @@ class TrainingLogRow:
     approximate_kl_divergence: float
     learning_rate: float
 
-    def fall_rates(self) -> tuple[float, ...]:
+    def compute_fall_rates(self) -> tuple[float, ...]:
         return (
             self.fall_rate_flat,
             self.fall_rate_terrain_2cm,
@@ -96,7 +96,7 @@ class TrainingLogRow:
         )
 
 
-def max_terrain_level_at(progress: float) -> int:
+def compute_max_terrain_level(progress: float) -> int:
     """지금 고를 수 있는 바닥 종류 가운데 가장 울퉁불퉁한 것의 번호. progress는 학습이 진행된 비율(0~1)이다.
 
     0번(평평한 바닥)에서 시작해, 정해 둔 시점(TERRAIN_CURRICULUM_END_PROGRESS)까지 하나씩 커진다.
@@ -108,7 +108,9 @@ def max_terrain_level_at(progress: float) -> int:
 class UnevenTerrainTrainer(WalkingTrainer):
     def advance_curriculum(self) -> None:
         self.environment.max_action_delay_steps = MAX_ACTION_DELAY_STEPS
-        self.environment.max_terrain_level = max_terrain_level_at(self.completed_updates / self.config.total_updates)
+        self.environment.max_terrain_level = compute_max_terrain_level(
+            self.completed_updates / self.config.total_updates
+        )
 
 
 def evaluate_on_every_terrain(
@@ -130,7 +132,7 @@ def evaluate_on_every_terrain(
     for _ in range(EPISODE_STEPS):
         # 환경은 걸으라고 주는 속도를 바꿀 때 지연도 새로 고른다. 그래서 스텝마다 지연을 다시 정해 준다.
         environment.action_delay_steps = delay_steps.copy()
-        observations = environment.observations(adds_noise=False)
+        observations = environment.make_observations(adds_noise=False)
         with torch.no_grad():
             observation_tensor = torch.as_tensor(observations, dtype=torch.float32, device=trainer.config.device)
             actions = trainer.actor_critic.actor(observation_tensor).cpu().numpy().astype(numpy.float64)
@@ -144,7 +146,7 @@ def evaluate_on_every_terrain(
 
 
 def make_log_row(
-    trainer: WalkingTrainer, result: ResultOfAnUpdate, elapsed_s: float, environment: ParallelWalkingEnvironment
+    trainer: WalkingTrainer, result: UpdateResult, elapsed_s: float, environment: ParallelWalkingEnvironment
 ) -> TrainingLogRow:
     fall_rates, velocity_error = evaluate_on_every_terrain(trainer, environment)
     standard_deviation = torch.exp(trainer.actor_critic.log_action_standard_deviation.detach()).mean()
@@ -157,13 +159,13 @@ def make_log_row(
         velocity_error_mps=round(velocity_error, 4),
         mean_step_reward=round(trainer.mean_step_reward, 5),
         action_standard_deviation=round(float(standard_deviation), 4),
-        approximate_kl_divergence=round(result.approximate_divergence, 5),
+        approximate_kl_divergence=round(result.approximate_kl_divergence, 5),
         learning_rate=trainer.learning_rate,
     )
 
 
 def print_log_row(row: TrainingLogRow) -> None:
-    fall_rate_text = ", ".join(f"{fall_rate * PERCENT:.0f}%" for fall_rate in row.fall_rates())
+    fall_rate_text = ", ".join(f"{fall_rate * PERCENT:.0f}%" for fall_rate in row.compute_fall_rates())
     print(
         f"  {row.environment_steps / MILLION:5.1f}M 스텝 {row.elapsed_s:5.0f}초 | "
         f"바닥 높이 차이 최대 {row.max_terrain_height_cm:.0f}cm | "
@@ -195,7 +197,7 @@ def main() -> None:
     config = TrainingConfig(
         robot, METHOD_DELAY_WITH_ACTION_HISTORY, arguments.seed, total_updates, arguments.threads, arguments.device
     )
-    settings = training_settings(robot)
+    settings = make_training_settings(robot)
     terrain_options = {"terrain_heights_m": TERRAIN_HEIGHTS_M, "thread_count": arguments.threads}
     environment = ParallelWalkingEnvironment(
         robot,
@@ -223,7 +225,7 @@ def main() -> None:
         log_rows.append(make_log_row(trainer, result, time.monotonic() - start_time, evaluation_environment))
         print_log_row(log_rows[-1])
         save_training_log(log_rows, arguments.output / TRAINING_LOG_NAME)
-        fall_rate_sum = sum(log_rows[-1].fall_rates())
+        fall_rate_sum = sum(log_rows[-1].compute_fall_rates())
         if fall_rate_sum <= lowest_fall_rate_sum:
             lowest_fall_rate_sum = fall_rate_sum
             saved_policy_steps = log_rows[-1].environment_steps

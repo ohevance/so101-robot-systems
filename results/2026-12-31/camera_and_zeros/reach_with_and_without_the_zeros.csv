@@ -1,4 +1,4 @@
-policy,knows_the_zeros,episode,target,thought_in_centimeters,real_in_centimeters,stopped
+policy,knows_zeros,episode_index,target_index,believed_distance_cm,actual_distance_cm,is_stopped
 reach_seed_1,False,0,0,0.283,2.693,False
 reach_seed_1,False,0,1,0.452,3.29,False
 reach_seed_1,False,0,2,0.152,2.261,False

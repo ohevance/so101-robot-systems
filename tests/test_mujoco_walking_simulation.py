@@ -12,7 +12,10 @@ pytest.importorskip("mujoco")
 torch = pytest.importorskip("torch")
 pytest.importorskip("matplotlib")
 
-from evaluate_walking_in_mujoco import DEFAULT_MODEL_CONDITION, evaluation_conditions  # noqa: E402  위와 같은 이유다.
+from evaluate_walking_in_mujoco import (  # noqa: E402  위와 같은 이유다.
+    DEFAULT_MODEL_CONDITION,
+    make_evaluation_conditions,
+)
 from mujoco_walking_simulation import (  # noqa: E402  위의 것이 없으면 건너뛴다.
     SimulationSettings,
     VelocityCommand,
@@ -43,7 +46,7 @@ needs_robot_models = pytest.mark.skipif(
 )
 
 
-def joint_rows_in_console_log(robot: WalkingRobot) -> list[re.Match[str]]:
+def read_joint_rows_of_console_log(robot: WalkingRobot) -> list[re.Match[str]]:
     text = (robot.training_directory / "console.txt").read_text(encoding="utf-8", errors="replace")
     rows = {}
     for row in JOINT_TABLE_ROW.finditer(text):
@@ -54,7 +57,7 @@ def joint_rows_in_console_log(robot: WalkingRobot) -> list[re.Match[str]]:
 @pytest.mark.parametrize("name", list(WALKING_ROBOTS))
 def test_joint_order_matches_training(name: str) -> None:
     robot = WALKING_ROBOTS[name]
-    rows = joint_rows_in_console_log(robot)
+    rows = read_joint_rows_of_console_log(robot)
     assert tuple(row["name"] for row in rows) == robot.joint_names
     assert tuple(float(row["strongest"]) for row in rows) == robot.torque_limits
 
@@ -62,7 +65,7 @@ def test_joint_order_matches_training(name: str) -> None:
 @pytest.mark.parametrize("robot", [UNITREE_H1, UNITREE_G1])
 def test_actuator_gains_match_training(robot: WalkingRobot) -> None:
     # Go2의 모터 값은 Isaac Lab이 직접 계산하기 때문에 표에는 0으로 나온다. 실제 값(25와 0.5)은 params/env.yaml에 있다.
-    rows = joint_rows_in_console_log(robot)
+    rows = read_joint_rows_of_console_log(robot)
     assert tuple(float(row["stiffness"]) for row in rows) == robot.joint_stiffness
     assert tuple(float(row["damping"]) for row in rows) == robot.joint_damping
 
@@ -71,13 +74,13 @@ def test_command_turns_toward_target_heading() -> None:
     command = VelocityCommand(UNITREE_GO2, numpy.random.default_rng(0))
     command.is_standing = False
     command.target_heading_rad = 3.0
-    forward_velocity, lateral_velocity, yaw_rate = command.for_heading(-3.0)
+    forward_velocity, lateral_velocity, yaw_rate = command.compute_target_velocity(-3.0)
     # 3.0rad에서 -3.0rad로 돌 때는 π를 지나가는 쪽이 더 가깝다(0.28rad만 돌면 된다).
     assert yaw_rate == pytest.approx(0.5 * (6.0 - 2.0 * numpy.pi))
     assert abs(forward_velocity) <= 1.0
     assert abs(lateral_velocity) <= 1.0
     command.is_standing = True
-    assert (command.for_heading(0.0) == 0.0).all()
+    assert (command.compute_target_velocity(0.0) == 0.0).all()
 
 
 @needs_robot_models
@@ -87,7 +90,9 @@ def test_observation_size_matches_policy_input(name: str) -> None:
     simulation = WalkingSimulation(robot, SimulationSettings())
     simulation.reset(numpy.random.default_rng(0))
     zero_action = numpy.zeros(len(robot.joint_names), dtype=numpy.float32)
-    observation = numpy.concatenate(simulation.observation_parts(numpy.zeros(3), zero_action)).astype(numpy.float32)
+    observation = numpy.concatenate(simulation.make_observation_parts(numpy.zeros(3), zero_action)).astype(
+        numpy.float32
+    )
     assert len(observation) == BASE_OBSERVATION_SIZE + 3 * len(robot.joint_names)
     # 기본 자세에서는 관절이 기본 자세에서 벗어난 각도가 0이고, 몸통을 기준으로 본 중력 방향이 똑바로 아래(0, 0, -1)다.
     start = BASE_OBSERVATION_SIZE
@@ -134,7 +139,10 @@ def test_stiff_contact_uses_smaller_physics_timestep() -> None:
 
 
 def test_conditions_change_one_setting_at_a_time() -> None:
-    h1_conditions, go2_conditions = evaluation_conditions(UNITREE_H1.name), evaluation_conditions(UNITREE_GO2.name)
+    h1_conditions, go2_conditions = (
+        make_evaluation_conditions(UNITREE_H1.name),
+        make_evaluation_conditions(UNITREE_GO2.name),
+    )
     assert h1_conditions[DEFAULT_MODEL_CONDITION] == SimulationSettings()
     assert h1_conditions["push_1.0"] == SimulationSettings(uses_stiff_contact=True, push_velocity_mps=1.0)
     # Go2는 관절의 움직임을 늦추는 힘(감쇠)을 로봇을 만든 회사의 값으로 두고, 나머지 조건을 하나씩 바꾼다.
@@ -158,4 +166,4 @@ def test_figure_uses_actual_foot_friction(name: str) -> None:
         if 0 in simulation.model.geom_bodyid[contact.geom]
     }
     (panel,) = [one_panel for one_panel in PANELS if one_panel.condition_prefix == "friction"]
-    assert contact_frictions == {panel.default_position(name)}
+    assert contact_frictions == {panel.find_default_position(name)}

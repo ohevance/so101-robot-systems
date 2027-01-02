@@ -37,16 +37,16 @@ from explained_video import (
     draw_a_filled_label,
     regular_font,
 )
-from make_the_explained_videos_of_the_reach_policies import (
-    OnePolicy,
-    VideoToMake,
-    first_card,
-    play_one_episode,
-    rows_of_the_last_card,
-)
 from measure_allex_torque_control import PUSH_FORCE_N, TARGET_DEPTH_IN_WALL_M, WALL_DISTANCE_M
 from PIL import Image, ImageDraw
-from replay_of_a_reach_policy import ReplayOfAPolicy, place_on_the_picture
+from reach_policy_replay import PolicyReplay, project_to_image
+from render_reach_policy_videos import (
+    PolicyEntry,
+    VideoDescription,
+    make_first_card,
+    make_last_card_rows,
+    play_episode,
+)
 
 ARM_VIDEO_NAME = "torque_control_of_the_allex_arm.mp4"
 POLICY_VIDEO_NAME = "reach_policy_through_a_torque_controller.mp4"
@@ -185,8 +185,8 @@ class ArmRenderer:
         self.renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0
         image = Image.fromarray(self.renderer.render().copy())
         draw = ImageDraw.Draw(image)
-        start_px = place_on_the_picture(self.renderer.scene, self.start_position)
-        hand_px = place_on_the_picture(self.renderer.scene, self.data.body(HAND_BODY_NAME).xpos)
+        start_px = project_to_image(self.renderer.scene, self.start_position)
+        hand_px = project_to_image(self.renderer.scene, self.data.body(HAND_BODY_NAME).xpos)
         draw.circle(start_px, 15, outline=(120, 235, 150), width=4)
         draw.text((start_px[0], start_px[1] - 32), "처음 위치", fill=(120, 235, 150), font=bold_font(20), anchor="mm")
         draw.circle(hand_px, 7, fill=(240, 0, 170), outline=WHITE)
@@ -294,7 +294,7 @@ def render_arm_video(scene: Path, output_directory: Path) -> None:
     video_writer.close()
 
 
-class TorqueControlledReplay(ReplayOfAPolicy):
+class TorqueControlledReplay(PolicyReplay):
     """정책과 모터 사이에 토크 제어기를 넣은 재생. 스텝을 계산하는 동안만 MuJoCo가 이 제어기를 호출하게 한다."""
 
     def __init__(self, policy_directory: Path, settings: TorqueControllerSettings) -> None:
@@ -310,16 +310,16 @@ class TorqueControlledReplay(ReplayOfAPolicy):
 
 
 def render_policy_video(policy_directory: Path, output_directory: Path) -> None:
-    video = VideoToMake(
+    video = VideoDescription(
         file=POLICY_VIDEO_NAME,
         heading="같은 정책, 강성을 낮춘 팔: 중력 보상의 효과",
-        what="정책은 같고, 모터의 강성만 100분의 1로 낮췄습니다. 오른쪽은 여기에 중력 보상을 켰습니다.",
+        description="정책은 같고, 모터의 강성만 100분의 1로 낮췄습니다. 오른쪽은 여기에 중력 보상을 켰습니다.",
         normal="강성을 낮췄는데도 손끝이 초록 고리(목표) 안에 들어감",
         problem="팔이 자기 무게 때문에 처져서 고리에 들어가지 못함",
-        look_at="왼쪽은 손끝이 목표 아래로 처짐",
+        focus="왼쪽은 손끝이 목표 아래로 처짐",
         conclusion="강성을 낮춘 팔에서 정책이 동작하려면 하위 제어기가 중력을 보상해야 합니다. 정책은 같습니다.",
         episodes=[0],
-        policies=[OnePolicy("중력 보상 끔", ""), OnePolicy("중력 보상 켬", "")],
+        policies=[PolicyEntry("중력 보상 끔", ""), PolicyEntry("중력 보상 켬", "")],
     )
     soft_settings = TorqueControllerSettings("soft", stiffness_scale=0.01)
     gravity_compensated_settings = TorqueControllerSettings("soft", stiffness_scale=0.01, has_gravity_compensation=True)
@@ -328,13 +328,13 @@ def render_policy_video(policy_directory: Path, output_directory: Path) -> None:
         TorqueControlledReplay(policy_directory, gravity_compensated_settings),
     ]
     video_writer = ExplainedVideo(output_directory / video.file)
-    video_writer.add(first_card(video), SECONDS_OF_THE_FIRST_CARD)
-    play_one_episode(video_writer, video, 0, replays)
+    video_writer.add(make_first_card(video), SECONDS_OF_THE_FIRST_CARD)
+    play_episode(video_writer, video, 0, replays)
     results = [replay.results for replay in replays]
-    video_writer.add(card("결과: " + video.heading, rows_of_the_last_card(video, results)), SECONDS_OF_THE_LAST_CARD)
+    video_writer.add(card("결과: " + video.heading, make_last_card_rows(video, results)), SECONDS_OF_THE_LAST_CARD)
     video_writer.close()
     for replay in replays:
-        print("  마지막 거리(cm)", [round(result.distance_in_centimeters, 2) for result in replay.results])
+        print("  마지막 거리(cm)", [round(result.distance_cm, 2) for result in replay.results])
 
 
 def main() -> None:

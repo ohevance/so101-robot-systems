@@ -15,11 +15,11 @@ import csv
 from pathlib import Path
 
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from evaluate_localization_error_tolerance import CAMERA_ERRORS_MM
 from evaluate_three_layer_system import INSTRUCTION_RESULTS_CSV_NAME, MIN_COMPLETED_RATE
@@ -53,11 +53,11 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 
 
 def style_axes(axes: Axes, title: str) -> None:
-    axes.set_title(title, fontsize=11, color=COLOR_OF_THE_TEXT, loc="left")
-    axes.tick_params(colors=COLOR_OF_THE_SECONDARY_TEXT, labelsize=8.5)
+    axes.set_title(title, fontsize=11, color=TEXT_COLOR, loc="left")
+    axes.tick_params(colors=SECONDARY_TEXT_COLOR, labelsize=8.5)
     for spine_name, spine in axes.spines.items():
         spine.set_visible(spine_name in ("left", "bottom"))
-        spine.set_color(COLOR_OF_THE_GRID)
+        spine.set_color(GRID_COLOR)
     axes.set_axisbelow(True)
 
 
@@ -77,19 +77,15 @@ def plot_completed_instructions(axes: Axes, results_directory: Path) -> None:
             f"{completed_percent:.0f}",
             va="center",
             fontsize=9,
-            color=COLOR_OF_THE_TEXT,
+            color=TEXT_COLOR,
         )
-    axes.axvline(MIN_COMPLETED_RATE * PERCENT, color=COLOR_OF_THE_SECONDARY_TEXT, linewidth=1.1, linestyle="--")
-    axes.set_yticks(
-        range(len(available_runs)), [label for _, label, _ in available_runs], fontsize=9, color=COLOR_OF_THE_TEXT
-    )
+    axes.axvline(MIN_COMPLETED_RATE * PERCENT, color=SECONDARY_TEXT_COLOR, linewidth=1.1, linestyle="--")
+    axes.set_yticks(range(len(available_runs)), [label for _, label, _ in available_runs], fontsize=9, color=TEXT_COLOR)
     axes.invert_yaxis()
     axes.set_xlim(0, 112)
     axes.set_xticks(range(0, 101, 20))
-    axes.grid(axis="x", color=COLOR_OF_THE_GRID, linewidth=0.8)
-    axes.set_xlabel(
-        f"instructions completed (%), {instruction_count} instructions", fontsize=9.5, color=COLOR_OF_THE_TEXT
-    )
+    axes.grid(axis="x", color=GRID_COLOR, linewidth=0.8)
+    axes.set_xlabel(f"instructions completed (%), {instruction_count} instructions", fontsize=9.5, color=TEXT_COLOR)
     style_axes(axes, "Three layers together")
 
 
@@ -112,12 +108,12 @@ def plot_error_tolerance(axes: Axes, results_directory: Path) -> None:
                 linewidth=2.0,
                 label=policy_name,
             )
-    axes.axhline(MIN_SUCCESS_RATE * PERCENT, color=COLOR_OF_THE_SECONDARY_TEXT, linewidth=1.1, linestyle="--")
+    axes.axhline(MIN_SUCCESS_RATE * PERCENT, color=SECONDARY_TEXT_COLOR, linewidth=1.1, linestyle="--")
     axes.set_xticks(CAMERA_ERRORS_MM)
     axes.set_ylim(-2, 104)
-    axes.grid(axis="y", color=COLOR_OF_THE_GRID, linewidth=0.8)
-    axes.set_xlabel("camera position error (mm)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_ylabel("pick success rate (%)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
+    axes.grid(axis="y", color=GRID_COLOR, linewidth=0.8)
+    axes.set_xlabel("camera position error (mm)", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_ylabel("pick success rate (%)", fontsize=9.5, color=TEXT_COLOR)
     axes.legend(fontsize=8.5, frameon=False, loc="lower left")
     style_axes(axes, "Camera position error the policy tolerates")
 
@@ -131,7 +127,7 @@ def plot_blocks_in_box(axes: Axes, x_positions: numpy.ndarray, plotted_errors_mm
 
 
 def make_marker_legend_handles() -> list[Line2D]:
-    gray = COLOR_OF_THE_SECONDARY_TEXT
+    gray = SECONDARY_TEXT_COLOR
     on_table_handle = Line2D([], [], linestyle="none", marker="o", markersize=4.5, color=gray, label="on the table")
     in_box_handle = Line2D([], [], linestyle="none", marker="o", markersize=4.5, color=gray, label="in the box")
     in_box_handle.set_markerfacecolor("none")
@@ -161,12 +157,10 @@ def plot_position_errors(axes: Axes, results_directory: Path) -> None:
     axes.set_yticks(ERROR_TICKS_MM, [f"{tick:g}" for tick in ERROR_TICKS_MM])
     axes.set_ylim(ERROR_TICKS_MM[0] / 1.5, ERROR_TICKS_MM[-1])
     axes.minorticks_off()
-    axes.set_xticks(
-        range(len(error_columns)), [label for _, label, _ in error_columns], fontsize=9, color=COLOR_OF_THE_TEXT
-    )
+    axes.set_xticks(range(len(error_columns)), [label for _, label, _ in error_columns], fontsize=9, color=TEXT_COLOR)
     axes.set_xlim(-0.6, len(error_columns) - 0.4)
-    axes.grid(axis="y", color=COLOR_OF_THE_GRID, linewidth=0.8)
-    axes.set_ylabel("block position error (mm)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
+    axes.grid(axis="y", color=GRID_COLOR, linewidth=0.8)
+    axes.set_ylabel("block position error (mm)", fontsize=9.5, color=TEXT_COLOR)
     style_axes(axes, "Block position error, one dot per block")
 
 

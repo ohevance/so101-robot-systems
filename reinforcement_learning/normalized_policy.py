@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy
 import torch
-from ppo import PolicyAndValueNetworks, RunningAverage
+from ppo import ActorCriticNetworks, RunningStatistics
 from so101_pick_environments import NUMBER_OF_JOINTS
 
 HIDDEN_UNIT_COUNT = 256
@@ -13,24 +13,24 @@ HIDDEN_UNIT_COUNT = 256
 
 @dataclass
 class NormalizedPolicy:
-    networks: PolicyAndValueNetworks
-    observation_normalizer: RunningAverage
+    networks: ActorCriticNetworks
+    observation_normalizer: RunningStatistics
 
     def select_deterministic_actions(self, observations: numpy.ndarray) -> numpy.ndarray:
         """관측마다 명령(action)의 평균 6개. 이 값의 뜻은 정책을 쓰는 쪽이 정한다(1이면 최대 폭)."""
-        normalized_observation = self.observation_normalizer.normalized(observations)
+        normalized_observation = self.observation_normalizer.normalize(observations)
         with torch.no_grad():
-            action_means = self.networks.mean_of_the_actions(
+            action_means = self.networks.predict_action_mean(
                 torch.as_tensor(normalized_observation, dtype=torch.float32)
             )
         return action_means.numpy()
 
 
 def make_policy(observation_size: int, initial_log_standard_deviation: float) -> NormalizedPolicy:
-    networks = PolicyAndValueNetworks(
+    networks = ActorCriticNetworks(
         observation_size, NUMBER_OF_JOINTS, HIDDEN_UNIT_COUNT, initial_log_standard_deviation
     )
-    return NormalizedPolicy(networks, RunningAverage((observation_size,)))
+    return NormalizedPolicy(networks, RunningStatistics((observation_size,)))
 
 
 def save_policy(policy: NormalizedPolicy, path: Path, facts: dict[str, object]) -> None:

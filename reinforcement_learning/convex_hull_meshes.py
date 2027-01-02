@@ -14,7 +14,7 @@ import numpy
 MAX_HULL_VERTICES = 200
 
 
-def hull_vertices(model: mujoco.MjModel, mesh_id: int) -> numpy.ndarray:
+def find_hull_vertices(model: mujoco.MjModel, mesh_id: int) -> numpy.ndarray:
     """그 번호의 메시에서 볼록 껍질에 속하는 꼭짓점들. 좌표는 메시 파일에 적힌 좌표계 그대로다(m)."""
     # mesh_graph에는 꼭짓점 수, 면 수, 꼭짓점마다의 첫 이웃 위치, 꼭짓점마다의 번호가 이 순서로 들어 있다.
     graph_start = model.mesh_graphadr[mesh_id]
@@ -36,7 +36,7 @@ def replace_meshes_with_convex_hulls(spec: mujoco.MjSpec) -> None:
     model = spec.compile()
     for mesh_id in range(model.nmesh):
         mesh_spec = spec.mesh(model.mesh(mesh_id).name)
-        mesh_spec.uservert = hull_vertices(model, mesh_id).flatten().tolist()
+        mesh_spec.uservert = find_hull_vertices(model, mesh_id).flatten().tolist()
         mesh_spec.file = ""
         # 크기 조절과 위치 이동은 꼭짓점 좌표에 이미 반영되어 있다. 그래서 여기서는 기본값으로 되돌린다.
         mesh_spec.scale, mesh_spec.refpos, mesh_spec.refquat = [1.0, 1.0, 1.0], [0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0]

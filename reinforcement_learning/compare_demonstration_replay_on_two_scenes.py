@@ -1,9 +1,9 @@
-"""시범을 재생해서, 기록에서 추정한 장면과 사진에서 측정한 장면을 비교한다.
+"""시범을 재생해서, 기록에서 추정한 장면과 이미지에서 측정한 장면을 비교한다.
 
 실제 팔에서는 49번 모두 블록을 상자에 넣었다. 장면이 실제 책상과 같을수록, 같은 명령을 시뮬레이션에서 재생했을 때
 더 많이 성공한다. 합격 기준은 기록에서 장면을 추정할 때 정한 것과 같다: 검증용 시범 24개의 80% 이상이 성공해야 한다.
 
-사진에서 측정한 장면은 재생의 성공 여부를 한 번도 보지 않고 정했다. 그래서 시범 49개가 모두 검증용이다.
+이미지에서 측정한 장면은 재생의 성공 여부를 한 번도 보지 않고 정했다. 그래서 시범 49개가 모두 검증용이다.
 기록에서 추정한 장면과 비교하려고
 같은 24개의 성공 횟수도 따로 적는다.
 
@@ -21,7 +21,7 @@ from demonstration_replay import (
     DemonstrationScene,
     load_real_arm_demonstrations,
 )
-from joint_records_of_the_follower import halves_of
+from joint_records_of_the_follower import split_records
 from motors_of_the_so101 import load_the_motors
 from real_table_environment import load_scene
 
@@ -39,7 +39,7 @@ def make_scene_replay_rows(
     grasp_heights_m = replayer.compute_grasp_heights_m(scene)
     rows = []
     for index, block_pose in enumerate(replayer.get_block_poses(scene)):
-        episode_index = replayer.records[index].number_of_the_episode
+        episode_index = replayer.records[index].episode_index
         rows.append(
             {
                 "scene": scene_name,
@@ -76,7 +76,7 @@ def print_replay_summary(scene_name: str, rows: list[dict[str, object]]) -> None
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="기록에서 추정한 장면과 사진에서 측정한 장면에서 시범을 재생한다.")
+    parser = argparse.ArgumentParser(description="기록에서 추정한 장면과 이미지에서 측정한 장면에서 시범을 재생한다.")
     parser.add_argument("--motors", type=Path, required=True)
     parser.add_argument("--scene-from-records", type=Path, required=True)
     parser.add_argument("--scene-from-images", type=Path, required=True)
@@ -86,8 +86,8 @@ def main() -> None:
     arguments.output.mkdir(parents=True, exist_ok=True)
 
     records = load_real_arm_demonstrations()
-    _, validation_records = halves_of(records)
-    validation_episodes = {record.number_of_the_episode for record in validation_records}
+    _, validation_records = split_records(records)
+    validation_episodes = {record.episode_index for record in validation_records}
     replayer = DemonstrationReplayer(records, load_the_motors(arguments.motors), arguments.threads)
     rows = []
     for scene_name, scene_path in (

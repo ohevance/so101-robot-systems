@@ -24,7 +24,7 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import COLOR_OF_THE_SECONDARY_TEXT, COLOR_OF_THE_TEXT, DOTS_PER_INCH
+from compare_ppo_and_sac import DOTS_PER_INCH, SECONDARY_TEXT_COLOR, TEXT_COLOR
 from evaluate_cube_rotation_policies import (
     CONDITION_FINER_PHYSICS,
     CONDITION_NOMINAL,
@@ -207,15 +207,13 @@ def plot_comparison(results_by_hand_and_variant: dict[tuple[str, str], VariantRe
             plot_rotation_curves(panel, results_by_hand_and_variant[hand, BASELINE_VARIANT], BLUE)
             if (hand, ablation) in results_by_hand_and_variant:
                 plot_rotation_curves(panel, results_by_hand_and_variant[hand, ablation], ORANGE)
-            panel.axhline(MIN_REVOLUTIONS, color=COLOR_OF_THE_SECONDARY_TEXT, linewidth=1.1, linestyle="--")
+            panel.axhline(MIN_REVOLUTIONS, color=SECONDARY_TEXT_COLOR, linewidth=1.1, linestyle="--")
             style_axes(panel, f"{HAND_LABELS[hand]}: {ABLATION_LABELS[ablation]}", "steps (million)")
-        hand_panels[0].set_ylabel("revolutions in 25 s", fontsize=9.5, color=COLOR_OF_THE_TEXT)
+        hand_panels[0].set_ylabel("revolutions in 25 s", fontsize=9.5, color=TEXT_COLOR)
     legend_handles = [
         Line2D([], [], color=BLUE, linewidth=2.2, label="baseline"),
         Line2D([], [], color=ORANGE, linewidth=2.2, label="ablation"),
-        Line2D(
-            [], [], color=COLOR_OF_THE_SECONDARY_TEXT, linewidth=1.1, linestyle="--", label="criterion (2 revolutions)"
-        ),
+        Line2D([], [], color=SECONDARY_TEXT_COLOR, linewidth=1.1, linestyle="--", label="criterion (2 revolutions)"),
     ]
     figure.legend(
         handles=legend_handles, loc="outside lower center", ncols=len(legend_handles), fontsize=9, frameon=False

@@ -69,7 +69,7 @@ def test_the_driver_and_the_program_that_runs_the_policies_see_the_same_arm() ->
         in_lerobot[f"{joint}.pos"] = degrees
     in_lerobot["gripper.pos"] = PERCENT_OF_THE_JAW_IN_THE_RECORD
     in_the_driver = calibration_of_the_real_arm().angles_of(numpy.array(TICKS_OF_THE_RECORD))
-    assert in_the_driver == pytest.approx(units.radians_from(in_lerobot), abs=2e-4)
+    assert in_the_driver == pytest.approx(units.convert_to_radians(in_lerobot), abs=2e-4)
 
 
 def test_going_to_ticks_and_back_loses_at_most_half_a_tick() -> None:

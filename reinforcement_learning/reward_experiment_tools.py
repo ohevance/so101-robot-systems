@@ -34,7 +34,7 @@ from reward_along_demonstrations import (
     describe_non_growing_phases,
     format_reward_table,
 )
-from so101_table_judgment import InnerLimitsOfTheBox
+from so101_table_judgment import BoxInnerLimits
 from train_candidate import RESULT_FILE_NAME, REWARD_FILE_NAME, SETTINGS_FILE_NAME
 
 REASON_FILE_NAME = "reason.txt"
@@ -161,7 +161,7 @@ class RewardExperimentTools:
     limits: ExperimentLimits
     trainer: TrainingFunction
     demonstrations: list[TrainingDemonstration]
-    box_limits: InnerLimitsOfTheBox
+    box_limits: BoxInnerLimits
     candidates: dict[str, Candidate] = field(default_factory=dict)
     round_number: int = 0
     is_round_over: bool = False

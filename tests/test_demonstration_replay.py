@@ -15,11 +15,11 @@ from demonstration_replay import (
     find_longest_true_run,
     load_real_arm_demonstrations,
 )
-from joint_records_of_the_follower import INDEX_OF_THE_JAW, LIMITS_OF_THE_REAL_JAW
+from joint_records_of_the_follower import JAW_INDEX, LIMITS_OF_THE_REAL_JAW
 from motors_of_the_so101 import load_the_motors
 from so101_pick_environments import DEFAULT_TASK_TABLE
-from so101_pick_environments import INDEX_OF_THE_JAW as JAW_OF_THE_ENVIRONMENT
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_pick_environments import JAW_INDEX as JAW_OF_THE_ENVIRONMENT
+from so101_table_scene import SO101_MODEL_FILE
 
 REAL_ARM_MOTORS_PATH = (
     Path(__file__).resolve().parents[1] / "results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json"
@@ -31,7 +31,7 @@ SCENE = SceneFromJointRecords(
     block_ahead_of_hand_m=0.005,
     box_offset_from_releases_m=(0.02, 0.02),
 )
-# 사진에서 측정한 값의 일부. 손목 회전 관절(다섯째)의 영점이 90도 가까이 다르다.
+# 이미지에서 측정한 값의 일부. 손목 회전 관절(다섯째)의 영점이 90도 가까이 다르다.
 SCENE_FROM_IMAGES = SceneFromImages(
     joint_zero_offsets_rad=tuple(numpy.deg2rad([0.0, 5.7, -3.5, 3.6, -87.5, 1.4]).tolist()),
     jaw_friction=2.0,
@@ -47,14 +47,14 @@ SCENE_FROM_IMAGES = SceneFromImages(
 UNCORRECTED_SCENE = SceneFromJointRecords(0.0, 0.0, 1.0, 0.0, (0.0, 0.0))
 REPLAYED_EPISODES = (10, 12, 13, 15, 17, 20)
 
-requires_robot_model = pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않았다")
+requires_robot_model = pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 받지 않았다")
 
 
 @pytest.fixture(scope="module")
 def replayer() -> DemonstrationReplayer:
     records = []
     for record in load_real_arm_demonstrations():
-        if record.number_of_the_episode in REPLAYED_EPISODES:
+        if record.episode_index in REPLAYED_EPISODES:
             records.append(record)
     return DemonstrationReplayer(records, load_the_motors(REAL_ARM_MOTORS_PATH))
 
@@ -72,9 +72,7 @@ def test_run_may_last_until_end() -> None:
 def test_real_jaw_range_is_wider_than_robot_file() -> None:
     closed_angle_rad, opened_angle_rad = LIMITS_OF_THE_REAL_JAW
     assert numpy.rad2deg(opened_angle_rad - closed_angle_rad) == pytest.approx(128.8, abs=0.1)
-    jaw_commands_rad = numpy.concatenate(
-        [record.commands[:, INDEX_OF_THE_JAW] for record in load_real_arm_demonstrations()]
-    )
+    jaw_commands_rad = numpy.concatenate([record.commands[:, JAW_INDEX] for record in load_real_arm_demonstrations()])
     assert jaw_commands_rad.min() == pytest.approx(closed_angle_rad, abs=0.01)
     assert jaw_commands_rad.max() < opened_angle_rad
 

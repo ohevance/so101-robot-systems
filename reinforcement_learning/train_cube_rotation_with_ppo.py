@@ -42,14 +42,14 @@ from evaluate_cube_rotation_policies import MAX_DROP_RATE
 from hand_options import add_hand_options, load_selected_hand
 from hand_policy import POLICY_FILE_NAME, HandActorCritic, HandPolicy, save_policy
 from ppo import (
-    CollectedExperience,
-    ResultOfAnUpdate,
-    RunningAverage,
-    SettingsOfPpo,
-    advantages_and_returns,
-    optimizer_for,
-    set_the_learning_rate,
-    update_the_networks,
+    ExperienceBatch,
+    PpoSettings,
+    RunningStatistics,
+    UpdateResult,
+    compute_advantages_and_returns,
+    make_optimizer,
+    set_learning_rate,
+    update_networks,
 )
 from rotation_hand import RotationHand
 
@@ -71,7 +71,7 @@ DEFAULT_FULL_RANDOMIZATION_FRACTION = 0.6
 RECENT_EPISODE_COUNT = 1024
 # 학습 도중의 평가. 명령에 무작위 변화를 넣지 않고, 값을 전체 범위에서 바꾼 손들로 에피소드 128개를 실행한다. 손의
 # 값과 시작 상태는 평가할 때마다 같다. 원래 모델의 손으로 평가하면, 값을 바꿔 가며 학습하기 전의 정책이 가장 좋은
-# 정책으로 뽑힐 수 있다.
+# 정책으로 선택될 수 있다.
 UPDATES_PER_EVALUATION = 50
 EVALUATION_EPISODE_COUNT = 128
 EVALUATION_SEED = 1
@@ -90,14 +90,14 @@ MAX_LEARNING_RATE = 1e-3
 TRAINING_LOG_NAME = "training_log.csv"
 MILLION = 1_000_000
 # 할인율과 엔트로피의 가중치는 LEAP 손의 공개된 과제를 따르고, 나머지는 이 저장소의 PPO에서 쓰던 값이다.
-SETTINGS = SettingsOfPpo(
+SETTINGS = PpoSettings(
     learning_rate=5e-4,
-    learning_rate_goes_down_to_zero=False,
+    is_learning_rate_annealed=False,
     discount=0.98,
-    number_of_minibatches=8,
-    number_of_epochs=4,
-    weight_of_the_entropy=0.001,
-    largest_norm_of_the_gradient=1.0,
+    minibatch_count=8,
+    epoch_count=4,
+    entropy_weight=0.001,
+    max_gradient_norm=1.0,
 )
 
 
@@ -106,7 +106,7 @@ class TrainingPlan:
     """학습의 계획. nominal_hand_fraction까지는 원래 모델의 손에서만 학습하고, full_randomization_fraction부터는 값을
     전체 범위에서 바꾼 손으로 학습한다(둘 다 전체 학습에 대한 비율)."""
 
-    settings: SettingsOfPpo
+    settings: PpoSettings
     update_count: int
     nominal_hand_fraction: float
     full_randomization_fraction: float
@@ -205,15 +205,15 @@ class HandPolicyTrainer:
             0, EPISODE_LENGTH_STEPS, environment.environment_count
         )
         self.observations, self.privileged_observations = self.observe()
-        self.observation_statistics = RunningAverage((self.observations.shape[1],))
-        self.privileged_statistics = RunningAverage((self.privileged_observations.shape[1],))
+        self.observation_statistics = RunningStatistics((self.observations.shape[1],))
+        self.privileged_statistics = RunningStatistics((self.privileged_observations.shape[1],))
         self.networks = HandActorCritic(
             self.observations.shape[1],
             self.privileged_observations.shape[1],
             environment.hand.motor_count,
             INITIAL_ACTION_STANDARD_DEVIATION,
         ).to(self.device)
-        self.optimizer = optimizer_for(self.networks, self.plan.settings)
+        self.optimizer = make_optimizer(self.networks, self.plan.settings)
         self.learning_rate = plan.settings.learning_rate
         self.random_generator = torch.Generator().manual_seed(plan.seed)
         self.recent_episodes = RecentEpisodes()
@@ -226,8 +226,8 @@ class HandPolicyTrainer:
     def build_network_input(self, observations: numpy.ndarray, privileged_observations: numpy.ndarray) -> torch.Tensor:
         """두 가지 관측을 각각 정규화해서 하나로 붙인다. 액터는 앞부분만 쓴다."""
         normalized_observations = [
-            self.observation_statistics.normalized(observations),
-            self.privileged_statistics.normalized(privileged_observations),
+            self.observation_statistics.normalize(observations),
+            self.privileged_statistics.normalize(privileged_observations),
         ]
         return torch.as_tensor(
             numpy.concatenate(normalized_observations, axis=1), dtype=torch.float32, device=self.device
@@ -235,19 +235,19 @@ class HandPolicyTrainer:
 
     @torch.no_grad()
     def predict_values(self, observations: torch.Tensor) -> numpy.ndarray:
-        return self.networks.value_of(observations).cpu().numpy().astype(numpy.float64)
+        return self.networks.predict_value(observations).cpu().numpy().astype(numpy.float64)
 
-    def collect_experience(self) -> CollectedExperience:
+    def collect_experience(self) -> ExperienceBatch:
         observations, actions, log_probabilities = [], [], []
         shape = (STEPS_PER_UPDATE, self.environment.environment_count)
         predicted_values, rewards = numpy.zeros(shape), numpy.zeros(shape)
         is_episode_ended = numpy.zeros(shape, dtype=bool)
         for step in range(STEPS_PER_UPDATE):
-            self.observation_statistics.add(self.observations)
-            self.privileged_statistics.add(self.privileged_observations)
+            self.observation_statistics.update(self.observations)
+            self.privileged_statistics.update(self.privileged_observations)
             network_input = self.build_network_input(self.observations, self.privileged_observations)
             with torch.no_grad():
-                distribution = self.networks.distribution_of_the_actions(network_input)
+                distribution = self.networks.make_action_distribution(network_input)
                 sampled_actions = distribution.sample()
                 log_probabilities.append(distribution.log_prob(sampled_actions).sum(dim=1))
             observations.append(network_input)
@@ -266,13 +266,13 @@ class HandPolicyTrainer:
                 rewards[step] += self.plan.settings.discount * future_values * is_only_timed_out
             self.reset_ended_episodes(is_episode_ended[step], step_result.revolutions, step_result.is_dropped)
         final_values = self.predict_values(self.build_network_input(self.observations, self.privileged_observations))
-        advantages, returns = advantages_and_returns(
+        advantages, returns = compute_advantages_and_returns(
             rewards, predicted_values, final_values, is_episode_ended, self.plan.settings
         )
-        return CollectedExperience(
+        return ExperienceBatch(
             observations=torch.cat(observations),
             actions=torch.cat(actions),
-            logarithms_of_the_probabilities=torch.cat(log_probabilities),
+            log_probabilities=torch.cat(log_probabilities),
             values=self.flatten_to_tensor(predicted_values),
             advantages=self.flatten_to_tensor(advantages),
             returns=self.flatten_to_tensor(returns),
@@ -290,17 +290,17 @@ class HandPolicyTrainer:
         self.environment.reset(numpy.flatnonzero(is_ended))
         self.observations, self.privileged_observations = self.observe()
 
-    def update(self) -> ResultOfAnUpdate:
+    def update(self) -> UpdateResult:
         training_progress = self.completed_updates / self.plan.update_count
         if self.completed_updates % UPDATES_PER_RANDOMIZATION == 0:
             self.environment.randomize_models(self.plan.compute_randomization_scale(training_progress))
-        set_the_learning_rate(self.optimizer, self.learning_rate)
+        set_learning_rate(self.optimizer, self.learning_rate)
         experience = self.collect_experience()
         self.completed_updates += 1
-        update_result = update_the_networks(
+        update_result = update_networks(
             self.networks, self.optimizer, experience, self.plan.settings, self.random_generator
         )
-        self.learning_rate = adapt_learning_rate(self.learning_rate, update_result.approximate_divergence)
+        self.learning_rate = adapt_learning_rate(self.learning_rate, update_result.approximate_kl_divergence)
         self.networks.limit_action_standard_deviation(
             self.plan.compute_max_action_standard_deviation(training_progress)
         )
@@ -328,10 +328,10 @@ def evaluate_without_noise(hand: RotationHand, policy: HandPolicy, thread_count:
 
 
 def make_log_row(
-    trainer: HandPolicyTrainer, update_result: ResultOfAnUpdate, evaluation: EvaluationResult, elapsed_s: float
+    trainer: HandPolicyTrainer, update_result: UpdateResult, evaluation: EvaluationResult, elapsed_s: float
 ) -> TrainingLogRow:
     revolutions = numpy.array([0.0, *trainer.recent_episodes.revolutions])
-    mean_action_standard_deviation = torch.exp(trainer.networks.logarithm_of_the_standard_deviation.detach()).mean()
+    mean_action_standard_deviation = torch.exp(trainer.networks.log_standard_deviation.detach()).mean()
     return TrainingLogRow(
         update=trainer.completed_updates,
         environment_steps=trainer.completed_updates * trainer.environment.environment_count * STEPS_PER_UPDATE,
@@ -342,7 +342,7 @@ def make_log_row(
         revolutions_percentile_90=round(float(numpy.percentile(revolutions, 90)), 3),
         drop_rate=round(float(numpy.mean([False, *trainer.recent_episodes.is_dropped])), 4),
         action_standard_deviation=round(float(mean_action_standard_deviation), 4),
-        approximate_kl_divergence=round(update_result.approximate_divergence, 5),
+        approximate_kl_divergence=round(update_result.approximate_kl_divergence, 5),
         learning_rate=trainer.learning_rate,
     )
 
@@ -406,7 +406,7 @@ def main() -> None:
         action="store_true",
         help="전체의 30%%를 학습한 뒤에 멈출지 판단하는 일을 하지 않는다(아주 짧게 실행해 볼 때)",
     )
-    parser.add_argument("--entropy-weight", type=float, default=SETTINGS.weight_of_the_entropy)
+    parser.add_argument("--entropy-weight", type=float, default=SETTINGS.entropy_weight)
     parser.add_argument("--threads", type=int, default=None, help="물리를 계산할 CPU 스레드의 수")
     parser.add_argument("--device", default="cpu", help="신경망을 학습시킬 장치")
     arguments = parser.parse_args()
@@ -424,7 +424,7 @@ def main() -> None:
     )
     update_count = arguments.steps // (arguments.environments * STEPS_PER_UPDATE)
     plan = TrainingPlan(
-        settings=replace(SETTINGS, weight_of_the_entropy=arguments.entropy_weight),
+        settings=replace(SETTINGS, entropy_weight=arguments.entropy_weight),
         update_count=update_count,
         nominal_hand_fraction=arguments.nominal_hand_fraction,
         full_randomization_fraction=arguments.full_randomization_fraction,

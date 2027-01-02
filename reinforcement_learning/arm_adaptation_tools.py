@@ -32,7 +32,7 @@ from hidden_motor_arm import (
 )
 from local_language_model import Message, ToolCall
 from motor_parameter_search import search_matching_values
-from motors_of_the_so101 import MotorValues, save_the_motors, the_same_motor_six_times
+from motors_of_the_so101 import MotorValues, repeat_for_six_motors, save_motors
 from normalized_policy import load_policy
 from real_table_environment import PROGRESS_IN_BOX, EvaluationEpisode
 from residual_action import ImitationWithResidual
@@ -109,13 +109,13 @@ ContinuedTrainingFunction = Callable[[Path, Path], dict[str, object] | str]
 
 
 def make_motor_values(values: dict[str, float]) -> MotorValues:
-    return the_same_motor_six_times(
+    return repeat_for_six_motors(
         stiffness=values["stiffness"],
-        damping_of_the_controller=values["damping_of_the_controller"],
-        damping_of_the_joint=values["damping_of_the_joint"],
+        controller_damping=values["damping_of_the_controller"],
+        joint_damping=values["damping_of_the_joint"],
         friction=values["friction"],
-        inertia_of_the_rotor=values["inertia_of_the_rotor"],
-        physics_steps_of_the_delay=round(values["delay_in_milliseconds"] / PHYSICS_STEP_MS),
+        rotor_inertia=values["inertia_of_the_rotor"],
+        delay_physics_steps=round(values["delay_in_milliseconds"] / PHYSICS_STEP_MS),
     )
 
 
@@ -123,11 +123,11 @@ def to_agent_values(motors: MotorValues) -> dict[str, float]:
     """모터 여섯 개의 값이 모두 같을 때, 에이전트가 쓰는 형식(이름과 값)으로 바꾼다."""
     return {
         "stiffness": motors.stiffness[0],
-        "damping_of_the_controller": motors.damping_of_the_controller[0],
-        "damping_of_the_joint": motors.damping_of_the_joint[0],
+        "damping_of_the_controller": motors.controller_damping[0],
+        "damping_of_the_joint": motors.joint_damping[0],
         "friction": motors.friction[0],
-        "inertia_of_the_rotor": motors.inertia_of_the_rotor[0],
-        "delay_in_milliseconds": round(motors.physics_steps_of_the_delay * PHYSICS_STEP_MS, 1),
+        "inertia_of_the_rotor": motors.rotor_inertia[0],
+        "delay_in_milliseconds": round(motors.delay_physics_steps * PHYSICS_STEP_MS, 1),
     }
 
 
@@ -359,7 +359,7 @@ class ArmAdaptationTools:
         directory.mkdir(parents=True, exist_ok=True)
         for name in (REWARD_FILE_NAME, SETTINGS_FILE_NAME):
             shutil.copyfile(self.candidate_directory / name, directory / name)
-        save_the_motors(make_motor_values(values), directory / MOTORS_FILE_NAME, {"chosen_by": "the agent"})
+        save_motors(make_motor_values(values), directory / MOTORS_FILE_NAME, {"chosen_by": "the agent"})
         self.current_values = values
         current_round = self.get_current_round()
         current_round.training_values = values

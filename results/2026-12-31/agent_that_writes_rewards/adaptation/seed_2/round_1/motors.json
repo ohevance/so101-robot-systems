@@ -16,7 +16,7 @@
       13.02,
       13.02
     ],
-    "damping_of_the_controller": [
+    "controller_damping": [
       0.9584,
       0.9584,
       0.9584,
@@ -24,7 +24,7 @@
       0.9584,
       0.9584
     ],
-    "damping_of_the_joint": [
+    "joint_damping": [
       0.6,
       0.6,
       0.6,
@@ -40,7 +40,7 @@
       0.052,
       0.052
     ],
-    "inertia_of_the_rotor": [
+    "rotor_inertia": [
       0.028,
       0.028,
       0.028,
@@ -48,7 +48,7 @@
       0.028,
       0.028
     ],
-    "physics_steps_of_the_delay": 0
+    "delay_physics_steps": 0
   },
   "facts": {
     "chosen_by": "the agent"

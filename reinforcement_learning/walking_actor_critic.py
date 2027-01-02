@@ -61,12 +61,12 @@ class ActorCritic(torch.nn.Module):
         self.critic = build_network(critic_state, layout.action_history_size + layout.privileged_size)
         self.log_action_standard_deviation = torch.nn.Parameter(torch.log(actor_state["distribution.std_param"]))
 
-    def distribution_of_the_actions(self, observations: torch.Tensor) -> torch.distributions.Normal:
+    def make_action_distribution(self, observations: torch.Tensor) -> torch.distributions.Normal:
         mean = self.actor(observations[:, : -self.layout.privileged_size])
         standard_deviation = torch.exp(self.log_action_standard_deviation).clamp(min=MIN_ACTION_STANDARD_DEVIATION)
         return torch.distributions.Normal(mean, standard_deviation.expand_as(mean))
 
-    def value_of(self, observations: torch.Tensor) -> torch.Tensor:
+    def predict_value(self, observations: torch.Tensor) -> torch.Tensor:
         return self.critic(observations).squeeze(-1)
 
 

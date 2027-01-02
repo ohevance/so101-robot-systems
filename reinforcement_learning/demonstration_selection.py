@@ -1,7 +1,7 @@
 """학습에 쓸 수 있는 시범을 고른다: 시뮬레이션의 책상에서 재생했을 때 블록이 상자에 들어간 시범만 쓴다.
 
 처음 위치에서 재생이 실패한 시범은, 블록을 5mm 또는 1cm 옮긴 위치에서 다시 재생해 본다.
-시뮬레이션에 놓은 블록의 위치는 관절의 기록에서 추정하거나 사진에서 측정한 값이라,
+시뮬레이션에 놓은 블록의 위치는 관절의 기록에서 추정하거나 이미지에서 측정한 값이라,
 실제 위치와 조금 다를 수 있기 때문이다. 어느 위치에서도 실패한 시범은 쓰지 않는다.
 """
 
@@ -20,7 +20,7 @@ from demonstration_replay import (
 from joint_records_of_the_follower import JointRecord
 from motors_of_the_so101 import MotorValues
 from so101_pick_environments import StartingStates
-from so101_table_judgment import InnerLimitsOfTheBox
+from so101_table_judgment import BoxInnerLimits
 
 RETRY_AHEAD_OFFSETS_M = (0.0, -0.005, 0.005, -0.010, 0.010)
 RETRY_ASIDE_OFFSETS_M = (0.0, -0.005, 0.005)
@@ -66,7 +66,7 @@ def extract_successful_demonstrations(
         length_steps = replay_result.length_steps[index]
         successful.append(
             TrainingDemonstration(
-                episode_index=records[index].number_of_the_episode,
+                episode_index=records[index].episode_index,
                 block_pose=block_poses[index],
                 states=replay_result.states[:length_steps, index],
                 applied_targets=replay_result.applied_targets[:length_steps, index],
@@ -136,7 +136,7 @@ def augment_demonstrations(
 
 
 def collect_states_before_reaching_box(
-    demonstrations: list[TrainingDemonstration], limits: InnerLimitsOfTheBox
+    demonstrations: list[TrainingDemonstration], limits: BoxInnerLimits
 ) -> StartingStates:
     """시범들이 지나간 상태 가운데, 블록이 아직 상자의 네 벽 안쪽으로 들어가지 않은 상태.
 
@@ -146,8 +146,8 @@ def collect_states_before_reaching_box(
     targets = []
     for demonstration in demonstrations:
         forward_m, left_m, _ = demonstration.observations[:, BLOCK_POSITION_COLUMNS].T
-        is_inside_along_x = (forward_m > limits.lowest_x) & (forward_m < limits.highest_x)
-        is_inside_along_y = (left_m > limits.lowest_y) & (left_m < limits.highest_y)
+        is_inside_along_x = (forward_m > limits.min_x) & (forward_m < limits.max_x)
+        is_inside_along_y = (left_m > limits.min_y) & (left_m < limits.max_y)
         is_inside_box_walls = is_inside_along_x & is_inside_along_y
         end = len(is_inside_box_walls)
         if is_inside_box_walls.any():

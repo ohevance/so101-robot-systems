@@ -1,4 +1,4 @@
-kind,kilobytes,passes,name,observations_compared,largest_difference,median_milliseconds,milliseconds_of_99_percent,number_of_trials,successes_of_pytorch,successes_of_onnx
+kind,kilobytes,is_passing,name,observations_compared,max_difference,median_duration_ms,slow_call_time_ms,episode_count,pytorch_success_count,onnx_success_count
 reach,36.5,True,reach_seed_1,2000,5.960464477539062e-07,0.004274499588063918,0.008489429601468146,300,297,297
 reach,36.5,True,reach_seed_2,2000,4.76837158203125e-07,0.004206998710287735,0.006431779765989629,300,300,300
 reach,36.5,True,reach_seed_3,2000,5.960464477539062e-07,0.004044999514007941,0.010671450654626822,300,298,298

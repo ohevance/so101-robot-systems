@@ -9,12 +9,12 @@ from pathlib import Path
 import numpy
 import torch
 from ppo import (
-    LARGEST_NORMALIZED_VALUE,
-    SCALE_OF_THE_WEIGHTS_OF_THE_ACTION_MEAN,
-    SMALLEST_VARIANCE,
-    PolicyAndValueNetworks,
-    RunningAverage,
-    network_of_two_hidden_layers,
+    ACTION_MEAN_WEIGHT_SCALE,
+    MAX_NORMALIZED_VALUE,
+    MIN_VARIANCE,
+    ActorCriticNetworks,
+    RunningStatistics,
+    make_two_hidden_layer_network,
 )
 
 POLICY_FILE_NAME = "policy.npz"
@@ -39,13 +39,13 @@ class HandPolicy:
         """관측의 앞부분만 쓴다. 정육면체를 보지 않고 학습한 정책은 마지막의 '카메라로 본 정육면체'를 쓰지 않는다."""
         used_observations = observations[:, : self.observation_size]
         layer_values = (used_observations - self.observation_mean) / self.observation_standard_deviation
-        layer_values = numpy.clip(layer_values, -LARGEST_NORMALIZED_VALUE, LARGEST_NORMALIZED_VALUE)
+        layer_values = numpy.clip(layer_values, -MAX_NORMALIZED_VALUE, MAX_NORMALIZED_VALUE)
         for weights, biases in zip(self.weights[:-1], self.biases[:-1], strict=True):
             layer_values = numpy.tanh(layer_values @ weights.T + biases)
         return layer_values @ self.weights[-1].T + self.biases[-1]
 
 
-class HandActorCritic(PolicyAndValueNetworks):
+class HandActorCritic(ActorCriticNetworks):
     """액터(actor)는 관측의 앞부분(실제 손에서도 알 수 있는 값)만 받고, 크리틱은 뒷부분(시뮬레이션만 아는 값)까지
     받는다."""
 
@@ -63,23 +63,23 @@ class HandActorCritic(PolicyAndValueNetworks):
             float(numpy.log(initial_action_standard_deviation)),
         )
         self.observation_size = observation_size
-        self.network_of_the_action_mean = network_of_two_hidden_layers(
-            observation_size, motor_count, SCALE_OF_THE_WEIGHTS_OF_THE_ACTION_MEAN, HIDDEN_LAYER_SIZE
+        self.action_mean_network = make_two_hidden_layer_network(
+            observation_size, motor_count, ACTION_MEAN_WEIGHT_SCALE, HIDDEN_LAYER_SIZE
         )
 
-    def mean_of_the_actions(self, observations: torch.Tensor) -> torch.Tensor:
-        return self.network_of_the_action_mean(observations[:, : self.observation_size])
+    def predict_action_mean(self, observations: torch.Tensor) -> torch.Tensor:
+        return self.action_mean_network(observations[:, : self.observation_size])
 
     @torch.no_grad()
     def limit_action_standard_deviation(self, max_standard_deviation: float) -> None:
-        self.logarithm_of_the_standard_deviation.clamp_(max=float(numpy.log(max_standard_deviation)))
+        self.log_standard_deviation.clamp_(max=float(numpy.log(max_standard_deviation)))
 
-    def export_policy(self, observation_statistics: RunningAverage) -> HandPolicy:
+    def export_policy(self, observation_statistics: RunningStatistics) -> HandPolicy:
         """지금의 신경망에서 가중치와 편향을 꺼내 정책 파일에 저장할 수 있는 모양으로 만든다."""
-        layers = [layer for layer in self.network_of_the_action_mean if isinstance(layer, torch.nn.Linear)]
+        layers = [layer for layer in self.action_mean_network if isinstance(layer, torch.nn.Linear)]
         return HandPolicy(
             observation_mean=observation_statistics.mean.copy(),
-            observation_standard_deviation=numpy.sqrt(observation_statistics.variance + SMALLEST_VARIANCE),
+            observation_standard_deviation=numpy.sqrt(observation_statistics.variance + MIN_VARIANCE),
             weights=tuple(layer.weight.detach().cpu().numpy().copy() for layer in layers),
             biases=tuple(layer.bias.detach().cpu().numpy().copy() for layer in layers),
         )

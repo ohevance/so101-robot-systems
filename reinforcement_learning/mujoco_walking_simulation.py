@@ -17,7 +17,7 @@ from pathlib import Path
 import mujoco
 import numpy
 import torch
-from uneven_terrain import MAX_SPAWN_OFFSET_M, add_uneven_terrain, max_terrain_height_under
+from uneven_terrain import MAX_SPAWN_OFFSET_M, add_uneven_terrain, find_max_terrain_height
 from walking_robots import WalkingRobot
 
 CONTROL_TIMESTEP_S = 0.02
@@ -84,13 +84,13 @@ class EpisodeFrame:
     was_just_pushed: bool
 
 
-def robot_spec(robot: WalkingRobot, terrain_height_m: float = 0.0) -> mujoco.MjSpec:
+def build_robot_spec(robot: WalkingRobot, terrain_height_m: float = 0.0) -> mujoco.MjSpec:
     """Menagerie의 로봇 모델에서 모터만 학습할 때의 모터로 바꾼다.
 
     모터의 최대 토크는 두 모델에 적힌 값 가운데 작은 쪽을 쓴다.
     """
     spec = mujoco.MjSpec.from_file(str(robot.scene_path))
-    model_limits = model_torque_limits(spec.compile())
+    model_limits = read_model_torque_limits(spec.compile())
     for old_actuator in list(spec.actuators):
         spec.delete(old_actuator)
     actuator_values = zip(
@@ -114,12 +114,12 @@ def robot_spec(robot: WalkingRobot, terrain_height_m: float = 0.0) -> mujoco.MjS
 
 
 def build_model(robot: WalkingRobot, settings: SimulationSettings) -> mujoco.MjModel:
-    model = robot_spec(robot, settings.terrain_height_m).compile()
+    model = build_robot_spec(robot, settings.terrain_height_m).compile()
     apply_settings(model, robot, settings)
     return model
 
 
-def model_torque_limits(model: mujoco.MjModel) -> dict[str, float]:
+def read_model_torque_limits(model: mujoco.MjModel) -> dict[str, float]:
     """모델에 적힌 모터마다의 최대 토크(N·m). 모터의 종류에 따라 값이 적힌 곳이 다르다."""
     torque_limits = {}
     for actuator_id in range(model.nu):
@@ -165,7 +165,7 @@ class VelocityCommand:
         self.target_heading_rad = float(self.random_generator.uniform(-math.pi, math.pi))
         self.is_standing = bool(self.random_generator.random() < STANDING_COMMAND_PROBABILITY)
 
-    def for_heading(self, current_heading_rad: float) -> numpy.ndarray:
+    def compute_target_velocity(self, current_heading_rad: float) -> numpy.ndarray:
         """로봇이 지금 향한 방향(rad)에서 로봇에게 줄 속도 세 개: 앞뒤 속도, 좌우 속도, 회전 속도."""
         if self.is_standing:
             return numpy.zeros(3)
@@ -200,7 +200,7 @@ class WalkingSimulation:
             max_offset = MAX_SPAWN_OFFSET_M
             position_xy = random_generator.uniform(-max_offset, max_offset, 2)
             self.data.qpos[:2] = position_xy
-            self.data.qpos[2] += max_terrain_height_under(
+            self.data.qpos[2] += find_max_terrain_height(
                 position_xy[None], numpy.array([self.settings.terrain_height_m])
             )[0]
         self.data.qpos[3:7] = (math.cos(heading_rad / 2.0), 0.0, 0.0, math.sin(heading_rad / 2.0))
@@ -210,27 +210,27 @@ class WalkingSimulation:
         )
         mujoco.mj_forward(self.model, self.data)
 
-    def base_rotation(self) -> numpy.ndarray:
+    def get_base_rotation(self) -> numpy.ndarray:
         return self.data.xmat[self.base_body_id].reshape(3, 3)
 
-    def heading_rad(self) -> float:
-        rotation = self.base_rotation()
+    def compute_heading_rad(self) -> float:
+        rotation = self.get_base_rotation()
         return math.atan2(rotation[1, 0], rotation[0, 0])
 
-    def base_velocities(self) -> tuple[numpy.ndarray, numpy.ndarray]:
+    def compute_base_velocities(self) -> tuple[numpy.ndarray, numpy.ndarray]:
         """몸통의 속도와 회전 속도. 둘 다 몸통을 기준으로 한 좌표계의 값이다."""
         spatial_velocity = numpy.zeros(BASE_DOF_COUNT)
         mujoco.mj_objectVelocity(
             self.model, self.data, mujoco.mjtObj.mjOBJ_BODY, self.base_body_id, spatial_velocity, 0
         )
-        rotation = self.base_rotation()
+        rotation = self.get_base_rotation()
         return rotation.T @ spatial_velocity[3:], rotation.T @ spatial_velocity[:3]
 
-    def observation_parts(self, target_velocity: numpy.ndarray, last_action: numpy.ndarray) -> list[numpy.ndarray]:
-        linear_velocity, angular_velocity = self.base_velocities()
+    def make_observation_parts(self, target_velocity: numpy.ndarray, last_action: numpy.ndarray) -> list[numpy.ndarray]:
+        linear_velocity, angular_velocity = self.compute_base_velocities()
         relative_joint_positions = self.data.qpos[self.joint_qpos_addresses] - self.default_joint_positions
         joint_velocities = self.data.qvel[self.joint_dof_addresses]
-        projected_gravity = self.base_rotation().T @ GRAVITY_DIRECTION
+        projected_gravity = self.get_base_rotation().T @ GRAVITY_DIRECTION
         return [
             linear_velocity,
             angular_velocity,
@@ -297,7 +297,7 @@ def run_episode(
     action = numpy.zeros(len(simulation.robot.joint_names), dtype=numpy.float32)
     delayed_actions = [action] * settings.action_delay_steps
     action_history = [action] * (MAX_ACTION_DELAY_STEPS - 1)
-    observation_size = policy_observation_size(policy)
+    observation_size = read_policy_observation_size(policy)
     next_push_time_s = random_generator.uniform(MIN_PUSH_INTERVAL_S, MAX_PUSH_INTERVAL_S)
     tracking_errors = []
     command_resampling_steps = round(COMMAND_RESAMPLING_PERIOD_S / CONTROL_TIMESTEP_S)
@@ -309,8 +309,8 @@ def run_episode(
         if is_pushed:
             simulation.apply_push(random_generator)
             next_push_time_s += random_generator.uniform(MIN_PUSH_INTERVAL_S, MAX_PUSH_INTERVAL_S)
-        target_velocity = velocity_command.for_heading(simulation.heading_rad())
-        observation_parts = simulation.observation_parts(target_velocity, action)
+        target_velocity = velocity_command.compute_target_velocity(simulation.compute_heading_rad())
+        observation_parts = simulation.make_observation_parts(target_velocity, action)
         linear_velocity, angular_velocity = observation_parts[0], observation_parts[1]
         tracking_errors.append(
             (
@@ -344,7 +344,7 @@ def load_policy(robot: WalkingRobot, policy_path: Path | None = None) -> torch.j
     return torch.jit.load(str(path), map_location="cpu").eval()
 
 
-def policy_observation_size(policy: torch.jit.ScriptModule) -> int:
+def read_policy_observation_size(policy: torch.jit.ScriptModule) -> int:
     """정책이 입력으로 받는 값의 개수. 신경망 첫 층의 가중치 크기에서 알아낸다.
 
     추가 학습한 정책은 직전에 보낸 명령뿐 아니라 그 이전에 보낸 명령들도 입력으로 받는다.

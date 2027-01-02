@@ -9,7 +9,7 @@
 - 첫 화면에 무엇을 하는 영상인지, 정상이면 어떻게 보이는지, 문제이면 어떻게 보이는지, 어디를 볼지가 적혀 있다.
 - 초록은 정상, 빨강은 문제, 파랑은 하는 중이다.
 - 마지막 화면에 결과가 적혀 있다.
-- 팔 뻗기의 영상은 저장된 정책을 `make_the_explained_videos_of_the_reach_policies.py`로 다시 돌려 그렸다. 책상에 닿은 채 버티는 에피소드는 끝의 거리가 아래의 기록과 조금 다르다(SAC 시드 4의 에피소드 2에서 27.30cm와 27.25cm, 22.73cm와 22.53cm). 판정은 같다.
+- 팔 뻗기의 영상은 저장된 정책을 `render_reach_policy_videos.py`로 다시 실행해서 만들었다. 팔이 책상에 닿은 채 멈춰 있는 에피소드에서는 마지막 거리가 아래의 기록과 조금 다르다(SAC 시드 4의 에피소드 2에서 27.30cm와 27.25cm, 22.73cm와 22.53cm). 판정은 같다.
 - 2026-12-23의 영상 2개는 처음에 만든 영상에 `add_video_explanation.py`로 설명을 넣은 것이다.
 - 그 뒤에 넣는 영상도 같은 규칙으로 만든다. `2026-12-26/keyboard_teleop/`의 영상은 2026-12-29에 만들었다.
 
@@ -29,7 +29,7 @@
 | `14_fetch_checkpoint_010000.txt` | 20:19 | `so101_train_run.sh fetch` | 10,000스텝 체크포인트 내려받기와 sha256 비교 |
 | `15_practice_trial_with_a_failed_start.txt` | 20:23 | `so101_eval_run.sh last 1` | 실제 팔 연습 실행 1번의 화면 원문. 첫 시작은 팔이 움직이기 전에 끝났고(토크 켜기 시간 초과), 다시 해서 성공 |
 | `16_eval_010000_20_trials.txt` | 21:03 | `so101_eval_run.sh` | 10,000스텝 모델의 실제 팔 평가 20번(10/20) |
-| `joint_records/so101_block_in_box_v1_joints.npz` | 2026-12-29에 뽑음 | `take_the_joint_records_out_of_a_dataset.py` | 이날 수집한 데이터셋(시범 56개, 31,411프레임)에서 관절의 명령과 잰 각도만 꺼낸 것. 영상은 들어 있지 않다. 실제 팔의 모터의 값을 찾는 데 쓴다 |
+| `joint_records/so101_block_in_box_v1_joints.npz` | 2026-12-29에 만듦 | `extract_joint_records.py` | 이날 수집한 데이터셋(시범 56개, 31,411프레임)에서 관절의 명령과 측정한 각도만 꺼낸 것. 영상은 들어 있지 않다. 실제 팔의 모터 값을 찾는 데 쓴다 |
 
 ## 2026-12-13
 
@@ -45,81 +45,81 @@
 
 ## 2026-12-23
 
-시뮬레이션 장면과 과제 환경(`reinforcement_learning/`)을 데스크톱에서 확인한 날이다. 이 날의 폴더에는 그림과 영상도 함께 둔다. 표의 "명령"은 `reinforcement_learning/`의 파일 이름이다.
+시뮬레이션 장면과 과제 환경(`reinforcement_learning/`)을 데스크톱에서 확인한 날이다. 이 날의 폴더에는 이미지와 영상도 함께 둔다. 표의 "명령"은 `reinforcement_learning/`의 파일 이름이다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `01_table_scene_check.txt` | 19:09 | `fetch_so101_model.sh`, `pytest`, `look_at_the_table_scene.py` | MuJoCo 4.2.0 설치, 모델 받기, 테스트 13개, 그리는 방식 세 가지, 장면의 숫자와 물리 계산의 속도(1초에 184,734스텝), 창 띄우기. 시각은 화면을 받은 때다 |
-| `scene_overview.png`, `scene_top.png`, `scene_wrist.png` | 같은 실행 | `look_at_the_table_scene.py` | 장면을 전체, 위쪽 카메라, 손목 카메라에서 본 그림 |
-| `joints_one_by_one.mp4` | 같은 실행 | `look_at_the_table_scene.py` | 관절을 하나씩 움직인 영상. 지금 움직이는 관절의 이름이 적혀 있다(절반 빠르기) |
-| `02_table_environment_check.txt` | 20:32 | `pytest`, `look_at_the_table_environment.py` | Gymnasium 1.4.0 확인, 테스트 33개, Gymnasium의 환경 검사, 제어의 속도(1초에 15,030번), 시작 자세, 자동 판정의 세 경우. 시각은 화면을 받은 때다 |
-| `judgment_case_1_dropped_above_the_box.png`, `judgment_case_2_dropped_next_to_the_box.png`, `judgment_case_3_random_actions.png` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우의 마지막 장면. 아래 띠에 그 순간의 시간과 판정이 찍혀 있다 |
-| `judgment_of_the_block.mp4` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 세 경우를 이은 영상. 경우마다 판정이 맞는지가 색으로 나온다(절반 빠르기) |
+| `01_table_scene_check.txt` | 19:09 | `fetch_so101_model.sh`, `pytest`, `check_table_scene.py` | MuJoCo 4.2.0 설치, 모델 내려받기, 테스트 13개, 렌더링 방식 3가지, 장면의 치수와 물리 계산의 속도(1초에 184,734스텝), 창 열기. 시각은 화면 기록을 받은 시각이다 |
+| `scene_overview.png`, `scene_top.png`, `scene_wrist.png` | 같은 실행 | `check_table_scene.py` | 장면을 전체, 위쪽 카메라, 손목 카메라에서 본 이미지 |
+| `joints_one_by_one.mp4` | 같은 실행 | `check_table_scene.py` | 관절을 하나씩 움직인 영상. 움직이고 있는 관절의 이름이 적혀 있다(절반 속도) |
+| `02_table_environment_check.txt` | 20:32 | `pytest`, `look_at_the_table_environment.py` | Gymnasium 1.4.0 확인, 테스트 33개, Gymnasium의 환경 검사, 제어 스텝의 계산 속도(1초에 15,030번), 시작 자세, 자동 판정의 3가지 경우. 시각은 화면 기록을 받은 시각이다 |
+| `judgment_case_1_dropped_above_the_box.png`, `judgment_case_2_dropped_next_to_the_box.png`, `judgment_case_3_random_actions.png` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 3가지 경우의 마지막 장면. 화면 아래에 그 시점의 시간과 판정이 나온다 |
+| `judgment_of_the_block.mp4` | 같은 실행 | `look_at_the_table_environment.py` | 자동 판정의 3가지 경우를 이어서 보여 주는 영상. 경우마다 판정이 맞는지가 색으로 나온다(절반 속도) |
 | `judgment_of_a_dropped_block.csv` | 같은 실행 | `look_at_the_table_environment.py` | 상자 위에서 떨어뜨린 블록의 높이와 판정(제어 스텝마다 한 줄) |
 
 ## 2026-12-24
 
-팔 뻗기를 PPO와 SAC로 학습하고 평가한 날이다(`reinforcement_learning/`). `reach_ppo/`는 학습과 평가가 저장한 폴더 그대로다. 이 폴더를 `--folder`로 주면 평가, 그림, 영상을 다시 만들 수 있다.
+팔 뻗기를 PPO와 SAC로 학습하고 평가한 날이다(`reinforcement_learning/`). `reach_ppo/`는 학습과 평가가 저장한 폴더를 그대로 넣은 것이다. 이 폴더를 `--directory`로 주면 평가, 그래프, 영상을 다시 만들 수 있다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `reach_ppo/screen.txt` | 15:35 | `pytest`, `train_so101_reach_with_ppo.py`, `look_at_the_reach_policy.py` | 화면의 원문: 패키지 확인, 테스트 43개, 학습 999,424스텝(326.0초), 목표 300개의 평가(평균 0.44cm, 기준 오차 안 299개). 시각은 화면을 받은 때다 |
-| `reach_ppo/policy.pt`, `reach_ppo/training_log.csv` | 같은 실행 | `train_so101_reach_with_ppo.py` | 학습한 정책과, 갱신마다 한 줄인 학습의 기록(488줄) |
-| `reach_ppo/evaluation_of_the_reach_policy.csv` | 같은 실행 | `look_at_the_reach_policy.py` | 목표마다 한 줄인 평가 표(300줄) |
-| `reach_ppo/learning_curve.png`, `reach_ppo/errors_of_the_evaluation.png` | 같은 실행 | `look_at_the_reach_policy.py` | 학습 곡선과, 마지막 오차의 분포와 자리 |
-| `reach_ppo/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상 |
-| `reach_ppo/episode_88.txt`, `reach_ppo/episode_88.mp4` | 저장소에 넣을 때 | `look_at_one_episode_of_the_reach_evaluation.py` | 빗나간 목표가 있는 에피소드 88을 다시 돌린 기록(0.5초마다 한 줄)과 영상. 첫 목표에서 집게가 책상에 닿은 채 18.62cm를 남긴다 |
-| `reach_ppo/desk_contacts.txt` | 저장소에 넣을 때 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 목표 300개를 다시 돌리며 센, 팔이 책상에 닿은 목표와 끝까지 움직인 목표의 수 |
+| `reach_ppo/screen.txt` | 15:35 | `pytest`, `train_reach_policy_with_ppo.py`, `evaluate_reach_policy.py` | 화면 기록: 패키지 확인, 테스트 43개, 학습 999,424스텝(326.0초), 목표 300개의 평가(평균 0.44cm, 기준 오차 안 299개). 시각은 화면 기록을 받은 시각이다 |
+| `reach_ppo/policy.pt`, `reach_ppo/training_log.csv` | 같은 실행 | `train_reach_policy_with_ppo.py` | 학습한 정책과, 학습 기록(업데이트마다 한 줄, 488줄) |
+| `reach_ppo/evaluation_of_the_reach_policy.csv` | 같은 실행 | `evaluate_reach_policy.py` | 평가 표(목표마다 한 줄, 300줄) |
+| `reach_ppo/learning_curve.png`, `reach_ppo/errors_of_the_evaluation.png` | 같은 실행 | `evaluate_reach_policy.py` | 학습 곡선과, 마지막 오차의 분포, 목표의 위치마다의 오차 |
+| `reach_ppo/reach_policy.mp4` | 같은 실행 | `evaluate_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상 |
+| `reach_ppo/episode_88.txt`, `reach_ppo/episode_88.mp4` | 저장소에 넣을 때 | `inspect_reach_episode.py` | 빗나간 목표가 있는 에피소드 88을 다시 실행한 기록(0.5초마다 한 줄)과 영상. 첫 목표에서 집게가 책상에 닿은 채 18.62cm 떨어진 곳에 멈춰 있다 |
+| `reach_ppo/desk_contacts.txt` | 저장소에 넣을 때 | `count_desk_contacts.py` | 목표 300개를 다시 실행하면서 센 것: 팔이 책상에 닿은 목표의 수, 마지막 1초에도 팔이 움직인 목표의 수 |
 
-`reach_ppo_and_sac/`는 PPO와 SAC를 시드 1\~5로 다섯 번씩 학습해 견준 결과다. `ppo/seed_1`부터 `sac/seed_5`까지의 폴더도 `--folder`로 줄 수 있다. 평가의 그림은 통과한 시드 1과 떨어진 시드 4의 것만 넣었다.
-
-| 파일 | 시각 | 명령 | 내용 |
-|---|---|---|---|
-| `reach_ppo_and_sac/screen.txt` | 21:52 | `pytest`, `measure_the_speed_of_the_updates.py`, `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py` | 화면의 원문: 테스트 65개, CPU와 GPU의 속도, PPO 다섯 개(7.6분)와 SAC 다섯 개(86.1분)의 학습, 정책 열 개의 평가, 책상에 닿은 목표, 나란히 놓은 표. 시각은 화면을 받은 때다 |
-| `reach_ppo_and_sac/speed_of_the_updates.txt` | 같은 실행 | `measure_the_speed_of_the_updates.py` | 신경망의 계산이 CPU와 GPU에서 1초에 몇 번 되는지 |
-| `reach_ppo_and_sac/ppo_and_sac.txt`, `reach_ppo_and_sac/ppo_and_sac.png` | 같은 실행(그림은 저장소에 넣을 때 다시 그림) | `compare_the_reach_learning_of_ppo_and_sac.py` | 시드마다의 표와 학습 곡선. 그림은 글자가 선과 겹치지 않게 옮기고 같은 표로 다시 그렸다 |
-| `reach_ppo_and_sac/ppo_seed_1_and_the_repository.txt` | 같은 실행 | `compare_two_trainings_of_the_same_seed.py` | PPO의 시드 1과 `reach_ppo/`의 결과가 같은지 견준 것(488줄과 300줄이 모두 같음) |
-| `reach_ppo_and_sac/ppo/seed_1` \~ `reach_ppo_and_sac/sac/seed_5` | 같은 실행 | `train_so101_reach_with_ppo.py`, `train_so101_reach_with_sac.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py` | 시드마다의 정책(`policy.pt`), 학습의 기록(`training_log.csv`), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`), 책상에 닿은 목표(`desk_contacts.txt`) |
-| `reach_ppo_and_sac/sac/seed_1/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | SAC로 학습한 정책이 목표 9개로 손끝을 보내는 영상. 영상을 남길 시드는 학습 전에 정했다 |
-| `reach_ppo_and_sac/excursions.txt`, `reach_ppo_and_sac/excursions_of_sac.png` | 결과를 받은 뒤 | `count_the_excursions_of_the_error.py`, `draw_the_excursions_of_sac.py` | 오차가 다시 튄 구간(PPO 0개, SAC 12개)과 그 그림 |
-| `reach_ppo_and_sac/misses_and_the_desk.txt` | 결과를 받은 뒤 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
-| `reach_ppo_and_sac/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 두 알고리즘의 차이가 우연히도 얼마나 자주 나오는지 센 것 |
-| `reach_ppo_and_sac/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac/sac/seed_4/episode_2.mp4` | 저장소에 넣을 때 | `look_at_one_episode_of_the_reach_evaluation.py` | 떨어진 시드 4에서 책상에 걸린 첫 에피소드를 다시 돌린 기록(0.5초마다 한 줄)과 영상 |
-
-`reach_ppo_and_sac_at_equal_steps/`는 SAC를 PPO와 같은 999,424스텝까지 학습해 다시 견준 결과다. PPO는 `reach_ppo_and_sac/ppo/`의 것을 그대로 썼다. `sac/seed_1`부터 `sac/seed_5`까지의 폴더도 `--folder`로 줄 수 있다. 평가의 그림은 위와 같이 시드 1과 시드 4의 것만 넣었다.
+`reach_ppo_and_sac/`는 PPO와 SAC를 시드 1\~5로 5번씩 학습해서 비교한 결과다. `ppo/seed_1`부터 `sac/seed_5`까지의 폴더도 `--directory`로 줄 수 있다. 평가의 그래프는 기준을 통과한 시드 1과 기준에 못 미친 시드 4의 것만 넣었다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `reach_ppo_and_sac_at_equal_steps/screen.txt` | 22:57\~다음 날 02:51 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: SAC 다섯 개의 학습(229.3분), 그동안 시계 넷이 간 시간, 정책 다섯 개의 평가, PPO와 견준 표, 튄 구간, 책상에 걸린 목표, 처음 150줄이 앞의 학습과 같은지. 모두 3시간 54분이 걸렸다 |
-| `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.txt`, `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_the_reach_learning_of_ppo_and_sac.py` | 시드마다의 표와 학습 곡선(PPO와 SAC 모두 999,424스텝) |
-| `reach_ppo_and_sac_at_equal_steps/excursions.txt` | 같은 실행 | `count_the_excursions_of_the_error.py` | SAC의 오차가 다시 튄 구간(20개) |
-| `reach_ppo_and_sac_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
-| `reach_ppo_and_sac_at_equal_steps/sac/seed_1` \~ `reach_ppo_and_sac_at_equal_steps/sac/seed_5` | 같은 실행 | `train_so101_reach_with_sac.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py` | 시드마다의 정책(`policy.pt`), 학습의 기록(`training_log.csv`, 488줄), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`), 책상에 닿은 목표(`desk_contacts.txt`) |
-| `reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 999,424스텝까지 학습한 SAC의 정책이 목표 9개로 손끝을 보내는 영상 |
-| `reach_ppo_and_sac_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 두 알고리즘의 차이가 우연히도 얼마나 자주 나오는지 센 것(오차 84.1%, 스텝 11.9%, 시간과 튄 구간 0.8%) |
-| `reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt` | 결과를 받은 뒤 | `compare_two_trainings_of_the_same_seed.py` | 시드마다, 학습의 기록이 `reach_ppo_and_sac/sac/`의 학습(150줄)과 같은지 견준 것. 다섯 시드 모두 150줄이 같다 |
-| `reach_ppo_and_sac_at_equal_steps/excursions_of_sac.png` | 결과를 받은 뒤 | `draw_the_excursions_of_sac.py` | SAC의 시드마다 오차와 행동 가치를 나란히 그린 그림 |
-| `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 앞에서 책상에 걸렸던 에피소드를 999,424스텝의 정책으로 다시 돌린 기록(0.5초마다 한 줄)과 영상. 목표 셋에 모두 닿는다(0.52, 0.26, 0.42cm) |
-| `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4`, `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png` | 결과를 받은 뒤 | `make_the_explained_videos_of_the_reach_policies.py`(영상), `ffmpeg`(그림) | 영상은 왼쪽이 307,200스텝의 정책, 오른쪽이 999,424스텝의 정책이다. 그림은 처음 만든 영상의 1초, 4초, 8초, 12초의 장면으로, 위가 307,200스텝, 아래가 999,424스텝이다 |
+| `reach_ppo_and_sac/screen.txt` | 21:52 | `pytest`, `measure_update_speed.py`, `train_with_multiple_seeds.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py`, `compare_ppo_and_sac.py` | 화면 기록: 테스트 65개, CPU와 GPU의 속도, PPO 5개(7.6분)와 SAC 5개(86.1분)의 학습, 정책 10개의 평가, 팔이 책상에 닿은 목표, 비교한 표. 시각은 화면 기록을 받은 시각이다 |
+| `reach_ppo_and_sac/speed_of_the_updates.txt` | 같은 실행 | `measure_update_speed.py` | 신경망 계산을 CPU와 GPU에서 1초에 몇 번 할 수 있는지 |
+| `reach_ppo_and_sac/ppo_and_sac.txt`, `reach_ppo_and_sac/ppo_and_sac.png` | 같은 실행(그래프는 저장소에 넣을 때 다시 그림) | `compare_ppo_and_sac.py` | 시드마다 비교한 표와 학습 곡선 |
+| `reach_ppo_and_sac/ppo_seed_1_and_the_repository.txt` | 같은 실행 | `compare_same_seed_trainings.py` | PPO의 시드 1과 `reach_ppo/`의 결과가 같은지 확인한 것(488줄과 300줄이 모두 같음) |
+| `reach_ppo_and_sac/ppo/seed_1` \~ `reach_ppo_and_sac/sac/seed_5` | 같은 실행 | `train_reach_policy_with_ppo.py`, `train_reach_policy_with_sac.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py` | 시드마다의 정책(`policy.pt`), 학습 기록(`training_log.csv`), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`), 팔이 책상에 닿은 목표(`desk_contacts.txt`) |
+| `reach_ppo_and_sac/sac/seed_1/reach_policy.mp4` | 같은 실행 | `evaluate_reach_policy.py` | SAC로 학습한 정책이 목표 9개로 손끝을 보내는 영상. 영상을 남길 시드는 학습 전에 정했다 |
+| `reach_ppo_and_sac/excursions.txt`, `reach_ppo_and_sac/excursions_of_sac.png` | 결과를 받은 뒤 | `count_error_excursions.py`, `plot_sac_error_excursions.py` | 오차가 다시 튄 구간(PPO 0개, SAC 12개)과 그 그래프 |
+| `reach_ppo_and_sac/misses_and_the_desk.txt` | 결과를 받은 뒤 | `classify_large_misses.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 목표의 수 |
+| `reach_ppo_and_sac/chance.txt` | 결과를 받은 뒤 | `estimate_chance_separation.py` | 두 알고리즘의 차이가 우연히 나올 수 있는 확률을 계산한 것 |
+| `reach_ppo_and_sac/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac/sac/seed_4/episode_2.mp4` | 저장소에 넣을 때 | `inspect_reach_episode.py` | 기준에 못 미친 시드 4에서 팔이 책상에 걸린 첫 에피소드를 다시 실행한 기록(0.5초마다 한 줄)과 영상 |
+
+`reach_ppo_and_sac_at_equal_steps/`는 SAC를 PPO와 같은 999,424스텝까지 학습해서 다시 비교한 결과다. PPO는 `reach_ppo_and_sac/ppo/`의 결과를 그대로 썼다. `sac/seed_1`부터 `sac/seed_5`까지의 폴더도 `--directory`로 줄 수 있다. 평가의 그래프는 위와 같이 시드 1과 시드 4의 것만 넣었다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `reach_ppo_and_sac_at_equal_steps/screen.txt` | 22:57\~다음 날 02:51 | `train_with_multiple_seeds.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py`, `compare_ppo_and_sac.py`, `count_error_excursions.py`, `classify_large_misses.py`, `compare_same_seed_trainings.py` | 화면 기록: SAC 5개의 학습(229.3분), 학습하는 동안 시계 4개로 측정한 시간, 정책 5개의 평가, PPO와 비교한 표, 튄 구간, 팔이 책상에 걸린 목표, 처음 150줄이 이전 학습과 같은지. 모두 3시간 54분이 걸렸다 |
+| `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.txt`, `reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_ppo_and_sac.py` | 시드마다 비교한 표와 학습 곡선(PPO와 SAC 모두 999,424스텝) |
+| `reach_ppo_and_sac_at_equal_steps/excursions.txt` | 같은 실행 | `count_error_excursions.py` | SAC의 오차가 다시 튄 구간(20개) |
+| `reach_ppo_and_sac_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `classify_large_misses.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 목표의 수 |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_1` \~ `reach_ppo_and_sac_at_equal_steps/sac/seed_5` | 같은 실행 | `train_reach_policy_with_sac.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py` | 시드마다의 정책(`policy.pt`), 학습 기록(`training_log.csv`, 488줄), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`), 팔이 책상에 닿은 목표(`desk_contacts.txt`) |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4` | 같은 실행 | `evaluate_reach_policy.py` | 999,424스텝까지 학습한 SAC의 정책이 목표 9개로 손끝을 보내는 영상 |
+| `reach_ppo_and_sac_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `estimate_chance_separation.py` | 두 알고리즘의 차이가 우연히 나올 수 있는 확률을 계산한 것(오차 84.1%, 스텝 11.9%, 시간과 튄 구간 0.8%) |
+| `reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt` | 결과를 받은 뒤 | `compare_same_seed_trainings.py` | 시드마다, 학습 기록이 `reach_ppo_and_sac/sac/`의 학습(150줄)과 같은지 확인한 것. 시드 5개 모두 150줄이 같다 |
+| `reach_ppo_and_sac_at_equal_steps/excursions_of_sac.png` | 결과를 받은 뒤 | `plot_sac_error_excursions.py` | SAC의 시드마다 오차와 행동 가치를 나란히 그린 그래프 |
+| `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt`, `reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.mp4` | 결과를 받은 뒤 | `inspect_reach_episode.py` | 이전에 팔이 책상에 걸렸던 에피소드를 999,424스텝의 정책으로 다시 실행한 기록(0.5초마다 한 줄)과 영상. 목표 3개에 모두 도착한다(0.52, 0.26, 0.42cm) |
+| `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4`, `reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png` | 결과를 받은 뒤 | `render_reach_policy_videos.py`(영상), `ffmpeg`(이미지) | 영상의 왼쪽은 307,200스텝까지 학습한 정책, 오른쪽은 999,424스텝까지 학습한 정책이다. 이미지는 처음 만든 영상의 1초, 4초, 8초, 12초의 장면으로, 위가 307,200스텝, 아래가 999,424스텝이다 |
 
 ## 2026-12-25
 
-팔 뻗기의 설정값과 과제를 한 번에 하나씩만 바꿔 학습한 날이다(`reinforcement_learning/`). `reach_variants/`의 `ppo/`, `sac/`, `task/` 아래에 바꾼 것마다 폴더가 있고(예: `ppo/discount_0.9`), 그 안에 시드마다의 폴더(`seed_1`\~`seed_5`)가 있다. 시드 폴더는 학습과 평가가 저장한 그대로이고 `--folder`로 줄 수 있다. 기본값의 결과는 `2026-12-24/reach_ppo_and_sac/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "하나씩 바꾸기"에 있다.
+팔 뻗기의 하이퍼파라미터와 과제 설정을 한 번에 하나씩만 바꿔서 학습한 날이다(`reinforcement_learning/`). `reach_variants/`의 `ppo/`, `sac/`, `task/` 아래에 바꾼 설정마다 폴더가 있고(예: `ppo/discount_0.9`), 그 안에 시드마다의 폴더(`seed_1`\~`seed_5`)가 있다. 폴더의 이름에는 이전의 설정 이름이 그대로 남아 있다. 시드 폴더는 학습과 평가가 저장한 폴더를 그대로 넣은 것이고 `--directory`로 줄 수 있다. 기본값의 결과는 `2026-12-24/reach_ppo_and_sac/`에 있다. 표의 설명은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "하이퍼파라미터와 과제 설정을 하나씩 바꿔 비교하기"에 있다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `reach_variants/screen_of_ppo_and_task.txt` | 05:13\~08:33 | `pytest`, `train_so101_reach_with_ppo.py`, `compare_two_trainings_of_the_same_seed.py`, `train_the_variants.py`, `compare_the_variants.py` | 화면의 원문: 테스트 105개, 아무것도 바꾸지 않은 학습이 저장소의 결과와 같은지, PPO의 16가지와 과제의 14가지의 학습(3시간 20분), 기본값과 견준 표 |
-| `reach_variants/screen_of_sac.txt` | 10:07\~다음 날 01:10 | 위와 같고 학습은 `train_so101_reach_with_sac.py` | 화면의 원문: SAC의 10가지의 학습(15시간 2분. 학습을 멈춰 둔 61.7분이 들어 있음) |
-| `reach_variants/check_of_the_default_ppo/seed_1`, `reach_variants/check_of_the_default_sac/seed_1` | 같은 실행 | `train_so101_reach_with_ppo.py`, `train_so101_reach_with_sac.py` | 아무것도 바꾸지 않고 다시 학습한 것. PPO는 999,424스텝(학습의 기록 488줄이 12월 24일의 것과 같음), SAC는 20,480스텝(10줄이 같음) |
-| `reach_variants/ppo/*/seed_?`, `reach_variants/task/*/seed_?`, `reach_variants/sac/*/seed_?` | 같은 실행 | `train_the_variants.py`(안에서 `train_with_several_seeds.py`와 `look_at_the_reach_policy.py`를 부름) | 학습 200번마다의 정책(`policy.pt`), 설정(`settings.json`. 바꾼 것이 적혀 있음), 학습의 기록(`training_log.csv`)과 그 화면(`training_screen.txt`), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`) |
-| `reach_variants/variants_of_ppo.txt`, `variants_of_task.txt`, `variants_of_sac.txt`와 같은 이름의 `.png` | 같은 실행 | `compare_the_variants.py` | 바꾼 것마다 기본값과 견준 표와 학습 곡선 |
-| `reach_variants/inside_of_ppo.txt`, `reach_variants/inside_of_task.txt`, `reach_variants/change_of_the_policy_and_the_error.png`, `.txt` | 결과를 받은 뒤 | `look_inside_the_trainings_of_the_variants.py`, `draw_the_change_of_the_policy_and_the_error.py` | PPO가 한 번 고칠 때 정책이 바뀐 크기, 잘린 비율, 탐색의 표준편차, 계속 움직인 목표. 그림은 바뀐 크기와 끝의 오차 |
-| `reach_variants/inside_of_sac.txt`, `reach_variants/excursions_and_the_error_of_sac.png`, `.txt`, `reach_variants/excursions_of_sac.txt` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py`, `count_the_excursions_of_the_error.py` | SAC의 오차가 다시 튄 구간(수, 학습에서 차지한 비율, 가장 긴 것), 행동 가치의 예측의 크기, 엔트로피. 그림은 튄 구간에 든 비율과 끝의 오차. 마지막 파일은 튄 구간을 시드마다 하나씩 찍은 것(할인율이 0.99인 다섯 가지) |
-| `reach_variants/arrival_and_stay_of_ppo.txt`, `reach_variants/arrival_and_stay_of_task.txt`, `reach_variants/arrival_and_stay_of_sac.txt` | 결과를 받은 뒤 | `measure_the_arrival_and_the_stay_of_the_reach_policies.py` | 정책마다 목표 300개를 다시 돌려 잰 것: 기준 안에 들어온 목표, 처음 들어온 때, 가장 가까웠던 거리, 끝의 거리, 다시 멀어진 목표, 책상에 1초 넘게 닿은 목표 |
-| `reach_variants/curriculum.txt` | 결과를 받은 뒤 | `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눈 오차 |
-| `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 책상에 닿으면 벌점을 준 정책 다섯 개에서 책상에 닿은 목표 |
-| `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`, 마지막 파일은 평가 표를 `awk`로 셈 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 돌린 기록(0.5초마다 한 줄), 몇 번째 목표인가로 나눈 끝의 오차 |
-| `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 그림 셋 | 결과를 받은 뒤 | `make_the_explained_videos_of_the_reach_policies.py`(영상), `ffmpeg`(그림) | 같은 목표 세 개(에피소드 0)를 네 정책이 하는 영상과 4초, 8초, 12초의 장면. 정책은 설정마다 오차가 가운데인 시드다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공에만 보상(시드 3), 행동의 벌점을 뺌(시드 5), 남은 시간을 더함(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |
+| `reach_variants/screen_of_ppo_and_task.txt` | 05:13\~08:33 | `pytest`, `train_reach_policy_with_ppo.py`, `compare_same_seed_trainings.py`, `train_variants.py`, `compare_variants.py` | 화면 기록: 테스트 105개, 기본값을 그대로 둔 학습이 저장소의 결과와 같은지, PPO 설정 16가지와 과제 설정 14가지의 학습(3시간 20분), 기본값과 비교하는 표 |
+| `reach_variants/screen_of_sac.txt` | 10:07\~다음 날 01:10 | 위와 같고 학습은 `train_reach_policy_with_sac.py` | 화면 기록: SAC 설정 10가지의 학습(15시간 2분. 학습을 멈춰 둔 61.7분이 들어 있음) |
+| `reach_variants/check_of_the_default_ppo/seed_1`, `reach_variants/check_of_the_default_sac/seed_1` | 같은 실행 | `train_reach_policy_with_ppo.py`, `train_reach_policy_with_sac.py` | 기본값을 그대로 두고 다시 학습한 것. PPO는 999,424스텝(학습 기록 488줄이 12월 24일의 기록과 같음), SAC는 20,480스텝(10줄이 같음) |
+| `reach_variants/ppo/*/seed_?`, `reach_variants/task/*/seed_?`, `reach_variants/sac/*/seed_?` | 같은 실행 | `train_variants.py`(안에서 `train_with_multiple_seeds.py`와 `evaluate_reach_policy.py`를 실행함) | 학습 200번마다의 정책(`policy.pt`), 설정(`settings.json`. 바꾼 설정이 적혀 있음), 학습 기록(`training_log.csv`)과 그 화면(`training_screen.txt`), 평가 표(`evaluation_of_the_reach_policy.csv`)와 그 화면(`evaluation.txt`) |
+| `reach_variants/variants_of_ppo.txt`, `variants_of_task.txt`, `variants_of_sac.txt`와 같은 이름의 `.png` | 같은 실행 | `compare_variants.py` | 바꾼 설정마다 기본값과 비교하는 표와 학습 곡선 |
+| `reach_variants/inside_of_ppo.txt`, `reach_variants/inside_of_task.txt`, `reach_variants/change_of_the_policy_and_the_error.png`, `.txt` | 결과를 받은 뒤 | `analyze_ppo_variant_trainings.py`, `plot_policy_change_and_error.py` | PPO가 신경망을 한 번 업데이트할 때 정책이 바뀐 크기, 클리핑된 비율, 탐색의 표준편차, 마지막 1초에도 팔이 움직인 목표. 그래프는 정책이 바뀐 크기와 마지막 오차의 관계다 |
+| `reach_variants/inside_of_sac.txt`, `reach_variants/excursions_and_the_error_of_sac.png`, `.txt`, `reach_variants/excursions_of_sac.txt` | 결과를 받은 뒤 | `analyze_sac_variant_trainings.py`, `plot_sac_instability_and_error.py`, `count_error_excursions.py` | SAC의 오차가 다시 튄 구간(수, 학습에서 차지한 비율, 가장 긴 것), 예측한 행동 가치의 크기, 엔트로피. 그래프는 튄 구간의 비율과 마지막 오차의 관계다. 마지막 파일은 튄 구간을 시드마다 하나씩 적은 것(할인율이 0.99인 설정 5가지) |
+| `reach_variants/arrival_and_stay_of_ppo.txt`, `reach_variants/arrival_and_stay_of_task.txt`, `reach_variants/arrival_and_stay_of_sac.txt` | 결과를 받은 뒤 | `measure_target_arrival.py` | 정책마다 목표 300개를 다시 실행해서 측정한 것: 도착한 목표의 수, 처음 도착한 시간, 가장 가까웠던 거리, 마지막 거리, 도착했다가 다시 멀어진 목표의 수, 팔이 책상에 1초 넘게 닿은 목표의 수 |
+| `reach_variants/curriculum.txt` | 결과를 받은 뒤 | `analyze_errors_by_curriculum_order.py` | 평가의 목표를, 커리큘럼에 그 목표가 나오기 시작한 순서로 나눠서 비교한 오차 |
+| `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_desk_contacts.py` | 책상에 닿으면 벌점을 준 정책 5개에서 팔이 책상에 닿은 목표의 수 |
+| `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `inspect_reach_episode.py`, 마지막 파일은 평가 표를 `awk`로 계산함 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 실행한 기록(0.5초마다 한 줄), 몇 번째 목표인지로 나눈 마지막 오차 |
+| `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 이미지 3장 | 결과를 받은 뒤 | `render_reach_policy_videos.py`(영상), `ffmpeg`(이미지) | 정책 4개가 같은 목표 3개(에피소드 0)로 움직이는 영상과 4초, 8초, 12초의 장면. 설정마다 오차가 중앙값인 시드의 정책이다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공했을 때만 보상(시드 3), 큰 명령에 주는 벌점을 뺌(시드 5), 남은 시간을 추가(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |
 | `isaac_lab/screen.txt`, `isaac_lab/screen_2.txt` | 16:00\~17:15 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Isaac Lab을 설치하고 실행한 기록. 두 번에 나눠서 실행했다 |
 | `isaac_lab/server/` | 같은 실행 | `uv sync` 등 | 설치 기록, 패키지 목록, GPU를 확인한 기록 |
 | `isaac_lab/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 32개. 명령, 콘솔, GPU의 기록과, 학습 31개의 설정(`params/`)과 마지막 체크포인트. 중간 체크포인트와 TensorBoard 파일은 넣지 않았다 |
@@ -128,7 +128,7 @@
 
 ## 2026-12-26
 
-할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습한 날이다(`reinforcement_learning/`). `reach_variants_at_equal_steps/sac/discount_0.9/`의 `seed_1`\~`seed_5`는 학습과 평가가 저장한 폴더 그대로이고 `--folder`로 줄 수 있다. 폴더의 모양은 `2026-12-25/reach_variants/sac/discount_0.9/`와 같다. 견준 PPO와 기본값의 SAC는 `2026-12-24/`와 `2026-12-25/`의 것이다. 표를 읽는 법은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "할인율 0.9의 SAC를 같은 스텝까지"에 있다.
+할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습한 날이다(`reinforcement_learning/`). `reach_variants_at_equal_steps/sac/discount_0.9/`의 `seed_1`\~`seed_5`는 학습과 평가가 저장한 폴더를 그대로 넣은 것이고 `--directory`로 줄 수 있다. 폴더의 구성은 `2026-12-25/reach_variants/sac/discount_0.9/`와 같다. 비교한 PPO와 기본값의 SAC는 `2026-12-24/`와 `2026-12-25/`에 있다. 표의 설명은 [`reinforcement_learning/README.md`](../reinforcement_learning/README.md)의 "할인율 0.9의 SAC를 같은 스텝까지 학습하기"에 있다.
 
 같은 날 시뮬레이션의 SO-101을 키보드로 조종하는 도구(`teleop_eval/`)를 데스크톱에서 처음 돌렸다. `keyboard_teleop/`의 `screen.txt`, `script/`, `window_script/`가 그 실행이고, 길잡이를 넣기 전의 코드다. `keyboard_teleop/on_another_pc/`는 그 결과를 받은 뒤에 이 저장소의 코드로 다른 PC(CPU 코어 2개, GPU 없음)에서 돌린 것이다. 사람이 조종한 기록은 없다.
 
@@ -136,18 +136,18 @@
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `reach_variants_at_equal_steps/screen.txt` | 19:31\~23:33 | `train_with_several_seeds.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py`, `compare_the_reach_learning_of_ppo_and_sac.py`, `count_the_excursions_of_the_error.py`, `tell_the_misses_on_the_desk_from_the_others.py`, `compare_two_trainings_of_the_same_seed.py` | 화면의 원문: 저장소와 시계의 확인, 학습 247.1분, 시계 넷이 간 시간, 시드마다의 평가, PPO와 나란히 놓은 표, 튄 구간, 책상에 닿아 있던 목표, 처음 150줄이 12월 25일의 학습과 같은지 |
-| `reach_variants_at_equal_steps/ppo_and_sac.txt`, `reach_variants_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_the_reach_learning_of_ppo_and_sac.py` | PPO(할인율 0.99)와 나란히 놓은 시드마다의 표와 학습 곡선. 시간의 열은 견주지 않는다(시계가 4.14% 빨리 간 실행이다) |
-| `reach_variants_at_equal_steps/excursions.txt` | 같은 실행 | `count_the_excursions_of_the_error.py` | 오차가 다시 튄 구간(다섯 시드 모두 0개) |
-| `reach_variants_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것 |
-| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1` \~ `seed_5` | 같은 실행 | `train_so101_reach_with_sac.py`, `look_at_the_reach_policy.py`, `count_the_desk_contacts_of_the_reach_evaluation.py` | 시드마다: 바꾼 설정값(`settings.json`), 학습의 기록(`training_log.csv`, 488줄)과 화면(`training_screen.txt`), 정책(`policy.pt`), 목표 300개의 평가 표와 요약, 학습 곡선과 오차의 그림, 책상에 닿은 목표의 수 |
-| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4` | 같은 실행 | `look_at_the_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상 |
-| `reach_variants_at_equal_steps/four_trainings.txt` | 결과를 받은 뒤 | `table_of_the_four_trainings.py` | 999,424스텝까지 학습한 네 묶음(PPO와 SAC, 할인율 0.99와 0.9)의 시드마다의 표와 가운데값 |
-| `reach_variants_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `how_often_chance_would_separate_them.py` | 묶음 둘의 차이가 우연히도 얼마나 자주 나오는지 센 것. 돌리기 전에 정한 것과 돌린 뒤에 더한 것을 나눠 적었다 |
-| `reach_variants_at_equal_steps/large_misses.txt` | 결과를 받은 뒤 | `large_misses_of_the_evaluation.py`, `look_at_one_episode_of_the_reach_evaluation.py` | 5cm를 넘게 남긴 목표의 수(묶음 다섯), 할인율 0.9의 SAC의 12개, 그 12개를 다시 돌려 본 끝의 자세와 닿은 곳 |
-| `reach_variants_at_equal_steps/inside_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | 999,424스텝까지 학습한 SAC 둘(기본값과 할인율 0.9)의 튄 구간, 행동 가치의 예측, 평균 오차 |
-| `reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt`, `episode_20.mp4`와 `seed_4/episode_0.txt`, `episode_0.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 크게 빗나간 두 가지를 다시 돌린 기록(0.5초마다 한 줄)과 영상. 시드 3의 에피소드 20은 팔이 접힌 채 멈추고(14.81cm), 시드 4의 에피소드 0은 셋째 목표에서 아래팔이 어깨에 닿은 채 9.55cm를 남긴다 |
-| `reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png`, `reach_variants_at_equal_steps/two_kinds_of_large_misses.png` | 결과를 받은 뒤 | `ffmpeg`(영상의 장면을 한 장에 놓음) | 시드 1의 영상의 여섯 장면, 크게 빗나간 두 에피소드의 두 장면씩 |
+| `reach_variants_at_equal_steps/screen.txt` | 19:31\~23:33 | `train_with_multiple_seeds.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py`, `compare_ppo_and_sac.py`, `count_error_excursions.py`, `classify_large_misses.py`, `compare_same_seed_trainings.py` | 화면 기록: 저장소와 시계 확인, 학습 247.1분, 시계 4개로 측정한 시간, 시드마다의 평가, PPO와 비교한 표, 튄 구간, 팔이 책상에 닿아 있던 목표, 처음 150줄이 12월 25일의 학습과 같은지 |
+| `reach_variants_at_equal_steps/ppo_and_sac.txt`, `reach_variants_at_equal_steps/ppo_and_sac.png` | 같은 실행 | `compare_ppo_and_sac.py` | PPO(할인율 0.99)와 시드마다 비교한 표와 학습 곡선. 시간은 비교하지 않는다(시계가 4.14% 빨리 간 실행이다) |
+| `reach_variants_at_equal_steps/excursions.txt` | 같은 실행 | `count_error_excursions.py` | 오차가 다시 튄 구간(시드 5개 모두 0개) |
+| `reach_variants_at_equal_steps/misses_and_the_desk.txt` | 같은 실행 | `classify_large_misses.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 목표의 수 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1` \~ `seed_5` | 같은 실행 | `train_reach_policy_with_sac.py`, `evaluate_reach_policy.py`, `count_desk_contacts.py` | 시드마다: 바꾼 설정값(`settings.json`), 학습 기록(`training_log.csv`, 488줄)과 화면(`training_screen.txt`), 정책(`policy.pt`), 목표 300개의 평가 표와 요약, 학습 곡선과 오차의 그래프, 팔이 책상에 닿은 목표의 수 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4` | 같은 실행 | `evaluate_reach_policy.py` | 학습한 정책이 목표 9개로 손끝을 보내는 영상 |
+| `reach_variants_at_equal_steps/four_trainings.txt` | 결과를 받은 뒤 | `summarize_four_trainings.py` | 999,424스텝까지 학습한 네 그룹(PPO와 SAC, 할인율 0.99와 0.9)의 시드마다의 값과 중앙값 |
+| `reach_variants_at_equal_steps/chance.txt` | 결과를 받은 뒤 | `estimate_chance_separation.py` | 두 그룹의 차이가 우연히 나올 수 있는 확률을 계산한 것. 학습하기 전에 정한 비교와 학습한 뒤에 추가한 비교를 나눠 적었다 |
+| `reach_variants_at_equal_steps/large_misses.txt` | 결과를 받은 뒤 | `list_large_misses.py`, `inspect_reach_episode.py` | 오차가 5cm를 넘은 목표의 수(그룹 5개), 할인율 0.9의 SAC에서 나온 12개, 그 12개를 다시 실행했을 때의 마지막 자세와 접촉한 부분 |
+| `reach_variants_at_equal_steps/inside_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png` | 결과를 받은 뒤 | `analyze_sac_variant_trainings.py`, `plot_sac_instability_and_error.py` | 999,424스텝까지 학습한 SAC 2가지(기본값과 할인율 0.9)의 튄 구간, 예측한 행동 가치, 평균 오차 |
+| `reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt`, `episode_20.mp4`와 `seed_4/episode_0.txt`, `episode_0.mp4` | 결과를 받은 뒤 | `inspect_reach_episode.py` | 크게 빗나간 경우 2가지를 다시 실행한 기록(0.5초마다 한 줄)과 영상. 시드 3의 에피소드 20은 팔이 접힌 채 멈추고(14.81cm), 시드 4의 에피소드 0은 세 번째 목표에서 아래팔이 어깨에 닿은 채 9.55cm 떨어진 곳에 멈춘다 |
+| `reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png`, `reach_variants_at_equal_steps/two_kinds_of_large_misses.png` | 결과를 받은 뒤 | `ffmpeg`(영상의 장면을 한 장에 놓음) | 시드 1의 영상의 장면 6개, 크게 빗나간 에피소드 2개의 장면 2개씩 |
 | `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 실행한 기록 |
 | `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 3개에는 설명을 넣은 것(`*_explained.mp4`)이 함께 있다 |
 | `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 3개에서 장면을 4개씩 모은 그림 |
@@ -185,25 +185,25 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 평가 10개, 영상 5개) |
 | `go2_locomotion/tables/` | 결과를 받은 뒤 | `summarize_locomotion_trainings.py` | 이틀 동안 실행한 학습 8개의 표와, Go2의 학습 6개의 그림 |
 | `go2_locomotion/go2_before_and_after.mp4`, `go2_before_and_after_explained.mp4`, `go2_before_and_after_moment.png` | 결과를 받은 뒤 | `ffmpeg`, `add_video_explanation.py` | 300번과 1,000번 반복해서 학습한 정책을 나란히 놓은 영상, 설명을 넣은 영상, 그 영상의 한 장면 |
-| `pick_teacher/screen.txt` | 20:34\~21:22 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 21개, 학습 7개의 진행, 정책마다 300번의 평가와 판정 |
-| `pick_teacher/policies/` | 같은 실행 | `train_so101_pick_with_ppo.py` | 학습 7개의 정책 파일과 기록. `middle_`은 절반을 과제의 중간에서, `start_`는 언제나 처음부터 시작한 것 |
-| `pick_teacher/pick_policies.csv`, `pick_teacher/pick_trials.csv`, `pick_teacher/pick_learning_curves.png` | 같은 실행 | `look_at_the_pick_policies.py` | 정책마다의 결과(7줄), 시도마다의 결과(2,100줄), 학습 곡선 |
-| `pick_teacher/block_into_the_box.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies.py` | 설명이 들어간 영상. 왼쪽은 `start_seed_1`, 오른쪽은 `middle_seed_1` |
-| `pick_teacher/block_into_the_box_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 5번) |
-| `pick_teacher/actions_with_noise/` | 결과를 받은 뒤 | `look_at_the_pick_policies.py --noise-of-the-actions 0.3` | 행동에 잡음을 더해 다시 평가한 표와 화면. 다른 PC에서 돌렸다 |
+| `pick_teacher/screen.txt` | 20:34\~21:22 | `pytest`, 아래의 프로그램 3개 | 화면 기록: 테스트 21개, 학습 7개의 진행, 정책마다 에피소드 300개의 평가와 판정 |
+| `pick_teacher/policies/` | 같은 실행 | `train_pick_policy_with_ppo.py` | 학습 7개의 정책 파일과 기록. `middle_`은 에피소드의 절반을 과제의 중간에서, `start_`는 언제나 처음부터 시작해서 학습한 정책이다 |
+| `pick_teacher/pick_policies.csv`, `pick_teacher/pick_trials.csv`, `pick_teacher/pick_learning_curves.png` | 같은 실행 | `evaluate_pick_policies.py` | 정책마다의 결과(7줄), 에피소드마다의 결과(2,100줄), 학습 곡선 |
+| `pick_teacher/block_into_the_box.mp4` | 같은 실행 | `render_pick_policy_video.py` | 설명이 들어간 영상. 왼쪽은 `start_seed_1`, 오른쪽은 `middle_seed_1` |
+| `pick_teacher/block_into_the_box_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 장면 2개(위치 1번과 5번) |
+| `pick_teacher/actions_with_noise/` | 결과를 받은 뒤 | `evaluate_pick_policies.py --action-noise 0.3` | 명령에 잡음을 더해 다시 평가한 표와 화면. 다른 PC에서 실행했다 |
 
-정책과 팔 사이의 안전 장치도 만들어 시뮬레이션에서 시험했다. 정책을 배우고 처음 시험한 것은 데스크톱이고, 문제 둘을 고친 뒤에 다시 시험한 것(`on_another_pc/`)은 다른 PC다. 고친 까닭은 `reinforcement_learning/README.md`의 '안 된 것과 고친 것'에 있다.
+정책과 팔 사이의 안전 장치도 만들어 시뮬레이션에서 평가했다. 정책의 학습과 첫 평가는 데스크톱에서 했고, 문제 2가지를 고친 뒤의 평가(`on_another_pc/`)는 다른 PC에서 했다. 고친 이유는 `reinforcement_learning/README.md`의 '안 된 것과 고친 것'에 있다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `guard_of_the_arm/screen.txt` | 03:45\~04:01 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 105개, 정책 다섯을 안전 장치를 켠 채로 배우는 진행, ONNX로 바꾼 확인, 고치기 전의 안전 장치를 시험한 결과와 판정 |
-| `guard_of_the_arm/policies/` | 같은 실행 | `train_so101_reach_with_ppo.py` | 안전 장치를 켠 채로 배운 정책 다섯(`with_the_guard`)과 거의 배우지 않은 정책 하나(`hardly_trained`, 4,096스텝)의 파일과 설정, 학습의 기록 |
-| `guard_of_the_arm/onnx/` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | 위의 여섯의 ONNX 파일과 확인한 표. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠다. 표의 크기는 지우기 전의 것이다 |
-| `guard_of_the_arm/before_the_fixes/guard_without_faults.csv`, `guard_of_the_arm/before_the_fixes/guard_with_faults.csv` | 같은 실행 | `try_the_guard.py` | 고치기 전의 시험: 고장이 없을 때 정책마다의 결과(22줄)와, 고장을 넣은 시도마다의 결과(360줄). 정책 셋째(`with_the_guard`의 시드 3)에서 책상에 한 번 닿고 멈췄다 |
-| `guard_of_the_arm/on_another_pc/screen.txt` | 11:25\~11:58 | `try_the_guard.py` | 고친 뒤의 시험을 돌린 화면의 원문 |
-| `guard_of_the_arm/on_another_pc/guard_without_faults.csv`, `guard_of_the_arm/on_another_pc/guard_with_faults.csv` | 같은 실행 | `try_the_guard.py` | 고친 뒤의 시험. 형식은 위와 같다. 폴더의 설명서의 표는 이것으로 만들었다 |
-| `guard_of_the_arm/the_arm_with_and_without_the_guard.mp4` | 11:59\~12:01 | `make_the_video_of_the_guard.py` | 설명이 들어간 영상. 안전 장치가 없는 팔과 있는 팔을, 관절이 막힌 때, 책상 아래에 목표를 준 때, 고장이 없는데 제 몸에 닿는 때의 셋으로 견준다. 고친 안전 장치로 다른 PC에서 만들었다 |
-| `guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png` | 같은 때 | `ffmpeg` | 위의 영상의 13초 |
+| `guard_of_the_arm/screen.txt` | 03:45\~04:01 | `pytest`, 아래의 프로그램들 | 화면 기록: 테스트 105개, 안전 장치를 켠 채로 정책 5개를 학습하는 과정, ONNX로 변환한 정책의 확인, 고치기 전의 안전 장치를 평가한 결과와 판정 |
+| `guard_of_the_arm/policies/` | 같은 실행 | `train_reach_policy_with_ppo.py` | 안전 장치를 켠 채로 학습한 정책 5개(`with_the_guard`)과 거의 학습하지 않은 정책 하나(`hardly_trained`, 4,096스텝)의 파일과 설정, 학습 기록 |
+| `guard_of_the_arm/onnx/` | 같은 실행 | `export_policies_to_onnx.py`, `check_onnx_policies.py` | 위의 정책 6개의 ONNX 파일과 확인한 표. 파일에 남아 있던, 변환한 PC의 폴더 경로는 결과를 받은 뒤 `remove_export_metadata`로 지웠다. 표에 적힌 파일 크기는 지우기 전의 값이다 |
+| `guard_of_the_arm/before_the_fixes/guard_without_faults.csv`, `guard_of_the_arm/before_the_fixes/guard_with_faults.csv` | 같은 실행 | `evaluate_guard.py` | 고치기 전의 평가: 고장이 없을 때 정책마다의 결과(22줄)와, 고장을 넣은 에피소드마다의 결과(360줄). 세 번째 정책(`with_the_guard`의 시드 3)에서 팔이 책상에 한 번 닿고 멈췄다 |
+| `guard_of_the_arm/on_another_pc/screen.txt` | 11:25\~11:58 | `evaluate_guard.py` | 고친 뒤에 평가한 화면 기록 |
+| `guard_of_the_arm/on_another_pc/guard_without_faults.csv`, `guard_of_the_arm/on_another_pc/guard_with_faults.csv` | 같은 실행 | `evaluate_guard.py` | 고친 뒤의 평가. 형식은 위와 같다. `reinforcement_learning/README.md`의 표는 이 결과로 만들었다 |
+| `guard_of_the_arm/the_arm_with_and_without_the_guard.mp4` | 2027-01-02 | `render_guard_video.py` | 설명이 들어간 영상. 안전 장치가 없는 팔과 있는 팔을 3가지 경우에 비교한다: 관절이 막혔을 때, 목표가 책상 아래에 있을 때, 고장이 없는데 팔이 자기 몸에 닿을 때. 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png` | 2027-01-02 | `ffmpeg` | 위 영상의 13초 장면 |
 
 휴머노이드 G1이 사람의 동작 3가지를 온몸으로 따라 하도록 학습했다(`reinforcement_learning/`). 데스크톱(노트북의 GPU)에서 실행했고, 더 세게 미는 평가(`on_another_pc/`)만 다른 PC에서 실행했다. 시뮬레이션이다.
 
@@ -221,24 +221,24 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 
 ## 2026-12-29
 
-카메라만 보는 student 정책을 가르치고 평가했다. 실제 팔의 기록에서 모터의 값을 찾고, 그 팔에서 블록 집어 넣기를 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+카메라의 이미지만 보는 student 정책을 학습시키고 평가했다. 실제 팔의 기록에서 모터의 값을 찾고, 그 값을 적용한 팔에서 블록 집어 넣기를 다시 학습했다(`reinforcement_learning/`). 데스크톱에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `pick_student/screen.txt` | 12:10\~12:51 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 24개, student 7개를 가르친 진행, teacher와 student마다 300번의 평가와 판정 |
-| `pick_student/students/` | 같은 실행 | `train_the_student_of_the_pick_task.py` | student 7개의 정책 파일과 회마다의 기록. `both_`는 카메라 둘, `wrist_`는 손목 카메라만, `top_`은 위쪽 카메라만 본다 |
-| `pick_student/students.csv`, `pick_student/student_trials.csv`, `pick_student/students.png` | 같은 실행 | `look_at_the_students_of_the_pick_task.py` | 정책마다의 결과(8줄, 첫 줄은 teacher), 시도마다의 결과(2,400줄), 성공 비율의 그림 |
-| `pick_student/student_with_and_without_its_cameras.mp4` | 결과를 받은 뒤 | `make_the_video_of_the_student.py` | 설명이 들어간 영상(`both_seed_1`). 넣은 횟수가 바로 올라가게 고친 뒤 다른 PC에서 다시 그렸다 |
-| `pick_student/student_with_and_without_its_cameras_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 두 장면(자리 1번과 3번) |
-| `real_motors/screen.txt` | 16:38\~17:42 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 46개, 모터의 값 찾기와 판정, 정책 9개를 배우는 진행, 정책 14개를 세 팔에서 300번씩 시험한 결과와 판정 |
-| `real_motors/motors/` | 같은 실행 | `identify_the_motors_of_the_so101.py` | 찾은 모터의 값(배울 때 쓰는 것과 시험할 때 쓰는 것), 오차의 표(24줄), 그림 둘 |
-| `real_motors/real_arm_and_two_simulations.mp4` | 같은 실행 | `make_the_video_of_the_replays.py` | 설명이 들어간 영상. 실제 팔의 기록(초록)에 로봇 파일의 모터와 찾은 모터의 팔(노랑)을 겹쳤다. 확인하는 쪽의 에피소드 하나 |
-| `real_motors/policies/` | 같은 실행 | `train_so101_pick_with_ppo.py` | 정책 9개의 파일과 학습의 기록. `records_`는 찾은 모터, `robot_file_`은 로봇 파일의 모터로 배웠고, `shaken_`이 붙은 것은 에피소드마다 값을 바꿨다 |
-| `real_motors/policies_on_three_arms.csv`, `real_motors/trials_on_three_arms.csv` | 같은 실행 | `try_the_pick_policies_on_three_arms.py` | 정책과 팔마다의 결과(42줄), 시도마다의 결과(12,600줄). 로봇 파일의 모터로 배운 다섯은 `2026-12-27/pick_teacher/`의 `middle_`이다 |
-| `real_motors/policies_on_three_arms.png` | 결과를 받은 뒤 | 같은 도구 | 위의 표의 그림. 숫자가 점에 가려 자리를 옮겨 다시 그렸다 |
-| `real_motors/the_same_policy_on_two_arms.mp4` | 같은 실행 | `make_the_video_of_the_pick_policies_on_two_arms.py` | 설명이 들어간 영상. 앞의 반은 `middle_seed_3`을 두 팔에서, 뒤의 반은 기록의 팔에서 `middle_seed_3`과 `records_shaken_seed_2`를 돌린 것 |
-| `real_motors/real_arm_and_two_simulations_moment.png`, `real_motors/the_same_policy_on_two_arms_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 두 영상의 장면(22초, 13초와 84초) |
-| `real_motors/on_another_pc/` | 결과를 받은 뒤 | 위의 도구 둘 | 다른 PC에서 다시 한 것. 모터의 값을 다시 찾으며 MuJoCo Playground의 파일을 더해 쟀다(25줄. 다른 24줄의 오차는 소수 넷째 자리까지 같다). 정책 셋도 다시 시험했다(9줄. 기록의 팔에서 성공한 횟수가 같다) |
+| `pick_student/screen.txt` | 12:10\~12:51 | `pytest`, 아래의 프로그램 3개 | 화면 기록: 테스트 24개, student 7개를 학습시키는 과정, teacher와 student마다 에피소드 300개의 평가와 판정 |
+| `pick_student/students/` | 같은 실행 | `train_pick_student.py` | student 7개의 정책 파일과 라운드마다의 기록. `both_`는 카메라 2대, `wrist_`는 손목 카메라만, `top_`은 위쪽 카메라만 본다 |
+| `pick_student/students.csv`, `pick_student/student_trials.csv`, `pick_student/students.png` | 같은 실행 | `evaluate_pick_students.py` | 정책마다의 결과(8줄, 첫 줄은 teacher), 에피소드마다의 결과(2,400줄), 성공률의 그래프 |
+| `pick_student/student_with_and_without_its_cameras.mp4` | 2027-01-02 | `render_student_video.py` | 설명이 들어간 영상(`both_seed_1`). 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `pick_student/student_with_and_without_its_cameras_moments.png` | 2027-01-02 | `ffmpeg` | 위의 영상의 장면 2개(위치 1번과 3번) |
+| `real_motors/screen.txt` | 16:38\~17:42 | `pytest`, 아래의 프로그램들 | 화면 기록: 테스트 46개, 모터의 값 찾기와 판정, 정책 9개를 학습하는 과정, 정책 14개를 팔 3가지에서 에피소드 300개씩 평가한 결과와 판정 |
+| `real_motors/motors/` | 같은 실행 | `identify_so101_motors.py` | 기록에서 찾은 모터의 값(학습할 때 쓰는 값과 평가할 때 쓰는 값), 오차의 표(24줄), 그래프 2장 |
+| `real_motors/real_arm_and_two_simulations.mp4` | 2027-01-02 | `render_replay_video.py` | 설명이 들어간 영상. 실제 팔의 기록(초록)에, 로봇 모델의 모터 값을 쓴 팔과 기록에서 찾은 모터 값을 쓴 팔(노랑)을 겹쳤다. 확인용 시범 가운데 하나다. 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `real_motors/policies/` | 같은 실행 | `train_pick_policy_with_ppo.py` | 정책 9개의 파일과 학습 기록. `records_`는 기록에서 찾은 모터 값, `robot_file_`은 로봇 모델의 모터 값으로 학습했고, `shaken_`이 붙은 것은 에피소드마다 값을 무작위로 바꿨다 |
+| `real_motors/policies_on_three_arms.csv`, `real_motors/trials_on_three_arms.csv` | 같은 실행 | `evaluate_pick_policies_on_three_arms.py` | 정책과 팔마다의 결과(42줄), 에피소드마다의 결과(12,600줄). 로봇 모델의 모터 값으로 학습한 정책 5개는 `2026-12-27/pick_teacher/`의 `middle_`이다 |
+| `real_motors/policies_on_three_arms.png` | 2027-01-02에 다시 그림 | `evaluate_pick_policies_on_three_arms.py` | 위 표의 그래프 |
+| `real_motors/the_same_policy_on_two_arms.mp4` | 2027-01-02 | `render_pick_policies_on_two_arms_video.py` | 설명이 들어간 영상. 앞의 절반은 `middle_seed_3`을 두 팔에서, 뒤의 절반은 기록에 맞춘 팔에서 `middle_seed_3`과 `records_shaken_seed_2`를 실행한 것이다. 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `real_motors/real_arm_and_two_simulations_moment.png`, `real_motors/the_same_policy_on_two_arms_moments.png` | 2027-01-02 | `ffmpeg` | 두 영상의 장면(22초, 13초와 84초) |
+| `real_motors/on_another_pc/` | 결과를 받은 뒤 | 위의 프로그램 2개 | 다른 PC에서 다시 실행한 결과. 모터의 값을 다시 찾으면서 MuJoCo Playground의 로봇 모델을 추가해 측정했다(25줄. 나머지 24줄의 오차는 소수 넷째 자리까지 같다). 정책 3개도 다시 평가했다(9줄. 기록에 맞춘 팔에서 성공한 수가 같다) |
 
 카메라 장면을 다른 프로세스로 넘기는 시간을 쟀다(`teleop_eval/picture_ring/`). 데스크톱과 다른 PC에서 돌렸다.
 
@@ -254,19 +254,19 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 
 ## 2026-12-30
 
-실제 팔에서 처음 돌릴 팔 뻗기를 맞춘 팔에서 다시 배우고, 정책을 ONNX로 바꿨다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+실제 팔에서 처음 실행할 팔 뻗기 정책을 기록에 맞춘 팔에서 다시 학습하고, 정책을 ONNX로 변환했다(`reinforcement_learning/`). 데스크톱에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `reach_on_the_real_motors/screen.txt` | 03:17\~03:45 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 84개, 정책 15개를 배우는 진행, 정책 20개를 세 팔에서 목표 300개씩으로 시험한 결과와 판정, ONNX 정책 11개의 확인. 마지막 단계는 다음 일에 쓸 카메라 그림을 뽑은 것이고, 그림은 넣지 않았다 |
-| `reach_on_the_real_motors/policies/` | 같은 실행 | `train_so101_reach_with_ppo.py` | 정책 15개의 파일과 설정, 학습의 기록. `records`는 찾은 모터, `shaken`은 에피소드마다 값을 바꿈, `measured`는 실제 팔에서 얻을 수 있는 관측만 씀 |
-| `reach_on_the_real_motors/reach_policies_on_three_arms.csv`, `reach_on_the_real_motors/reach_targets_on_three_arms.csv`, `reach_on_the_real_motors/reach_policies_on_three_arms.png` | 같은 실행 | `try_the_reach_policies_on_three_arms.py` | 정책과 팔마다의 결과(60줄), 목표마다의 결과(18,000줄), 닿은 비율의 그림. 로봇 파일의 팔로 배운 다섯은 `2026-12-25/reach_variants/ppo/discount_0.9/`의 정책이다 |
-| `reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4` | 같은 실행 | `make_the_explained_videos_of_the_reach_policies.py` | 설명이 들어간 영상. 같은 팔에서 앞의 정책(시드 1)과 다시 배운 정책(`records_shaken_measured`의 시드 1)을 돌린 것 |
-| `reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 영상의 18.4초 |
-| `reach_on_the_real_motors/onnx/onnx_policies.csv` | 같은 실행 | `export_the_policies_to_onnx.py`, `check_the_onnx_policies.py` | ONNX로 바꾼 정책 11개의 확인(팔 뻗기 다섯, 블록 집어 넣기 셋, 카메라만 보는 student 셋) |
-| `reach_on_the_real_motors/onnx/reach_seed_1/` \~ `reach_seed_5/` | 같은 실행 | `export_the_policies_to_onnx.py` | 실제 팔에 올릴 팔 뻗기의 ONNX 파일과, 확인할 때 쓰는 관측 2,000개와 답. 파일에 남아 있던 만든 PC의 경로는 결과를 받은 뒤 `leave_only_the_computation`으로 지웠고, 지운 파일도 답이 같은지 다른 PC에서 다시 확인했다. 표의 크기는 지우기 전의 것이다. 다른 정책 여섯의 ONNX는 크기 때문에 넣지 않았다(`policy.pt`에서 다시 만들 수 있다) |
+| `reach_on_the_real_motors/screen.txt` | 03:17\~03:45 | `pytest`, 아래의 프로그램들 | 화면 기록: 테스트 84개, 정책 15개를 학습하는 과정, 정책 20개를 팔 3가지에서 목표 300개씩으로 평가한 결과와 판정, ONNX 정책 11개의 확인. 마지막 단계는 다음 작업에 쓸 카메라의 이미지를 고른 것이고, 이미지는 넣지 않았다 |
+| `reach_on_the_real_motors/policies/` | 같은 실행 | `train_reach_policy_with_ppo.py` | 정책 15개의 파일과 설정, 학습 기록. `records`는 기록에서 찾은 모터 값을 썼다는 뜻이고, `shaken`은 에피소드마다 값을 무작위로 바꿨다는 뜻이고, `measured`는 실제 팔에서 얻을 수 있는 관측만 썼다는 뜻이다 |
+| `reach_on_the_real_motors/reach_policies_on_three_arms.csv`, `reach_on_the_real_motors/reach_targets_on_three_arms.csv`, `reach_on_the_real_motors/reach_policies_on_three_arms.png` | 같은 실행 | `evaluate_reach_policies_on_three_arms.py` | 정책과 팔마다의 결과(60줄), 목표마다의 결과(18,000줄), 목표에 도착한 비율의 그래프. 로봇 모델의 팔로 학습한 정책 5개는 `2026-12-25/reach_variants/ppo/discount_0.9/`의 정책이다 |
+| `reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4` | 2027-01-02 | `render_reach_policy_videos.py` | 설명이 들어간 영상. 같은 팔에서 이전 정책(시드 1)과 다시 학습한 정책(`records_shaken_measured`의 시드 1)을 실행한 것이다. 자막을 고치려고 다른 PC에서 다시 만들었다 |
+| `reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png` | 2027-01-02 | `ffmpeg` | 위 영상의 18.4초 장면 |
+| `reach_on_the_real_motors/onnx/onnx_policies.csv` | 같은 실행 | `export_policies_to_onnx.py`, `check_onnx_policies.py` | ONNX로 변환한 정책 11개를 확인한 표(팔 뻗기 5개, 블록 집어 넣기 3개, 카메라의 이미지를 받는 student 3개) |
+| `reach_on_the_real_motors/onnx/reach_seed_1/` \~ `reach_seed_5/` | 같은 실행 | `export_policies_to_onnx.py` | 실제 팔에서 실행할 팔 뻗기 정책의 ONNX 파일과, 확인할 때 쓰는 관측 2,000개와 정답. 파일에 남아 있던, 변환한 PC의 폴더 경로는 결과를 받은 뒤 `remove_export_metadata`로 지웠고, 지운 파일도 같은 명령을 내는지 다른 PC에서 다시 확인했다. 표에 적힌 파일 크기는 지우기 전의 값이다. 나머지 정책 6개의 ONNX 파일은 크기가 커서 넣지 않았다(`policy.pt`에서 다시 만들 수 있다) |
 
-학습한 정책으로 ROS 2의 팔을 실제 시간으로 움직이고, 고장을 내고, 다시 살아나는지 쟀다(`teleop_eval/ros2/`). 시뮬레이션의 팔이고, 데스크톱과 다른 PC에서 돌렸다.
+학습한 정책으로 ROS 2의 팔을 실제 시간으로 움직이고, 고장을 내고, 다시 살아나는지 측정했다(`teleop_eval/ros2/`). 시뮬레이션의 팔이고, 데스크톱과 다른 PC에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
@@ -303,7 +303,7 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | 파일 | 명령 | 내용 |
 |---|---|---|
 | `on_another_pc/pose_of_the_hand_of_allex/` | `search_cube_holding_pose.py` | ALLEX의 손이 정육면체를 받쳐 드는 자세를 찾은 기록 |
-| `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 학습한 블록 집기 정책 5개를 평가한 결과. 물리를 1/300초, 1/600초, 1/1200초 간격으로 계산하면서 에피소드 300개씩 실행했다 |
+| `on_another_pc/pick_policies_with_finer_physics/` | `evaluate_pick_policies_with_finer_physics.py` | 2026-12-27에 학습한 블록 집기 정책 5개를 평가한 결과. 물리를 1/300초, 1/600초, 1/1200초 간격으로 계산하면서 에피소드 300개씩 실행했다 |
 
 살사 춤을 따라 하는 정책을 4,000번 더 학습시키고, 실패하는 원인을 찾았다(`reinforcement_learning/`). 학습과 평가는 데스크톱에서, 원인을 찾는 계산은 다른 PC에서 실행했다.
 
@@ -326,7 +326,7 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `camera_and_zeros/scene_of_the_pictures.json` | 같은 실행 | `estimate_camera_and_joint_zeros.py` | 추정한 값: 카메라, 관절마다 더할 각도, 이미지의 지연, 상자와 블록 48개의 위치와 방향. 2027-01-02에 항목 이름만 바꿨다 |
 | `camera_and_zeros/misfits_of_the_pictures.csv` | 같은 실행 | `estimate_camera_and_joint_zeros.py` | 이미지마다 팔의 윤곽 사이의 거리(추정용 53장, 검증용 48장, 검증용 48장에 영점을 더하지 않았을 때). 2027-01-02에 열 이름만 바꿨다 |
 | `camera_and_zeros/search_with_known_answers.csv` | 같은 실행 | `validate_scene_estimation.py` | 정답을 아는 이미지에서 추정한 값과 정답. 2027-01-02에 열 이름만 바꿨다 |
-| `camera_and_zeros/reach_with_and_without_the_zeros.csv` | 같은 실행 | `try_the_zeros_of_the_real_arm.py` | 정책 다섯이 목표마다 남긴 거리. 코드가 여긴 거리와 진짜 거리 |
+| `camera_and_zeros/reach_with_and_without_the_zeros.csv` | 같은 실행 | `evaluate_joint_zero_effect.py` | 정책 5개가 목표마다 마지막에 남긴 거리. 코드가 계산한 거리와 실제 거리 |
 | `camera_and_zeros/arm_on_the_pictures.png` | 2027-01-02 | `draw_arm_overlay.py` | 시뮬레이션의 팔을 실제 이미지의 팔에 겹친 그림. 실제 이미지에서는 팔, 블록, 상자의 색만 남겼다. 글자를 고치려고 다른 PC에서 다시 그렸다 |
 
 사진은 `2026-12-12/`의 데이터셋에서 꺼냈고, 이 저장소에 넣지 않았다.

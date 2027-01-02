@@ -481,7 +481,7 @@ def render_two_floors(video: ExplainedVideo, renderer: TrackingRenderer, motion:
     texts = SceneTexts(
         "2배 빠른 춤을 학습한 같은 로봇, 다른 바닥", "볼 곳: 오른쪽 로봇의 발. 빨간 줄이 발이 미끄러진 자국"
     )
-    video.add(card("2배 빠른 춤을 학습한 로봇", make_second_card_rows()), seconds=MIDDLE_CARD_DURATION_S)
+    video.add(card("2배 빠른 춤을 학습한 로봇", make_second_card_rows()), duration_s=MIDDLE_CARD_DURATION_S)
     render_two_robots(video, renderer, texts, robot_dances)
     render_slow_motion_replay(video, renderer, texts, robot_dances)
 
@@ -500,7 +500,7 @@ def render_two_policies(video: ExplainedVideo, renderer: TrackingRenderer, argum
         f"같은 미끄러운 바닥(마찰 {slippery_friction}), 다른 춤",
         "볼 곳: 오른쪽 로봇이 미끄러운 바닥에서도 넘어지지 않는지",
     )
-    video.add(card("속도를 바로잡은 춤을 학습한 로봇", make_third_card_rows()), seconds=MIDDLE_CARD_DURATION_S)
+    video.add(card("속도를 바로잡은 춤을 학습한 로봇", make_third_card_rows()), duration_s=MIDDLE_CARD_DURATION_S)
     render_two_robots(
         video, renderer, texts, [hold_last_pose(fast_dance_result, len(right_speed_result.poses)), right_speed_result]
     )
@@ -533,12 +533,12 @@ def main() -> None:
     model = make_model_with_tiled_floor(PANEL_WIDTH, PANEL_HEIGHT)
     renderer = TrackingRenderer(model, PANEL_WIDTH, PANEL_HEIGHT)
     video = ExplainedVideo(arguments.output)
-    video.add(card("살사 춤을 학습한 로봇은 왜 넘어졌나", make_first_card_rows()), seconds=FIRST_CARD_DURATION_S)
+    video.add(card("살사 춤을 학습한 로봇은 왜 넘어졌나", make_first_card_rows()), duration_s=FIRST_CARD_DURATION_S)
     render_two_speeds(video, renderer, dances)
     render_two_floors(video, renderer, arguments.motion, arguments.policy)
     if arguments.right_speed_policy is not None:
         render_two_policies(video, renderer, arguments)
-    video.add(card("결과와 뜻", make_last_card_rows(dances, arguments)), seconds=LAST_CARD_DURATION_S)
+    video.add(card("결과와 뜻", make_last_card_rows(dances, arguments)), duration_s=LAST_CARD_DURATION_S)
     renderer.close()
     video.close()
 

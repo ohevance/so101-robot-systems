@@ -21,7 +21,7 @@ import numpy
 from candidate_reward import CandidateReward, RewardObservation, compute_reward_observation
 from demonstration_replay import compute_actions_toward
 from demonstration_selection import TrainingDemonstration
-from so101_table_judgment import InnerLimitsOfTheBox
+from so101_table_judgment import BoxInnerLimits
 
 FAR_DISTANCE_M = 0.10
 NEAR_DISTANCE_M = 0.05
@@ -101,7 +101,7 @@ def make_stationary_observation(reward_observation: RewardObservation) -> Reward
 
 
 def compute_rewards_along_demonstrations(
-    reward: CandidateReward, demonstrations: list[TrainingDemonstration], box_limits: InnerLimitsOfTheBox
+    reward: CandidateReward, demonstrations: list[TrainingDemonstration], box_limits: BoxInnerLimits
 ) -> list[PhaseReward]:
     values_by_phase: list[dict[str, list[float]]] = [{} for _ in PHASES]
     for demonstration in demonstrations:

@@ -1,6 +1,6 @@
 # so101-robot-systems
 
-SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의 실행 → 평가를 한 번 끝까지 돌리고, 결과를 숫자로 남긴 저장소다.
+SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의 실행 → 평가를 처음부터 끝까지 한 번 실행하고, 결과를 숫자로 기록한 저장소다.
 
 설계와 측정 결과는 [`docs/design.md`](docs/design.md)에 있다.
 
@@ -10,17 +10,21 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 | 단계 | 결과 |
 |---|---|
-| 조종과 기록 | 30 Hz. 27,802주기에서 한 주기의 일이 33.3 ms를 넘긴 것은 0번(평균 6.0 ms, 최대 14.5 ms). 목표보다 1% 넘게 늦은 주기는 8.2% |
+| 조종과 기록 | 30 Hz. 27,802주기 가운데 한 주기의 처리 시간이 33.3 ms를 넘은 것은 0번(평균 6.0 ms, 최대 14.5 ms). 정해진 시각보다 1% 넘게 늦은 주기는 8.2% |
 | 수집과 검사 | 시범 56개(31,411프레임). 검사기가 움직임 없는 시범 4개를 찾았고, 49개(15분 23초)를 학습에 썼다 |
-| 모터 버스 | STS3215 모터 12개에서 읽기 21,600번이 모두 요청한 길이로 응답했다 |
+| 모터 버스 | STS3215 모터 12개에서 21,600번 읽었고, 모두 요청한 길이로 응답했다 |
 | 학습 | ACT 모델. NVIDIA T4 1개에서 60,000스텝을 4시간 46분에 학습(초당 3.5스텝). 손실은 9.331에서 0.072로 내려갔다 |
-| 실제 팔 평가 | 블록 자리 5곳에서 20번씩. 60,000스텝 모델은 17번 성공(윌슨 95% 구간 64\~95%), 10,000스텝 모델은 10번 성공(30\~70%). 두 평가는 날과 빛이 다르다 |
+| 실제 팔 평가 | 블록 위치 5곳에서 모델마다 20번씩 평가. 60,000스텝 모델은 17번 성공(윌슨 95% 구간 64\~95%), 10,000스텝 모델은 10번 성공(30\~70%). 두 평가는 날짜와 조명이 다르다 |
 
-결과의 원문은 [`results/`](results/README.md)에 있고, 한계는 설계서의 "한계와 다음 단계"에 적었다.
+실행 결과의 원본은 [`results/`](results/README.md)에 있고, 한계는 설계서의 "한계와 다음 단계"에 적었다.
 
 ## 시뮬레이션
 
-실제 과제의 책상(블록 자리 다섯 곳, 상자, 카메라 2대)을 MuJoCo로 옮겼다. 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제로 팔 뻗기(손끝을 목표 좌표로 보내 머무는 과제)를 PPO로 학습했다. 정해 둔 목표 300개의 마지막 오차는 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해 PPO와 시드 다섯 개씩으로 견줬다. 스텝을 같게(999,424) 놓으면 평균 오차는 PPO 0.34\~0.44cm, SAC 0.32\~0.88cm로 구별되지 않는다. 남는 차이는 시간(SAC가 30배 넘게 걸림)과 오차가 다시 튀는 구간(PPO 0개, SAC 20개)이다. 처음에 SAC를 307,200스텝까지만 학습했을 때는 시드 둘이 판정에서 떨어졌고(0.66\~7.94cm), 그때 무슨 일이 있었는지도 적었다. 이어서 설정값과 과제를 한 번에 하나씩만 바꿔 다시 학습했다(PPO 16가지, SAC 10가지, 과제 14가지. 학습 200번). 두 알고리즘 모두 할인율 0.9가 가장 좋았고(PPO의 평균 오차가 0.37cm에서 0.18cm로), SAC의 오차가 다시 튀는 것은 할인율 0.9와 행동 가치의 학습률 3e-4에서 없어졌다. 할인율 0.9의 SAC는 PPO와 같은 999,424스텝까지 학습해도 튀지 않았고(튄 구간 0개), 평균 오차는 0.27\~0.60cm였다. 다만 크게 빗나간 목표(5cm를 넘게 남김)가 1,500개 가운데 12개로 네 묶음 가운데 가장 많았고, 그 가운데 10개는 팔이 접힌 채 아래팔이 제 어깨에 닿아 있었다. 틀린 예상과 안 된 것도 적었다. 쓰는 법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
+실제 과제의 책상(블록을 놓는 위치 5곳, 상자, 카메라 2대)을 MuJoCo로 옮겼고, 그 위에 과제 환경(Gymnasium)을 만들었다. 블록을 집어 상자에 넣는 에피소드를 실제 평가와 같은 규칙으로 실행하고, 성공을 자동으로 판정한다.
+
+강화학습의 첫 과제는 팔 뻗기(손끝을 목표 위치로 보내고 그 위치에 머물게 하는 과제)다. PPO로 학습한 정책은 고정한 목표 300개에서 마지막 오차가 평균 0.44cm다(기준은 1.5cm 이하). 같은 과제를 SAC로도 학습해서 PPO와 시드 5개씩으로 비교했다. 학습한 스텝의 수를 같게(999,424) 하면 평균 오차는 PPO 0.34\~0.44cm, SAC 0.32\~0.88cm로 차이를 확인할 수 없었다. 남는 차이는 시간(SAC가 30배 넘게 오래 걸린다)과, 줄어든 오차가 다시 튄 구간의 수(PPO 0개, SAC 20개)다. 처음에 SAC를 307,200스텝까지만 학습했을 때는 시드 2개가 기준에 못 미쳤고, 원인은 학습이 부족한 것이었다.
+
+이어서 하이퍼파라미터와 과제 설정을 한 번에 하나씩만 바꿔서 다시 학습했다(PPO 16가지, SAC 10가지, 과제 14가지. 학습 200번). 두 알고리즘 모두 할인율 0.9에서 결과가 가장 좋았다(PPO의 평균 오차가 0.37cm에서 0.18cm로 줄었다). SAC의 오차가 다시 튀는 문제는 할인율 0.9와, 행동 가치 신경망의 학습률 3e-4에서 거의 없어졌다. 할인율 0.9의 SAC는 999,424스텝까지 학습해도 튄 구간이 0개였고, 평균 오차는 0.27\~0.60cm였다. 다만 크게 빗나간 목표(오차 5cm 초과)가 1,500개 가운데 12개로, 비교한 네 그룹 가운데 가장 많았다. 그 가운데 10개에서는 팔이 접혀서 아래팔이 자기 어깨에 닿아 있었다. 틀린 예상과 안 된 것도 적었다. 실행 방법과 결과는 [`reinforcement_learning/README.md`](reinforcement_learning/README.md)에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
@@ -36,13 +40,13 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 학습한 정책으로 팔을 움직이는 일을 ROS 2 Jazzy의 노드로 나눠 실제 시간으로 돌렸다. 모터 드라이버와 제어기(ros2_control), 감독(상태 머신), 행동 트리는 C++이고 추론은 Python이다. 드라이버는 가짜 모터와 실제 모터의 바이트로 이야기한다. 목표가 20ms쯤 늦게 닿는 팔에서 카메라만 보는 정책이 블록 자리 다섯 곳에서 50번 가운데 49번 성공했다. 정책이 죽거나 케이블이 빠지는 고장을 일곱 가지로 70번 내자 팔은 길어야 184ms 만에 섰고, 모두 사람 없이 되살아났다. 블록 28개를 넣는 동안 14번 고장을 내도 모두 넣었다. 메시지는 MCAP으로 기록하고, 기록으로 정책의 판단을 다시 해 견준다. 시뮬레이션의 팔이고, 실제 팔에서는 아직 돌리지 않았다. 자세한 것은 [`teleop_eval/ros2/README.md`](teleop_eval/ros2/README.md)에 있다.
 
-실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 재기 전에 정한 기준(300번 가운데 85% 이상, 자리마다 70% 이상)을 시드 다섯 개 가운데 네 개가 통과했다. 정책은 블록의 위치를 시뮬레이터에서 직접 받는다. 이 정책을 teacher로 삼아, 카메라와 관절의 값만 받는 student 정책도 가르쳤다(DAgger). 300번 가운데 teacher는 299번, 카메라 둘을 보는 student는 296\~298번 성공했다.
+실제 과제인 블록을 집어 상자에 넣기도 사람의 시범 없이 PPO로 학습했다. 시드 5개 가운데 4개가, 측정하기 전에 정한 기준(에피소드 300개 가운데 85% 이상, 블록 위치마다 70% 이상 성공)을 통과했다. 이 정책은 블록의 위치를 시뮬레이터에서 직접 받는다. 그래서 이 정책을 teacher로 삼아, 카메라의 이미지와 관절의 값만 받는 student 정책도 학습시켰다(DAgger). 에피소드 300개 가운데 teacher는 299개, 카메라 2대를 쓰는 student는 296\~298개를 성공했다.
 
-실제 팔로 옮기기 전에 시뮬레이션의 팔을 실제 팔에 맞췄다(Sim2Real). 사람이 조종한 시범의 기록에서 모터의 값을 찾았더니(System ID), 제자리를 버티는 힘(강성)이 로봇 파일에 적힌 값의 63분의 1이었다. 값을 맞추면 같은 명령을 받은 두 손끝의 차이가 1.78cm에서 0.34cm로 준다. 로봇 파일의 팔로 배운 정책은 맞춘 팔에서 6.3%만 성공했다. 맞춘 팔로 다시 배우면 96.4%, 배울 때 값을 조금씩 바꾸면(도메인 랜덤화) 97.3%다. 맞추지 않고 바꾸기만 하면 8.0%다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔의-모터에-맞춰-다시-배우기)에 있다.
+실제 팔에서 실행하기 전에 시뮬레이션의 팔을 실제 팔에 맞췄다(Sim2Real). 사람이 조종한 시범의 기록에서 모터의 값을 찾았더니(System ID), 관절이 목표 위치를 버티는 힘(강성)이 로봇 모델에 적힌 값의 63분의 1이었다. 값을 맞추면, 같은 명령을 받은 실제 팔과 시뮬레이션의 팔에서 손끝 위치의 차이가 1.78cm에서 0.34cm로 줄어든다. 로봇 모델의 팔로 학습한 정책은, 기록에 맞춘 팔에서 6.3%만 성공했다. 기록에 맞춘 팔로 다시 학습하면 96.4%, 학습할 때 모터의 값을 무작위로 바꾸면(도메인 랜덤화) 97.3%를 성공했다. 값을 맞추지 않고 무작위로 바꾸기만 하면 8.0%다. 자세한 내용은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔의-모터에-맞춰-다시-학습하기)에 있다.
 
-실제 팔에서 처음 돌릴 정책은 카메라도 블록도 없는 팔 뻗기다. 맞춘 팔에서, 실제 팔의 센서로 얻을 수 있는 관측만으로 다시 배웠다. 끝에 목표 1.5cm 안에 닿는 비율이 64.2%에서 98.9%로 올랐다. 정책은 PyTorch 없이 돌 수 있게 ONNX로 바꾸고 같은 행동을 내는지 확인했다. 실제 팔에서는 아직 돌려 보지 않았다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔에-올릴-정책-준비하기)에 있다.
+실제 팔에서 처음 실행할 정책은 카메라도 블록도 필요 없는 팔 뻗기다. 기록에 맞춘 팔에서, 실제 팔의 센서로 얻을 수 있는 관측만 써서 다시 학습했다. 마지막에 목표에서 1.5cm 안에 있는 비율이 64.2%에서 98.9%로 올랐다. 정책은 PyTorch 없이 실행할 수 있게 ONNX로 변환하고, 같은 명령을 내는지 확인했다. 실제 팔에서는 아직 실행하지 않았다. 자세한 내용은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#실제-팔에서-실행할-정책-준비하기)에 있다.
 
-정책과 팔 사이에는 안전 장치를 뒀다. 스텝마다 정책의 목표를 보고, 그대로 보내거나, 책상과 제 몸에 닿지 않게 고쳐 보내거나, 팔을 세운다. 시뮬레이션의 팔에서 목표 1,500개를 줬을 때 책상이나 제 몸에 닿은 것이 44개에서 0개로 줄었고, 목표에 닿은 것은 1,492개에서 1,489개로 거의 같다. 관절이 막히거나 통신이 끊기는 고장도 넣어 시험했다. 같은 코드로 실제 팔도 부릴 수 있지만 아직 돌리지 않았다. 자세한 것은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#정책을-팔에서-돌리는-코드와-안전-장치)에 있다.
+정책과 팔 사이에는 안전 장치를 넣었다. 정책이 낸 목표를 스텝마다 확인해서, 그대로 보내거나, 팔이 책상과 자기 몸에 닿지 않게 고쳐서 보내거나, 팔을 멈춘다. 시뮬레이션에서 목표 1,500개로 평가했을 때, 책상이나 자기 몸에 닿은 목표가 44개에서 0개로 줄었고, 도착한 목표는 1,492개에서 1,489개로 거의 같았다. 관절이 막히거나 통신이 끊기는 고장도 넣어서 평가했다. 같은 코드로 실제 팔도 움직일 수 있지만 아직 실행하지 않았다. 자세한 내용은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#정책을-팔에서-실행하는-코드와-안전-장치)에 있다.
 
 실제 팔에서 읽은 각도의 영점은 로봇 모델의 영점과 다르다. 그래서 실제 책상을 내려다본 카메라의 이미지에 시뮬레이션의 팔을 겹쳐 보고, 두 팔이 같아지는 영점과 카메라의 위치를 추정했다(Real2Sim). 손목 회전은 -87.8도, 나머지 관절은 1.5\~5.7도가 달랐다. 추정에 쓰지 않은 이미지에서 두 윤곽 사이의 거리는 1.6픽셀이다(기준 3픽셀 이하). 영점을 모르고 팔 뻗기를 실행하면, 코드는 목표에 닿았다고 계산하지만 실제로 손끝은 2.5cm 떨어져 있다. 그래서 실제 팔을 움직이는 프로그램은 영점 파일이 없으면 시작하지 않는다. 자세한 내용은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md#카메라-이미지로-관절의-영점-추정하기)에 있다.
 
@@ -70,23 +74,23 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 
 | | 영상 | 볼 것 |
 |---|---|---|
-| 정상 | [관절을 하나씩 움직임](results/2026-12-23/joints_one_by_one.mp4) | 이름이 적힌 관절 하나만 움직인다 |
-| 정상 | [블록이 상자에 들어갔는지 자동으로 판정](results/2026-12-23/judgment_of_the_block.mp4) | 상자에 넣은 경우만 성공이 된다 |
-| 정상 | [PPO로 학습한 정책](results/2026-12-24/reach_ppo/reach_policy.mp4) | 목표 9개에 모두 닿는다 |
-| 정상 | [SAC로 학습한 정책(할인율 0.9)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4) | 목표 9개에 모두 닿는다 |
-| 문제 | [집게가 책상에 걸림(PPO)](results/2026-12-24/reach_ppo/episode_88.mp4) | 첫 목표에서 18.62cm를 남긴다 |
-| 문제 | [아래팔이 제 어깨에 걸림(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4) | 셋째 목표에서 9.55cm를 남긴다 |
-| 문제 | [팔이 접힌 채 멈춤(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4) | 첫 목표에서 14.81cm를 남긴다 |
-| 고침 | [학습을 더 하기 전과 뒤](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4) | 왼쪽은 책상을 누르고, 오른쪽은 닿는다 |
-| 비교 | [PPO의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4) | 학습률 10배와 람다 0이 망가진다 |
-| 비교 | [과제를 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_task.mp4) | 성공에만 보상을 주면 배우지 못한다 |
-| 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2가 나빠진다 |
-| 비교 | [블록을 집어 상자에 넣기(PPO)](results/2026-12-27/pick_teacher/block_into_the_box.mp4) | 왼쪽은 들고 멈춘다. 오른쪽은 네 번 넣고, 다섯째 자리에서는 들지 못한다 |
-| 비교 | [카메라만 보고 블록을 집어 상자에 넣기](results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4) | 왼쪽은 카메라로 보며 넣는다. 오른쪽은 카메라를 가려 넣지 못한다 |
-| 비교 | [실제 팔의 기록과 두 시뮬레이션을 겹침](results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4) | 초록이 실제 팔이다. 로봇 파일의 모터(왼쪽)는 벌어지고, 기록에서 찾은 모터(오른쪽)는 겹친다 |
-| 고침 | [실제 팔에 맞춘 팔에서 다시 배움](results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4) | 앞의 정책은 맞춘 팔에서 블록을 넣지 못한다. 다시 배운 정책은 다섯 자리에서 모두 넣는다 |
-| 비교 | [팔 뻗기를 맞춘 팔에서 다시 배움](results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4) | 두 팔은 같고 정책만 다르다. 왼쪽(앞의 정책)은 목표에 못 미쳐 멈추기도 한다. 오른쪽(다시 배운 정책)은 아홉 번 모두 닿는다 |
-| 비교 | [안전 장치가 없는 팔과 있는 팔](results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard.mp4) | 왼쪽은 막힌 관절을 계속 밀고 책상과 제 몸에 닿는다. 오른쪽은 멈추거나 비켜 간다 |
+| 정상 | [관절을 하나씩 움직임](results/2026-12-23/joints_one_by_one.mp4) | 화면에 이름이 나온 관절 하나만 움직인다 |
+| 정상 | [블록이 상자에 들어갔는지 자동으로 판정](results/2026-12-23/judgment_of_the_block.mp4) | 블록이 상자 안에 들어간 경우만 성공으로 판정한다 |
+| 정상 | [PPO로 학습한 정책](results/2026-12-24/reach_ppo/reach_policy.mp4) | 목표 9개에 모두 도착한다 |
+| 정상 | [SAC로 학습한 정책(할인율 0.9)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4) | 목표 9개에 모두 도착한다 |
+| 문제 | [집게가 책상에 걸림(PPO)](results/2026-12-24/reach_ppo/episode_88.mp4) | 첫 번째 목표에서 18.62cm 떨어진 곳에 멈춰 있다 |
+| 문제 | [아래팔이 자기 어깨에 걸림(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4) | 세 번째 목표에서 9.55cm 떨어진 곳에 멈춘다 |
+| 문제 | [팔이 접힌 채 멈춤(SAC)](results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4) | 첫 번째 목표에서 14.81cm 떨어진 곳에 멈춘다 |
+| 고침 | [학습을 더 하기 전과 후](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4) | 왼쪽은 집게가 책상을 누른 채 멈추고, 오른쪽은 목표에 도착한다 |
+| 비교 | [PPO의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4) | 학습률을 10배로 키우거나 람다를 0으로 하면 목표에 도착하지 못한다 |
+| 비교 | [과제 설정을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_task.mp4) | 성공했을 때만 보상을 주면 학습이 되지 않는다 |
+| 비교 | [SAC의 설정값을 하나씩 바꿈](results/2026-12-25/reach_variants/reach_variants_of_sac.mp4) | 할인율 0.999와 엔트로피 계수 0.2에서 오차가 커진다 |
+| 비교 | [블록을 집어 상자에 넣기(PPO)](results/2026-12-27/pick_teacher/block_into_the_box.mp4) | 왼쪽은 블록을 상자에 넣지 못한다. 오른쪽은 네 번 넣고, 블록 위치 5번에서는 들지 못한다 |
+| 비교 | [카메라만 보고 블록을 집어 상자에 넣기](results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4) | 왼쪽은 카메라의 이미지를 보고 블록을 넣는다. 오른쪽은 카메라를 가려서 넣지 못한다 |
+| 비교 | [실제 팔의 기록과 두 시뮬레이션을 겹침](results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4) | 초록이 실제 팔이다. 로봇 모델의 모터 값을 쓰면(왼쪽) 두 팔의 위치가 다르고, 기록에서 찾은 값을 쓰면(오른쪽) 겹친다 |
+| 고침 | [실제 팔에 맞춘 팔에서 다시 학습](results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4) | 이전 정책은 기록에 맞춘 팔에서 블록을 넣지 못한다. 다시 학습한 정책은 블록 위치 5곳에서 모두 넣는다 |
+| 비교 | [팔 뻗기를 기록에 맞춘 팔에서 다시 학습](results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4) | 두 팔은 같고 정책만 다르다. 왼쪽(이전 정책)은 목표에 도착하지 못하고 그 앞에서 멈추기도 한다. 오른쪽(다시 학습한 정책)은 목표 9개에 모두 도착한다 |
+| 비교 | [안전 장치가 없는 팔과 있는 팔](results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard.mp4) | 왼쪽은 막힌 관절을 계속 밀고 책상과 자기 몸에 닿는다. 오른쪽은 멈추거나 닿지 않게 피해서 움직인다 |
 | 비교 | [시범만 모방한 정책과, 그 정책에 강화학습으로 학습한 보정을 더한 정책](results/2026-12-31/learning_from_the_demonstrations/imitation_and_correction.mp4) | 같은 평가 에피소드를 나란히 보여 준다. 먼저 시범만 모방한 정책이 실패한 에피소드 하나를 가까이에서 보여 준다. 왼쪽은 블록을 쥐지 못하고, 보정을 더한 오른쪽은 블록을 상자에 넣는다. 이어서 에피소드 15개를 한 화면에 보여 준다(15개 가운데 왼쪽은 11개, 오른쪽은 13개 성공). 시드 다섯 개 가운데 성공률이 중앙값인 정책이고, 마지막 카드에 다섯 개 모두의 숫자가 있다 |
 | 비교 | [시범의 명령을 그대로 재생한 것과, 시범을 따라가도록 학습한 정책](results/2026-12-31/learning_from_the_demonstrations/replay_and_following.mp4) | 먼저 시범의 명령을 그대로 재생했을 때 실패한 에피소드 하나를 가까이에서 보여 준다. 왼쪽은 블록을 쥐지 못하고, 시범을 따라가도록 학습한 오른쪽은 블록을 상자에 넣는다. 이어서 에피소드 15개를 한 화면에 보여 준다(15개 가운데 왼쪽은 7개, 오른쪽은 15개 성공). 시드 다섯 개 가운데 성공률이 중앙값인 정책이고, 마지막 카드에 다섯 개 모두의 숫자가 있다 |
 | 비교 | [에이전트가 보상을 쓰고 고친 회차들](results/2026-12-31/agent_that_writes_rewards/work_of_the_agent.mp4) | 에이전트가 쓴 후보가 검사에서 거부되는 회차와 검사를 통과한 후보로 학습한 팔, 그리고 다른 팔에 맞추기 전과 후를 나란히 보여 준다. 마지막 성공률이 중앙값인 정책(36.3% → 72.0%)을 보여 주고, 마지막 카드에 정책 3개의 숫자가 모두 있다 |
@@ -117,21 +121,21 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | 고침 | [명령이 모터에 40ms 늦게 도착할 때, 추가 학습 전과 후](results/2027-01-01/walk_with_delay/walk_with_delay.mp4) | 걸으라고 준 속도와 출발 상태는 같다. 왼쪽(추가 학습 전)은 비틀거리다 넘어지고, 오른쪽(추가 학습 후)은 걷는다 |
 | 고침 | [높이 차이가 최대 8cm인 바닥에서, 추가 학습 전과 후](results/2027-01-01/walk_on_bumps/walk_on_bumps.mp4) | 걸으라고 준 속도와 출발 상태는 같다. 왼쪽(울퉁불퉁한 바닥에서 추가 학습하기 전의 정책)은 넘어지고, 오른쪽(추가 학습한 후의 정책)은 걷는다 |
 | 비교 | [토크로 움직이는 ALLEX의 오른팔](results/2026-12-27/torque_control/torque_control_of_the_allex_arm.mp4) | 중력 보상을 끄면 팔이 떨어지고, 켜면 그 위치에 떠 있다. 버티는 힘(강성)이 약한 제어는 벽을 약하게 누르고, 버티는 힘(강성)이 센 제어는 세게 누른다 |
-| 비교 | [같은 정책, 강성 100분의 1](results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4) | 중력을 보상한 쪽만 목표에 닿는다 |
-| 확인 | [Isaac Lab에서 학습한 SO-101](results/2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4) | 팔 16대가 떨지 않고 움직인다. 목표가 그려지지 않아 닿았는지는 기록의 숫자로 본다 |
-| 확인 | [Isaac Sim의 PhysX로 학습한 Franka](results/2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/franka_reach_explained.mp4) | 손끝이 목표 5cm 안에 들면 성공으로 끝나고 처음 자세로 돌아간다 |
-| 확인 | [Isaac Sim의 블록 쌓기 장면](results/2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/so101_stack_explained.mp4) | 무작위 행동이다. 쌓지 못하는 것이 정상이다 |
+| 비교 | [같은 정책, 강성 100분의 1](results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4) | 중력을 보상한 쪽만 목표에 도착한다 |
+| 확인 | [Isaac Lab에서 학습한 SO-101](results/2026-12-25/isaac_lab/runs/video/isaaclab_reach_policy_explained.mp4) | 팔 16대가 떨지 않고 움직인다. 목표가 그려지지 않아 도착했는지는 기록의 숫자로 확인한다 |
+| 확인 | [Isaac Sim의 PhysX로 학습한 Franka](results/2026-12-26/isaac_sim/runs/franka_reach_video_from_kit/franka_reach_explained.mp4) | 손끝이 목표에서 5cm 안에 들어가면 성공으로 끝나고 처음 자세로 돌아간다 |
+| 확인 | [Isaac Sim의 블록 쌓기 장면](results/2026-12-26/isaac_sim/runs/so101_stack_physx_in_kit_video/so101_stack_explained.mp4) | 명령(action)을 무작위로 준다. 쌓지 못하는 것이 정상이다 |
 
-![팔 뻗기의 학습 곡선: PPO와 SAC, 시드 다섯 개씩, 같은 999,424스텝](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
+![팔 뻗기의 학습 곡선: PPO와 SAC, 시드 5개씩, 같은 999,424스텝](results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
 
-![PPO의 설정값을 하나씩 바꾼 학습 곡선. 검정이 기본값](results/2026-12-25/reach_variants/variants_of_ppo.png)
+![PPO의 설정값을 하나씩 바꾼 학습 곡선. 검은색이 기본값](results/2026-12-25/reach_variants/variants_of_ppo.png)
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
-| `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 쓰는 법은 [`so101/README.md`](so101/README.md) |
-| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 설정값을 하나씩 바꾼 비교, 실제 팔의 기록에서 모터의 값 찾기, 사진에서 카메라의 자리와 관절의 영점 찾기. 쓰는 법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
+| `so101/` | 실행 도구: 상태 읽기, 카메라, 조종, 기록, 데이터셋 검사, 학습, 실행과 평가. 실행 방법은 [`so101/README.md`](so101/README.md) |
+| `reinforcement_learning/` | 시뮬레이션 환경과 강화학습: SO-101과 책상을 MuJoCo로 옮긴 장면, 그 위의 과제 환경(자동 판정), 팔 뻗기와 블록 집어 넣기의 학습, 하이퍼파라미터와 과제 설정을 하나씩 바꾼 비교, 실제 팔의 기록에서 모터의 값 찾기, 카메라의 이미지로 카메라의 위치와 관절의 영점 추정하기. 실행 방법은 [`reinforcement_learning/README.md`](reinforcement_learning/README.md) |
 | `teleop_eval/` | 키보드 조종: 시뮬레이션의 SO-101을 키보드로 움직여 시범을 모으고, 기록을 검사하고, 다시 돌려 확인한다. 시뮬레이션 회귀 시험: 지난 결과를 남겨 두고 PR마다 다시 해서 견준다. 모션 리타겟팅: SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고 오차와 계산 시간을 잰다. 프로세스 사이의 통신: 카메라 장면을 복사하지 않고 다른 프로세스로 넘기는 C++ 라이브러리([`picture_ring/`](teleop_eval/picture_ring/README.md)). ROS 2: 모터 드라이버, 제어기, 추론을 노드로 나눠 팔을 실제 시간으로 움직인다. 고장이 나면 팔이 스스로 서고, 감독(상태 머신)이 되살리고, 행동 트리가 하던 일을 다시 한다. 모두 MCAP으로 기록하고, 기록으로 정책의 판단을 다시 해 본다([`ros2/`](teleop_eval/ros2/README.md)). 쓰는 법은 [`teleop_eval/README.md`](teleop_eval/README.md) |
 | `tools/` | 코드 규칙 검사기(`check_code_rules.py`), C++와 ROS 2의 검사를 차례로 돌리는 스크립트(`check_the_cpp_code.sh`, `check_the_ros2_code.sh`), 변경 기록에서 릴리즈의 글을 꺼내는 도구(`notes_of_a_release.py`) |
 | `tests/` | 장치 없이 도는 테스트 |
@@ -146,7 +150,7 @@ SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기�
 | Jetson Orin Nano Super 8GB | 팔 2대와 카메라 2대 연결: 조종, 기록, 모델 실행, 평가 |
 | GPU 서버(빌림) | 학습 |
 
-팔과 카메라를 Jetson에 연결하는 이유는 `docs/decisions/0002-robot-host.md`, Jetson에서 LeRobot을 컨테이너로 돌리는 이유는 `docs/decisions/0004-jetson-containers.md`에 있다.
+팔과 카메라를 Jetson에 연결하는 이유는 `docs/decisions/0002-robot-host.md`, Jetson에서 LeRobot을 컨테이너로 실행하는 이유는 `docs/decisions/0004-jetson-containers.md`에 있다.
 
 ## 개발 환경
 
@@ -161,7 +165,7 @@ pip install evdev
 pip install -e ".[robot,dev]"
 ```
 
-새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다. 테스트와 검사만 돌릴 때는 `pip install -e ".[dev]"`로 충분하다. 시뮬레이션의 테스트까지 돌릴 때는 `pip install -e ".[rl,dev]"`로 설치하고 `bash reinforcement_learning/fetch_so101_model.sh`로 모델을 받는다.
+새 터미널에서는 `source .venv/bin/activate`를 먼저 실행한다. 테스트와 검사만 실행할 때는 `pip install -e ".[dev]"`로 충분하다. 시뮬레이션의 테스트까지 실행할 때는 `pip install -e ".[rl,dev]"`로 설치하고 `bash reinforcement_learning/fetch_so101_model.sh`로 로봇 모델을 내려받는다.
 
 ## 개발 규칙
 

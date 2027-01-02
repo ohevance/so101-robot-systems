@@ -11,7 +11,7 @@ numpy = pytest.importorskip("numpy")
 mujoco = pytest.importorskip("mujoco")
 torch = pytest.importorskip("torch")
 
-from evaluate_walking_in_mujoco import evaluation_conditions  # noqa: E402  위와 같은 이유다.
+from evaluate_walking_in_mujoco import make_evaluation_conditions  # noqa: E402  위와 같은 이유다.
 from mujoco_walking_simulation import (  # noqa: E402  위와 같은 이유다.
     BASE_DOF_COUNT,
     EPISODE_DURATION_S,
@@ -33,15 +33,15 @@ from train_walking_on_uneven_terrain import (  # noqa: E402  위와 같은 이�
     SHORT_EPISODE_FRACTION,
     TERRAIN_HEIGHTS_M,
     TRAINING_INITIAL_VELOCITY_RANGE,
-    max_terrain_level_at,
+    compute_max_terrain_level,
 )
 from uneven_terrain import (  # noqa: E402  위의 것이 없으면 건너뛴다.
     FLOOR_GEOM_NAME,
     FOOTPRINT_HALF_SIZE_M,
     MAX_SPAWN_OFFSET_M,
     TERRAIN_HALF_SIZE_M,
-    max_terrain_height_under,
-    normalized_height_grid,
+    find_max_terrain_height,
+    make_normalized_height_grid,
 )
 from walking_robots import UNITREE_G1, UNITREE_GO2, UNITREE_H1  # noqa: E402  위와 같은 이유다.
 
@@ -54,7 +54,7 @@ needs_robot_models = pytest.mark.skipif(
 )
 
 
-def terrain_height_at(model: mujoco.MjModel, x_position: float, y_position: float) -> float:
+def read_terrain_height(model: mujoco.MjModel, x_position: float, y_position: float) -> float:
     """(x, y) 위치에서 위에서 아래로 광선을 쏘아, 광선이 바닥에 닿는 높이를 구한다."""
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
@@ -66,10 +66,10 @@ def terrain_height_at(model: mujoco.MjModel, x_position: float, y_position: floa
 
 
 def test_height_grid_is_normalized() -> None:
-    heights = normalized_height_grid()
+    heights = make_normalized_height_grid()
     assert heights.min() == pytest.approx(0.0, abs=1e-4)
     assert heights.max() == pytest.approx(1.0, abs=1e-4)
-    assert numpy.array_equal(heights, normalized_height_grid())
+    assert numpy.array_equal(heights, make_normalized_height_grid())
 
 
 def test_straight_walk_stays_on_terrain() -> None:
@@ -82,7 +82,7 @@ def test_terrain_height_range_matches_setting() -> None:
     assert model.geom(FLOOR_GEOM_NAME).type[0] == mujoco.mjtGeom.mjGEOM_HFIELD
     heights = []
     for x_position in numpy.arange(4.0, 12.0, 0.4):
-        heights += [terrain_height_at(model, float(x_position), y_position) for y_position in (-6.0, -4.0, 4.0, 6.0)]
+        heights += [read_terrain_height(model, float(x_position), y_position) for y_position in (-6.0, -4.0, 4.0, 6.0)]
     assert min(heights) >= -0.5 * TERRAIN_HEIGHT_M - 1e-6
     assert max(heights) <= 0.5 * TERRAIN_HEIGHT_M + 1e-6
     assert max(heights) - min(heights) > 0.7 * TERRAIN_HEIGHT_M
@@ -102,8 +102,8 @@ def test_max_terrain_height_matches_ray_cast() -> None:
         footprint = [
             (x_position + offset_x, y_position + offset_y) for offset_x, offset_y in itertools.product(offsets, offsets)
         ]
-        ray_cast_height = max(terrain_height_at(model, *position_xy) for position_xy in footprint)
-        (max_height,) = max_terrain_height_under(
+        ray_cast_height = max(read_terrain_height(model, *position_xy) for position_xy in footprint)
+        (max_height,) = find_max_terrain_height(
             numpy.array([[x_position, y_position]]), numpy.array([TERRAIN_HEIGHT_M])
         )
         # 시뮬레이터는 네 점 사이의 면을 삼각형 두 개로 나눠서 계산한다. 그만큼의 차이는 허용한다.
@@ -118,7 +118,7 @@ def test_robot_spawns_on_terrain_surface(robot: object) -> None:
     for seed in range(8):
         simulation.reset(numpy.random.default_rng(seed))
         position_xy = simulation.data.qpos[:2].copy()
-        (terrain_height,) = max_terrain_height_under(position_xy[None], numpy.array([TERRAIN_HEIGHT_M]))
+        (terrain_height,) = find_max_terrain_height(position_xy[None], numpy.array([TERRAIN_HEIGHT_M]))
         assert -0.5 * TERRAIN_HEIGHT_M <= terrain_height <= 0.5 * TERRAIN_HEIGHT_M
         assert simulation.data.qpos[2] == pytest.approx(robot.initial_base_height_m + terrain_height)
         deepest_penetration = min((contact.dist for contact in simulation.data.contact), default=0.0)
@@ -129,7 +129,7 @@ def test_robot_spawns_on_terrain_surface(robot: object) -> None:
 
 @pytest.mark.parametrize("robot", [UNITREE_H1, UNITREE_G1, UNITREE_GO2])
 def test_terrain_conditions_differ_only_in_height(robot: object) -> None:
-    conditions = evaluation_conditions(robot.name)
+    conditions = make_evaluation_conditions(robot.name)
     flat_settings = conditions["firm_floor"]
     for height_cm in (2, 4, 6, 8):
         terrain_settings = conditions[f"bumps_{height_cm}cm"]
@@ -154,7 +154,7 @@ def test_each_environment_uses_its_terrain_level() -> None:
         assert model.body(trunk_body_name).mass[0] == same_mass_model.body(trunk_body_name).mass[0]
         start = environment.qpos_start
         position_xy = environment.states[environment_id : environment_id + 1, start : start + 2]
-        terrain_height = max_terrain_height_under(
+        terrain_height = find_max_terrain_height(
             position_xy, numpy.array([(0.0, 0.04, 0.08)[terrain_levels[environment_id]]])
         )[0]
         assert environment.states[environment_id, start + 2] == pytest.approx(
@@ -194,7 +194,7 @@ def test_short_episodes_time_out_early() -> None:
 
 
 def test_terrain_curriculum_increases_gradually() -> None:
-    assert [max_terrain_level_at(progress) for progress in (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 1.0)] == [
+    assert [compute_max_terrain_level(progress) for progress in (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 1.0)] == [
         0,
         1,
         2,

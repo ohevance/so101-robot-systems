@@ -1,6 +1,6 @@
 # reinforcement_learning: 시뮬레이션 환경과 강화학습
 
-SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo로 옮긴 장면이다. 그 위에 과제 환경을 만들었다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌리고, 성공을 자동으로 판정한다. 강화학습의 첫 과제인 팔 뻗기의 환경과, PPO와 SAC의 학습도 여기에 있다. 설정값과 과제를 하나씩 바꿔 견준 것도 여기에 있다.
+SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo로 옮긴 장면이다. 그 위에 과제 환경을 만들었다. 블록을 집어 상자에 넣는 에피소드 하나를 실제 평가와 같은 규칙으로 실행하고, 성공을 자동으로 판정한다. 강화학습의 첫 과제인 팔 뻗기의 환경과 PPO, SAC 학습도 여기에 있다. 하이퍼파라미터와 과제 설정을 하나씩 바꿔 비교한 결과도 여기에 있다.
 
 ![MuJoCo로 옮긴 SO-101과 책상](../results/2026-12-23/scene_overview.png)
 
@@ -9,45 +9,45 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | 파일 | 하는 일 |
 |---|---|
 | `fetch_so101_model.sh` | SO-101의 MuJoCo 모델을 MuJoCo Menagerie에서 정해 둔 커밋으로 받는다 |
-| `so101_table_scene.py` | 로봇 파일을 읽고 책상, 조명, 위쪽 카메라, 블록, 상자를 더해 MuJoCo 모델로 만든다 |
-| `look_at_the_table_scene.py` | 장면의 숫자를 찍고, 물리 계산의 속도를 재고, 그림 세 장과 영상 하나를 저장한다. MuJoCo의 창도 띄운다 |
+| `so101_table_scene.py` | 로봇 모델을 읽고 책상, 조명, 위쪽 카메라, 블록, 상자를 추가해 MuJoCo 모델을 만든다 |
+| `check_table_scene.py` | 장면의 치수와 상태를 출력하고, 물리 계산의 속도를 측정하고, 이미지 3장과 영상 하나를 저장한다. MuJoCo의 창으로 장면을 볼 수도 있다 |
 | `so101_table_judgment.py` | 블록이 상자 안에 있는지를 조건 세 가지로 판정한다(숫자만 받는 함수) |
-| `so101_table_environment.py` | 과제 환경(Gymnasium)이다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌린다 |
-| `look_at_the_table_environment.py` | 과제 환경을 돌려 숫자를 찍고, 판정이 아래 띠에 찍힌 영상 하나와 그림 세 장, 표 하나를 저장한다 |
-| `so101_reach_environment.py` | 팔 뻗기 환경(Gymnasium)이다. 손끝을 목표 좌표로 보내고 거기에 머문다. 목표는 4초마다 바뀐다 |
-| `ppo.py` | PPO다. 정책과 가치의 신경망, GAE, 손실, 갱신(PyTorch) |
-| `so101_reach_policy.py` | 학습한 정책을 저장하고 읽고, 정해 둔 목표로 탐색 잡음 없이 평가한다 |
-| `train_so101_reach_with_ppo.py` | 팔 뻗기를 PPO로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
-| `look_at_the_reach_policy.py` | 학습한 정책을 목표 300개로 평가하고, 그림 두 장과 영상 하나, 표 하나를 저장한다 |
-| `look_at_one_episode_of_the_reach_evaluation.py` | 평가의 에피소드 하나를 다시 돌려 0.5초마다 손끝, 관절, 닿은 곳을 찍고 영상으로 저장한다 |
-| `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
-| `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
-| `add_video_explanation.py`, `explanations_of_other_videos.json` | 이미 만들어진 영상에 설명을 넣는다. json에는 영상마다 넣을 글이 들어 있다 |
-| `so101_pick_environments.py` | 블록 집어 넣기를 배우는 환경 여러 벌을 `mujoco.rollout`으로 함께 돌린다. 관측, 행동, 보상 |
-| `starting_states_of_the_pick_task.py` | 과제의 중간 상태를 정해 둔 동작으로 만든다 |
-| `train_so101_pick_with_ppo.py`, `so101_pick_policy.py` | 블록 집어 넣기를 PPO로 학습한다. 정책을 저장하고 읽고 과제 환경에서 평가한다 |
-| `look_at_the_pick_policies.py`, `make_the_video_of_the_pick_policies.py` | 정책마다 300번 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
-| `pictures_of_the_pick_task.py`, `so101_student_policy.py` | 카메라 두 대의 작은 그림을 그린다. 그 그림과 관절의 값만 받는 student 정책이다 |
-| `train_the_student_of_the_pick_task.py` | PPO로 학습한 정책을 teacher로 삼아 student를 가르친다(DAgger) |
-| `look_at_the_students_of_the_pick_task.py`, `make_the_video_of_the_student.py` | teacher와 같은 시도 300번으로 student를 평가해 판정하고, 표와 그림, 설명이 들어간 영상을 만든다 |
-| `motors_of_the_so101.py` | 모터의 값(버티는 힘, 늦추는 힘, 마찰, 회전자의 관성, 지연)과 그 값을 모델에 넣는 함수다. 에피소드마다 값을 바꾸는 것도 여기에 있다 |
-| `joint_records_of_the_follower.py`, `take_the_joint_records_out_of_a_dataset.py` | 실제 팔의 관절 기록을 읽는다. 뒤의 것은 LeRobot 데이터셋에서 숫자만 꺼내 그 기록을 만든다(`pyarrow`가 있어야 한다) |
-| `replay_of_the_joint_records.py`, `identify_the_motors_of_the_so101.py` | 기록의 명령으로 시뮬레이션의 팔을 다시 돌려 오차를 재고, 오차가 가장 작은 모터의 값을 찾아 판정한다 |
-| `try_the_pick_policies_on_three_arms.py` | 블록 집어 넣기 정책을 모터가 다른 세 팔에서 300번씩 시험해 판정한다 |
-| `try_the_reach_policies_on_three_arms.py`, `bars_of_the_arms.py` | 팔 뻗기 정책을 같은 세 팔에서 목표 300개로 시험해 판정한다. 뒤의 것은 두 시험이 함께 쓰는 막대 그림이다 |
-| `policies_in_onnx.py`, `export_the_policies_to_onnx.py` | 정책을 ONNX로 바꾸고, 같은 시도를 PyTorch와 ONNX로 돌려 견준다. 확인할 때 쓸 관측과 답도 함께 적어 둔다 |
-| `check_the_onnx_policies.py` | 적어 둔 관측에서 ONNX의 행동이 같은지와 걸리는 시간을 잰다. numpy와 ONNX Runtime만 쓰므로 Jetson에서도 돈다 |
-| `make_the_video_of_the_replays.py`, `make_the_video_of_the_pick_policies_on_two_arms.py` | 위의 둘의 설명이 들어간 영상을 만든다 |
-| `run_the_reach_policy_on_the_arm.py`, `follower_of_the_so101.py` | ONNX로 바꾼 팔 뻗기 정책으로 팔을 움직인다. 실제 팔과 시뮬레이션의 팔을 같은 코드로 부린다 |
-| `guard_of_the_arm.py`, `watch_of_the_arm.py`, `keeper_of_the_gaps.py`, `limits_of_the_guard.py` | 정책과 팔 사이의 안전 장치다. 차례로 판단하는 곳, 이상한 스텝을 세는 곳, 틈을 지키는 목표를 고르는 곳, 한계의 값과 근거 |
-| `shape_of_the_arm.py` | 손끝의 자리, 목표를 주면 팔이 가서 설 자세, 팔과 책상 사이와 팔의 두 부분 사이의 틈을 셈한다 |
-| `try_the_guard.py`, `trials_of_the_guard.py`, `faults_of_the_arm.py` | 시뮬레이션의 팔에 고장을 넣어 안전 장치를 시험하고 판정한다 |
-| `make_the_video_of_the_guard.py` | 안전 장치가 없는 팔과 있는 팔을 나란히 돌린, 설명이 들어간 영상을 만든다 |
+| `so101_table_environment.py` | 과제 환경(Gymnasium)이다. 블록을 집어 상자에 넣는 한 에피소드를 실제 평가와 같은 규칙으로 실행한다 |
+| `look_at_the_table_environment.py` | 과제 환경을 실행해 판정 결과를 출력하고, 화면 아래에 판정이 나오는 영상 하나와 이미지 3장, 표 하나를 저장한다 |
+| `so101_reach_environment.py` | 팔 뻗기 환경(Gymnasium)이다. 손끝을 목표 위치로 보내고 그 위치에 머물게 한다. 목표는 4초마다 바뀐다 |
+| `ppo.py` | PPO 알고리즘이다. 액터와 크리틱의 신경망, 어드밴티지(GAE) 계산, 손실, 신경망 업데이트(PyTorch) |
+| `so101_reach_policy.py` | 학습한 정책을 저장하고 불러오고, 고정한 목표들로 탐색 잡음 없이 평가한다 |
+| `train_reach_policy_with_ppo.py` | 팔 뻗기를 PPO로 학습한다. 정책 파일과 학습 기록(표)을 저장한다 |
+| `evaluate_reach_policy.py` | 학습한 정책을 목표 300개로 평가하고, 그래프 2장과 영상 하나, 표 하나를 저장한다 |
+| `inspect_reach_episode.py` | 평가의 에피소드 하나를 다시 실행해 0.5초마다 손끝, 관절 각도, 접촉한 부분을 출력하고 영상으로 저장한다 |
+| `render_reach_policy_videos.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 실행해 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
+| `explained_video.py`, `reach_policy_replay.py` | 위의 프로그램이 쓰는 모듈이다. 설명 카드와 색을 그리고, 스텝마다 정상인지 문제인지 판단한다 |
+| `add_video_explanation.py`, `explanations_of_other_videos.json` | 이미 만든 영상에 설명을 넣는다. json에는 영상마다 넣을 글이 들어 있다 |
+| `so101_pick_environments.py` | 블록 집어 넣기를 학습하는 환경이다. 환경 여러 개를 `mujoco.rollout`으로 동시에 계산한다. 관측, 명령(action), 보상이 들어 있다 |
+| `starting_states_of_the_pick_task.py` | 학습을 과제의 중간에서 시작할 때 쓰는 상태를, 미리 정한 동작으로 만든다 |
+| `train_pick_policy_with_ppo.py`, `so101_pick_policy.py` | 블록 집어 넣기를 PPO로 학습한다. 정책을 저장하고 불러오고, 과제 환경에서 평가한다 |
+| `evaluate_pick_policies.py`, `render_pick_policy_video.py` | 정책마다 에피소드 300개로 평가해 판정하고, 표와 그래프, 설명이 들어간 영상을 만든다 |
+| `pictures_of_the_pick_task.py`, `so101_student_policy.py` | 카메라 2대의 작은 이미지를 렌더링한다. student는 그 이미지와 관절의 값만 입력으로 받는 정책이다 |
+| `train_pick_student.py` | PPO로 학습한 정책을 teacher로 삼아 student를 학습시킨다(DAgger) |
+| `evaluate_pick_students.py`, `render_student_video.py` | teacher와 같은 에피소드 300개로 student를 평가해 판정하고, 표와 그래프, 설명이 들어간 영상을 만든다 |
+| `motors_of_the_so101.py` | 모터의 값(버티는 힘, 움직임을 늦추는 힘, 마찰, 회전자의 관성, 지연)과 그 값을 모델에 적용하는 함수다. 에피소드마다 값을 무작위로 바꾸는 코드도 여기에 있다 |
+| `joint_records_of_the_follower.py`, `extract_joint_records.py` | 실제 팔의 관절 기록을 읽는다. 두 번째 프로그램은 LeRobot 데이터셋에서 숫자만 꺼내 그 기록을 만든다(`pyarrow`가 있어야 한다) |
+| `joint_record_replay.py`, `identify_so101_motors.py` | 기록된 명령으로 시뮬레이션의 팔을 움직여 실제 기록과의 차이를 측정하고, 그 차이가 가장 작아지는 모터의 값을 찾아 판정한다 |
+| `evaluate_pick_policies_on_three_arms.py` | 블록 집어 넣기 정책을 모터의 값이 다른 팔 3가지에서 에피소드 300개씩 평가해 판정한다 |
+| `evaluate_reach_policies_on_three_arms.py`, `draw_arm_comparison_bars.py` | 팔 뻗기 정책을 같은 팔 3가지에서 목표 300개로 평가해 판정한다. 두 번째 파일은 두 평가가 함께 쓰는 막대그래프를 그린다 |
+| `policies_in_onnx.py`, `export_policies_to_onnx.py` | 정책을 ONNX로 변환하고, 같은 에피소드를 PyTorch와 ONNX로 실행해 결과를 비교한다. 다른 기기에서 확인할 때 쓸 관측과 정답도 저장한다 |
+| `check_onnx_policies.py` | 저장해 둔 관측에서 ONNX 정책이 같은 명령을 내는지, 계산에 시간이 얼마나 걸리는지 확인한다. numpy와 ONNX Runtime만 쓰므로 Jetson에서도 실행된다 |
+| `render_replay_video.py`, `render_pick_policies_on_two_arms_video.py` | 기록을 재생한 결과와, 모터의 값이 다른 팔 2가지에서 실행한 정책을 설명하는 영상을 만든다 |
+| `run_reach_policy_on_arm.py`, `follower_of_the_so101.py` | ONNX로 변환한 팔 뻗기 정책으로 팔을 움직인다. 실제 팔과 시뮬레이션의 팔을 같은 코드로 움직인다 |
+| `arm_guard.py`, `arm_watchdog.py`, `gap_keeper.py`, `guard_limits.py` | 정책과 팔 사이의 안전 장치다. 순서대로, 목표를 통과시킬지 고칠지 멈출지 판단하는 코드, 비정상인 스텝을 세는 코드, 틈이 남는 목표를 계산하는 코드, 한계값과 그 근거 |
+| `arm_shape.py` | 손끝의 위치, 목표를 주었을 때 팔이 도달할 자세, 팔과 책상 사이의 틈, 팔의 두 부분 사이의 틈을 계산한다 |
+| `evaluate_guard.py`, `guard_episodes.py`, `arm_faults.py` | 시뮬레이션의 팔에 고장을 넣어 안전 장치를 평가하고 판정한다 |
+| `render_guard_video.py` | 안전 장치가 없는 팔과 있는 팔을 나란히 보여 주는, 설명이 들어간 영상을 만든다 |
 | `estimate_camera_and_joint_zeros.py` | 실제 책상의 이미지와 관절의 기록으로 카메라의 위치, 관절의 영점, 블록과 상자의 위치를 추정한다 |
 | `scene_in_the_pictures.py` | 그 값들을 한꺼번에 고치는 계산이다. 시뮬레이션의 윤곽과 이미지의 윤곽 사이의 거리를 줄인다 |
 | `overhead_camera.py`, `color_segmentation.py`, `arm_silhouette.py`, `cuboid_outline.py` | 그 계산에 쓰는 모듈이다. 카메라, 이미지에서 색이 끝나는 곳, 팔의 윤곽, 상자와 블록의 윤곽을 계산한다 |
 | `validate_scene_estimation.py`, `synthetic_images.py` | 정답을 아는 이미지를 시뮬레이션으로 그리고, 같은 방법으로 정답을 찾는지 확인한다 |
-| `try_the_zeros_of_the_real_arm.py` | 영점을 알 때와 모를 때, 팔 뻗기 정책이 목표에 얼마나 가까이 가는지 견준다 |
+| `evaluate_joint_zero_effect.py` | 영점을 알 때와 모를 때, 팔 뻗기 정책이 목표에 얼마나 가까이 도달하는지 비교한다 |
 | `draw_arm_overlay.py` | 시뮬레이션의 팔을 실제 이미지의 팔에 겹친 그림을 그린다. 실제 이미지에서는 팔, 블록, 상자의 색만 남긴다 |
 | `allex_torque_control.py` | ALLEX 모델의 오른팔을 토크로 움직인다(중력 보상, 임피던스 제어, 힘 제어) |
 | `measure_allex_torque_control.py` | 그 팔을 여덟 가지로 평가하고 이론값과 비교한다 |
@@ -67,7 +67,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `uneven_terrain.py` | 울퉁불퉁한 바닥을 만든다. 20cm 간격의 점마다 높이를 무작위로 정하고, 로봇을 놓을 높이를 계산한다 |
 | `train_walking_on_uneven_terrain.py` | 지연을 넣어 추가 학습한 신경망에서 시작해, 바닥의 높이 차이를 조금씩 올리면서 PPO로 추가 학습한다 |
 | `compare_walking_on_uneven_terrain.py`, `render_walking_video_on_uneven_terrain.py` | 바닥의 높이 차이에 따라 넘어진 비율을 비교하는 표와 그래프, 추가 학습 전과 후를 나란히 보이는 영상을 만든다 |
-| `motion_capture_file.py`, `fetch_the_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 내려받고 읽는다. 프레임마다 몸의 관절들의 위치와 방향을 계산한다 |
+| `motion_capture_file.py`, `fetch_human_motions.sh` | 사람의 모션 캡처 파일(BVH)을 내려받고 읽는다. 프레임마다 몸의 관절들의 위치와 방향을 계산한다 |
 | `retarget_motion_to_g1.py`, `g1_retargeting_solver.py`, `footstep_retargeting.py`, `retargeted_motion_quality.py` | 사람의 동작을 G1의 동작으로 바꾼다(모션 리타겟팅). 발을 디딜 위치를 정하고, 관절 각도를 찾고, 결과가 학습에 쓸 만한지 측정한다 |
 | `g1_tracking_policy.py`, `extract_tracking_training_log.py` | 학습이 끝난 파일에서 정책만 꺼내고, 학습하면서 화면에 출력한 글에서 숫자를 읽어 표와 그림으로 만든다 |
 | `g1_tracking_simulation.py`, `tracking_episodes.py`, `evaluate_tracking_policies.py` | 정책으로 G1이 기준 동작을 따라 하게 한다. 바닥과 몸의 값을 바꾸고 밀면서 에피소드 100개로 평가해서 합격 여부를 판정한다 |
@@ -83,27 +83,27 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `search_cube_holding_pose.py`, `check_hand_simulation.py` | 정육면체를 받쳐 드는 자세를 찾고, 학습하기 전에 시뮬레이션이 믿을 만한지 확인한다 |
 | `hand_policy.py`, `train_cube_rotation_with_ppo.py`, `evaluate_cube_rotation_policies.py` | 손의 정책이다. PPO로 학습하고, 에피소드 1,024개로 평가해서 합격 여부를 판정한다 |
 | `plot_cube_rotation_learning.py`, `render_cube_rotation_video.py` | 학습하는 과정의 그림과, 무작위로 움직이는 손과 학습한 손을 나란히 보여 주는 영상을 만든다 |
-| `measure_the_speed_of_the_fingers.py` | 배운 손의 손가락이 얼마나 빨리 움직이는지 잰다 |
-| `try_the_pick_policies_with_finer_physics.py` | 배운 블록 집기의 정책이 물리를 셈하는 간격에 기댄 것인지 본다 |
-| `count_the_desk_contacts_of_the_reach_evaluation.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다 |
-| `sac.py` | SAC다. 정책과 행동 가치의 신경망, 경험을 모아 두는 곳, 목표값, 갱신(PyTorch) |
-| `train_so101_reach_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습의 기록(표)을 저장한다 |
-| `train_with_several_seeds.py` | 같은 학습을 시드만 바꿔 한꺼번에 여러 개 돌린다 |
-| `measure_the_speed_of_the_updates.py` | 신경망의 계산이 CPU와 GPU에서 1초에 몇 번 되는지 잰다 |
-| `compare_the_reach_learning_of_ppo_and_sac.py` | PPO와 SAC의 시드마다의 결과를 표와 그림 한 장으로 나란히 놓는다 |
-| `compare_two_trainings_of_the_same_seed.py` | 같은 시드로 한 학습 둘의 표가 같은지 본다 |
-| `count_the_excursions_of_the_error.py`, `draw_the_excursions_of_sac.py` | 오차가 줄어든 뒤에 다시 튄 구간을 정한 규칙으로 세고 그린다 |
-| `tell_the_misses_on_the_desk_from_the_others.py` | 크게 빗나간 목표 가운데 팔이 책상에 닿아 있던 것을 센다 |
-| `how_often_chance_would_separate_them.py` | 두 묶음의 차이가 우연히도 얼마나 자주 나오는지 센다 |
-| `settings_from_the_command.py` | 학습 명령의 `--setting 이름=값`(알고리즘)과 `--task 이름=값`(과제)을 설정값에 넣는다 |
-| `variants_of_the_trainings.py` | 하나씩 바꿔 볼 것의 목록이다(PPO 16가지, SAC 10가지, 과제 14가지) |
-| `train_the_variants.py` | 목록의 하나마다 시드 여러 개를 학습하고 평가한다. 끝난 것은 건너뛴다 |
-| `compare_the_variants.py` | 바꾼 것마다의 결과를 기본값과 견준 표와 학습 곡선으로 만든다 |
-| `look_inside_the_trainings_of_the_variants.py`, `draw_the_change_of_the_policy_and_the_error.py` | PPO의 학습의 기록에서 한 번 고칠 때 정책이 바뀐 크기, 잘린 비율, 탐색의 표준편차를 읽고 그린다 |
-| `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | SAC의 학습의 기록에서 오차가 다시 튄 구간, 행동 가치의 예측의 크기, 엔트로피를 읽고 그린다 |
-| `measure_the_arrival_and_the_stay_of_the_reach_policies.py` | 정책마다 목표 300개를 다시 돌려, 기준 안에 들어왔는지와 들어온 뒤에 머물렀는지를 잰다 |
-| `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눠 오차를 본다 |
-| `table_of_the_four_trainings.py`, `large_misses_of_the_evaluation.py` | 학습 묶음 여럿을 시드마다의 표와 가운데값으로 한 표에 놓고, 평가에서 크게 빗나간 목표(5cm를 넘게 남김)를 뽑는다 |
+| `measure_finger_joint_speeds.py` | 학습한 손의 손가락 관절이 얼마나 빨리 움직이는지 측정한다 |
+| `evaluate_pick_policies_with_finer_physics.py` | 물리 계산의 시간 간격을 줄여도, 학습한 블록 집기 정책이 같은 성공률을 내는지 확인한다 |
+| `count_desk_contacts.py` | 평가의 목표마다 팔이 책상에 닿아 있던 스텝의 수를 센다 |
+| `sac.py` | SAC 알고리즘이다. 정책과 행동 가치의 신경망, 경험을 저장하는 버퍼(replay buffer), 학습 목표값, 신경망 업데이트(PyTorch) |
+| `train_reach_policy_with_sac.py` | 팔 뻗기를 SAC로 학습한다. 정책 파일과 학습 기록(표)을 저장한다 |
+| `train_with_multiple_seeds.py` | 같은 학습을 시드만 바꿔서 여러 개 동시에 실행한다 |
+| `measure_update_speed.py` | 신경망 계산을 CPU와 GPU에서 1초에 몇 번 할 수 있는지 측정한다 |
+| `compare_ppo_and_sac.py` | PPO와 SAC의 결과를 시드마다 비교하는 표와 그래프를 만든다 |
+| `compare_same_seed_trainings.py` | 같은 시드로 실행한 두 학습의 기록이 같은지 확인한다 |
+| `count_error_excursions.py`, `plot_sac_error_excursions.py` | 오차가 줄어든 뒤에 다시 크게 튄 구간을, 미리 정한 규칙으로 세고 그래프로 그린다 |
+| `classify_large_misses.py` | 크게 빗나간 목표 가운데, 팔이 책상에 닿아 있던 목표가 몇 개인지 센다 |
+| `estimate_chance_separation.py` | 두 그룹의 차이가 우연히도 나올 수 있는 확률을 계산한다(순열 검정) |
+| `command_line_settings.py` | 학습을 실행할 때 주는 `--setting 이름=값`(알고리즘)과 `--task 이름=값`(과제)을 설정에 반영한다 |
+| `training_variants.py` | 하나씩 바꿔 볼 설정값의 목록이다(PPO 16가지, SAC 10가지, 과제 14가지) |
+| `train_variants.py` | 목록의 설정마다 시드 여러 개로 학습하고 평가한다. 이미 끝난 학습은 건너뛴다 |
+| `compare_variants.py` | 설정마다의 결과를 기본값과 비교하는 표와 학습 곡선을 만든다 |
+| `analyze_ppo_variant_trainings.py`, `plot_policy_change_and_error.py` | PPO의 학습 기록에서, 신경망을 한 번 업데이트할 때 정책이 바뀐 크기, 클리핑된 비율, 탐색의 표준편차를 읽고 그래프로 그린다 |
+| `analyze_sac_variant_trainings.py`, `plot_sac_instability_and_error.py` | SAC의 학습 기록에서 오차가 다시 튄 구간, 예측한 행동 가치의 크기, 엔트로피를 읽고 그래프로 그린다 |
+| `measure_target_arrival.py` | 정책마다 목표 300개를 다시 실행해, 목표에 도착했는지와 도착한 뒤에 머물렀는지를 측정한다 |
+| `analyze_errors_by_curriculum_order.py` | 평가의 목표를, 학습할 때 커리큘럼에 그 목표가 나오기 시작한 순서로 나눠서 오차를 비교한다 |
+| `summarize_four_trainings.py`, `list_large_misses.py` | 여러 학습 그룹의 결과를 시드마다의 값과 중앙값으로 한 표에 정리한다. 두 번째 프로그램은 평가에서 크게 빗나간 목표(오차가 5cm 초과)를 모두 출력한다 |
 | `compare_cube_rotation_ablations.py` | 손의 과제에서 하나씩 빼고 학습한 정책들을, 빼지 않고 학습한 정책과 비교하는 표와 그림을 만든다 |
 | `demonstration_replay.py`, `estimate_scene_from_joint_records.py`, `compare_demonstration_replay_on_two_scenes.py`, `plot_recovered_table_scene.py` | 실제 팔의 시범을 시뮬레이션의 책상에서 재생한다. 관절의 기록만으로 추정한 책상과 사진에서 측정한 책상을 비교한다 |
 | `real_table_environment.py`, `demonstration_selection.py` | 실제 책상에 맞춘 과제 환경(배치, 모터 값, 팔의 시작 자세)과, 그 환경에서 재생이 성공해서 학습에 쓸 수 있는 시범을 고르는 코드 |
@@ -123,17 +123,17 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `evaluate_planner_perception.py`, `evaluate_localization_error_tolerance.py` | 계층마다 따로 평가한다. 상위 모델이 이미지에서 블록을 얼마나 정확하게 알아보는지, 검출한 위치에 오차가 얼마나 있어도 정책이 블록을 집는지 |
 | `evaluate_three_layer_system.py`, `plot_three_layer_results.py`, `render_three_layer_video.py` | 지시 60개로 평가하고, 결과를 그림 한 장과 영상으로 만든다 |
 
-테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
+테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 로봇 모델을 내려받지 않은 PC에서는 건너뛴다.
 
-팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 곳에서는 뒤의 둘을 건너뛴다. SAC의 테스트는 `test_sac.py`, `test_so101_reach_sac.py`에, 여러 시드로 돌리고 견주는 도구의 테스트는 `test_train_with_several_seeds.py`, `test_compare_the_reach_learning_of_ppo_and_sac.py`, `test_readings_of_the_trainings.py`에 있다.
+팔 뻗기와 PPO의 테스트는 `test_so101_reach_environment.py`, `test_ppo.py`, `test_so101_reach_policy.py`에 있다. PyTorch가 없는 PC에서는 뒤의 두 파일을 건너뛴다. SAC의 테스트는 `test_sac.py`, `test_so101_reach_sac.py`에, 여러 시드로 학습하고 비교하는 프로그램의 테스트는 `test_train_with_multiple_seeds.py`, `test_compare_ppo_and_sac.py`, `test_training_analysis.py`에 있다.
 
-설정값을 하나씩 바꾸는 것의 테스트는 `test_settings_from_the_command.py`, `test_variants_of_the_trainings.py`, `test_settings_of_the_reach_task.py`, `test_compare_the_variants.py`에 있다. 그 결과를 읽는 도구의 테스트는 `test_look_inside_the_trainings_of_the_variants.py`, `test_look_inside_the_sac_trainings_of_the_variants.py`, `test_measure_the_arrival_and_the_stay.py`, `test_look_at_the_errors_by_when_the_curriculum_reached_a_target.py`, `test_table_of_the_four_trainings.py`, `test_large_misses_of_the_evaluation.py`에 있다.
+설정값을 하나씩 바꿔 학습하는 코드의 테스트는 `test_command_line_settings.py`, `test_training_variants.py`, `test_reach_task_settings.py`, `test_compare_variants.py`에 있다. 그 결과를 분석하는 프로그램의 테스트는 `test_analyze_ppo_variant_trainings.py`, `test_analyze_sac_variant_trainings.py`, `test_measure_target_arrival.py`, `test_analyze_errors_by_curriculum_order.py`, `test_summarize_four_trainings.py`, `test_list_large_misses.py`에 있다.
 
-모터의 값과 그 값을 찾는 것의 테스트는 `test_motors_of_the_so101.py`, `test_identification_of_the_motors.py`, `test_policies_on_three_arms.py`에 있다.
+모터의 값과, 기록에서 그 값을 찾는 코드의 테스트는 `test_so101_motors.py`, `test_identify_so101_motors.py`, `test_policies_on_three_arms.py`에 있다.
 
-맞춘 팔에서 배우는 팔 뻗기의 테스트는 `test_reach_on_the_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. 뒤의 것은 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
+모터의 값을 실제 팔에 맞춘 시뮬레이션에서 팔 뻗기를 학습하는 코드의 테스트는 `test_reach_with_real_motors.py`에, ONNX의 테스트는 `test_policies_in_onnx.py`에 있다. ONNX 테스트는 `requirements_of_the_onnx.txt`의 패키지가 없으면 건너뛴다.
 
-안전 장치의 테스트는 `test_guard_of_the_arm.py`와 `test_trials_of_the_guard.py`에 있다. 정책으로 팔을 움직이는 코드의 테스트는 `test_running_the_policy_on_the_arm.py`에, 이미지로 카메라의 위치와 영점을 추정하는 코드의 테스트는 `test_camera_and_joint_zeros.py`에 있다.
+안전 장치의 테스트는 `test_arm_guard.py`와 `test_guard_episodes.py`에 있다. 정책으로 팔을 움직이는 코드의 테스트는 `test_run_reach_policy_on_arm.py`에, 이미지로 카메라의 위치와 영점을 추정하는 코드의 테스트는 `test_camera_and_joint_zeros.py`에 있다.
 
 보행 정책을 MuJoCo에서 실행하는 부분의 테스트는 `test_mujoco_walking_simulation.py`에 있다. 로봇 모델을 내려받지 않은 PC에서는 일부 테스트를 건너뛴다.
 
@@ -143,7 +143,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 
 사람의 동작을 따라 하는 G1의 테스트는 `test_motion_capture_file.py`, `test_footstep_retargeting.py`, `test_retarget_motion_to_g1.py`, `test_extract_tracking_training_log.py`, `test_g1_tracking_policy.py`, `test_g1_tracking_simulation.py`, `test_analyze_motion_friction.py`, `test_required_friction.py`, `test_check_recording_frame_rate.py`, `test_foot_slip.py`에 있다. G1의 모델이나 `requirements_of_the_tracking.txt`의 패키지가 없는 PC에서는 그것이 필요한 테스트를 건너뛴다.
 
-손으로 정육면체를 돌리는 코드의 테스트는 `test_cube_rotation.py`에 있다. 물리 계산의 시간 간격을 줄여서 블록 집기 정책을 평가하는 코드의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 PC에서는 그 모델이 필요한 테스트를 건너뛴다.
+손으로 정육면체를 돌리는 코드의 테스트는 `test_cube_rotation.py`에 있다. 물리 계산의 시간 간격을 줄여서 블록 집기 정책을 평가하는 코드의 테스트는 `test_evaluate_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 PC에서는 그 모델이 필요한 테스트를 건너뛴다.
 
 손의 과제에서 하나씩 빼고 비교하는 코드의 테스트는 `test_compare_cube_rotation_ablations.py`와 `test_cube_rotation.py`에 있다.
 
@@ -153,7 +153,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 
 세 계층을 연결한 부분의 테스트는 `test_three_layer_system.py`에 있다. 상위 모델의 답을 계획으로 바꾸기, 이미지에서 블록을 검출해서 경계 상자와 짝짓기, 쥐고 있는 블록의 위치 추적, 계획을 순서대로 수행하기, 지시의 정답을 확인한다.
 
-## 쓰는 법
+## 실행 방법
 
 저장소의 맨 위 폴더에서, 가상 환경을 켠 뒤 실행한다.
 
@@ -161,99 +161,99 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 pip install -e ".[rl,dev]"
 bash reinforcement_learning/fetch_so101_model.sh
 pytest tests/test_so101_table_scene.py tests/test_so101_table_judgment.py tests/test_so101_table_environment.py
-MUJOCO_GL=egl python reinforcement_learning/look_at_the_table_scene.py --output-folder outputs/table_scene
-python reinforcement_learning/look_at_the_table_scene.py --window-seconds 15 --output-folder outputs/table_scene
-MUJOCO_GL=egl python reinforcement_learning/look_at_the_table_environment.py --output-folder outputs/table_environment
+MUJOCO_GL=egl python reinforcement_learning/check_table_scene.py --output-directory outputs/table_scene
+python reinforcement_learning/check_table_scene.py --window-duration-s 15 --output-directory outputs/table_scene
+MUJOCO_GL=egl python reinforcement_learning/look_at_the_table_environment.py --output-directory outputs/table_environment
 pytest tests/test_so101_reach_environment.py tests/test_ppo.py tests/test_so101_reach_policy.py
-python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/reach_ppo --steps 1000000 --seed 1
-MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder outputs/reach_ppo
-python reinforcement_learning/look_at_one_episode_of_the_reach_evaluation.py --folder outputs/reach_ppo --episode 0
-python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder outputs/reach_ppo
+python reinforcement_learning/train_reach_policy_with_ppo.py --output outputs/reach_ppo --steps 1000000 --seed 1
+MUJOCO_GL=egl python reinforcement_learning/evaluate_reach_policy.py --directory outputs/reach_ppo
+python reinforcement_learning/inspect_reach_episode.py --directory outputs/reach_ppo --episode 0
+python reinforcement_learning/count_desk_contacts.py --directory outputs/reach_ppo
 ```
 
-- `MUJOCO_GL`은 화면 없이 그리는 방식이다(`egl`, `osmesa`, `glfw`). 데스크톱(WSL2 Ubuntu 24.04)에서는 세 가지가 모두 된다.
-- 넷째 줄은 장면의 숫자를 찍고 그림 세 장과 영상 하나를 `outputs/table_scene`에 저장한다. 영상에는 `ffmpeg`가 필요하다.
+- `MUJOCO_GL`은 화면 없이 렌더링하는 방식이다(`egl`, `osmesa`, `glfw`). 데스크톱(WSL2 Ubuntu 24.04)에서는 세 가지가 모두 된다.
+- 넷째 줄은 장면의 치수와 상태를 출력하고 이미지 3장과 영상 하나를 `outputs/table_scene`에 저장한다. 영상을 만들려면 `ffmpeg`가 필요하다.
 - 다섯째 줄은 MuJoCo의 창을 15초 동안 띄운다.
-- 여섯째 줄은 과제 환경을 돌려 숫자를 찍고, 판정이 아래 띠에 찍힌 영상 하나와 그림 세 장, 표 하나를 `outputs/table_environment`에 저장한다.
-- 일곱째 줄은 팔 뻗기 환경, PPO, 정책의 테스트 43개를 돌린다.
-- 여덟째 줄은 팔 뻗기를 PPO로 100만 스텝 학습하고 `outputs/reach_ppo`에 정책 파일(`policy.pt`)과 학습의 기록(`training_log.csv`)을 저장한다. CPU 스레드 1개로 데스크톱에서 326초가 걸렸다.
-- 아홉째 줄은 그 정책을 목표 300개로 평가하고 그림 두 장, 영상 하나, 평가 표를 같은 폴더에 저장한다.
-- 열째 줄은 평가의 에피소드 하나(여기서는 0번)를 다시 돌려 0.5초마다 손끝, 관절, 닿은 곳을 찍는다. `--video`로 파일 이름을 주면 영상도 쓴다(그때는 앞에 `MUJOCO_GL=egl`을 붙인다).
-- 마지막 줄은 평가의 목표마다 팔이 책상에 닿아 있던 스텝을 센다.
+- 여섯째 줄은 과제 환경을 실행해 판정 결과를 출력하고, 화면 아래에 판정이 나오는 영상 하나와 이미지 3장, 표 하나를 `outputs/table_environment`에 저장한다.
+- 일곱째 줄은 팔 뻗기 환경, PPO, 정책의 테스트 43개를 실행한다.
+- 여덟째 줄은 팔 뻗기를 PPO로 100만 스텝 학습하고 `outputs/reach_ppo`에 정책 파일(`policy.pt`)과 학습 기록(`training_log.csv`)을 저장한다. CPU 스레드 1개로 데스크톱에서 326초가 걸렸다.
+- 아홉째 줄은 그 정책을 목표 300개로 평가하고 그래프 2장, 영상 하나, 평가 표를 같은 폴더에 저장한다.
+- 열째 줄은 평가의 에피소드 하나(여기서는 0번)를 다시 실행해 0.5초마다 손끝의 위치, 관절 각도, 접촉한 부분을 출력한다. `--video`로 파일 이름을 주면 영상도 저장한다(그때는 앞에 `MUJOCO_GL=egl`을 붙인다).
+- 마지막 줄은 평가의 목표마다 팔이 책상에 닿아 있던 스텝의 수를 센다.
 
 ## 모델
 
 - 로봇 모델은 MuJoCo Menagerie의 `robotstudio_so101`이다(Apache-2.0). 받는 커밋과 `so101.xml`의 sha256은 `fetch_so101_model.sh`에 적혀 있다. 고른 이유는 [`docs/decisions/0007-so101-mujoco-model.md`](../docs/decisions/0007-so101-mujoco-model.md)에 있다.
-- 받은 폴더는 `reinforcement_learning/external/`에 두고 저장소에는 넣지 않는다.
+- 내려받은 폴더는 `reinforcement_learning/external/`에 두고 저장소에는 넣지 않는다.
 
 ## 장면
 
-- 좌표: 원점은 팔의 받침이고 x는 팔의 앞, y는 팔의 왼쪽, z는 위다. 단위는 m, kg이다.
+- 좌표: 원점은 팔의 밑동이고 x축은 팔의 앞쪽, y축은 팔의 왼쪽, z축은 위쪽이다. 단위는 m, kg이다.
 - 블록은 한 변 3cm에 17.5g이고, 상자는 안쪽 12×15×6.5cm에 벽과 바닥의 두께가 5mm다. 실제 과제에 쓴 물건의 치수다.
-- 블록 자리 다섯 곳은 수집 때의 배치 규칙 그대로다(2번이 기준이고 1번이 상자 쪽이다).
-- 실제 책상에서 재기 전의 값이 세 가지 있다: 받침에서 2번 자리까지의 거리, 받침에서 상자까지의 거리, 위쪽 카메라의 자리. `so101_table_scene.py`의 상수 `PLACE_TWO_OF_THE_BLOCK`, `CENTER_OF_THE_BOX`, `POSITION_OF_THE_TOP_CAMERA`다.
+- 블록을 놓는 위치 5곳은 실제 팔로 시범을 수집할 때의 배치 규칙과 같다(2번이 기준이고, 1번이 상자에 가까운 쪽이다).
+- 다음 3가지는 실제 책상에서 측정하기 전에 정한 값이다: 팔의 밑동에서 블록 위치 2번까지의 거리, 밑동에서 상자까지의 거리, 위쪽 카메라의 위치. `so101_table_scene.py`의 상수 `BLOCK_POSITION_TWO`, `CENTER_OF_THE_BOX`, `TOP_CAMERA_POSITION`이다.
 
 ![위쪽 카메라에서 본 장면](../results/2026-12-23/scene_top.png)
 
 ## 과제 환경
 
-`so101_table_environment.py`의 `So101TableEnvironment`는 Gymnasium 환경이다. 블록을 집어 상자에 넣는 한 시도를 실제 평가와 같은 규칙으로 돌린다. 규칙과 근거는 [`docs/decisions/0008-so101-table-environment.md`](../docs/decisions/0008-so101-table-environment.md)에 있다.
+`so101_table_environment.py`의 `So101TableEnvironment`는 Gymnasium 환경이다. 블록을 집어 상자에 넣는 에피소드 하나를 실제 평가와 같은 규칙으로 실행한다. 규칙과 근거는 [`docs/decisions/0008-so101-table-environment.md`](../docs/decisions/0008-so101-table-environment.md)에 있다.
 
 ```python
 from so101_table_environment import So101TableEnvironment, build_the_model_of_the_environment
 
 environment = So101TableEnvironment(build_the_model_of_the_environment())
-observation, information = environment.reset(seed=0, options={"place_of_the_block": 3})
+observation, information = environment.reset(seed=0, options={"position_number": 3})
 observation, reward, terminated, truncated, information = environment.step(environment.action_space.sample())
 ```
 
 | 항목 | 내용 |
 |---|---|
-| 행동 | -1에서 1 사이의 값 6개. 관절마다 범위의 아래 끝이 -1, 위 끝이 1이고, 관절의 목표 각도로 옮겨 준다 |
-| 관측 | 값 22개: 관절 각도 6(rad), 관절 속도 6(rad/s), 그리퍼의 자리 3(m), 블록의 자리 3(m), 블록의 방향 4(쿼터니언) |
-| 보상 | 시도가 성공으로 끝나는 스텝에 1, 그 밖의 스텝에 0 |
-| 끝 | 블록이 상자 안에 1초 이어서 있으면 성공으로 끝난다(terminated). 40초가 지나면 그때의 판정을 남기고 끝난다(truncated) |
-| 제어 주기 | 1초에 30번. 계산 간격 1/300초로 명령 하나에 10스텝을 계산한다 |
-| 시작 | 팔은 시작 자세, 블록은 다섯 자리 가운데 한 곳(`options`로 정하지 않으면 무작위) |
+| 명령(action) | -1에서 1 사이의 값 6개다. 관절마다 움직일 수 있는 범위의 아래 끝이 -1, 위 끝이 1이고, 이 값을 관절의 목표 각도로 바꿔서 모터에 보낸다 |
+| 관측(observation) | 값 22개: 관절 각도 6개(rad), 관절 속도 6개(rad/s), 그리퍼의 위치 3개(m), 블록의 위치 3개(m), 블록의 방향 4개(쿼터니언) |
+| 보상(reward) | 에피소드가 성공으로 끝나는 스텝에 1, 나머지 스텝에는 0 |
+| 에피소드가 끝나는 조건 | 블록이 상자 안에 1초 동안 계속 있으면 성공으로 끝난다(terminated). 40초가 지나면 그 시점의 판정을 남기고 끝난다(truncated) |
+| 제어 주기 | 1초에 30번이다. 물리 계산의 시간 간격은 1/300초이고, 명령 하나마다 10스텝을 계산한다 |
+| 시작 | 팔은 시작 자세에 있고, 블록은 위치 5곳 가운데 한 곳에 놓인다(`options`로 정하지 않으면 무작위) |
 
-성공의 판정(`so101_table_judgment.py`)은 조건 세 가지다. 셋이 모두 참이어야 "상자 안"이다.
+성공의 판정(`so101_table_judgment.py`)에는 조건이 3가지 있다. 3가지가 모두 참이어야 "상자 안"으로 판정한다.
 
-1. 블록의 가운데가 상자의 네 벽 사이에 있다.
-2. 블록의 가운데가 상자의 벽 윗면(7cm)보다 낮다.
+1. 블록의 중심이 상자의 네 벽 사이에 있다.
+2. 블록의 중심이 상자의 벽 윗면(7cm)보다 낮다.
 3. 팔이 블록에 닿아 있지 않다.
 
-`information`에는 지금의 판정(`is_success`)과 조건 세 가지, 블록 자리의 번호, 시도의 시간이 들어 있다.
+`information`에는 현재의 판정(`is_success`)과 조건 세 가지, 블록 위치의 번호, 에피소드의 시간이 들어 있다.
 
-시작 자세는 실제 팔이 쉬는 자세의 기록을 모델에 옮긴 값이고, 실제 팔에서 관절의 방향과 영점을 확인하기 전이다(`START_POSE_OF_THE_ARM_IN_RADIANS`).
+시작 자세는 실제 팔이 쉬고 있을 때의 관절 각도를 모델에 옮긴 값이다(`START_POSE_OF_THE_ARM_IN_RADIANS`). 실제 팔에서 관절의 방향과 영점을 확인하기 전에 정했다.
 
 ![판정의 첫 경우: 상자 위에서 떨어뜨린 블록](../results/2026-12-23/judgment_case_1_dropped_above_the_box.png)
 
 ## 팔 뻗기와 PPO
 
-강화학습의 첫 과제다. 손끝(로봇 파일의 `gripperframe`)을 목표 좌표로 보내고 거기에 머문다. `so101_reach_environment.py`의 `So101ReachEnvironment`가 환경이고, `ppo.py`가 학습 알고리즘이다. 과제의 틀은 Isaac Lab의 reach 과제를, PPO의 값은 CleanRL의 `ppo_continuous_action.py`의 기본값을 따랐다. 정한 것과 근거는 [`docs/decisions/0009-so101-reach-task-and-ppo.md`](../docs/decisions/0009-so101-reach-task-and-ppo.md)에 있다.
+강화학습의 첫 과제다. 손끝(로봇 모델의 `gripperframe`)을 목표 위치로 보내고 그 위치에 머물게 한다. `so101_reach_environment.py`의 `So101ReachEnvironment`가 환경이고, `ppo.py`가 학습 알고리즘이다. 과제의 구성은 Isaac Lab의 reach 과제를, PPO의 하이퍼파라미터는 CleanRL의 `ppo_continuous_action.py`의 기본값을 따랐다. 정한 것과 근거는 [`docs/decisions/0009-so101-reach-task-and-ppo.md`](../docs/decisions/0009-so101-reach-task-and-ppo.md)에 있다.
 
 | 항목 | 내용 |
 |---|---|
-| 장면 | 책상 장면에서 블록과 상자를 빼고, 목표를 보여 주는 초록 공을 더했다. 공은 아무것과도 부딪치지 않는다 |
-| 목표 | x 0.15\~0.30m, y -0.15\~0.25m, 높이 0.015\~0.18m에서 고르게 뽑는다. 4초마다 바뀐다 |
+| 장면 | 책상 장면에서 블록과 상자를 빼고, 목표를 보여 주는 초록 공을 추가했다. 공은 다른 물체와 충돌하지 않는다 |
+| 목표 | x 0.15\~0.30m, y -0.15\~0.25m, 높이 0.015\~0.18m 안에서 무작위로 고른다(균등 분포). 4초마다 바뀐다 |
 | 에피소드 | 12초(목표 3개, 제어 360스텝). 시간이 다 되면 끝난다(truncated) |
-| 행동 | -1에서 1 사이의 값 5개. 관절 5개의 목표를 한 스텝에 옮기는 양이고 1이 0.05rad이다. 집게는 시작 자세로 고정한다 |
-| 관측 | 값 21개: 관절 각도 5, 관절 속도 5, 관절 목표와 각도의 차이 5, 목표의 자리 3, 손끝에서 목표까지의 벡터 3 |
-| 보상 | 네 항의 합: 거리, 가까움, 행동의 크기, 관절 속도 |
+| 명령(action) | -1에서 1 사이의 값 5개다. 관절 5개의 목표 각도를 한 스텝에 얼마나 옮길지를 나타내고, 1이 0.05rad이다. 집게는 시작 자세로 고정한다 |
+| 관측(observation) | 값 21개: 관절 각도 5개, 관절 속도 5개, 관절의 목표와 실제 각도의 차이 5개, 목표의 위치 3개, 손끝에서 목표까지의 벡터 3개 |
+| 보상(reward) | 네 항의 합: 목표까지의 거리, 목표에 가까울 때 주는 보상, 명령의 크기, 관절 속도 |
 | 성공 | 손끝에서 목표까지의 거리가 1.5cm(블록의 한 변의 반) 이하 |
-| PPO | 환경 8개×256스텝으로 갱신 한 번에 2,048스텝, 100만 스텝(갱신 488번), 은닉층 64개 둘, CPU 스레드 1개 |
+| PPO | 환경 8개에서 256스텝씩 모아 2,048스텝마다 신경망을 업데이트한다. 모두 100만 스텝(업데이트 488번)이고, 은닉층은 64개짜리 2개, CPU 스레드는 1개다 |
 
-2026-12-24에 데스크톱에서 학습하고 평가한 값이다. 판정은 재기 전에 정했다: 정해 둔 목표 300개의 마지막 오차의 평균이 1.5cm 이하.
+2026-12-24에 데스크톱에서 학습하고 평가한 값이다. 합격 기준은 측정하기 전에 정했다: 고정한 목표 300개의 마지막 오차의 평균이 1.5cm 이하.
 
-| 본 것 | 결과 |
+| 확인한 것 | 결과 |
 |---|---|
 | 테스트 | 43개 통과(환경 27개, PPO 11개, 정책 5개) |
 | 학습 | 999,424스텝에 326.0초(1초에 3,070스텝) |
-| 목표 300개의 마지막 오차 | 평균 0.44cm, 가운데값 0.33cm, 95% 지점 0.86cm, 가장 큰 값 18.62cm |
+| 목표 300개의 마지막 오차 | 평균 0.44cm, 중앙값 0.33cm, 95% 지점 0.86cm, 가장 큰 값 18.62cm |
 | 판정(평균이 1.5cm 이하인가) | 통과 |
 | 4초가 끝났을 때 기준 오차 안 | 299개(99.7%) |
 | 마지막 1초 동안 계속 기준 오차 안 | 299개(99.7%) |
-| 견줄 값: 시작 자세에 가만히 있을 때 | 평균 14.85cm, 기준 오차 안 0개 |
+| 비교 대상: 시작 자세에서 움직이지 않을 때 | 평균 14.85cm, 기준 오차 안 0개 |
 
 ![팔 뻗기의 학습 곡선](../results/2026-12-24/reach_ppo/learning_curve.png)
 
@@ -261,269 +261,269 @@ observation, reward, terminated, truncated, information = environment.step(envir
 
 학습한 정책의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo/reach_policy.mp4)
 
-안 된 것이 둘 있다.
+안 된 것이 두 가지 있다.
 
-1. 목표 300개 가운데 1개(평가의 에피소드 88의 첫 목표, 높이 1.5cm)는 18.62cm를 남겼다. 정책이 손끝을 먼저 책상까지 내렸고, 집게가 책상에 닿은 채 4초 동안 거의 움직이지 못했다. 다시 돌린 기록은 [`episode_88.txt`](../results/2026-12-24/reach_ppo/episode_88.txt), 영상은 [`episode_88.mp4`](../results/2026-12-24/reach_ppo/episode_88.mp4), 목표마다 책상에 닿은 스텝을 센 기록은 [`desk_contacts.txt`](../results/2026-12-24/reach_ppo/desk_contacts.txt)에 있다. 보상에 책상에 닿는 것을 다루는 항이 없다.
-2. 목표에 간 뒤에도 관절이 계속 움직이는 목표가 있다. 평가 표에서 마지막 1초 동안 관절이 1rad/s보다 빨리 돈 목표가 52개다(모두 기준 오차 안).
+1. 목표 300개 가운데 1개(평가의 에피소드 88의 첫 목표, 높이 1.5cm)는 오차가 18.62cm였다. 정책이 손끝을 먼저 책상 높이까지 내렸고, 집게가 책상에 닿은 채 4초 동안 거의 움직이지 못했다. 다시 실행한 기록은 [`episode_88.txt`](../results/2026-12-24/reach_ppo/episode_88.txt), 영상은 [`episode_88.mp4`](../results/2026-12-24/reach_ppo/episode_88.mp4), 목표마다 책상에 닿은 스텝의 수는 [`desk_contacts.txt`](../results/2026-12-24/reach_ppo/desk_contacts.txt)에 있다. 이 보상에는 책상에 닿는 것을 막는 항이 없다.
+2. 목표에 도착한 뒤에도 관절이 계속 움직이는 경우가 있다. 마지막 1초 동안 관절 속도가 1rad/s를 넘은 목표가 52개다(모두 기준 오차 안).
 
-둘 다 아직 고치지 않았다. 보상과 커리큘럼을 시드 여러 개로 견줄 때 고친다.
+두 가지 모두 이 단계에서는 고치지 않았다. 보상과 커리큘럼을 시드 여러 개로 비교할 때 다룬다(아래의 '하나씩 바꾸기').
 
 ## PPO와 SAC의 비교
 
-같은 팔 뻗기를 SAC로도 학습하고, PPO와 시드 1\~5로 다섯 번씩 견줬다. `sac.py`의 값은 CleanRL의 `sac_continuous_action.py`의 기본값이다. 정한 것과 근거는 [`docs/decisions/0010-sac-and-ppo-with-five-seeds.md`](../docs/decisions/0010-sac-and-ppo-with-five-seeds.md)에 있다. 2026-12-24에 데스크톱에서 학습하고 평가한 값이다. 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+같은 팔 뻗기를 SAC로도 학습하고, PPO와 시드 1\~5로 5번씩 비교했다. `sac.py`의 하이퍼파라미터는 CleanRL의 `sac_continuous_action.py`의 기본값이다. 정한 것과 근거는 [`docs/decisions/0010-sac-and-ppo-with-five-seeds.md`](../docs/decisions/0010-sac-and-ppo-with-five-seeds.md)에 있다. 2026-12-24에 데스크톱에서 학습하고 평가한 값이다. 괄호 안은 시드 5개의 최솟값과 최댓값이다.
 
 | 항목 | PPO | SAC |
 |---|---|---|
-| 경험을 쓰는 방식 | 방금 모은 2,048스텝을 10번 되풀이해 쓰고 버린다 | 모두 모아 두고, 스텝마다 256개를 뽑아 쓴다 |
+| 경험을 쓰는 방식 | 방금 모은 2,048스텝으로 10번 반복해서 학습하고 버린다 | 모두 버퍼에 저장하고, 스텝마다 256개를 무작위로 골라 학습한다 |
 | 시드마다 학습한 스텝 | 999,424 | 307,200 |
-| 학습에 걸린 시간(다섯 개를 한꺼번에) | 7.6분 | 86.1분 |
-| 기준(평균 1.5cm 이하)에 처음 이른 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) |
-| 그때까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,826.9초(3,015.0\~4,091.4) |
+| 학습에 걸린 시간(5개를 동시에) | 7.6분 | 86.1분 |
+| 기준(평균 1.5cm 이하)에 처음으로 통과한 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) |
+| 그 시점까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,826.9초(3,015.0\~4,091.4) |
 | 학습을 마친 정책의 평균 오차(목표 300개) | 0.37cm(0.34\~0.44) | 1.19cm(0.66\~7.94) |
 | 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 가운데 5개 | 5개 가운데 3개 |
 | 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 12개 |
 
-![PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-24/reach_ppo_and_sac/ppo_and_sac.png)
+![PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 중앙값](../results/2026-12-24/reach_ppo_and_sac/ppo_and_sac.png)
 
-- 이 표에서는 오차와 시간 모두 PPO가 낫게 나온다. 다만 학습한 스텝이 다르다. 스텝을 같게 놓으면 오차로는 구별되지 않고, 시간과 튄 구간의 차이만 남는다(아래의 '같은 스텝으로 다시 견주기'). 기준에 처음 이른 스텝은 범위가 겹쳐, 시드 다섯 개로는 차이를 말할 수 없다.
-- 통과한 시드의 수(5개와 3개)는 두 알고리즘이 같아도 44.4%의 비율로 나오는 차이다. 그래서 근거로 쓰지 않는다.
-- 이 크기의 신경망에서는 GPU(RTX 5070 Laptop)보다 CPU 스레드 1개가 빨랐다. SAC의 한 스텝이 CPU에서 1초에 98번, GPU에서 61번이다.
-- 시간은 Python의 `time.monotonic()`으로 쟀다. 데스크톱(WSL)에서 이 시계가 bash의 시계보다 2\~8% 빨리 갔으므로, 시간과 속도는 그만큼 느리게 적힌 것일 수 있다.
+- 이 표에서는 오차와 시간 모두 PPO가 더 좋다. 다만 학습한 스텝의 수가 다르다. 스텝의 수를 같게 하면 오차에서는 차이를 확인할 수 없고, 시간과 오차가 다시 튄 구간의 수에서만 차이가 남는다(아래의 '같은 스텝으로 다시 비교하기'). 기준을 처음으로 통과한 스텝은 두 알고리즘의 범위가 겹쳐서, 시드 5개로는 차이가 있다고 말할 수 없다.
+- 판정을 통과한 시드의 수(5개와 3개)는, 두 알고리즘이 같더라도 44.4%의 확률로 나오는 차이다. 그래서 근거로 쓰지 않는다.
+- 이 크기의 신경망에서는 GPU(RTX 5070 Laptop)보다 CPU 스레드 1개가 빨랐다. SAC의 한 스텝을 CPU에서는 1초에 98번, GPU에서는 61번 계산했다.
+- 시간은 Python의 `time.monotonic()`으로 측정했다. 데스크톱(WSL)에서는 이 시계가 bash의 시계보다 2\~8% 빨리 갔다. 그래서 여기 적은 시간은 실제보다 그만큼 길게, 속도는 그만큼 느리게 적혔을 수 있다.
 
-통과한 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4)
+합격한 SAC 정책(시드 1)의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4)
 
-안 된 것은 SAC의 시드 3과 4다(평균 오차 4.99cm, 7.94cm).
+SAC의 시드 3과 4는 기준에 못 미쳤다(평균 오차 4.99cm, 7.94cm).
 
-1. 끝나기 몇천 스텝 전까지 오차가 1cm쯤이었는데 다시 커졌고, 그 정책이 저장됐다. 아래 그림의 칠한 곳이 오차가 다시 튄 구간이다. 튄 구간에서 받은 보상(초록)이 먼저 떨어지고, 행동 가치의 예측(보라)은 그 뒤에 오른다.
-2. 크게 빗나간 목표(5cm 넘음)는 시드 3에서 63개 모두, 시드 4에서 94개 가운데 93개가 팔이 책상에 1초 넘게 닿아 있던 것이다. 시드 4에서 책상에 걸린 첫 에피소드를 다시 돌리면, 손끝이 1초 만에 목표의 1.12cm까지 갔다가 머물지 않고 손목을 돌리며 내려가 책상을 누른다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.txt), 영상은 [`episode_2.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)에 있다.
+1. 학습이 끝나기 몇천 스텝 전까지 오차가 1cm쯤이었는데 다시 커졌고, 그 시점의 정책이 저장됐다. 아래 그래프에서 색을 칠한 곳이 오차가 다시 튄 구간이다. 그 구간에서는 받은 보상(초록)이 먼저 줄고, 예측한 행동 가치(보라)는 그 뒤에 커진다.
+2. 크게 빗나간 목표(5cm 넘음)는 시드 3에서 63개 모두, 시드 4에서 94개 가운데 93개에서 팔이 책상에 1초 넘게 닿아 있었다. 시드 4에서 팔이 책상에 걸린 첫 에피소드를 다시 실행해 보면, 손끝이 1초 만에 목표에서 1.12cm 떨어진 곳까지 갔다가 머물지 않고 손목을 돌리며 내려가 책상을 누른다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.txt), 영상은 [`episode_2.mp4`](../results/2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4)에 있다.
 
-왜 다시 튀는지는 이 비교에서는 찾지 못했다. 하이퍼파라미터를 하나씩 바꿔 튄 구간의 수를 센 결과가 아래의 '하나씩 바꾸기'에 있다. 책상에 걸리는 것은 보상에 벌점을 넣어 봤지만 없애지 못했다(같은 절).
+오차가 왜 다시 튀는지는 이 비교에서 찾지 못했다. 하이퍼파라미터를 하나씩 바꾸면서 튄 구간의 수를 센 결과가 아래의 '하나씩 바꾸기'에 있다. 팔이 책상에 걸리는 문제는 보상에 벌점을 넣어 봤지만 없애지 못했다(같은 절).
 
 ![SAC의 시드마다 오차와 행동 가치](../results/2026-12-24/reach_ppo_and_sac/excursions_of_sac.png)
 
-다시 돌리는 명령이다. 앞의 두 줄이 학습이고, 데스크톱에서 두 시간 가까이 걸린다.
+학습부터 다시 실행하는 명령이다. 앞의 두 줄이 학습이고, 데스크톱에서 두 시간 가까이 걸린다.
 
 ```bash
-python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/ppo --steps 1000000 --seeds 1 2 3 4 5
-python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac --steps 307200 --seeds 1 2 3 4 5
+python reinforcement_learning/train_with_multiple_seeds.py --script reinforcement_learning/train_reach_policy_with_ppo.py --output outputs/ppo --steps 1000000 --seeds 1 2 3 4 5
+python reinforcement_learning/train_with_multiple_seeds.py --script reinforcement_learning/train_reach_policy_with_sac.py --output outputs/sac --steps 307200 --seeds 1 2 3 4 5
 for folder in outputs/ppo/seed_* outputs/sac/seed_*; do
-  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
-  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+  MUJOCO_GL=egl python reinforcement_learning/evaluate_reach_policy.py --directory "$folder" --video-episodes 0
+  python reinforcement_learning/count_desk_contacts.py --directory "$folder" > "$folder/desk_contacts.txt"
 done
-python reinforcement_learning/compare_the_reach_learning_of_ppo_and_sac.py --ppo outputs/ppo --sac outputs/sac --picture outputs/ppo_and_sac.png
-python reinforcement_learning/count_the_excursions_of_the_error.py outputs/ppo outputs/sac
-python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py outputs/ppo outputs/sac
+python reinforcement_learning/compare_ppo_and_sac.py --ppo outputs/ppo --sac outputs/sac --image outputs/ppo_and_sac.png
+python reinforcement_learning/count_error_excursions.py outputs/ppo outputs/sac
+python reinforcement_learning/classify_large_misses.py outputs/ppo outputs/sac
 ```
 
-뒤의 세 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/ppo`와 `outputs/sac` 대신 `results/2026-12-24/reach_ppo_and_sac/ppo`와 `results/2026-12-24/reach_ppo_and_sac/sac`을 준다.
+뒤의 세 줄은 학습 없이도 저장소의 결과로 실행할 수 있다. `outputs/ppo`와 `outputs/sac` 대신 `results/2026-12-24/reach_ppo_and_sac/ppo`와 `results/2026-12-24/reach_ppo_and_sac/sac`을 준다.
 
-### 같은 스텝으로 다시 견주기
+### 같은 스텝으로 다시 비교하기
 
-위의 표는 학습한 스텝이 다르다(PPO 999,424, SAC 307,200). SAC의 시드 3과 4가 떨어진 까닭이 SAC에 있는지, 덜 학습했기 때문인지를 위의 결과로는 가릴 수 없다. 그래서 SAC를 같은 999,424스텝까지 학습해 다시 견줬다. 2026-12-24 22:57부터 데스크톱에서 3시간 54분이 걸렸다. PPO는 위의 결과 그대로다. 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+위의 표에서는 학습한 스텝의 수가 다르다(PPO 999,424, SAC 307,200). 그래서 SAC의 시드 3과 4가 기준에 못 미친 원인이 SAC 자체인지, 학습이 부족한 것인지 위의 결과로는 알 수 없다. SAC를 같은 999,424스텝까지 학습해서 다시 비교했다. 2026-12-24 22:57부터 데스크톱에서 3시간 54분이 걸렸다. PPO는 위의 결과를 그대로 썼다. 괄호 안은 시드 5개의 최솟값과 최댓값이다.
 
-| 본 것 | PPO | SAC | 두 알고리즘이 같아도 이만큼 갈리는 비율 | 읽는 법 |
+| 비교한 것 | PPO | SAC | 두 알고리즘이 같아도 이만큼 차이가 날 확률 | 해석 |
 |---|---|---|---|---|
 | 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 가운데 5개 | 5개 가운데 5개 | - | 같다 |
-| 학습을 마친 정책의 평균 오차(목표 300개) | 0.37cm(0.34\~0.44) | 0.40cm(0.32\~0.88) | 84.1% | 구별하지 못했다 |
-| 기준에 처음 이른 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) | 11.9% | 구별하지 못했다 |
-| 그때까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,070.3초(2,422.7\~3,320.6) | 0.8% | PPO가 빠르다 |
-| 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 20개(시드마다 2\~6개) | 0.8% | SAC가 더 튄다 |
-| 마지막 1초에도 움직이던 목표(300개 가운데) | 시드마다 4\~52개 | 시드마다 0\~1개 | 0.8% | SAC가 목표 앞에서 더 잘 멈춘다. 돌리기 전에 정한 비교가 아니라서 결론으로 쓰지 않는다 |
+| 학습을 마친 정책의 평균 오차(목표 300개) | 0.37cm(0.34\~0.44) | 0.40cm(0.32\~0.88) | 84.1% | 차이를 확인하지 못했다 |
+| 기준에 처음으로 통과한 스텝 | 184,320(102,400\~204,800) | 225,280(184,320\~245,760) | 11.9% | 차이를 확인하지 못했다 |
+| 그 시점까지 걸린 시간 | 101.5초(58.5\~112.3) | 3,070.3초(2,422.7\~3,320.6) | 0.8% | PPO가 더 빨리 학습한다 |
+| 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 20개(시드마다 2\~6개) | 0.8% | SAC에서 오차가 더 자주 튄다 |
+| 마지막 1초에도 팔이 움직이던 목표(300개 가운데) | 시드마다 4\~52개 | 시드마다 0\~1개 | 0.8% | SAC가 목표 앞에서 더 잘 멈춘다. 실행하기 전에 정한 비교가 아니므로 결론으로 쓰지 않는다 |
 
-![같은 스텝까지 학습한 PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
+![같은 스텝까지 학습한 PPO와 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 중앙값](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/ppo_and_sac.png)
 
-- SAC의 다섯 시드가 모두 통과했다(0.32, 0.88, 0.40, 0.45, 0.32cm). 처음 307,200스텝(학습의 기록 150줄)은 다섯 시드 모두 위의 학습과 같다([`sac_and_the_shorter_trainings.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt)). 달라진 것은 스텝뿐이므로, 시드 3과 4는 덜 학습한 것이었다.
-- 위의 표에서 오차가 PPO 쪽이 작았던 것은 덜 학습한 SAC와 견줬기 때문이다. 스텝을 같게 놓으면 오차로는 둘을 구별할 수 없다.
-- 남는 차이는 시간과 튄 구간이다. 학습 하나에 SAC는 13,675초가 걸렸다. PPO는 12월 24일 저녁에 451초였고, 12월 25일 아침의 같은 계산은 353초였다. 어느 쪽으로 셈해도 30배가 넘는다.
-- 튄 구간 20개 가운데 12개는 307,200스텝 전에, 8개는 그 뒤에 나왔다. 가장 늦은 것은 776,192스텝까지다. 기준에 처음 이른 뒤의 평가에서 다시 기준을 넘은 것이 PPO는 205번 가운데 3번, SAC는 192번 가운데 17번이다(`ppo_and_sac.txt`의 '그 뒤에 다시 넘은 평가'). SAC는 언제 멈추느냐에 따라 저장되는 정책이 달라진다.
-- 시드 2는 목표 7개를 5cm 넘게 빗나갔고, 일곱 모두 팔이 책상에 닿아 있던 것이다(`misses_and_the_desk.txt`).
-- 튄 구간은 할인율을 0.9로 낮추면 없어지고, 같은 999,424스텝까지 학습해도 그랬다(튄 구간 0개, 평균 오차 0.27\~0.60cm). 아래의 '할인율 0.9의 SAC를 같은 스텝까지'에 있다.
+- SAC의 시드 5개가 모두 통과했다(0.32, 0.88, 0.40, 0.45, 0.32cm). 처음 307,200스텝의 학습 기록(150줄)은 시드 5개 모두 위의 학습과 같다([`sac_and_the_shorter_trainings.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac_and_the_shorter_trainings.txt)). 달라진 것은 스텝의 수뿐이다. 그러므로 시드 3과 4가 기준에 못 미친 원인은 학습이 부족한 것이었다.
+- 위의 표에서 PPO의 오차가 더 작았던 것은, 학습이 부족한 SAC와 비교했기 때문이다. 스텝의 수를 같게 하면 오차에서는 둘의 차이를 확인할 수 없다.
+- 남는 차이는 시간과, 오차가 다시 튄 구간의 수다. SAC는 학습 하나에 13,675초가 걸렸다. PPO는 12월 24일 저녁에 451초가 걸렸고, 12월 25일 아침에 같은 계산을 다시 했을 때는 353초가 걸렸다. 어느 값으로 계산해도 SAC가 30배 넘게 오래 걸린다.
+- 튄 구간 20개 가운데 12개는 307,200스텝 전에, 8개는 그 뒤에 나왔다. 가장 늦은 구간은 776,192스텝에서 끝났다. 기준을 처음으로 통과한 뒤의 평가에서 다시 기준을 넘은 횟수는 PPO가 205번 가운데 3번, SAC가 192번 가운데 17번이다(`ppo_and_sac.txt`의 '그 뒤에 기준을 넘은 평가'). 그래서 SAC는 학습을 언제 멈추는지에 따라 저장되는 정책의 성능이 달라진다.
+- 시드 2에서는 목표 7개의 오차가 5cm를 넘었고, 7개 모두 팔이 책상에 닿아 있었다(`misses_and_the_desk.txt`).
+- 할인율을 0.9로 낮추면 튄 구간이 없어진다. 같은 999,424스텝까지 학습해도 그랬다(튄 구간 0개, 평균 오차 0.27\~0.60cm). 아래의 '할인율 0.9의 SAC를 같은 스텝까지 학습하기'에 있다.
 
-위에서 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 돌렸다. 목표는 같다. 목표 셋의 끝의 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm가 됐다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 앞과 뒤를 나란히 놓은 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
+위에서 팔이 책상에 걸렸던 에피소드(시드 4의 에피소드 2)를 999,424스텝의 정책으로 다시 실행했다. 목표는 같다. 목표 3개까지의 마지막 거리가 15.07, 27.30, 22.73cm에서 0.52, 0.26, 0.42cm로 줄었다. 기록은 [`episode_2.txt`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.txt), 두 정책을 나란히 보여 주는 영상은 [`episode_2_of_seed_4_before_and_after.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4)에 있다.
 
-![시드 4의 에피소드 2의 1초, 4초, 8초, 12초. 두 줄씩 짝이고 위가 307,200스텝의 정책, 아래가 999,424스텝의 정책](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png)
+![시드 4의 에피소드 2의 1초, 4초, 8초, 12초. 두 줄이 한 쌍이고, 위가 307,200스텝까지 학습한 정책, 아래가 999,424스텝까지 학습한 정책](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after_moments.png)
 
 999,424스텝까지 학습한 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4)
 
 ![999,424스텝까지 학습한 SAC의 시드마다 오차와 행동 가치](../results/2026-12-24/reach_ppo_and_sac_at_equal_steps/excursions_of_sac.png)
 
-다시 돌리는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간 가까이 걸린다.
+학습부터 다시 실행하는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간 가까이 걸린다.
 
 ```bash
-python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac_longer --steps 1000000 --seeds 1 2 3 4 5
+python reinforcement_learning/train_with_multiple_seeds.py --script reinforcement_learning/train_reach_policy_with_sac.py --output outputs/sac_longer --steps 1000000 --seeds 1 2 3 4 5
 for folder in outputs/sac_longer/seed_*; do
-  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
-  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+  MUJOCO_GL=egl python reinforcement_learning/evaluate_reach_policy.py --directory "$folder" --video-episodes 0
+  python reinforcement_learning/count_desk_contacts.py --directory "$folder" > "$folder/desk_contacts.txt"
 done
-python reinforcement_learning/compare_the_reach_learning_of_ppo_and_sac.py --ppo results/2026-12-24/reach_ppo_and_sac/ppo --sac outputs/sac_longer --picture outputs/ppo_and_sac.png
-python reinforcement_learning/count_the_excursions_of_the_error.py outputs/sac_longer
-python reinforcement_learning/tell_the_misses_on_the_desk_from_the_others.py outputs/sac_longer
-python reinforcement_learning/compare_two_trainings_of_the_same_seed.py --first outputs/sac_longer/seed_1 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_1
+python reinforcement_learning/compare_ppo_and_sac.py --ppo results/2026-12-24/reach_ppo_and_sac/ppo --sac outputs/sac_longer --image outputs/ppo_and_sac.png
+python reinforcement_learning/count_error_excursions.py outputs/sac_longer
+python reinforcement_learning/classify_large_misses.py outputs/sac_longer
+python reinforcement_learning/compare_same_seed_trainings.py --first outputs/sac_longer/seed_1 --second results/2026-12-24/reach_ppo_and_sac/sac/seed_1
 ```
 
-뒤의 네 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/sac_longer` 대신 `results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac`을 준다.
+뒤의 네 줄은 학습 없이도 저장소의 결과로 실행할 수 있다. `outputs/sac_longer` 대신 `results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac`을 준다.
 
-## 하나씩 바꾸기: 하이퍼파라미터와 과제
+## 하이퍼파라미터와 과제 설정을 하나씩 바꿔 비교하기
 
-설정값을 한 번에 하나씩만 바꿔 시드 1\~5로 학습하고, 기본값(위의 비교에서 쓴 PPO와 SAC의 결과)과 견줬다. PPO는 설정값 8가지에서 16개, SAC는 6가지에서 10개, 과제는 보상·커리큘럼·행동·관측에서 14개를 바꿨다. 학습은 모두 200번이다(PPO와 과제는 999,424스텝, SAC는 307,200스텝). 정한 것과 근거는 [`docs/decisions/0011-settings-changed-one-at-a-time.md`](../docs/decisions/0011-settings-changed-one-at-a-time.md)에 있다. 2026-12-25\~26에 데스크톱에서 돌린 결과는 `results/2026-12-25/reach_variants/`에 있다.
+설정값을 한 번에 하나씩만 바꿔서 시드 1\~5로 학습하고, 기본값(위의 비교에서 쓴 PPO와 SAC의 결과)과 비교했다. PPO는 설정값 8가지에서 16개, SAC는 6가지에서 10개, 과제는 보상·커리큘럼·명령·관측에서 14개를 바꿨다. 학습은 모두 200번이다(PPO와 과제는 999,424스텝, SAC는 307,200스텝). 정한 것과 근거는 [`docs/decisions/0011-settings-changed-one-at-a-time.md`](../docs/decisions/0011-settings-changed-one-at-a-time.md)에 있다. 2026-12-25\~26에 데스크톱에서 실행한 결과는 `results/2026-12-25/reach_variants/`에 있다.
 
-- 판정은 앞과 같다(정해 둔 목표 300개의 평균 오차가 1.5cm 이하).
-- 차이가 있다고 말하는 것은 다섯 시드의 범위가 기본값의 범위와 겹치지 않을 때뿐이다. 표의 '모두 큼'과 '모두 작음'이 그것이고 나머지는 '겹침'이다.
-- 표의 숫자는 시드 다섯 개의 가운데값(가장 작은 시드\~가장 큰 시드)이다. 튄 구간은 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간이고, 시드 다섯 개의 합이다.
-- 판정, 이 규칙, 40가지의 예상을 학습을 돌리기 전에 적었다. 예상은 14개가 맞고 13개가 일부만 맞고 13개가 틀렸다.
-- 아무것도 바꾸지 않은 학습은 저장소의 결과와 같다. PPO의 시드 1은 학습의 기록 488줄이, SAC의 시드 1은 앞의 10줄이 모두 같다(시간의 두 열은 뺌).
+- 합격 기준은 위와 같다(고정한 목표 300개의 평균 오차가 1.5cm 이하).
+- 시드 5개의 범위가 기본값의 범위와 겹치지 않을 때만 차이가 있다고 판단한다. 이 경우를 표에 '모두 큼'이나 '모두 작음'으로 적었고, 나머지는 '겹침'으로 적었다.
+- 표의 숫자는 시드 5개의 중앙값이고, 괄호 안은 최솟값과 최댓값이다. 튄 구간은 오차가 5cm 이하로 내려온 뒤에 다시 10cm를 넘은 구간이고, 시드 5개의 합이다.
+- 합격 기준과 위의 규칙, 그리고 40가지의 결과 예상을 학습하기 전에 적었다. 예상은 14개가 맞았고, 13개는 일부만 맞았고, 13개는 틀렸다.
+- 기본값을 그대로 두고 다시 학습하면 저장소의 결과와 같다. PPO의 시드 1은 학습 기록 488줄이, SAC의 시드 1은 처음 10줄이 모두 같다(시간을 적은 열 2개는 제외했다).
 
-### PPO의 16가지
+### PPO의 설정 16가지
 
-| 바꾼 값 | 통과 | 평균 오차(cm) | 기준에 처음 이른 스텝 | 튄 구간 | 오차를 기본값과 견줌 |
+| 바꾼 값 | 통과 | 평균 오차(cm) | 기준을 처음 통과한 스텝 | 튄 구간 | 오차를 기본값과 비교 |
 | --- | --- | --- | --- | --- | --- |
 | 기본값 | 5/5 | 0.37(0.34\~0.44) | 184,320(102,400\~204,800) | 0개 | - |
 | 학습률 1e-4 | 5/5 | 0.38(0.35\~0.43) | 163,840(143,360\~348,160) | 0개 | 겹침 |
-| 학습률 1e-3 | 2/5 | 1.84(1.02\~2.97) | 163,840(163,840\~184,320), 3개만 이름 | 1개 | 모두 큼 |
-| 학습률 3e-3 | 0/5 | 4.31(2.43\~5.45) | 모두 이르지 못함 | 10개 | 모두 큼 |
-| 학습률을 줄이지 않음 | 4/5 | 0.66(0.54\~1.91) | 122,880(122,880\~348,160), 4개만 이름 | 0개 | 모두 큼 |
-| 묶음 8개 | 5/5 | 0.35(0.30\~0.41) | 225,280(143,360\~307,200) | 0개 | 겹침 |
-| 묶음 128개 | 4/5 | 0.89(0.49\~3.15) | 194,560(163,840\~348,160), 4개만 이름 | 0개 | 모두 큼 |
-| 되풀이 3번 | 5/5 | 0.39(0.36\~0.50) | 204,800(163,840\~245,760) | 0개 | 겹침 |
-| 되풀이 30번 | 0/5 | 5.40(2.20\~6.39) | 225,280, 1개만 이름 | 3개 | 모두 큼 |
+| 학습률 1e-3 | 2/5 | 1.84(1.02\~2.97) | 163,840(163,840\~184,320), 3개만 통과 | 1개 | 모두 큼 |
+| 학습률 3e-3 | 0/5 | 4.31(2.43\~5.45) | 모두 통과하지 못함 | 10개 | 모두 큼 |
+| 학습률을 줄이지 않고 고정 | 4/5 | 0.66(0.54\~1.91) | 122,880(122,880\~348,160), 4개만 통과 | 0개 | 모두 큼 |
+| 미니배치 8개 | 5/5 | 0.35(0.30\~0.41) | 225,280(143,360\~307,200) | 0개 | 겹침 |
+| 미니배치 128개 | 4/5 | 0.89(0.49\~3.15) | 194,560(163,840\~348,160), 4개만 통과 | 0개 | 모두 큼 |
+| 반복(epoch) 3번 | 5/5 | 0.39(0.36\~0.50) | 204,800(163,840\~245,760) | 0개 | 겹침 |
+| 반복(epoch) 30번 | 0/5 | 5.40(2.20\~6.39) | 225,280, 1개만 통과 | 3개 | 모두 큼 |
 | 할인율 0.9 | 5/5 | 0.18(0.12\~0.20) | 102,400(81,920\~102,400) | 0개 | 모두 작음 |
-| 할인율 0.999 | 3/5 | 0.55(0.42\~2.81) | 368,640(307,200\~532,480), 3개만 이름 | 1개 | 겹침 |
+| 할인율 0.999 | 3/5 | 0.55(0.42\~2.81) | 368,640(307,200\~532,480), 3개만 통과 | 1개 | 겹침 |
 | 클리핑 0.1 | 5/5 | 0.30(0.25\~0.43) | 204,800(163,840\~512,000) | 0개 | 겹침 |
-| 클리핑 0.4 | 4/5 | 0.49(0.46\~2.13) | 122,880(61,440\~163,840), 4개만 이름 | 0개 | 모두 큼 |
-| 클리핑 100 | 0/5 | 5.50(4.26\~9.09) | 모두 이르지 못함 | 13개 | 모두 큼 |
-| 람다 0 | 0/5 | 6.66(3.64\~7.05) | 모두 이르지 못함 | 0개 | 모두 큼 |
-| 람다 1 | 4/5 | 0.69(0.60\~2.56) | 286,720(184,320\~532,480), 4개만 이름 | 1개 | 모두 큼 |
-| 엔트로피의 덤 0.01 | 5/5 | 0.41(0.34\~0.50) | 184,320(102,400\~471,040) | 0개 | 겹침 |
+| 클리핑 0.4 | 4/5 | 0.49(0.46\~2.13) | 122,880(61,440\~163,840), 4개만 통과 | 0개 | 모두 큼 |
+| 클리핑 100 | 0/5 | 5.50(4.26\~9.09) | 모두 통과하지 못함 | 13개 | 모두 큼 |
+| GAE 람다 0 | 0/5 | 6.66(3.64\~7.05) | 모두 통과하지 못함 | 0개 | 모두 큼 |
+| GAE 람다 1 | 4/5 | 0.69(0.60\~2.56) | 286,720(184,320\~532,480), 4개만 통과 | 1개 | 모두 큼 |
+| 엔트로피 보너스의 가중치 0.01 | 5/5 | 0.41(0.34\~0.50) | 184,320(102,400\~471,040) | 0개 | 겹침 |
 
-![PPO의 설정값을 하나씩 바꾼 학습 곡선. 검정이 기본값, 선이 시드 다섯 개의 가운데값, 띠가 가장 작은 시드에서 가장 큰 시드까지](../results/2026-12-25/reach_variants/variants_of_ppo.png)
+![PPO의 설정값을 하나씩 바꾼 학습 곡선. 검은색이 기본값이고, 선은 시드 5개의 중앙값, 색칠한 띠는 최솟값에서 최댓값까지다](../results/2026-12-25/reach_variants/variants_of_ppo.png)
 
-- 학습률, 되풀이(epoch), 묶음(minibatch)의 수, 클리핑은 모두 '한 번 고칠 때 정책이 얼마나 바뀌는가'를 정한다. 그 크기(학습의 기록의 `approximate_divergence`)가 0.016 이하인 다섯 가지는 스물다섯 번이 모두 통과했고, 0.19 이상인 네 가지는 스무 번 가운데 두 번만 통과했다.
-- 줄이는 쪽(학습률 1e-4, 묶음 8개, 되풀이 3번, 클리핑 0.1)은 '늦게 배운다'고 예상했는데 넷 다 틀렸다. 오차도 스텝도 기본값과 구별되지 않았다. 되풀이 3번과 묶음 8개는 학습 시간이 0.59배와 0.60배다.
-- 학습 시간은 같은 아침에 돈 것끼리만 견준다. 표 파일(`variants_of_ppo.txt`)의 '학습 N초'에서 기본값 줄의 451초는 12월 24일 저녁에 잰 값이고, 그 저녁은 같은 계산이 더 길게 적힌 때다(0010의 조건). 그대로 견주면 '바꾸면 빨라진다'로 잘못 읽힌다. 계산량이 기본값과 같은 열두 가지(학습률, 할인율, 클리핑, 람다, 엔트로피의 덤을 바꾼 것)의 학습 시간(가지마다 시드 다섯 개의 가운데값)이 12월 25일 아침에 334\~384초였고 그 가운데값이 353초다. 위의 0.59배와 0.60배는 이 353초와 견준 것이다.
-- 학습률을 0까지 줄이지 않아도 튄 구간은 0개였다. 끝의 오차만 0.37cm에서 0.66cm로 커졌다. 줄이는 것은 튀지 않게 하는 데가 아니라 끝을 다듬는 데 쓰인다.
-- 할인율 0.9는 오차를 0.18cm로 줄였다. 이 과제는 보상이 스텝마다 거리를 알려 주고 목표가 4초(120스텝)마다 바뀐다. 0.99는 120스텝 뒤의 보상을 30%로 쳐서, 목표가 바뀐 뒤의 보상이 섞인다(직접 재지는 않았다).
-- 람다 0은 다섯 시드가 모두 목표에서 5cm쯤 떨어진 곳에 멈췄다. 클리핑을 없애면(100) 한 번에 정책이 5.2만큼 바뀌어 모두 떨어졌다.
+- 학습률, 반복(epoch) 횟수, 미니배치의 수, 클리핑 범위는 모두 신경망을 한 번 업데이트할 때 정책이 얼마나 바뀌는지를 정한다. 학습 기록의 `approximate_kl_divergence`가 그 크기다. 이 값이 0.016 이하인 설정 5가지에서는 학습 25번이 모두 기준을 통과했고, 0.19 이상인 설정 4가지에서는 20번 가운데 2번만 통과했다.
+- 정책이 적게 바뀌게 하는 설정(학습률 1e-4, 미니배치 8개, 반복 3번, 클리핑 0.1)에서는 학습이 느려질 것으로 예상했는데, 4가지 모두 예상이 틀렸다. 오차와 통과한 스텝 모두 기본값과 차이를 확인하지 못했다. 학습 시간은 반복 3번이 기본값의 0.59배, 미니배치 8개가 0.60배다.
+- 학습 시간은 같은 날 아침에 실행한 것끼리만 비교한다. 표 파일(`variants_of_ppo.txt`)에서 기본값의 학습 시간 451초는 12월 24일 저녁에 측정했다. 그날 저녁에는 같은 계산의 시간이 더 길게 측정됐다([`0010`](../docs/decisions/0010-sac-and-ppo-with-five-seeds.md)의 조건). 그대로 비교하면 설정을 바꿔서 빨라진 것으로 잘못 읽게 된다. 계산량이 기본값과 같은 설정 12가지(학습률, 할인율, 클리핑, 람다, 엔트로피를 바꾼 것)의 학습 시간은 12월 25일 아침에 334\~384초였고, 중앙값은 353초다. 위의 0.59배와 0.60배는 이 353초와 비교한 값이다.
+- 학습률을 0까지 줄이지 않고 고정해도 오차가 튄 구간은 0개였다. 다만 마지막 오차가 0.37cm에서 0.66cm로 커졌다. 학습률을 줄이는 것은 오차가 튀는 것을 막는 데가 아니라, 학습의 마지막에 오차를 더 줄이는 데 도움이 된다.
+- 할인율을 0.9로 낮추면 오차가 0.18cm로 줄었다. 이 과제에서는 스텝마다 목표까지의 거리로 보상을 주고, 목표가 4초(120스텝)마다 바뀐다. 할인율이 0.99이면 120스텝 뒤의 보상도 30%만큼 반영되므로, 다음 목표에서 받을 보상까지 계산에 들어간다(추정이고, 직접 측정하지는 않았다).
+- 람다가 0이면 시드 5개가 모두 목표에서 5cm쯤 떨어진 곳에 멈췄다. 클리핑 범위를 100으로 해서 사실상 없애면, 업데이트 한 번에 정책이 5.2만큼 바뀌어서 시드 5개가 모두 기준에 못 미쳤다.
 
-![한 번 고칠 때 정책이 바뀐 크기와 끝의 오차. 점 하나가 학습 하나](../results/2026-12-25/reach_variants/change_of_the_policy_and_the_error.png)
+![신경망을 한 번 업데이트할 때 정책이 바뀐 크기와 마지막 오차. 점 하나가 학습 하나다](../results/2026-12-25/reach_variants/change_of_the_policy_and_the_error.png)
 
-### SAC의 10가지
+### SAC의 설정 10가지
 
-| 바꾼 값 | 통과 | 평균 오차(cm) | 기준에 처음 이른 스텝 | 튄 구간 | 오차를 기본값과 견줌 | 스텝을 기본값과 견줌 |
+| 바꾼 값 | 통과 | 평균 오차(cm) | 기준을 처음 통과한 스텝 | 튄 구간 | 오차를 기본값과 비교 | 스텝을 기본값과 비교 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 기본값 | 3/5 | 1.19(0.66\~7.94) | 225,280(184,320\~245,760) | 12개 | - | - |
-| 행동 가치의 학습률 3e-4 | 5/5 | 1.10(0.71\~1.44) | 225,280(184,320\~266,240), 4개만 이름 | 1개 | 겹침 | 겹침 |
-| 학습률을 줄임 | 2/5 | 1.61(1.13\~3.20) | 266,240, 2개만 이름 | 18개 | 겹침 | 모두 큼 |
-| 목표 신경망 0.001 | 2/5 | 2.06(0.81\~22.81) | 163,840(143,360\~184,320), 3개만 이름 | 8개 | 겹침 | 겹침 |
-| 목표 신경망 0.025 | 5/5 | 0.78(0.54\~1.07) | 143,360(102,400\~245,760) | 14개 | 겹침 | 겹침 |
+| 행동 가치 신경망의 학습률 3e-4 | 5/5 | 1.10(0.71\~1.44) | 225,280(184,320\~266,240), 4개만 통과 | 1개 | 겹침 | 겹침 |
+| 학습률을 0까지 줄임 | 2/5 | 1.61(1.13\~3.20) | 266,240, 2개만 통과 | 18개 | 겹침 | 모두 큼 |
+| 타깃 신경망의 업데이트 비율 0.001 | 2/5 | 2.06(0.81\~22.81) | 163,840(143,360\~184,320), 3개만 통과 | 8개 | 겹침 | 겹침 |
+| 타깃 신경망의 업데이트 비율 0.025 | 5/5 | 0.78(0.54\~1.07) | 143,360(102,400\~245,760) | 14개 | 겹침 | 겹침 |
 | 할인율 0.9 | 5/5 | 0.69(0.46\~0.93) | 81,920(81,920\~102,400) | 0개 | 겹침 | 모두 작음 |
-| 할인율 0.999 | 0/5 | 14.00(8.27\~25.69) | 모두 이르지 못함 | 4개 | 모두 큼 | 모두 큼 |
-| 엔트로피 계수 0.001 | 4/5 | 1.40(0.85\~2.10) | 225,280(225,280\~307,200), 3개만 이름 | 9개 | 겹침 | 겹침 |
-| 엔트로피 계수 0.2 | 0/5 | 4.01(3.90\~4.70) | 모두 이르지 못함 | 4개 | 겹침 | 모두 큼 |
-| 묶음 64개 | 4/5 | 1.06(1.00\~1.61) | 225,280(204,800\~286,720) | 10개 | 겹침 | 겹침 |
-| 묶음 1,024개 | 2/5 | 3.95(0.75\~17.57) | 215,040(184,320\~245,760), 2개만 이름 | 26개 | 겹침 | 겹침 |
+| 할인율 0.999 | 0/5 | 14.00(8.27\~25.69) | 모두 통과하지 못함 | 4개 | 모두 큼 | 모두 큼 |
+| 엔트로피 계수 0.001 | 4/5 | 1.40(0.85\~2.10) | 225,280(225,280\~307,200), 3개만 통과 | 9개 | 겹침 | 겹침 |
+| 엔트로피 계수 0.2 | 0/5 | 4.01(3.90\~4.70) | 모두 통과하지 못함 | 4개 | 겹침 | 모두 큼 |
+| 배치 크기 64 | 4/5 | 1.06(1.00\~1.61) | 225,280(204,800\~286,720) | 10개 | 겹침 | 겹침 |
+| 배치 크기 1,024 | 2/5 | 3.95(0.75\~17.57) | 215,040(184,320\~245,760), 2개만 통과 | 26개 | 겹침 | 겹침 |
 
 ![SAC의 설정값을 하나씩 바꾼 학습 곡선](../results/2026-12-25/reach_variants/variants_of_sac.png)
 
-- 앞의 비교가 남긴 물음(SAC의 오차는 왜 다시 튀는가)에 나온 답이다. 학습률을 0까지 줄이면 튄 구간이 18개로 늘었고, 엔트로피 계수를 0.001로 고정해도 9개, 묶음을 네 배로 키우면 26개였다. 없앤 것은 할인율 0.9(0개)와 행동 가치의 학습률 3e-4(1개)다. 둘 다 가치를 배우는 쪽의 값이다.
-- 까닭은 직접 재지 못했다. SAC는 다음 스텝의 가치 예측을 딛고 지금의 목표값을 만들므로, 한 곳에서 틀어진 예측이 퍼진다고 본다(추정). 학습의 기록에는 예측이 뽑은 묶음의 평균으로만 있어 어느 자리에서 틀어지는지 보이지 않는다.
-- 튄 구간에 오래 든 학습이 끝에서도 나빴다. 튄 구간에 든 학습이 30% 이상인 13번 가운데 통과는 2번이고, 10% 미만인 29번 가운데 통과는 23번이다(아래 그림).
-- 목표 신경망을 옮기는 비율은 튀는 수가 아니라 돌아오는 빠르기를 바꿨다. 0.001이면 한 번 튄 것이 253,952스텝 뒤에야 돌아왔고, 0.025면 가장 긴 것이 18,432스텝이었다.
-- 엔트로피 계수를 0.2로 고정하면 행동이 흩어진 채 끝나(정책의 엔트로피 +2.98) 목표에서 3cm쯤에 멈춘다. 엔트로피의 덤(한 스텝에 0.60)이 보상의 가장 큰 값(0.5)보다 크다.
-- 학습률을 0까지 줄이는 것은 PPO와 반대로 움직였다(통과가 3개에서 2개로). 307,200스텝은 SAC가 아직 배우는 중인 길이다(999,424스텝까지 학습하면 기본값의 다섯 시드가 모두 통과한다. 위의 '같은 스텝으로 다시 견주기').
-- 차이를 말하는 규칙은 SAC에서 거의 아무것도 가르지 못했다. 기본값의 다섯 시드가 0.66\~7.94cm로 넓게 퍼져 있어서다.
+- 앞의 비교에서 남은 질문은 SAC의 오차가 왜 다시 튀는가였다. 학습률을 0까지 줄이면 튄 구간이 18개로 늘었고, 엔트로피 계수를 0.001로 고정하면 9개, 배치 크기를 4배로 키우면 26개였다. 튄 구간이 거의 없어진 설정은 할인율 0.9(0개)와 행동 가치 신경망의 학습률 3e-4(1개)다. 둘 다 행동 가치를 학습하는 데 쓰는 설정이다.
+- 원인은 직접 측정하지 못했다. SAC는 다음 스텝의 예측 가치를 써서 현재의 학습 목표값을 만든다. 그래서 한 상태에서 예측이 틀리면 그 오차가 다른 상태로 퍼진다고 본다(추정). 학습 기록에는 배치의 평균만 있어서, 어느 상태에서 예측이 틀렸는지는 알 수 없다.
+- 오차가 튄 구간이 길었던 학습은 마지막 결과도 나빴다. 튄 구간이 학습의 30% 이상인 13번 가운데 2번만 통과했고, 10% 미만인 29번 가운데 23번이 통과했다(아래 그래프).
+- 타깃 신경망의 업데이트 비율은 튄 구간의 수보다, 튄 오차가 다시 줄어드는 데 걸리는 시간을 바꿨다. 0.001이면 한 번 튄 오차가 253,952스텝 뒤에야 다시 줄었고, 0.025이면 가장 긴 구간이 18,432스텝이었다.
+- 엔트로피 계수를 0.2로 고정하면, 학습이 끝난 뒤에도 명령의 무작위성이 크게 남아(정책의 엔트로피 +2.98) 목표에서 3cm쯤 떨어진 곳에 멈춘다. 엔트로피 보너스(스텝마다 0.60)가 보상의 최댓값(0.5)보다 크기 때문이다.
+- 학습률을 0까지 줄이는 것은 PPO에서와 반대의 결과를 냈다(통과한 시드가 3개에서 2개로 줄었다). 307,200스텝은 SAC가 아직 학습하는 중인 시점이다. 999,424스텝까지 학습하면 기본값의 시드 5개가 모두 통과한다(위의 '같은 스텝으로 다시 비교하기').
+- 범위가 겹치는지로 판단하는 규칙으로는, SAC에서 거의 아무 차이도 확인하지 못했다. 기본값의 시드 5개가 0.66\~7.94cm로 넓게 퍼져 있기 때문이다.
 
-![SAC의 학습마다 튄 구간에 든 비율(왼쪽)과 학습을 마친 정책의 오차(오른쪽). 채운 점이 통과한 학습](../results/2026-12-25/reach_variants/excursions_and_the_error_of_sac.png)
+![SAC의 학습마다 튄 구간의 비율(왼쪽)과 학습을 마친 정책의 오차(오른쪽). 속이 찬 점이 기준을 통과한 학습이다](../results/2026-12-25/reach_variants/excursions_and_the_error_of_sac.png)
 
-### 할인율 0.9의 SAC를 같은 스텝까지
+### 할인율 0.9의 SAC를 같은 스텝까지 학습하기
 
-위의 SAC 표는 307,200스텝까지 학습한 것이다. 할인율 0.9에서 튄 구간이 없었던 것이 덜 학습해서 아직 튀지 않은 것인지는 그 결과로 가릴 수 없다. 그래서 할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습했다(`--setting discount=0.9`, 시드 1\~5). 2026-12-26 19:31부터 데스크톱에서 4시간 2분이 걸렸다. 돌리기 전에 정한 물음은 '끝까지 학습해도 튀지 않는가'이고, 정한 비교는 PPO(할인율 0.99)와의 비교다.
+위의 SAC 표는 307,200스텝까지 학습한 결과다. 할인율 0.9에서 튄 구간이 없었던 것이, 학습이 짧아서 아직 튀지 않은 것인지는 그 결과로 알 수 없다. 그래서 할인율만 0.9로 바꾼 SAC를 PPO와 같은 999,424스텝까지 학습했다(`--setting discount=0.9`, 시드 1\~5). 2026-12-26 19:31부터 데스크톱에서 4시간 2분이 걸렸다. 학습하기 전에 정한 질문은 '끝까지 학습해도 오차가 튀지 않는가'이고, PPO(할인율 0.99)와 비교하기로 정했다.
 
-답: 튀지 않았다. 튄 구간이 다섯 시드 모두 0개다(기본값의 SAC는 같은 스텝에서 20개. 우연으로 이만큼 갈릴 비율 0.8%). 다섯 시드가 모두 판정을 통과했다(0.27, 0.32, 0.60, 0.38, 0.28cm). 처음 307,200스텝(학습의 기록 150줄)은 다섯 시드 모두 12월 25일의 학습과 같으므로([`screen.txt`](../results/2026-12-26/reach_variants_at_equal_steps/screen.txt)의 6단계), 달라진 것은 스텝뿐이다.
+결과: 오차가 튀지 않았다. 튄 구간이 시드 5개 모두 0개다(기본값의 SAC는 같은 스텝에서 20개이고, 우연히 이만큼 차이가 날 확률은 0.8%다). 시드 5개가 모두 기준을 통과했다(0.27, 0.32, 0.60, 0.38, 0.28cm). 처음 307,200스텝의 학습 기록(150줄)은 시드 5개 모두 12월 25일의 학습과 같다([`screen.txt`](../results/2026-12-26/reach_variants_at_equal_steps/screen.txt)의 6단계). 그러므로 달라진 것은 스텝의 수뿐이다.
 
-999,424스텝까지 학습한 네 묶음이다([`four_trainings.txt`](../results/2026-12-26/reach_variants_at_equal_steps/four_trainings.txt)). 괄호 안은 시드 다섯 개의 가장 작은 값과 가장 큰 값이다.
+999,424스텝까지 학습한 네 그룹을 비교했다([`four_trainings.txt`](../results/2026-12-26/reach_variants_at_equal_steps/four_trainings.txt)). 괄호 안은 시드 5개의 최솟값과 최댓값이다.
 
-| 본 것 | PPO 0.99(기본값) | PPO 0.9 | SAC 0.99(기본값) | SAC 0.9 |
+| 비교한 것 | PPO 0.99(기본값) | PPO 0.9 | SAC 0.99(기본값) | SAC 0.9 |
 |---|---|---|---|---|
 | 판정(평균 1.5cm 이하)을 통과한 시드 | 5개 | 5개 | 5개 | 5개 |
-| 평균 오차의 가운데값(목표 300개) | 0.37cm(0.34\~0.44) | 0.18cm(0.12\~0.20) | 0.40cm(0.32\~0.88) | 0.32cm(0.27\~0.60) |
-| 기준에 처음 이른 스텝의 가운데값 | 184,320 | 102,400 | 225,280 | 81,920 |
-| 기준에 이른 뒤의 평가 가운데 기준을 다시 넘은 것 | 205번 가운데 3번 | 221번 가운데 0번 | 192번 가운데 17번 | 223번 가운데 6번 |
+| 평균 오차의 중앙값(목표 300개) | 0.37cm(0.34\~0.44) | 0.18cm(0.12\~0.20) | 0.40cm(0.32\~0.88) | 0.32cm(0.27\~0.60) |
+| 기준을 처음 통과한 스텝의 중앙값 | 184,320 | 102,400 | 225,280 | 81,920 |
+| 기준을 통과한 뒤의 평가 가운데 기준을 다시 넘은 횟수 | 205번 가운데 3번 | 221번 가운데 0번 | 192번 가운데 17번 | 223번 가운데 6번 |
 | 오차가 5cm 이하로 내려온 뒤에 10cm를 넘은 구간 | 0개 | 0개 | 20개 | 0개 |
-| 5cm를 넘게 남긴 목표(1,500개 가운데) | 2개 | 0개 | 7개 | 12개 |
-| 마지막 1초에도 움직이던 목표(시드마다) | 4\~52개 | 0\~2개 | 0\~1개 | 6\~18개 |
+| 오차가 5cm를 넘은 목표(1,500개 가운데) | 2개 | 0개 | 7개 | 12개 |
+| 마지막 1초에도 팔이 움직이던 목표(시드마다) | 4\~52개 | 0\~2개 | 0\~1개 | 6\~18개 |
 
-![PPO(할인율 0.99)와 할인율 0.9의 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 가운데값](../results/2026-12-26/reach_variants_at_equal_steps/ppo_and_sac.png)
+![PPO(할인율 0.99)와 할인율 0.9의 SAC의 학습 곡선. 가는 선이 시드 하나, 굵은 선이 중앙값](../results/2026-12-26/reach_variants_at_equal_steps/ppo_and_sac.png)
 
-- 돌리기 전에 정한 비교(PPO 0.99와 SAC 0.9): 오차로는 구별하지 못했다(0.37cm와 0.32cm, 42.1%). 기준에는 SAC 0.9가 더 적은 스텝에 이른다(184,320과 81,920, 2.4%). 튄 구간은 둘 다 0개다.
-- 돌린 뒤에 더한 비교 일곱은 결론으로 쓰지 않는다([`chance.txt`](../results/2026-12-26/reach_variants_at_equal_steps/chance.txt)에 나눠 적었다). 할인율을 같이 0.9로 놓으면 PPO가 더 정확했고(0.18cm와 0.32cm, 0.8%), SAC 0.9는 기본값의 SAC보다 마지막 1초에도 움직이던 목표가 많았다(0\~1개와 6\~18개, 0.8%). 앞의 비교에서 다시 확인할 것으로 남긴 'SAC가 목표 앞에서 더 잘 멈춘다'는 할인율 0.9에서는 보이지 않았다.
-- 크게 빗나간 목표(4초가 끝났을 때 5cm를 넘게 남김)는 네 묶음 가운데 SAC 0.9가 가장 많다. 12개이고 시드 2가 1개, 시드 3이 8개, 시드 4가 3개다. 307,200스텝까지 학습한 정책(23개)보다는 줄었다.
-- 12개를 하나씩 다시 돌려 봤다([`large_misses.txt`](../results/2026-12-26/reach_variants_at_equal_steps/large_misses.txt)). 10개는 팔이 접힌 채 아래팔이 제 어깨에 닿아 있었다(`lower_arm - shoulder`). 1개는 아무것에도 닿지 않고 어깨 관절(shoulder\_lift)이 범위의 끝에 있는 채 멈췄고, 1개는 손목의 카메라 받침이 책상에 닿아 있었다. 목표의 자리는 몸 가까운 곳이 8개, 옆으로 먼 낮은 곳이 4개다.
-- 고치지 않았다. 이 과제의 관측에는 팔이 제 몸에 닿았는지가 없고, 보상에도 그 항이 없다(책상에 닿는 것을 빼는 항은 있고 기본값의 가중치가 0이다). 할인율이 아니라 과제(관측과 보상) 쪽에서 볼 일로 남긴다. `misses_and_the_desk.txt`는 책상에 닿은 것만 세므로 이 12개 가운데 1개만 잡는다.
-- 시간은 견주지 않는다. 이 실행에서는 학습 프로그램이 시간을 재는 시계(`time.monotonic()`)가 빠르기를 바꾸지 않은 시계보다 4.14% 빨리 갔고(`screen.txt`의 3단계), 학습하는 동안 같은 데스크톱에서 다른 일들이 함께 돌았다.
+- 학습하기 전에 정한 비교(PPO 0.99와 SAC 0.9): 오차에서는 차이를 확인하지 못했다(0.37cm와 0.32cm, 우연히 이만큼 차이가 날 확률 42.1%). 기준은 SAC 0.9가 더 적은 스텝에 통과했다(184,320과 81,920, 2.4%). 튄 구간은 둘 다 0개다.
+- 학습한 뒤에 추가한 비교 7가지는 결론으로 쓰지 않는다([`chance.txt`](../results/2026-12-26/reach_variants_at_equal_steps/chance.txt)에 나눠 적었다). 할인율이 둘 다 0.9이면 PPO가 더 정확했다(0.18cm와 0.32cm, 0.8%). SAC 0.9는 기본값의 SAC보다 마지막 1초에도 팔이 움직이던 목표가 많았다(0\~1개와 6\~18개, 0.8%). 앞의 비교에서 다시 확인하기로 한 'SAC가 목표 앞에서 더 잘 멈춘다'는 결과는 할인율 0.9에서는 나오지 않았다.
+- 크게 빗나간 목표(4초가 끝났을 때 오차가 5cm 초과)는 네 그룹 가운데 SAC 0.9가 가장 많다. 모두 12개이고, 시드 2가 1개, 시드 3이 8개, 시드 4가 3개다. 307,200스텝까지 학습한 정책(23개)보다는 줄었다.
+- 그 12개를 하나씩 다시 실행했다([`large_misses.txt`](../results/2026-12-26/reach_variants_at_equal_steps/large_misses.txt)). 10개에서는 팔이 접혀서 아래팔이 자기 어깨에 닿아 있었다(`lower_arm - shoulder`). 1개에서는 아무것에도 닿지 않았지만 어깨 관절(shoulder\_lift)이 움직일 수 있는 범위의 끝에서 멈췄고, 1개에서는 손목 카메라의 받침대가 책상에 닿아 있었다. 목표의 위치는 팔의 밑동에 가까운 곳이 8개, 옆으로 멀고 낮은 곳이 4개다.
+- 이 문제는 고치지 않았다. 이 과제의 관측에는 팔이 자기 몸에 닿았는지가 없고, 보상에도 그것을 막는 항이 없다(책상에 닿으면 벌점을 주는 항은 있지만 기본 가중치가 0이다). 할인율이 아니라 과제의 관측과 보상을 바꿔야 하는 문제로 남긴다. `misses_and_the_desk.txt`는 책상에 닿은 경우만 세므로, 이 12개 가운데 1개만 찾아낸다.
+- 학습 시간은 비교하지 않는다. 이 실행에서는 학습 프로그램이 쓰는 시계(`time.monotonic()`)가 보정하지 않은 시계보다 4.14% 빨리 갔고(`screen.txt`의 3단계), 학습하는 동안 같은 데스크톱에서 다른 프로그램도 실행되고 있었다.
 
-크게 빗나간 두 가지를 에피소드 하나씩 다시 돌렸다. 팔이 접힌 채 아무것에도 닿지 않고 멈춘 것은 시드 3의 에피소드 20의 첫째 목표다(기록 [`episode_20.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt), 영상 [`episode_20.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4)). 아래팔이 어깨에 닿은 채 9.6cm를 남긴 것은 시드 4의 에피소드 0의 셋째 목표다(기록 [`episode_0.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.txt), 영상 [`episode_0.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4)).
+크게 빗나간 경우 두 가지를 에피소드 하나씩 다시 실행했다. 팔이 아무것에도 닿지 않은 채 멈춘 경우는 시드 3의 에피소드 20의 첫 번째 목표다(기록 [`episode_20.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt), 영상 [`episode_20.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4)). 아래팔이 어깨에 닿은 채 목표에서 9.6cm 떨어져 멈춘 경우는 시드 4의 에피소드 0의 세 번째 목표다(기록 [`episode_0.txt`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.txt), 영상 [`episode_0.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4)).
 
-![위는 시드 3의 에피소드 20의 1초와 3.5초, 아래는 시드 4의 에피소드 0의 9초와 12초. 초록 공이 목표](../results/2026-12-26/reach_variants_at_equal_steps/two_kinds_of_large_misses.png)
+![위는 시드 3의 에피소드 20의 1초와 3.5초, 아래는 시드 4의 에피소드 0의 9초와 12초. 초록 공이 목표다](../results/2026-12-26/reach_variants_at_equal_steps/two_kinds_of_large_misses.png)
 
 999,424스텝까지 학습한 할인율 0.9의 SAC의 시드 1의 영상: [`reach_policy.mp4`](../results/2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4)
 
 ![시드 1의 첫 에피소드의 0.03초, 0.7초, 4초, 4.53초, 8초, 12초. 8초의 장면에는 다음 목표의 공이 이미 그려져 있다](../results/2026-12-26/reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png)
 
-![999,424스텝까지 학습한 SAC 둘(위가 할인율 0.9, 아래가 기본값)의 튄 구간에 든 학습의 비율과 평균 오차. 점 하나가 시드 하나](../results/2026-12-26/reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png)
+![999,424스텝까지 학습한 SAC 둘(위가 할인율 0.9, 아래가 기본값)에서 튄 구간의 비율과 평균 오차. 점 하나가 시드 하나다](../results/2026-12-26/reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png)
 
-다시 돌리는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간쯤 걸린다.
+학습부터 다시 실행하는 명령이다. 첫 줄이 학습이고, 데스크톱에서 네 시간쯤 걸린다.
 
 ```bash
-python reinforcement_learning/train_with_several_seeds.py --script reinforcement_learning/train_so101_reach_with_sac.py --output outputs/sac_at_equal_steps/discount_0.9 --steps 1000000 --seeds 1 2 3 4 5 --setting discount=0.9
+python reinforcement_learning/train_with_multiple_seeds.py --script reinforcement_learning/train_reach_policy_with_sac.py --output outputs/sac_at_equal_steps/discount_0.9 --steps 1000000 --seeds 1 2 3 4 5 --setting discount=0.9
 for folder in outputs/sac_at_equal_steps/discount_0.9/seed_*; do
-  MUJOCO_GL=egl python reinforcement_learning/look_at_the_reach_policy.py --folder "$folder" --episodes-in-the-video 0
-  python reinforcement_learning/count_the_desk_contacts_of_the_reach_evaluation.py --folder "$folder" > "$folder/desk_contacts.txt"
+  MUJOCO_GL=egl python reinforcement_learning/evaluate_reach_policy.py --directory "$folder" --video-episodes 0
+  python reinforcement_learning/count_desk_contacts.py --directory "$folder" > "$folder/desk_contacts.txt"
 done
-python reinforcement_learning/table_of_the_four_trainings.py --group 'PPO 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac/ppo' --group 'PPO 할인율 0.9=results/2026-12-25/reach_variants/ppo/discount_0.9' --group 'SAC 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac' --group 'SAC 할인율 0.9=outputs/sac_at_equal_steps/discount_0.9'
-python reinforcement_learning/count_the_excursions_of_the_error.py outputs/sac_at_equal_steps/discount_0.9
-python reinforcement_learning/large_misses_of_the_evaluation.py --folder outputs/sac_at_equal_steps/discount_0.9
-python reinforcement_learning/look_inside_the_sac_trainings_of_the_variants.py --default results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac --variants outputs/sac_at_equal_steps
-MUJOCO_GL=egl python reinforcement_learning/look_at_one_episode_of_the_reach_evaluation.py --folder outputs/sac_at_equal_steps/discount_0.9/seed_4 --episode 0 --video outputs/episode_0_of_seed_4.mp4
+python reinforcement_learning/summarize_four_trainings.py --group 'PPO 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac/ppo' --group 'PPO 할인율 0.9=results/2026-12-25/reach_variants/ppo/discount_0.9' --group 'SAC 할인율 0.99(기본값)=results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac' --group 'SAC 할인율 0.9=outputs/sac_at_equal_steps/discount_0.9'
+python reinforcement_learning/count_error_excursions.py outputs/sac_at_equal_steps/discount_0.9
+python reinforcement_learning/list_large_misses.py --directory outputs/sac_at_equal_steps/discount_0.9
+python reinforcement_learning/analyze_sac_variant_trainings.py --default results/2026-12-24/reach_ppo_and_sac_at_equal_steps/sac --variants outputs/sac_at_equal_steps
+MUJOCO_GL=egl python reinforcement_learning/inspect_reach_episode.py --directory outputs/sac_at_equal_steps/discount_0.9/seed_4 --episode 0 --video outputs/episode_0_of_seed_4.mp4
 ```
 
-뒤의 다섯 줄은 학습 없이도 저장소의 결과로 돌릴 수 있다. `outputs/sac_at_equal_steps` 대신 `results/2026-12-26/reach_variants_at_equal_steps/sac`을 준다.
+뒤의 다섯 줄은 학습 없이도 저장소의 결과로 실행할 수 있다. `outputs/sac_at_equal_steps` 대신 `results/2026-12-26/reach_variants_at_equal_steps/sac`을 준다.
 
-### 과제의 14가지
+### 과제 설정 14가지
 
-알고리즘은 PPO의 기본값이다.
+알고리즘은 기본값의 PPO다.
 
-| 묶음 | 바꾼 것 | 통과 | 평균 오차(cm) | 기준에 처음 이른 스텝 | 오차를 기본 과제와 견줌 |
+| 분류 | 바꾼 것 | 통과 | 평균 오차(cm) | 기준을 처음 통과한 스텝 | 오차를 기본 과제와 비교 |
 | --- | --- | --- | --- | --- | --- |
 | - | 기본 과제 | 5/5 | 0.37(0.34\~0.44) | 184,320(102,400\~204,800) | - |
-| 보상 항을 뺌 | 거리 | 5/5 | 0.34(0.29\~0.47) | 348,160(122,880\~614,400) | 겹침 |
-| 보상 항을 뺌 | 가까움 | 5/5 | 1.15(0.74\~1.28) | 471,040(409,600\~778,240) | 모두 큼 |
-| 보상 항을 뺌 | 행동의 벌점 | 5/5 | 0.68(0.62\~0.77) | 122,880(61,440\~614,400) | 모두 큼 |
-| 보상 항을 뺌 | 속도의 벌점 | 5/5 | 0.41(0.40\~0.44) | 266,240(102,400\~512,000) | 겹침 |
-| 다른 항 | 책상에 닿으면 벌점 0.5 | 5/5 | 0.47(0.32\~0.70) | 245,760(102,400\~614,400) | 겹침 |
-| 다른 항 | 성공에만 1 | 0/5 | 14.74(10.31\~16.90) | 모두 이르지 못함 | 모두 큼 |
-| 커리큘럼 | 학습의 30%까지 넓힘 | 4/5 | 0.91(0.49\~1.60) | 593,920(532,480\~921,600), 4개만 이름 | 모두 큼 |
-| 커리큘럼 | 학습의 60%까지 넓힘 | 3/5 | 0.48(0.44\~2.83) | 450,560(430,080\~798,720), 3개만 이름 | 겹침 |
-| 행동 | 관절 목표의 자리 | 5/5 | 0.99(0.93\~1.23) | 184,320(143,360\~655,360) | 모두 큼 |
-| 행동 | 한 스텝에 0.025rad까지 | 5/5 | 0.69(0.59\~0.99) | 389,120(286,720\~839,680) | 모두 큼 |
-| 행동 | 한 스텝에 0.1rad까지 | 5/5 | 0.42(0.38\~0.44) | 348,160(81,920\~368,640) | 겹침 |
+| 보상 항을 뺌 | 목표까지의 거리 | 5/5 | 0.34(0.29\~0.47) | 348,160(122,880\~614,400) | 겹침 |
+| 보상 항을 뺌 | 목표에 가까울 때 주는 보상 | 5/5 | 1.15(0.74\~1.28) | 471,040(409,600\~778,240) | 모두 큼 |
+| 보상 항을 뺌 | 큰 명령에 주는 벌점 | 5/5 | 0.68(0.62\~0.77) | 122,880(61,440\~614,400) | 모두 큼 |
+| 보상 항을 뺌 | 관절 속도에 주는 벌점 | 5/5 | 0.41(0.40\~0.44) | 266,240(102,400\~512,000) | 겹침 |
+| 다른 보상 | 책상에 닿으면 벌점 0.5 | 5/5 | 0.47(0.32\~0.70) | 245,760(102,400\~614,400) | 겹침 |
+| 다른 보상 | 성공했을 때만 1 | 0/5 | 14.74(10.31\~16.90) | 모두 통과하지 못함 | 모두 큼 |
+| 커리큘럼 | 목표의 범위를 학습의 30% 시점까지 넓힘 | 4/5 | 0.91(0.49\~1.60) | 593,920(532,480\~921,600), 4개만 통과 | 모두 큼 |
+| 커리큘럼 | 목표의 범위를 학습의 60% 시점까지 넓힘 | 3/5 | 0.48(0.44\~2.83) | 450,560(430,080\~798,720), 3개만 통과 | 겹침 |
+| 명령 | 관절의 목표 각도를 바로 줌 | 5/5 | 0.99(0.93\~1.23) | 184,320(143,360\~655,360) | 모두 큼 |
+| 명령 | 한 스텝에 0.025rad까지 | 5/5 | 0.69(0.59\~0.99) | 389,120(286,720\~839,680) | 모두 큼 |
+| 명령 | 한 스텝에 0.1rad까지 | 5/5 | 0.42(0.38\~0.44) | 348,160(81,920\~368,640) | 겹침 |
 | 관측 | 관절 속도를 뺌 | 5/5 | 0.33(0.29\~0.42) | 184,320(81,920\~266,240) | 겹침 |
-| 관측 | 목표까지의 벡터를 뺌 | 1/5 | 1.63(1.30\~2.69) | 모두 이르지 못함 | 모두 큼 |
-| 관측 | 남은 시간을 더함 | 4/5 | 1.08(0.64\~1.57) | 184,320(102,400\~962,560) | 모두 큼 |
+| 관측 | 목표까지의 벡터를 뺌 | 1/5 | 1.63(1.30\~2.69) | 모두 통과하지 못함 | 모두 큼 |
+| 관측 | 남은 시간을 추가 | 4/5 | 1.08(0.64\~1.57) | 184,320(102,400\~962,560) | 모두 큼 |
 
 ![과제를 하나씩 바꾼 학습 곡선](../results/2026-12-25/reach_variants/variants_of_task.png)
 
-- 보상: 가까움 항은 마지막 1cm를 줄인다. 빼면 가장 가까웠던 거리가 0.20cm에서 0.74cm가 된다. 행동의 벌점은 목표 앞에서 가만히 있게 한다. 빼면 목표 300개 가운데 298개에서 마지막 1초에도 움직인다. 거리 항과 속도의 벌점은 빼도 구별되지 않았다.
-- 성공했을 때만 보상을 주면 다섯 시드가 모두 배우지 못했다. 성공을 한 번도 못 해 보면 남는 보상이 행동의 벌점뿐이라, 움직이지 않는 쪽으로 굳었다.
-- 커리큘럼은 이 과제에서 해가 됐다. 떨어진 시드는 일찍 나온 가까운 목표는 잘하고, 늦게 나온 먼 목표일수록 못한다(`curriculum.txt`). 쉬운 목표만 보는 동안 탐색의 표준편차가 먼저 줄었다(30만 스텝에서 기본 과제 0.42, 60%까지 넓힌 것 0.23).
-- 행동: 관절 목표의 자리를 바로 주면 더 빨리 닿지만(0.30초) 300개 모두 마지막 1초에도 움직인다. 한 스텝의 폭은 팔의 가장 빠른 속도라, 닿는 데 걸리는 시간이 그대로 따라간다(0.025, 0.05, 0.1rad에서 1.27초, 0.57초, 0.30초).
-- 관측: 목표까지의 벡터를 빼면 1cm 안으로 다듬지 못한다. 남은 시간을 넣으면 더 가까이 닿았다가(0.14cm) 한 방향으로 미끄러져 지나간다(`task/with_the_time_left/seed_2/episode_0.txt`). 관절 속도는 빼도 구별되지 않았다.
-- 안 된 것: 책상에 닿으면 벌점을 줘도 팔이 책상에 걸리는 일이 남았다. 1초 넘게 닿은 목표가 다섯 시드에서 1, 0, 4, 0, 0개이고 기본 과제는 1, 2, 3, 1, 1개다(`task/desk_penalty/seed_?/desk_contacts.txt`).
+- 보상: 목표에 가까울 때 주는 보상은 마지막 1cm를 줄인다. 이 항을 빼면 목표에 가장 가까웠던 거리가 0.20cm에서 0.74cm로 커진다. 큰 명령에 주는 벌점은 목표 앞에서 팔이 멈추게 한다. 이 항을 빼면 목표 300개 가운데 298개에서 마지막 1초에도 팔이 움직인다. 목표까지의 거리 항과 관절 속도에 주는 벌점은 빼도 차이를 확인하지 못했다.
+- 성공했을 때만 보상을 주면 시드 5개가 모두 학습하지 못했다. 성공을 한 번도 경험하지 못하면 받는 것이 큰 명령에 주는 벌점뿐이므로, 움직이지 않는 정책이 됐다.
+- 커리큘럼(가까운 목표부터 학습하기)은 이 과제에서 결과를 나쁘게 했다. 기준에 못 미친 시드는 학습 초반에 나온 가까운 목표에서는 오차가 작고, 나중에 나온 먼 목표일수록 오차가 컸다(`curriculum.txt`). 쉬운 목표만 나오는 동안 탐색의 표준편차가 먼저 줄었기 때문이다(30만 스텝에서 기본 과제는 0.42, 60% 시점까지 넓힌 커리큘럼은 0.23).
+- 명령: 관절의 목표 각도를 바로 주면 목표에 더 빨리 도착하지만(0.30초), 목표 300개 모두에서 마지막 1초에도 팔이 움직인다. 한 스텝에 옮길 수 있는 각도가 팔의 최고 속도를 정하므로, 그 값에 따라 도착하는 시간이 달라진다(0.025, 0.05, 0.1rad에서 1.27초, 0.57초, 0.30초).
+- 관측: 목표까지의 벡터를 빼면 오차를 1cm 안으로 줄이지 못한다. 남은 시간을 넣으면 목표에 더 가까이 도착했다가(0.14cm), 멈추지 않고 한 방향으로 계속 움직여 목표를 지나친다(`task/with_the_time_left/seed_2/episode_0.txt`). 관절 속도는 빼도 차이를 확인하지 못했다.
+- 안 된 것: 책상에 닿을 때 벌점을 줘도 팔이 책상에 걸리는 일이 없어지지 않았다. 팔이 1초 넘게 책상에 닿은 목표가 시드마다 1, 0, 4, 0, 0개이고, 기본 과제에서는 1, 2, 3, 1, 1개다(`task/desk_penalty/seed_?/desk_contacts.txt`).
 
-### 닿았는가, 머물렀는가
+### 목표에 도착했는가, 도착한 뒤에 머물렀는가
 
-평가 표에는 목표 하나에 준 4초가 끝났을 때의 거리만 있다. 그래서 정책마다(기본값 10개와 바꾼 것 200개) 같은 목표 300개를 다시 돌려, 기준 안에 들어온 목표, 가장 가까웠던 거리, 끝의 거리, 들어왔다가 다시 멀어진 목표를 쟀다(`arrival_and_stay_of_ppo.txt`, `arrival_and_stay_of_task.txt`, `arrival_and_stay_of_sac.txt`). 아래는 시드 다섯 개의 가운데값이다.
+평가 표에는 목표 하나에 준 4초가 끝났을 때의 거리만 있다. 그래서 정책마다(기본값 10개와 설정을 바꾼 200개) 같은 목표 300개를 다시 실행해서, 도착한 목표(오차가 기준 안에 한 번이라도 들어온 목표)의 수, 가장 가까웠던 거리, 마지막 거리, 도착했다가 다시 멀어진 목표의 수를 측정했다(`arrival_and_stay_of_ppo.txt`, `arrival_and_stay_of_task.txt`, `arrival_and_stay_of_sac.txt`). 아래는 시드 5개의 중앙값이다.
 
-| 정책 | 들어온 목표(300개 가운데) | 가장 가까웠던 거리 | 끝의 거리 | 다시 멀어진 목표 |
+| 정책 | 도착한 목표(300개 가운데) | 가장 가까웠던 거리 | 마지막 거리 | 다시 멀어진 목표 |
 |---|---|---|---|---|
 | PPO의 기본값 | 299개 | 0.20cm | 0.33cm | 4개 |
 | PPO: 할인율 0.9 | 299개 | 0.08cm | 0.12cm | 2개 |
@@ -531,55 +531,55 @@ MUJOCO_GL=egl python reinforcement_learning/look_at_one_episode_of_the_reach_eva
 | SAC의 기본값 | 279개 | 0.64cm | 0.92cm | 74개 |
 | SAC: 할인율 0.9 | 294개 | 0.20cm | 0.38cm | 33개 |
 
-307,200스텝의 SAC가 100만 스텝의 PPO만큼 가까이 간 설정은 할인율 0.9 하나다. 통과한 설정에서도 SAC는 PPO보다 다시 멀어지는 목표가 많다.
+307,200스텝을 학습한 SAC가 100만 스텝을 학습한 PPO만큼 목표에 가까이 도착한 설정은 할인율 0.9 하나다. 기준을 통과한 설정에서도, SAC는 도착했다가 다시 멀어지는 목표가 PPO보다 많다.
 
-### 영상을 읽는 법
+### 영상 보는 법
 
 | 화면에 보이는 것 | 뜻 |
 |---|---|
-| 초록 고리와 분홍 점 | 고리가 목표, 점이 손끝이다. 점이 고리 안에 들어가면 닿은 것이다 |
+| 초록 고리와 분홍 점 | 고리는 목표이고 점은 손끝이다. 점이 고리 안에 들어가면 목표에 도착한 것이다 |
 | 초록 '정상' | 손끝이 목표에서 1.5cm 안에 있다(과제의 성공 기준) |
-| 빨강 '문제' | 1.5cm 밖인데 0.5초 동안 1cm도 가까워지지 않았다. 멈춘 것이다 |
-| 파랑 '가는 중' | 그 밖 |
-| 빨간 고리 '여기가 닿음' | 멈췄을 때 팔이 무엇에 닿아 있는 자리다. 이름이 아래에 적힌다 |
+| 빨강 '문제' | 손끝이 목표에서 1.5cm 넘게 떨어져 있고, 0.5초 동안 1cm도 가까워지지 않았다. 팔이 멈춘 것이다 |
+| 파랑 '가는 중' | 위의 두 경우가 아닐 때다. 팔이 목표로 움직이고 있다 |
+| 빨간 고리 '여기가 닿음' | 팔이 멈췄을 때 다른 물체나 자기 몸에 닿아 있는 위치다. 닿은 부분의 이름이 아래에 나온다 |
 
-목표 하나의 결과는 4초가 끝날 때의 거리로 정한다. 평가의 규칙과 같다. 닿으면 1초, 못 닿으면 3초 동안 화면을 멈춘다. 다시 만드는 명령은 아래와 같다(한글 글꼴이 있어야 한다. Ubuntu에서는 `fonts-noto-cjk`).
+목표 하나의 결과는 평가와 같은 규칙으로, 4초가 끝났을 때의 거리로 정한다. 목표에 도착했으면 1초, 도착하지 못했으면 3초 동안 화면을 멈춘다. 영상을 다시 만드는 명령은 아래와 같다(한글 글꼴이 있어야 한다. Ubuntu에서는 `fonts-noto-cjk`).
 
 ```bash
 cd reinforcement_learning
-MUJOCO_GL=egl python make_the_explained_videos_of_the_reach_policies.py --list explained_videos_of_the_reach_policies.json --results ../results --only episode_88
+MUJOCO_GL=egl python render_reach_policy_videos.py --list explained_videos_of_the_reach_policies.json --results ../results --only episode_88
 ```
 
-### 여럿을 나란히 놓은 영상
+### 여러 정책을 나란히 보여 주는 영상
 
-같은 목표 세 개(평가의 에피소드 0)를 네 정책이 하는 모습을 한 화면에 놓았다. 정책은 설정마다 시드 다섯 개 가운데 오차가 가운데인 시드다. 영상에 쓸 시드와 에피소드는 보기 전에 정했다.
+정책 4개가 같은 목표 3개(평가의 에피소드 0)로 움직이는 모습을 한 화면에 나란히 놓았다. 설정마다 시드 5개 가운데 오차가 중앙값인 정책을 골랐다. 영상에 쓸 시드와 에피소드는 영상을 보기 전에 정했다.
 
 - PPO: [`reach_variants_of_ppo.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_ppo.mp4)
 - 과제: [`reach_variants_of_task.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_task.mp4)
-- SAC: [`reach_variants_of_sac.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_sac.mp4). 기본값, 할인율 0.9, 할인율 0.999, 엔트로피 계수 0.2다. 할인율 0.9의 정책은 셋째 목표를 9.66cm 빗나간다(관절 목표가 범위의 끝에 가 있다). 평균 오차가 0.69cm인 정책도 300개 가운데 6개는 5cm 넘게 빗나간다.
+- SAC: [`reach_variants_of_sac.mp4`](../results/2026-12-25/reach_variants/reach_variants_of_sac.mp4). 기본값, 할인율 0.9, 할인율 0.999, 엔트로피 계수 0.2다. 할인율 0.9의 정책은 세 번째 목표에서 오차가 9.66cm다(관절의 목표 각도가 움직일 수 있는 범위의 끝에 있다). 평균 오차가 0.69cm인 정책도 300개 가운데 6개는 오차가 5cm를 넘는다.
 
-![SAC의 네 정책. 위에서부터 4초, 8초, 12초의 장면](../results/2026-12-25/reach_variants/reach_variants_of_sac_moments.png)
+![SAC의 정책 4개. 위에서부터 4초, 8초, 12초의 장면](../results/2026-12-25/reach_variants/reach_variants_of_sac_moments.png)
 
-### 다시 돌리는 명령
+### 실행 방법
 
-앞의 두 줄이 학습과 견주기다. `ppo` 자리에 `sac`이나 `task`를 줄 수 있다(`task`의 기본값은 `ppo`의 것이다). 데스크톱에서 `ppo`와 `task`는 3시간 20분, `sac`은 14시간쯤 걸린다. 끝난 것은 건너뛰므로 멈췄다가 같은 명령으로 이어서 할 수 있다.
+처음 두 줄이 학습과 비교다. `ppo` 대신 `sac`이나 `task`를 줄 수 있다(`task`를 비교할 때도 기본값은 `ppo`의 결과다). 데스크톱에서 `ppo`와 `task`는 3시간 20분, `sac`은 14시간쯤 걸린다. 이미 끝난 학습은 건너뛰므로, 중간에 멈췄다가 같은 명령으로 이어서 실행할 수 있다.
 
 ```bash
-python reinforcement_learning/train_the_variants.py --what ppo --output outputs/variants/ppo --seeds 1 2 3 4 5
-python reinforcement_learning/compare_the_variants.py --what ppo --default results/2026-12-24/reach_ppo_and_sac/ppo --variants outputs/variants/ppo --picture outputs/variants/variants_of_ppo.png
-python reinforcement_learning/look_inside_the_trainings_of_the_variants.py --default results/2026-12-24/reach_ppo_and_sac/ppo --variants results/2026-12-25/reach_variants/ppo
-python reinforcement_learning/look_inside_the_sac_trainings_of_the_variants.py --default results/2026-12-24/reach_ppo_and_sac/sac --variants results/2026-12-25/reach_variants/sac
-python reinforcement_learning/measure_the_arrival_and_the_stay_of_the_reach_policies.py results/2026-12-25/reach_variants/sac/discount_0.9/seed_?
-python reinforcement_learning/look_at_the_errors_by_when_the_curriculum_reached_a_target.py results/2026-12-25/reach_variants/task/widen_until_60_percent/seed_?
-python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/reach_ppo_discount_0.9 --steps 1000000 --seed 1 --setting discount=0.9
+python reinforcement_learning/train_variants.py --variant-kind ppo --output outputs/variants/ppo --seeds 1 2 3 4 5
+python reinforcement_learning/compare_variants.py --variant-kind ppo --default results/2026-12-24/reach_ppo_and_sac/ppo --variants outputs/variants/ppo --image outputs/variants/variants_of_ppo.png
+python reinforcement_learning/analyze_ppo_variant_trainings.py --default results/2026-12-24/reach_ppo_and_sac/ppo --variants results/2026-12-25/reach_variants/ppo
+python reinforcement_learning/analyze_sac_variant_trainings.py --default results/2026-12-24/reach_ppo_and_sac/sac --variants results/2026-12-25/reach_variants/sac
+python reinforcement_learning/measure_target_arrival.py results/2026-12-25/reach_variants/sac/discount_0.9/seed_?
+python reinforcement_learning/analyze_errors_by_curriculum_order.py results/2026-12-25/reach_variants/task/widen_until_60_percent/seed_?
+python reinforcement_learning/train_reach_policy_with_ppo.py --output outputs/reach_ppo_discount_0.9 --steps 1000000 --seed 1 --setting discount=0.9
 ```
 
-- 셋째 줄부터 여섯째 줄까지는 학습 없이 저장소의 결과로 돌린다.
-- 마지막 줄은 설정값 하나를 바꿔 학습하는 명령이다. 알고리즘의 설정값은 `--setting 이름=값`, 과제의 설정값은 `--task 이름=값`으로 준다(예: `--task weight_of_being_near=0`). 이름은 `ppo.py`의 `SettingsOfPpo`, `sac.py`의 `SettingsOfSac`, `so101_reach_environment.py`의 `SettingsOfTheReachTask`에 있다. 없는 이름이면 학습 전에 멈춘다.
+- 셋째 줄부터 여섯째 줄까지는 학습 없이 저장소의 결과로 실행한다.
+- 마지막 줄은 설정값 하나를 바꿔 학습하는 명령이다. 알고리즘의 설정값은 `--setting 이름=값`, 과제의 설정값은 `--task 이름=값`으로 준다(예: `--task nearness_weight=0`). 이름은 `ppo.py`의 `PpoSettings`, `sac.py`의 `SacSettings`, `so101_reach_environment.py`의 `ReachTaskSettings`에 있다. 없는 이름이면 학습 전에 멈춘다.
 
 ## Isaac Lab: 로봇 수천 대로 동시에 학습하기
 
-Isaac Lab v3.1.0에 들어 있는 SO-101의 팔 뻗기 과제(`Isaac-Reach-SO101-MDP2`)를, 빌린 서버의 NVIDIA T4 1개로 학습했다. 위의 MuJoCo 과제와는 다른 과제다. 손끝이 목표의 2cm 안에 들어가면 그 자리에서 성공으로 끝난다. 물리는 Newton(MuJoCo Warp)으로 계산하고, 학습은 RSL-RL의 PPO로 한다.
+Isaac Lab v3.1.0에 들어 있는 SO-101의 팔 뻗기 과제(`Isaac-Reach-SO101-MDP2`)를, 빌린 서버의 NVIDIA T4 1개로 학습했다. 위의 MuJoCo 과제와는 다른 과제다. 손끝이 목표의 2cm 안에 들어가면 그 위치에서 성공으로 끝난다. 물리는 Newton(MuJoCo Warp)으로 계산하고, 학습은 RSL-RL의 PPO로 한다.
 
 ```bash
 # Isaac Lab v3.1.0의 폴더에서
@@ -884,7 +884,7 @@ python reinforcement_learning/render_walking_video_on_uneven_terrain.py --table 
 | 살사 춤(61_01) | 37.4초 | 4.8cm/s | 0.5cm | 3.0도 | 8.5rad/s |
 | 기준(바꾸기 전에 정함) | | 5cm/s 이하 | 2cm 이하 | 5도 이하 | 20rad/s 이하 |
 
-동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 파일은 저장소에 넣지 않고, 내려받는 스크립트(`fetch_the_human_motions.sh`)를 두었다.
+동작은 카네기멜런 대학의 모션 캡처(mocap.cs.cmu.edu)다. 파일은 저장소에 넣지 않고, 내려받는 스크립트(`fetch_human_motions.sh`)를 두었다.
 
 ### 동작을 따라 하도록 학습하기
 
@@ -990,7 +990,7 @@ python reinforcement_learning/render_walking_video_on_uneven_terrain.py --table 
 ```bash
 pip install --no-deps --target outputs/packages_of_the_tracking -r reinforcement_learning/requirements_of_the_tracking.txt
 export PYTHONPATH=reinforcement_learning:outputs/packages_of_the_tracking MUJOCO_GL=egl MUJOCO_PLAYGROUND_LOCAL_DIR=$PWD/outputs/models_of_the_playground
-bash reinforcement_learning/fetch_the_human_motions.sh
+bash reinforcement_learning/fetch_human_motions.sh
 export SO101_FILE_OF_THE_G1=$(python -c "from mujoco_playground import asset; from mujoco_playground.robots.g1.sim import device; print(asset.get(device.G1_XML_URI).path)")
 pytest tests/test_motion_capture_file.py tests/test_footstep_retargeting.py tests/test_retarget_motion_to_g1.py tests/test_extract_tracking_training_log.py tests/test_g1_tracking_policy.py tests/test_g1_tracking_simulation.py tests/test_analyze_motion_friction.py tests/test_required_friction.py tests/test_check_recording_frame_rate.py tests/test_foot_slip.py
 python reinforcement_learning/check_recording_frame_rate.py --motions reinforcement_learning/external/human_motions/36_02.bvh
@@ -1005,65 +1005,65 @@ python reinforcement_learning/evaluate_g1_push_recovery.py --motions outputs/mot
 
 ## 블록을 집어 상자에 넣기
 
-실제 과제를 사람의 시범 없이 PPO로 학습했다. 정책은 블록의 위치와 방향, 두 턱이 블록에 닿았는지를 시뮬레이터에서 직접 받는다. 실제 로봇에는 이런 값이 없으므로 이 정책을 그대로 옮길 수는 없다. 카메라만 보는 정책을 가르치는 [teacher](#카메라만-보고-블록을-집어-상자에-넣기)로 쓴다.
+실제 과제를 사람의 시범 없이 PPO로 학습했다. 정책은 블록의 위치와 방향, 집게의 두 턱이 블록에 닿았는지를 시뮬레이터에서 직접 받는다. 실제 로봇에서는 이런 값을 바로 얻을 수 없으므로 이 정책을 실제 팔에 그대로 쓸 수는 없다. 대신 카메라의 이미지만 보는 정책을 학습시키는 [teacher](#카메라만-보고-블록을-집어-상자에-넣기)로 쓴다.
 
-![위는 자리 1번, 아래는 5번. 왼쪽은 언제나 처음부터 시작해 배운 정책, 오른쪽은 절반을 과제의 중간에서 시작해 배운 정책](../results/2026-12-27/pick_teacher/block_into_the_box_moments.png)
+![위는 블록 위치 1번, 아래는 5번. 왼쪽은 언제나 처음부터 시작해서 학습한 정책, 오른쪽은 에피소드의 절반을 과제의 중간에서 시작해서 학습한 정책이다](../results/2026-12-27/pick_teacher/block_into_the_box_moments.png)
 
-영상: [두 정책을 나란히 돌린 것](../results/2026-12-27/pick_teacher/block_into_the_box.mp4)
+영상: [두 정책을 나란히 보여 주는 영상](../results/2026-12-27/pick_teacher/block_into_the_box.mp4)
 
 ### 방법
 
-- 환경 256벌을 `mujoco.rollout`으로 CPU에서 함께 돌린다. 학습 하나는 600만 스텝이고, 셋을 함께 돌려 13\~17분이 걸렸다.
-- 관측은 38개다: 관절의 각도와 속도, 목표와의 차이, 집게와 블록의 자리, 블록의 방향, 상자까지의 거리, 두 턱의 접촉.
-- 행동은 관절 여섯 개의 목표 각도를 바꾸는 양이다. 1초에 30번, 한 번에 팔은 0.05rad, 집게는 0.15rad까지다.
-- 보상은 단계마다 더해진다: 다가가기 1, 오므리기 1, 쥐기 1, 들기 2, 옮기기 4, 놓기 3, 성공 15.
-- 에피소드의 절반은 과제의 중간 상태(블록 바로 위, 쥔 상태, 든 상태)에서 시작한다. 중간 상태는 역기구학으로 정해 둔 동작(`teleop_eval/so101_hand_follower.py`)으로 만든다. 평가는 언제나 처음부터 시작한다.
+- 환경 256개를 `mujoco.rollout`으로 CPU에서 동시에 계산한다. 학습 하나는 600만 스텝이고, 학습 3개를 동시에 실행해서 13\~17분이 걸렸다.
+- 관측(observation)은 값 38개다: 관절의 각도와 속도, 관절의 목표와 실제 각도의 차이, 집게와 블록의 위치, 블록의 방향, 상자까지의 거리, 두 턱이 블록에 닿았는지.
+- 명령(action)은 관절 6개의 목표 각도를 바꾸는 양이다. 1초에 30번 보내고, 한 번에 팔의 관절은 0.05rad, 집게는 0.15rad까지 바꿀 수 있다.
+- 보상은 과제의 단계가 진행될수록 커진다: 다가가기 1, 집게 오므리기 1, 쥐기 1, 들기 2, 상자로 옮기기 4, 놓기 3, 성공 15.
+- 에피소드의 절반은 과제의 중간 상태(집게가 블록 바로 위에 있는 상태, 블록을 쥔 상태, 든 상태)에서 시작한다. 중간 상태는 역기구학으로 미리 정한 동작(`teleop_eval/so101_hand_follower.py`)으로 만든다. 평가는 언제나 처음부터 시작한다.
 
 ### 결과
 
-기준은 재기 전에 정했다: 전체 85% 이상, 자리마다 70% 이상. 85%는 실제 팔의 모방학습 모델이 20번 가운데 17번 성공한 것에서 가져왔다. 시도는 정책마다 300번(다섯 자리에서 60번씩)이고, 블록은 자리에서 1cm, 15도 안에서 바꿔 놓는다.
+합격 기준은 측정하기 전에 정했다: 전체 성공률 85% 이상, 블록 위치마다 70% 이상. 85%는 실제 팔에서 모방학습 모델이 20번 가운데 17번 성공한 결과에서 가져왔다. 정책마다 에피소드 300개(위치 5곳에서 60개씩)로 평가하고, 블록은 정해진 위치에서 1cm, 15도 안에서 무작위로 바꿔 놓는다.
 
-| 시작하는 곳 | 시드 | 성공 | 가장 낮은 자리 | 성공까지(가운데값) | 판정 |
+| 학습할 때 시작하는 상태 | 시드 | 성공(300개 가운데) | 성공률이 가장 낮은 위치 | 성공까지 걸린 시간(중앙값) | 판정 |
 |---|---|---|---|---|---|
-| 절반은 과제의 중간 | 1 | 280 | 73% | 3.5초 | 통과 |
-| 절반은 과제의 중간 | 2 | 273 | 60% | 3.1초 | 떨어짐 |
-| 절반은 과제의 중간 | 3 | 299 | 98% | 2.7초 | 통과 |
-| 절반은 과제의 중간 | 4 | 298 | 97% | 3.2초 | 통과 |
-| 절반은 과제의 중간 | 5 | 298 | 97% | 2.8초 | 통과 |
-| 언제나 처음 | 1 | 0 | 0% | - | 떨어짐 |
-| 언제나 처음 | 2 | 0 | 0% | - | 떨어짐 |
+| 절반은 과제의 중간에서 시작 | 1 | 280 | 73% | 3.5초 | 통과 |
+| 절반은 과제의 중간에서 시작 | 2 | 273 | 60% | 3.1초 | 기준에 못 미침 |
+| 절반은 과제의 중간에서 시작 | 3 | 299 | 98% | 2.7초 | 통과 |
+| 절반은 과제의 중간에서 시작 | 4 | 298 | 97% | 3.2초 | 통과 |
+| 절반은 과제의 중간에서 시작 | 5 | 298 | 97% | 2.8초 | 통과 |
+| 언제나 처음부터 시작 | 1 | 0 | 0% | - | 기준에 못 미침 |
+| 언제나 처음부터 시작 | 2 | 0 | 0% | - | 기준에 못 미침 |
 
-![학습하는 동안 처음부터 시작한 시도 50번의 성공 비율](../results/2026-12-27/pick_teacher/pick_learning_curves.png)
+![학습하는 동안 처음부터 시작한 에피소드 50개의 성공률](../results/2026-12-27/pick_teacher/pick_learning_curves.png)
 
 ### 안 된 것과 고친 것
 
 | 안 된 것 | 고친 것 |
 |---|---|
-| 집게를 벌린 채 블록을 감싸고 멈췄다 | 블록 둘레에서 집게를 오므리는 것에 보상을 준다 |
-| 쥔 뒤에도 더 오므리다 블록을 밀어냈다 | 두 턱이 닿으면 오므리는 보상을 다 준다 |
-| 팔을 뒤로 접어 높이만 얻고 멈췄다 | 높이의 보상은 책상에서 1.5cm까지만 준다 |
-| 블록을 든 채 상자 위에서 버티고 놓지 않았다 | 상자 위에서는 앞의 보상을 끊지 않고, 집게를 벌리는 것에 보상을 더한다 |
-| 처음부터만 시작하면 뒤의 단계를 겪지 못했다 | 에피소드의 절반을 과제의 중간에서 시작한다 |
+| 집게를 벌린 채 블록 양쪽에 대고 멈췄다 | 블록 가까이에서 집게를 오므리면 보상을 준다 |
+| 블록을 쥔 뒤에도 집게를 더 오므리다가 블록을 밀어냈다 | 두 턱이 블록에 닿으면 오므리기의 보상을 모두 준다 |
+| 블록을 들지 않고 팔을 뒤로 접어서, 높이에 주는 보상만 받고 멈췄다 | 높이에 주는 보상은 책상에서 1.5cm까지만 준다 |
+| 블록을 든 채 상자 위에서 놓지 않고 멈춰 있었다 | 상자 위에서도 앞 단계의 보상을 계속 주고, 집게를 벌리면 보상을 더 준다 |
+| 언제나 처음부터 시작하면 뒤의 단계를 경험하지 못했다 | 에피소드의 절반을 과제의 중간에서 시작한다 |
 
 고치지 못한 것도 있다.
 
-- 시드 2는 자리 1번에서 60%로 떨어졌다. 실패한 시도 4개를 들여다보니 3개는 블록을 놓친 뒤 행동이 0에 가까워져 멈췄다.
-- 행동에 표준편차 0.3의 잡음을 더하면 시드 1과 2는 나아지고(280 → 291, 269 → 287), 3, 4, 5는 나빠진다(299 → 292, 295 → 279, 298 → 296). 그래서 넣지 않았다. 이 비교는 다른 PC에서 했다. 잡음이 없는 값이 위의 표와 조금 다른 것(시드 2와 4)은 그 때문이다.
+- 시드 2는 위치 1번의 성공률이 60%여서 기준에 못 미쳤다. 실패한 에피소드 4개를 살펴보니, 3개에서는 블록을 놓친 뒤 명령이 0에 가까워져서 팔이 멈췄다.
+- 평가할 때 명령에 표준편차 0.3의 잡음을 더하면 시드 1과 2는 좋아지고(280 → 291, 269 → 287), 시드 3, 4, 5는 나빠진다(299 → 292, 295 → 279, 298 → 296). 그래서 잡음을 더하지 않는다. 이 비교는 다른 PC에서 했다. 그래서 잡음이 없을 때의 값이 위의 표와 조금 다르다(시드 2와 4).
 
-물리를 셈하는 간격에 기댄 것은 아닌지도 보았다(12월 30일). 정책은 그대로 두고 물리만 두 배, 네 배 촘촘하게 셈해 300번씩 다시 시험했다. 다섯 정책 모두 성공률이 그대로이거나 조금 올랐다(가장 크게 내린 것이 0.7%포인트). 표는 [`results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/`](../results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/)에 있다.
+성공률이 물리 계산의 시간 간격에 따라 달라지는지도 확인했다(12월 30일). 정책은 그대로 두고 시간 간격만 2분의 1, 4분의 1로 줄여서 에피소드 300개씩 다시 평가했다. 정책 5개 모두 성공률이 거의 그대로이거나 조금 올랐다(가장 많이 내려간 것이 0.7%포인트). 표는 [`results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/`](../results/2026-12-30/on_another_pc/pick_policies_with_finer_physics/)에 있다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 pytest tests/test_so101_pick_environments.py tests/test_ppo.py
 export PYTHONPATH=reinforcement_learning:teleop_eval
-python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/pick/middle_seed_3 --seed 3
-python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/pick/start_seed_1 --seed 1 --share-of-the-starts-in-the-middle 0
-MUJOCO_GL=egl python reinforcement_learning/look_at_the_pick_policies.py --folder outputs/pick --output-folder outputs/pick_tables
-MUJOCO_GL=egl python reinforcement_learning/make_the_video_of_the_pick_policies.py --without-the-middle outputs/pick/start_seed_1 --with-the-middle outputs/pick/middle_seed_3 --table outputs/pick_tables/pick_policies.csv --output outputs/block_into_the_box.mp4
+python reinforcement_learning/train_pick_policy_with_ppo.py --output outputs/pick/middle_seed_3 --seed 3
+python reinforcement_learning/train_pick_policy_with_ppo.py --output outputs/pick/start_seed_1 --seed 1 --mid-task-start-fraction 0
+MUJOCO_GL=egl python reinforcement_learning/evaluate_pick_policies.py --directory outputs/pick --output-directory outputs/pick_tables
+MUJOCO_GL=egl python reinforcement_learning/render_pick_policy_video.py --without-mid-task-starts outputs/pick/start_seed_1 --with-mid-task-starts outputs/pick/middle_seed_3 --table outputs/pick_tables/pick_policies.csv --output outputs/block_into_the_box.mp4
 ```
 
-남은 것: 블록의 크기와 무게, 마찰은 하나로 고정돼 있다. 실제 팔로는 돌리지 않았다.
+남은 것: 블록의 크기와 무게, 마찰은 값 하나로 고정돼 있다. 실제 팔에서는 실행하지 않았다.
 
 ## 손가락이 여럿인 손으로 정육면체 돌리기
 
@@ -1204,308 +1204,308 @@ python reinforcement_learning/compare_cube_rotation_ablations.py --baseline <빼
 
 ## 카메라만 보고 블록을 집어 상자에 넣기
 
-위의 정책은 시뮬레이터만 아는 값(블록의 위치와 방향, 접촉)을 받는다. 이런 값을 특권 정보라고 한다. 실제 로봇에는 없으므로, 그 정책을 teacher로 삼아 카메라와 관절의 값만 받는 student 정책을 가르쳤다. 이렇게 teacher의 행동을 student에게 옮기는 것을 정책 증류(policy distillation)라고 한다.
+위의 정책은 시뮬레이터에서만 알 수 있는 값(블록의 위치와 방향, 접촉)을 입력으로 받는다. 이런 값을 특권 정보(privileged information)라고 한다. 실제 로봇에서는 얻을 수 없으므로, 그 정책을 teacher로 삼아 카메라의 이미지와 관절의 값만 받는 student 정책을 학습시켰다. 이렇게 teacher가 내는 명령을 student가 따라 내도록 학습시키는 방법을 정책 증류(policy distillation)라고 한다.
 
-![위는 자리 1번, 아래는 3번. 왼쪽은 카메라로 보며 하는 student, 오른쪽은 같은 student의 카메라를 가린 것](../results/2026-12-29/pick_student/student_with_and_without_its_cameras_moments.png)
+![위는 블록 위치 1번, 아래는 3번. 왼쪽은 카메라의 이미지를 받는 student, 오른쪽은 같은 student의 카메라를 가린 경우다](../results/2026-12-29/pick_student/student_with_and_without_its_cameras_moments.png)
 
-영상: [카메라로 볼 때와 가렸을 때](../results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4)
+영상: [카메라를 가리지 않았을 때와 가렸을 때](../results/2026-12-29/pick_student/student_with_and_without_its_cameras.mp4)
 
 ### 방법
 
-- student가 받는 것은 위쪽 카메라의 그림(96×96), 손목 카메라의 그림(64×64), 관절의 각도와 속도와 목표와의 차이(18개)다. 행동과 주기는 teacher와 같다.
-- 그림에서 팔은 충돌용 도형으로 노랗게 그린다. 보이는 모양의 메시로 그리면 CPU에서 11배쯤 느리다(두 카메라 한 번에 45ms와 4ms). 그림자는 끈다.
-- 가르치는 방법은 DAgger다. 첫 회는 teacher가 움직이고(시도 300번. 행동에 잡음을 더한다), 2회부터는 student가 움직인다(회마다 150번). teacher는 그때그때 자기가 낼 행동을 적기만 한다. student는 자기가 만든 상태에서 답을 배우므로 실수를 고치는 법도 배운다. 2\~4회에는 teacher가 가끔(50%, 25%, 10%) 대신 움직인다.
-- 6회 동안 모은 장면은 student마다 5만 5천\~6만 개다. student 하나를 가르치는 데 152\~252초가 걸렸다(RTX 5070 Laptop GPU, CPU 코어 12개).
+- student의 입력은 위쪽 카메라의 이미지(96×96), 손목 카메라의 이미지(64×64), 그리고 관절의 각도, 속도, 목표와의 차이(18개)다. 명령과 제어 주기는 teacher와 같다.
+- 이미지에서 팔은 충돌 계산용 도형을 노란색으로 그린다. 겉모양의 메시로 그리면 CPU에서 11배쯤 느리다(카메라 2대의 이미지를 한 번 그리는 데 45ms와 4ms). 그림자는 그리지 않는다.
+- 학습 방법은 DAgger다. 1라운드에서는 teacher가 팔을 움직이고(에피소드 300개, 명령에 잡음을 더한다), 2라운드부터는 student가 움직인다(라운드마다 150개). 이때 teacher는 같은 상태에서 자기가 낼 명령을 정답으로 기록한다. student는 자기가 만든 상태에서 정답을 학습하므로, 실수한 뒤에 바로잡는 방법도 학습한다. 2\~4라운드에는 teacher가 가끔(50%, 25%, 10%) 대신 움직인다.
+- 6라운드 동안 모은 데이터는 student마다 5만 5천\~6만 스텝이다. student 하나를 학습시키는 데 152\~252초가 걸렸다(RTX 5070 Laptop GPU, CPU 코어 12개).
 
 ### 결과
 
-기준은 재기 전에 정했다: 성공이 teacher보다 10%포인트 넘게 낮지 않을 것. teacher(위의 시드 3)와 student 모두 같은 시도 300번을 했다.
+합격 기준은 측정하기 전에 정했다: 성공률이 teacher보다 10%포인트 넘게 낮지 않을 것. teacher(위의 시드 3)와 student를 모두 같은 에피소드 300개로 평가했다.
 
-| 받는 것 | 시드 | 성공 | 가장 낮은 자리 | 판정 |
+| 입력 | 시드 | 성공(300개 가운데) | 성공률이 가장 낮은 위치 | 판정 |
 |---|---|---|---|---|
 | 특권 정보(teacher) | 3 | 299 | 98% | - |
-| 카메라 둘 | 1 | 298 | 98% | 통과 |
-| 카메라 둘 | 2 | 296 | 93% | 통과 |
-| 카메라 둘 | 3 | 296 | 97% | 통과 |
+| 카메라 2대 | 1 | 298 | 98% | 통과 |
+| 카메라 2대 | 2 | 296 | 93% | 통과 |
+| 카메라 2대 | 3 | 296 | 97% | 통과 |
 | 손목 카메라만 | 1 | 296 | 95% | 통과 |
 | 손목 카메라만 | 2 | 298 | 98% | 통과 |
 | 위쪽 카메라만 | 1 | 288 | 90% | 통과 |
 | 위쪽 카메라만 | 2 | 280 | 80% | 통과 |
 
-- 카메라를 가리면(그림이 모두 검정) 일곱 모두 50번 가운데 한 번도 넣지 못했다. 관절의 값만으로 외워서 하는 것이 아니다.
-- 손목 카메라 하나만으로도 둘을 볼 때와 비슷하다. 위쪽 카메라만 보면 조금 떨어진다. 시드가 둘이나 셋뿐이라 차이의 크기는 말하지 않는다.
-- 카메라 둘이나 손목 카메라를 보는 student는 1회(teacher가 움직인 장면만 본 것) 뒤에 이미 50번 가운데 48\~50번 넣었다. 뒤의 다섯 회가 도움이 된 것이 보이는 것은 위쪽 카메라만 보는 둘이다(34번에서 48번, 46번에서 48번).
+- 카메라를 가리면(이미지가 모두 검은색) student 7개 모두 에피소드 50개에서 한 번도 성공하지 못했다. 관절의 값만 보고 외운 동작을 하는 것이 아니라는 뜻이다.
+- 손목 카메라만 써도 카메라 2대를 쓸 때와 성공률이 비슷하다. 위쪽 카메라만 쓰면 조금 낮다. 시드가 2개나 3개뿐이어서, 차이가 얼마나 되는지는 말할 수 없다.
+- 카메라 2대나 손목 카메라를 쓰는 student는 1라운드(teacher가 움직인 데이터만 학습)를 마친 뒤에 이미 50개 가운데 48\~50개를 성공했다. 그 뒤의 5라운드가 도움이 된 것은 위쪽 카메라만 쓰는 student 2개다(34개에서 48개, 46개에서 48개로 늘었다).
 
-![왼쪽은 300번 평가의 성공 비율, 오른쪽은 회마다 시도 50번의 성공 비율](../results/2026-12-29/pick_student/students.png)
+![왼쪽은 에피소드 300개로 평가한 성공률, 오른쪽은 라운드마다 에피소드 50개로 평가한 성공률](../results/2026-12-29/pick_student/students.png)
 
 ### 안 된 것
 
-- 위쪽 카메라만 보는 student의 실패는 거의 다 블록을 쥐지 못하거나 쥐고도 들지 못한 것이다(시드 1은 실패 12번 가운데 11번, 시드 2는 20번 가운데 17번). 시드 2는 자리 2번에서 80%다. 고치지 않았다.
-- 그림이 단순해 실제 카메라의 사진과 다르다. 실제 팔에는 이대로 쓸 수 없다. 색과 빛과 카메라의 자리를 바꿔 가며 가르치는 일이 남았다.
+- 위쪽 카메라만 쓰는 student의 실패는 대부분 블록을 쥐지 못했거나, 쥐었지만 들지 못한 것이다(시드 1은 실패 12번 가운데 11번, 시드 2는 20번 가운데 17번). 시드 2는 위치 2번의 성공률이 80%다. 고치지 않았다.
+- 렌더링한 이미지가 단순해서 실제 카메라의 이미지와 다르다. 그래서 실제 팔에는 이 정책을 그대로 쓸 수 없다. 색, 조명, 카메라의 위치를 무작위로 바꾸면서 학습시키는 일이 남았다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
-pytest tests/test_student_of_the_pick_task.py
-python reinforcement_learning/train_the_student_of_the_pick_task.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --output outputs/students/both_seed_1 --cameras both --seed 1 --workers 10
-python reinforcement_learning/look_at_the_students_of_the_pick_task.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --folder outputs/students --output-folder outputs/student_tables --workers 10
-python reinforcement_learning/make_the_video_of_the_student.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --student outputs/students/both_seed_1 --table outputs/student_tables/students.csv --output outputs/student_with_and_without_its_cameras.mp4
+pytest tests/test_pick_student.py
+python reinforcement_learning/train_pick_student.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --output outputs/students/both_seed_1 --cameras both --seed 1 --workers 10
+python reinforcement_learning/evaluate_pick_students.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --directory outputs/students --output-directory outputs/student_tables --workers 10
+python reinforcement_learning/render_student_video.py --teacher results/2026-12-27/pick_teacher/policies/middle_seed_3 --student outputs/students/both_seed_1 --table outputs/student_tables/students.csv --output outputs/student_with_and_without_its_cameras.mp4
 ```
 
-`--workers`는 장면을 모으는 프로세스의 수다. 가르치는 일은 GPU가 있으면 GPU에서 한다.
+`--workers`는 데이터를 모으는 프로세스의 수다. 신경망의 학습은 GPU가 있으면 GPU에서 한다.
 
-## 실제 팔의 모터에 맞춰 다시 배우기
+## 실제 팔의 모터에 맞춰 다시 학습하기
 
-시뮬레이션에서 배운 정책을 실제 팔로 옮기려면(Sim2Real) 두 팔이 같은 명령에 비슷하게 움직여야 한다. 지금까지 쓴 팔은 그렇지 않다. 로봇 파일의 모터가 실제 모터보다 훨씬 세게 제자리를 버틴다. 그래서 실제 팔의 기록에서 모터의 값을 찾아 시뮬레이션에 넣고(시스템 식별, System ID. 실제에서 시뮬레이션으로 옮기는 것이라 Real2Sim이라고도 한다), 그 팔로 블록 집어 넣기를 다시 배웠다. 배울 때 값을 조금씩 바꾸는 것(도메인 랜덤화, domain randomization)이 도움이 되는지도 견줬다.
+시뮬레이션에서 학습한 정책을 실제 팔에 쓰려면(Sim2Real), 같은 명령을 받았을 때 시뮬레이션의 팔과 실제 팔이 비슷하게 움직여야 한다. 지금까지 쓴 시뮬레이션의 팔은 그렇지 않다. 로봇 모델에 적힌 모터의 버티는 힘이 실제 모터보다 훨씬 강하다. 그래서 실제 팔의 기록에서 모터의 값을 찾아 시뮬레이션에 적용하고(시스템 식별, System ID), 그 팔로 블록 집어 넣기를 다시 학습했다. 실제 로봇에서 얻은 값으로 시뮬레이션을 만드는 일이라서 Real2Sim이라고도 한다. 학습할 때 모터의 값을 조금씩 바꾸는 것(도메인 랜덤화, domain randomization)이 도움이 되는지도 비교했다.
 
-기록은 실제 팔의 것이지만, 배우고 시험한 것은 모두 시뮬레이션이다.
+기록은 실제 팔에서 얻은 것이지만, 학습과 평가는 모두 시뮬레이션에서 했다.
 
-![초록은 실제 팔의 기록, 노랑은 같은 명령을 받은 시뮬레이션의 팔. 왼쪽은 로봇 파일의 모터라 3.0cm 벌어졌고, 오른쪽은 기록에서 찾은 모터라 0.3cm 안에서 겹친다](../results/2026-12-29/real_motors/real_arm_and_two_simulations_moment.png)
+![초록은 실제 팔의 기록, 노랑은 같은 명령을 받은 시뮬레이션의 팔이다. 왼쪽은 로봇 모델의 모터 값이라서 두 팔의 손끝이 3.0cm 떨어져 있고, 오른쪽은 기록에서 찾은 모터 값이라서 0.3cm 안에서 겹친다](../results/2026-12-29/real_motors/real_arm_and_two_simulations_moment.png)
 
-영상: [실제 팔의 기록과 두 시뮬레이션을 겹친 것](../results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4), [앞의 정책과 다시 배운 정책을 나란히 돌린 것](../results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4)
+영상: [실제 팔의 기록과 두 시뮬레이션을 겹쳐 보여 주는 영상](../results/2026-12-29/real_motors/real_arm_and_two_simulations.mp4), [이전 정책과 다시 학습한 정책을 나란히 보여 주는 영상](../results/2026-12-29/real_motors/the_same_policy_on_two_arms.mp4)
 
 ### 모터의 값 찾기
 
-- 기록은 2026-12-12에 사람이 조종한 시범 49개(15분)다. 팔이 받은 명령과 그때 잰 각도가 1초에 30번씩 들어 있다. 팔을 새로 움직이지는 않았다.
-- 기록의 첫 각도에서 시작해 기록된 명령만 시뮬레이션의 팔에 준다. 나온 각도가 실제 각도와 가장 가까워지는 값을 찾는다(레벤버그-마쿼트 방법).
-- 시범을 번갈아 둘로 나눠 25개로 찾고 24개로 확인한다.
-- 기준은 재기 전에 정했다. 확인하는 쪽에서 각도 오차가 로봇 파일일 때의 절반 이하이고, 손끝의 자리 오차가 1.0cm 이하일 것. 둘 다 통과했다.
+- 기록은 2026-12-12에 사람이 팔을 조종한 시범 49개(15분)다. 팔이 받은 명령과 그 시점에 측정한 각도가 1초에 30번씩 들어 있다. 이 기록을 그대로 썼고, 팔을 새로 움직이지는 않았다.
+- 시뮬레이션의 팔을 기록의 첫 각도에 놓고, 기록된 명령을 차례로 준다. 그 결과로 나온 각도가 실제 각도와 가장 가까워지는 모터의 값을 찾는다(레벤버그-마쿼트 방법).
+- 시범을 번갈아 두 그룹으로 나눠서, 25개로 값을 찾고 나머지 24개로 확인한다.
+- 합격 기준은 측정하기 전에 정했다: 확인용 시범에서 각도 오차가 로봇 모델을 그대로 쓸 때의 절반 이하이고, 손끝의 위치 오차가 1.0cm 이하일 것. 둘 다 통과했다.
 
-오차는 확인하는 쪽에서 잰 RMS다. 버티는 힘은 강성(stiffness)이라고도 하고, 제자리에서 벗어난 만큼 되돌리는 힘의 세기다.
+오차는 확인용 시범에서 계산한 RMS(제곱 평균의 제곱근)다. 버티는 힘(강성, stiffness)은 관절이 목표에서 벗어난 만큼 되돌리는 힘의 세기다.
 
-| 모터의 값 | 버티는 힘(Nm/rad) | 각도 오차 | 손끝의 자리 오차 |
+| 모터의 값 | 버티는 힘(Nm/rad) | 각도 오차 | 손끝의 위치 오차 |
 |---|---|---|---|
-| 지금 쓰는 로봇 파일(MuJoCo Menagerie) | 998 | 2.46도 | 1.78cm |
-| 제작사의 앞선 파일 | 17.8 | 1.82도 | 1.03cm |
-| Isaac Lab의 파일 | 14.7\~54.9 | 1.40도 | 1.05cm |
-| MuJoCo Playground의 파일 | 218\~265 | 1.03도 | 1.36cm |
+| 지금까지 쓴 로봇 모델(MuJoCo Menagerie) | 998 | 2.46도 | 1.78cm |
+| 제작사가 먼저 공개한 로봇 모델 | 17.8 | 1.82도 | 1.03cm |
+| Isaac Lab의 로봇 모델 | 14.7\~54.9 | 1.40도 | 1.05cm |
+| MuJoCo Playground의 로봇 모델 | 218\~265 | 1.03도 | 1.36cm |
 | **기록에서 찾은 값** | **15.9** | **0.36도** | **0.34cm** |
 
-MuJoCo Playground의 줄은 나중에 더해 다른 PC에서 쟀다. 다른 줄은 두 PC의 값이 소수 넷째 자리까지 같다.
+MuJoCo Playground의 행은 나중에 다른 PC에서 측정해 추가했다. 나머지 행은 두 PC에서 소수 넷째 자리까지 같다.
 
-![왼쪽은 모터의 값마다의 각도 오차, 오른쪽은 버티는 힘을 정해 두고 나머지를 찾았을 때의 오차. 16 근처에서 가장 작다](../results/2026-12-29/real_motors/on_another_pc/errors_and_stiffness.png)
+![왼쪽은 모터의 값마다의 각도 오차, 오른쪽은 버티는 힘을 고정하고 나머지 값을 찾았을 때의 오차다. 버티는 힘이 16 근처일 때 오차가 가장 작다](../results/2026-12-29/real_motors/on_another_pc/errors_and_stiffness.png)
 
-- 로봇 파일의 998은 잰 값이 아니라 계산한 값이다. 파일이 출처로 적은 [계산](https://github.com/Gregory119/RBE501-RL-arm-project/blob/main/gymnasium_env/calc_actuator_model.py)에 P 이득 16을 넣으면 그대로 나온다. 그 계산은 코일의 저항을 1Ω으로 두고, P 이득 16을 '1도 벗어나면 16V'로 읽는다. 저항만 바로잡으면(12V ÷ 2.7A = 4.4Ω) 225가 되지만 오차는 2.48도로 줄지 않는다.
-- 찾은 값을 쓰지 않고 따로 셈해도 비슷하다. 팔이 멈춰 있던 34번에서 팔꿈치는 평균 0.43Nm를 받치며 1.5도 처져 있었다. 나누면 16.4Nm/rad다. 어깨는 24.2, 손목은 6.6으로 흩어진다. 멈춘 관절은 마찰에도 걸려 있어 이 셈은 어림이다.
-- 정책이 목표를 옮길 수 있는 가장 빠른 속도는 1초에 86도다. 기록에는 그보다 빠른 움직임도 들어 있다(어깨와 팔꿈치는 1초에 195도가 넘는다).
+- 로봇 모델의 998은 측정한 값이 아니라 계산한 값이다. 로봇 모델이 출처로 적은 [계산식](https://github.com/Gregory119/RBE501-RL-arm-project/blob/main/gymnasium_env/calc_actuator_model.py)에 P 이득(gain) 16을 넣으면 그 값이 그대로 나온다. 그 계산에서는 코일의 저항을 1Ω으로 가정하고, P 이득 16을 '1도 벗어나면 16V'로 해석한다. 저항만 바로잡으면(12V ÷ 2.7A = 4.4Ω) 225가 되지만, 오차는 2.48도로 줄지 않는다.
+- 찾은 값을 쓰지 않고 따로 계산해도 비슷한 값이 나온다. 팔이 멈춰 있던 34번의 구간에서 팔꿈치는 평균 0.43Nm의 힘을 받으면서 1.5도 처져 있었다. 나누면 16.4Nm/rad다. 어깨는 24.2, 손목은 6.6으로 관절마다 다르다. 멈춘 관절에는 마찰도 작용하므로 이 계산은 대략적인 값이다.
+- 정책이 목표 각도를 옮길 수 있는 최고 속도는 1초에 86도다. 기록에는 그보다 빠른 움직임도 들어 있다(어깨와 팔꿈치는 1초에 195도가 넘는다).
 
-### 네 조건으로 배우기
+### 네 가지 조건으로 학습하기
 
-정책마다 600만 스텝을 배웠다. '바꿔 가며'는 에피소드마다, 관절마다, 값마다 절반에서 두 배 사이로 새로 뽑고 지연을 0\~26.7ms에서 뽑은 것이다. 시험은 세 팔에서 정책마다 300번(다섯 자리에서 60번씩)이다.
+정책마다 600만 스텝을 학습했다. 표의 '무작위로 바꾸면서'는 에피소드마다, 관절마다, 값마다 모터의 값을 2분의 1배에서 2배 사이에서 무작위로 고르고, 지연을 0\~26.7ms에서 무작위로 고른다는 뜻이다. 평가는 팔 3가지에서 정책마다 에피소드 300개(블록 위치 5곳에서 60개씩)로 했다.
 
-- 로봇 파일의 팔: 지금까지 배우고 시험한 팔이다.
-- 기록의 팔: 기록에서 찾은 모터의 팔이다. 배울 때와 시험할 때의 값은 서로 다른 절반의 기록에서 찾았다.
-- 시도마다 다른 팔: 기록의 값을 시도마다 1.5배 안에서 바꾼 팔이다. 실제 팔의 값을 정확히 알 수 없는 것을 대신한다.
+- 로봇 모델의 팔: 지금까지 학습과 평가에 쓴 팔이다.
+- 기록에 맞춘 팔: 모터의 값을 실제 팔의 기록에서 찾은 팔이다. 학습할 때 쓴 값과 평가할 때 쓴 값은, 기록을 반으로 나눠서 서로 다른 쪽에서 찾았다.
+- 에피소드마다 값이 다른 팔: 기록에서 찾은 값을 에피소드마다 1.5배 안에서 무작위로 바꾼 팔이다. 실제 팔의 값을 정확히 알 수 없으므로, 값이 조금 달라도 되는지 확인하려고 넣었다.
 
-기준은 학습을 시작하기 전에 정했다. 기록의 팔에서 전체 85% 이상, 자리마다 70% 이상이면 정책 하나가 통과다. 정책의 절반보다 많이 통과하면 그 조건은 된 것이다.
+합격 기준은 학습을 시작하기 전에 정했다. 기록에 맞춘 팔에서 전체 성공률이 85% 이상이고 블록 위치마다 70% 이상이면, 그 정책은 통과다. 정책의 절반보다 많이 통과하면 그 조건으로 학습하는 방법이 성공한 것으로 본다.
 
-| 배운 팔 | 로봇 파일의 팔 | 기록의 팔 | 시도마다 다른 팔 | 통과한 정책 |
+| 학습한 팔 | 로봇 모델의 팔 | 기록에 맞춘 팔 | 에피소드마다 값이 다른 팔 | 통과한 정책 |
 |---|---|---|---|---|
-| 로봇 파일 | 96.5% | 6.3% | 10.8% | 0 / 5 |
-| 로봇 파일, 바꿔 가며(랜덤화만) | 93.7% | 8.0% | 16.2% | 0 / 3 |
-| 기록(System ID만) | 39.0% | 96.4% | 75.7% | 3 / 3 |
-| **기록, 바꿔 가며(둘 다)** | 38.4% | **97.3%** | **94.8%** | 3 / 3 |
+| 로봇 모델 | 96.5% | 6.3% | 10.8% | 0 / 5 |
+| 로봇 모델, 무작위로 바꾸면서(도메인 랜덤화만) | 93.7% | 8.0% | 16.2% | 0 / 3 |
+| 기록에 맞춘 팔(System ID만) | 39.0% | 96.4% | 75.7% | 3 / 3 |
+| **기록에 맞춘 팔, 무작위로 바꾸면서(둘 다)** | 38.4% | **97.3%** | **94.8%** | 3 / 3 |
 
-![막대는 평균, 점은 정책 하나하나, 점선은 기준 85%](../results/2026-12-29/real_motors/policies_on_three_arms.png)
+![막대는 평균, 점은 정책 하나하나의 값, 점선은 기준 85%다](../results/2026-12-29/real_motors/policies_on_three_arms.png)
 
-![위는 같은 정책을 두 팔에서 돌린 것, 아래는 기록의 팔에서 앞의 정책과 다시 배운 정책](../results/2026-12-29/real_motors/the_same_policy_on_two_arms_moments.png)
+![위는 같은 정책을 두 팔에서 실행한 것, 아래는 기록에 맞춘 팔에서 이전 정책과 다시 학습한 정책을 실행한 것](../results/2026-12-29/real_motors/the_same_policy_on_two_arms_moments.png)
 
-- 로봇 파일의 팔로 배운 정책은 기록의 팔에서 1,500번 가운데 973번은 블록을 쥐지 못했고, 348번은 쥐고도 들지 못했다.
-- 값을 맞추지 않고 바꾸기만 해서는 되지 않는다. 998을 절반에서 두 배로 바꾸면 499\~1,996이고, 실제에 가까운 16은 그 안에 없다.
-- 값을 맞춘 뒤에 바꾸면 조금 다른 팔에서도 된다(75.7% → 94.8%). 시드마다 보면 67.0%, 84.7%, 75.3%와 89.7%, 98.3%, 96.3%로 겹치지 않는다.
+- 로봇 모델의 팔로 학습한 정책은 기록에 맞춘 팔에서 에피소드 1,500개 가운데 973개는 블록을 쥐지 못했고, 348개는 쥐었지만 들지 못했다.
+- 모터의 값을 실제 팔에 맞추지 않고 무작위로 바꾸기만 해서는 성공률이 오르지 않는다. 998을 2분의 1배에서 2배로 바꾸면 499\~1,996이고, 실제에 가까운 16은 그 범위에 들어 있지 않다.
+- 값을 맞춘 뒤에 무작위로 바꾸면서 학습하면, 값이 조금 다른 팔에서도 성공률이 높다(75.7% → 94.8%). 시드마다 보면 바꾸지 않은 쪽은 67.0%, 84.7%, 75.3%이고, 바꾸면서 학습한 쪽은 89.7%, 98.3%, 96.3%로 범위가 겹치지 않는다.
 
 ### 안 된 것과 고친 것
 
 | 안 된 것 | 고친 것 |
 |---|---|
-| 멈춰 있어야 할 관절이 조금씩 흘렀다. MuJoCo의 마찰은 조금 밀리는 제약이다 | 마찰의 제약을 단단하게 한다 |
-| 에피소드마다 모터가 다르면 벌마다 모델이 있어야 하는데, 하나가 63MB라 256벌이면 16GB다 | 보이기만 하는 모양을 빼서 하나를 2MB로 줄인다. 물리 계산은 같다 |
+| 멈춰 있어야 할 관절이 조금씩 움직였다. MuJoCo는 마찰을, 조금은 미끄러지는 제약으로 계산하기 때문이다 | 마찰 제약의 설정값을 바꿔서 미끄러지는 양을 줄였다 |
+| 에피소드마다 모터의 값이 다르면 환경마다 모델이 하나씩 있어야 한다. 모델 하나가 63MB이므로 환경이 256개면 16GB가 필요하다 | 모델에서 화면 표시에만 쓰는 메시를 빼서 2MB로 줄였다. 물리 계산의 결과는 같다 |
 
-정할 수 없었거나 남은 것도 있다.
+값을 정할 수 없었거나, 남은 일은 다음과 같다.
 
-- 명령이 모터에 닿기까지의 지연은 이 기록으로 정할 수 없었다. 0\~26.7ms에서 오차의 차이가 0.0013도로, 각도 센서의 반올림 오차(0.025도)보다 작다. 가운데 값(13.3ms)을 썼다.
-- 모든 값을 관절마다 따로 찾으면 오차는 0.35도로 비슷한데, 버티는 힘이 손목을 돌리는 관절에서만 73이 나온다(나머지는 15.2\~19.0). 여섯 개가 같은 모터라 쓰지 않았다.
-- 집게의 모터는 따로 찾지 않고 팔의 값을 썼다. 블록과 책상의 마찰도 맞추지 않았다.
-- 다시 배운 정책을 실제 팔에서 돌려 보지 않았다.
+- 명령이 모터에 도착하기까지의 지연은 이 기록으로 정할 수 없었다. 지연을 0\~26.7ms로 바꿔도 오차의 차이가 0.0013도로, 각도 센서의 반올림 오차(0.025도)보다 작다. 그래서 그 범위의 중간값(13.3ms)을 썼다.
+- 모든 값을 관절마다 따로 찾으면 오차는 0.35도로 비슷한데, 손목을 돌리는 관절(wrist\_roll)에서만 버티는 힘이 73으로 나온다(나머지는 15.2\~19.0). 관절 6개의 모터가 모두 같은 제품이므로 이 결과는 쓰지 않았다.
+- 집게의 모터 값은 따로 찾지 않고 팔의 값을 썼다. 블록과 책상의 마찰도 실제에 맞추지 않았다.
+- 다시 학습한 정책을 실제 팔에서는 실행하지 않았다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
-pytest tests/test_motors_of_the_so101.py tests/test_identification_of_the_motors.py tests/test_policies_on_three_arms.py
-python reinforcement_learning/identify_the_motors_of_the_so101.py --output-folder outputs/motors
-python reinforcement_learning/make_the_video_of_the_replays.py --motors outputs/motors/motors_of_the_real_arm.json --table outputs/motors/errors_of_the_replays.csv --output outputs/real_arm_and_two_simulations.mp4
-python reinforcement_learning/train_so101_pick_with_ppo.py --output outputs/policies/records_shaken_seed_1 --seed 1 --motors outputs/motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0
-python reinforcement_learning/try_the_pick_policies_on_three_arms.py --policies results/2026-12-27/pick_teacher/policies/middle_seed_* outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
-python reinforcement_learning/make_the_video_of_the_pick_policies_on_two_arms.py --before results/2026-12-27/pick_teacher/policies/middle_seed_3 --after outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --table outputs/policies_on_three_arms.csv --output outputs/the_same_policy_on_two_arms.mp4
+pytest tests/test_so101_motors.py tests/test_identify_so101_motors.py tests/test_policies_on_three_arms.py
+python reinforcement_learning/identify_so101_motors.py --output-directory outputs/motors
+python reinforcement_learning/render_replay_video.py --motors outputs/motors/motors_of_the_real_arm.json --table outputs/motors/errors_of_the_replays.csv --output outputs/real_arm_and_two_simulations.mp4
+python reinforcement_learning/train_pick_policy_with_ppo.py --output outputs/policies/records_shaken_seed_1 --seed 1 --motors outputs/motors/motors_of_the_real_arm.json --motor-spread 2.0
+python reinforcement_learning/evaluate_pick_policies_on_three_arms.py --policies results/2026-12-27/pick_teacher/policies/middle_seed_* outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --output-directory outputs --workers 10
+python reinforcement_learning/render_pick_policies_on_two_arms_video.py --before results/2026-12-27/pick_teacher/policies/middle_seed_3 --after outputs/policies/* --motors outputs/motors/motors_of_the_real_arm_from_the_other_half.json --table outputs/policies_on_three_arms.csv --output outputs/the_same_policy_on_two_arms.mp4
 ```
 
-`--motors`를 주지 않으면 로봇 파일의 모터이고, `--spread-of-the-motors`를 주지 않으면 값을 바꾸지 않는다. 기록은 [`results/2026-12-12/joint_records/`](../results/2026-12-12/joint_records)에 있다.
+`--motors`를 주지 않으면 로봇 모델의 모터 값을 쓰고, `--motor-spread`를 주지 않으면 값을 바꾸지 않는다. 기록은 [`results/2026-12-12/joint_records/`](../results/2026-12-12/joint_records)에 있다.
 
-## 실제 팔에 올릴 정책 준비하기
+## 실제 팔에서 실행할 정책 준비하기
 
-실제 팔에서 처음 돌릴 정책은 팔 뻗기다. 블록도 카메라도 없이 관절의 각도만 받기 때문이다. 올리기 전에 두 가지를 했다. 앞 절에서 찾은 모터의 팔(맞춘 팔)에서 팔 뻗기를 다시 배웠고, 정책을 PyTorch 없이 돌 수 있는 파일(ONNX)로 바꿨다.
+실제 팔에서 처음 실행할 정책은 팔 뻗기다. 블록도 카메라도 필요 없고 관절의 각도만 입력으로 받기 때문이다. 실행하기 전에 두 가지를 했다. 앞 절에서 찾은 모터 값을 적용한 팔(기록에 맞춘 팔)에서 팔 뻗기를 다시 학습했고, 정책을 PyTorch 없이 실행할 수 있는 파일(ONNX)로 변환했다.
 
-실제 팔에서는 아직 돌리지 않았다. 아래의 결과는 모두 시뮬레이션이다.
+실제 팔에서는 아직 실행하지 않았다. 아래의 결과는 모두 시뮬레이션이다.
 
-![두 화면의 팔은 같다. 왼쪽은 로봇 파일의 팔로 배운 앞의 정책이라 목표까지 2.9cm를 남기고 멈췄고, 오른쪽은 맞춘 팔에서 다시 배운 정책이라 0.2cm 안에 닿았다](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png)
+![두 화면의 팔은 같다. 왼쪽은 로봇 모델의 팔로 학습한 이전 정책이라서 목표에서 2.9cm 떨어진 곳에 멈췄고, 오른쪽은 기록에 맞춘 팔에서 다시 학습한 정책이라서 목표에서 0.2cm 안에 도착했다](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm_moment.png)
 
-영상: [같은 팔에서 앞의 정책과 다시 배운 정책](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4)
+영상: [같은 팔에서 이전 정책과 다시 학습한 정책을 비교하는 영상](../results/2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4)
 
-### 팔 뻗기를 맞춘 팔에서 다시 배우기
+### 팔 뻗기를 기록에 맞춘 팔에서 다시 학습하기
 
-네 조건을 견줬다. 정책은 조건마다 다섯이고, 앞 절과 같은 세 팔에서 정책마다 목표 300개를 줬다. 배우는 양(100만 스텝)과 보상과 신경망은 앞의 정책(2026-12-25, 할인율 0.9)과 같다.
+네 가지 조건을 비교했다. 정책은 조건마다 5개이고, 앞 절과 같은 팔 3가지에서 정책마다 목표 300개로 평가했다. 학습하는 스텝(100만), 보상, 신경망은 이전 정책(2026-12-25, 할인율 0.9)과 같다.
 
-- 로봇 파일: 앞의 정책이다. 새로 배우지 않았다.
-- 기록: 기록에서 찾은 모터의 팔에서 배운다.
-- 기록, 바꿔 가며: 에피소드마다 모터의 값을 절반에서 두 배 사이로, 지연을 0\~26.7ms로 새로 뽑는다.
-- 기록, 바꿔 가며, 실제처럼 잰 관측: 거기에 센서의 한계를 더한다. 각도는 센서의 한 칸(한 바퀴의 4,096분의 1, 0.088도)으로 끊어 읽고, 속도는 앞에 읽은 각도와의 차이로 구하고, 손끝의 자리는 읽은 각도로 셈한다. 실제 팔에서 얻을 수 있는 것이 이것뿐이다.
+- 로봇 모델: 이전 정책이다. 새로 학습하지 않았다.
+- 기록에 맞춘 팔: 기록에서 찾은 모터 값을 적용한 팔에서 학습한다.
+- 기록에 맞춘 팔, 무작위로 바꾸면서: 에피소드마다 모터의 값을 2분의 1배에서 2배 사이에서, 지연을 0\~26.7ms에서 무작위로 고른다.
+- 기록에 맞춘 팔, 무작위로 바꾸면서, 실제 팔과 같은 관측: 위의 조건에 센서의 한계를 추가한다. 각도는 센서가 구분할 수 있는 가장 작은 단위(한 바퀴의 4,096분의 1, 0.088도)로 반올림하고, 속도는 직전에 읽은 각도와의 차이로 계산하고, 손끝의 위치는 읽은 각도로 계산한다. 실제 팔에서는 이 값들만 얻을 수 있다.
 
-기준은 학습을 시작하기 전에 정했다. 기록의 팔에서 목표의 95% 이상이 끝에 1.5cm 안이면 정책 하나가 통과다.
+합격 기준은 학습을 시작하기 전에 정했다. 기록에 맞춘 팔에서, 목표의 95% 이상이 마지막에 오차 1.5cm 이하이면 그 정책은 통과다.
 
-| 배운 팔 | 로봇 파일의 팔 | 기록의 팔 | 시도마다 다른 팔 | 기록의 팔에서 끝의 오차 | 통과한 정책 |
+| 학습한 팔 | 로봇 모델의 팔 | 기록에 맞춘 팔 | 에피소드마다 값이 다른 팔 | 기록에 맞춘 팔에서의 마지막 오차 | 통과한 정책 |
 |---|---|---|---|---|---|
-| 로봇 파일 | 99.2% | 64.2% | 61.6% | 1.69cm | 0 / 5 |
-| 기록 | 94.5% | 99.2% | 99.1% | 0.23cm | 5 / 5 |
-| 기록, 바꿔 가며 | 91.6% | 99.2% | 99.2% | 0.25cm | 5 / 5 |
-| **기록, 바꿔 가며, 실제처럼 잰 관측** | 95.6% | **98.9%** | **98.9%** | 0.26cm | 5 / 5 |
+| 로봇 모델 | 99.2% | 64.2% | 61.6% | 1.69cm | 0 / 5 |
+| 기록에 맞춘 팔 | 94.5% | 99.2% | 99.1% | 0.23cm | 5 / 5 |
+| 기록에 맞춘 팔, 무작위로 바꾸면서 | 91.6% | 99.2% | 99.2% | 0.25cm | 5 / 5 |
+| **기록에 맞춘 팔, 무작위로 바꾸면서, 실제 팔과 같은 관측** | 95.6% | **98.9%** | **98.9%** | 0.26cm | 5 / 5 |
 
-![막대는 평균, 점은 정책 하나하나, 점선은 기준 95%](../results/2026-12-30/reach_on_the_real_motors/reach_policies_on_three_arms.png)
+![막대는 평균, 점은 정책 하나하나의 값, 점선은 기준 95%다](../results/2026-12-30/reach_on_the_real_motors/reach_policies_on_three_arms.png)
 
-- 앞의 정책은 맞춘 팔에서 목표에 못 미친 채 멈춘다. 시드마다 30.7%에서 93.7%로 들쭉날쭉하다.
-- 실제 팔에서 얻을 수 있는 관측만 써도 닿는 비율이 거의 같다(99.2%와 98.9%). 실제 팔에는 이 정책을 올린다.
-- 거꾸로도 그대로 옮겨지지 않는다. 맞춘 팔에서 배운 정책을 로봇 파일의 팔에 주면 대부분 닿지만 떤다. 정책 15개 모두, 목표 300개 가운데 249개 이상에서 끝의 1초에 1rad/s보다 빨리 움직였다. 맞춘 팔에서는 많아야 2개다.
+- 이전 정책은 기록에 맞춘 팔에서 목표에 도착하지 못하고 그 앞에서 멈춘다. 성공률이 시드마다 30.7%에서 93.7%까지 크게 다르다.
+- 실제 팔에서 얻을 수 있는 관측만 써도 성공률이 거의 같다(99.2%와 98.9%). 실제 팔에서는 이 정책을 실행한다.
+- 반대 방향으로도 정책을 그대로 쓸 수 없다. 기록에 맞춘 팔에서 학습한 정책을 로봇 모델의 팔에서 실행하면, 대부분 목표에 도착하지만 팔이 떤다. 정책 15개 모두, 목표 300개 가운데 249개 이상에서 마지막 1초에 관절이 1rad/s보다 빨리 움직였다. 기록에 맞춘 팔에서는 많아야 2개다.
 
-### ONNX로 바꾸기
+### ONNX로 변환하기
 
-실제 팔을 움직이는 보드(Jetson)에는 학습에 쓴 PyTorch를 두지 않는다. 정책을 ONNX로 바꾸면 작은 실행기(ONNX Runtime) 하나로 돈다. 바꾼 뒤에 같은 정책인지 셋을 확인한다. 팔 뻗기 다섯(위의 표의 굵은 줄), 블록 집어 넣기 셋(`records_shaken_`), 카메라만 보는 student 셋(`both_`)이 모두 통과했다.
+실제 팔을 움직이는 보드(Jetson)에는 학습에 쓴 PyTorch를 설치하지 않는다. 정책을 ONNX로 변환하면 가벼운 실행 프로그램(ONNX Runtime)만으로 실행할 수 있다. 변환한 뒤에 원래 정책과 같은지 세 가지를 확인한다. 팔 뻗기 정책 5개(위의 표에서 굵은 글씨의 행), 블록 집어 넣기 정책 3개(`records_shaken_`), 카메라의 이미지를 받는 student 3개(`both_`)가 모두 통과했다.
 
 | 확인하는 것 | 기준 | 팔 뻗기 | 블록 집어 넣기 | student |
 |---|---|---|---|---|
-| 같은 관측에서 행동의 가장 큰 차이 | 0.0001 이하 | 0.0000005 | 0.0000021 | 0.0000010 |
-| 같은 시도에서 성공한 수의 차이(300번) | 우연히 달라질 수 있는 만큼 | 0 | 1\~14(기준 23\~24) | 1\~5(기준 5\~6) |
-| 행동 하나를 내는 시간(100번 가운데 99번이 이 안) | 3.3ms 이하 | 0.017ms | 0.024ms | 1.0ms |
+| 같은 관측을 넣었을 때 명령의 최대 차이 | 0.0001 이하 | 0.0000005 | 0.0000021 | 0.0000010 |
+| 같은 에피소드 300개에서 성공한 수의 차이 | 우연히 달라질 수 있는 범위 안 | 0 | 1\~14(기준 23\~24) | 1\~5(기준 5\~6) |
+| 명령 하나를 계산하는 시간(99번째 백분위수) | 3.3ms 이하 | 0.017ms | 0.024ms | 1.0ms |
 
-- 관측은 팔 뻗기와 블록 집어 넣기에서 2,000개, student에서 300개를 견줬다. 3.3ms는 제어 주기(33.3ms)의 10분의 1이다.
-- 블록 집어 넣기에서 성공한 수가 조금 다른 것은, 접촉이 있는 과제라 소수 여섯째 자리의 차이가 시도의 끝을 바꾸기 때문이다. 이 셋은 로봇 파일의 팔에서 돌렸다.
-- 시간은 데스크톱의 CPU에서 스레드 하나로 쟀다. Jetson에서는 같은 도구(`check_the_onnx_policies.py`)로 다시 잰다. 이 도구는 numpy와 ONNX Runtime만 쓴다.
+- 비교한 관측은 팔 뻗기와 블록 집어 넣기에서 2,000개, student에서 300개다. 3.3ms는 제어 주기(33.3ms)의 10분의 1이다.
+- 블록 집어 넣기에서는 성공한 수가 조금 다르다. 물체와 접촉하는 과제에서는 소수 여섯째 자리의 차이로도 에피소드의 결과가 달라질 수 있기 때문이다. 이 정책 3개는 로봇 모델의 팔에서 실행했다.
+- 시간은 데스크톱의 CPU에서 스레드 하나로 측정했다. Jetson에서는 같은 프로그램(`check_onnx_policies.py`)으로 다시 측정한다. 이 프로그램은 numpy와 ONNX Runtime만 쓴다.
 
 ### 안 된 것과 고친 것
 
 | 안 된 것 | 고친 것 |
 |---|---|
-| ONNX 파일에 내보낸 PC의 폴더 이름이 남았다. PyTorch가 노드마다 소스 파일의 경로를 적기 때문이다 | 내보낸 뒤에 그 기록을 지운다. 계산은 바뀌지 않는다 |
+| ONNX 파일에, 변환한 PC의 폴더 이름이 남았다. PyTorch가 연산마다 소스 파일의 경로를 적기 때문이다 | 변환한 뒤에 그 기록을 지운다. 계산 결과는 바뀌지 않는다 |
 
-남은 것도 있다.
+남은 일은 다음과 같다.
 
-- 책상에 닿는 목표가 남아 있다. 기록의 팔에서 목표 1,500개 가운데 앞의 정책은 177개, 다시 배운 정책은 조건마다 27\~35개다. 책상에 가까운 낮은 목표에서 그렇다(높이의 가운데값이 3cm이고, 목표 전체는 11cm다). 보상에 책상에 닿지 말라는 것이 없기 때문이다. 실제 팔에 올리기 전에 정책과 모터 사이에 안전 장치를 둬야 한다.
-- 블록 집어 넣기와 달리, 모터의 값을 바꿔 가며 배운 이득이 보이지 않았다(시도마다 다른 팔에서 99.1%와 99.2%). 접촉이 없는 쉬운 과제라 바꾸지 않아도 이미 기준을 넘는다. 실제 팔의 값을 정확히 모르고 잃는 것도 없어서 바꿔 가며 배운 쪽을 쓴다.
-- 실제 팔에서 돌리지 않았다.
+- 팔이 책상에 닿는 목표가 남아 있다. 기록에 맞춘 팔에서 목표 1,500개 가운데 이전 정책은 177개, 다시 학습한 정책은 조건마다 27\~35개다. 책상에 가까운 낮은 목표에서 닿는다(닿은 목표의 높이는 중앙값이 3cm이고, 전체 목표는 11cm다). 책상에 닿으면 벌점을 주는 항이 보상에 없기 때문이다. 실제 팔에서 실행하기 전에 정책과 모터 사이에 안전 장치를 넣어야 한다.
+- 블록 집어 넣기와 달리, 모터의 값을 무작위로 바꾸면서 학습한 효과를 확인하지 못했다(에피소드마다 값이 다른 팔에서 99.1%와 99.2%). 접촉이 없는 쉬운 과제여서, 값을 바꾸지 않고 학습해도 이미 기준을 넘는다. 실제 팔의 값을 정확히 알 수 없고 성공률이 낮아지지도 않으므로, 무작위로 바꾸면서 학습한 정책을 쓴다.
+- 실제 팔에서는 실행하지 않았다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
 export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
 motors=results/2026-12-29/real_motors/motors
-pytest tests/test_reach_on_the_real_motors.py tests/test_policies_in_onnx.py
-python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/reach/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0 --task joints_are_measured_as_on_the_real_arm=true
-python reinforcement_learning/try_the_reach_policies_on_three_arms.py --policies outputs/reach/seed_1 --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
-python reinforcement_learning/export_the_policies_to_onnx.py --reach outputs/reach/seed_1/policy.pt --output-folder outputs/onnx
-python reinforcement_learning/check_the_onnx_policies.py --folder outputs/onnx --table outputs/onnx/onnx_policies.csv
+pytest tests/test_reach_with_real_motors.py tests/test_policies_in_onnx.py
+python reinforcement_learning/train_reach_policy_with_ppo.py --output outputs/reach/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --motor-spread 2.0 --task is_joint_measurement_realistic=true
+python reinforcement_learning/evaluate_reach_policies_on_three_arms.py --policies outputs/reach/seed_1 --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-directory outputs --workers 10
+python reinforcement_learning/export_policies_to_onnx.py --reach outputs/reach/seed_1/policy.pt --output-directory outputs/onnx
+python reinforcement_learning/check_onnx_policies.py --directory outputs/onnx --table outputs/onnx/onnx_policies.csv
 ```
 
-## 정책을 팔에서 돌리는 코드와 안전 장치
+## 정책을 팔에서 실행하는 코드와 안전 장치
 
-학습한 정책은 학습하는 환경 안에서만 돈다. 실제 팔에서 돌리려고 둘을 만들었다.
+학습한 정책은 학습 환경 안에서만 실행할 수 있다. 실제 팔에서 실행하려고 두 가지를 만들었다.
 
-- **돌리는 코드**(`run_the_reach_policy_on_the_arm.py`): 1초에 30번, 팔에서 각도를 읽고, 관측을 만들고, 정책(ONNX)에 넣고, 나온 목표를 팔에 보낸다. 실제 팔도 시뮬레이션의 팔도 같은 함수 둘(`get_observation`, `send_action`)로 움직인다. 시뮬레이션에서 시험한 코드가 그대로 실제 팔에서 돈다.
-- **안전 장치**(`guard_of_the_arm.py`): 정책과 팔 사이에 있다. 스텝마다 보내도 되는 목표인지 보고, 그대로 보내거나, 고쳐 보내거나, 팔을 그 자리에 세운다.
+- **정책을 실행하는 코드**(`run_reach_policy_on_arm.py`): 1초에 30번, 팔에서 각도를 읽고, 관측을 만들고, 정책(ONNX)에 넣고, 정책이 낸 목표를 팔에 보낸다. 실제 팔과 시뮬레이션의 팔을 모두 같은 함수 2개(`get_observation`, `send_action`)로 움직인다. 그래서 시뮬레이션에서 확인한 코드를 실제 팔에서 그대로 실행할 수 있다.
+- **안전 장치**(`arm_guard.py`): 정책과 팔 사이에서, 보내도 되는 목표인지 스텝마다 확인한다. 그 결과에 따라 목표를 그대로 보내거나, 고쳐서 보내거나, 팔을 그 위치에 멈춘다.
 
-실제 팔에서는 아직 돌리지 않았다. 고장은 시뮬레이션에서 넣었다. 관절이 막히거나 모터의 힘이 빠지는 일은 실제 팔에서 일부러 만들면 안 되기 때문이다.
+실제 팔에서는 아직 실행하지 않았다. 고장은 시뮬레이션에서 만들었다. 관절이 막히거나 모터의 힘이 빠지는 고장은 위험해서 실제 팔에서 일부러 만들 수 없기 때문이다.
 
-![손목 굽힘 관절이 막힌 장면. 안전 장치가 없는 왼쪽은 막힌 관절을 2.9N·m로 계속 밀고, 있는 오른쪽은 멈춰서 0.1N·m다](../results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png)
+![손목 굽힘 관절이 막힌 장면. 안전 장치가 없는 왼쪽 팔은 막힌 관절을 2.9N·m로 계속 밀고, 안전 장치가 있는 오른쪽 팔은 멈춰서 0.1N·m다](../results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png)
 
 영상: [안전 장치가 없는 팔과 있는 팔](../results/2026-12-30/guard_of_the_arm/the_arm_with_and_without_the_guard.mp4)
 
-### 안전 장치가 보는 것
+### 안전 장치가 확인하는 것
 
-| 보는 것 | 하는 일 |
+| 확인하는 것 | 하는 일 |
 |---|---|
-| 읽은 각도: 숫자인가, 관절의 범위 안인가, 한 스텝에 갈 수 있는 만큼만 바뀌었는가 | 앞의 목표를 그대로 둔다. 다섯 스텝 이어지면 멈춘다 |
-| 한 스텝에 걸린 시간 | 66ms(두 스텝)를 넘긴 스텝이 다섯 번 이어지면 멈춘다 |
-| 막힘: 가서 설 자세와 0.1rad 넘게 벌어져 있는데 그쪽으로 움직이지 않는가 | 다섯 스텝 이어지면 멈춘다 |
-| 책상과 팔, 팔의 두 부분 사이의 틈 | 5mm가 남도록 목표를 고친다 |
+| 읽은 각도가 정상인가: 숫자인가, 관절이 움직일 수 있는 범위 안인가, 한 스텝에 움직일 수 있는 만큼만 바뀌었는가 | 직전의 목표를 유지한다. 비정상이 다섯 스텝 이어지면 멈춘다 |
+| 한 스텝에 걸린 시간 | 66ms(두 스텝)를 넘는 스텝이 다섯 번 이어지면 멈춘다 |
+| 팔이 목표를 따라가는가: 도달할 자세와 0.1rad 넘게 차이가 나는데 그쪽으로 움직이지 않는가 | 다섯 스텝 이어지면 멈춘다 |
+| 팔과 책상 사이, 팔의 두 부분 사이의 틈 | 5mm가 남도록 목표를 고친다 |
 
-- '가서 설 자세'는 목표에서 무게로 처질 만큼을 뺀 각도다. 팔은 목표보다 조금 아래에 선다. 목표만 보면 책상에 닿는 것을 놓친다.
-- 틈은 네 자세에서 잰다. 셋은 가서 설 자세까지 가는 길의 30%, 60%, 100%다. 관절마다 빠르기가 달라, 가는 길의 가운데가 처음과 끝보다 낮을 때가 있다. 나머지 하나는 지금의 빠르기로 두 스텝(0.07초) 더 간 자세다. 새 목표를 주어도 팔은 한 스텝 안에 옮긴 만큼의 1\~19%만 움직이고, 두 스텝 뒤에야 20\~45%를 움직인다.
-- 틈을 지키는 목표 가운데 정책이 바라는 것에 가장 가까운 것을 고른다(이차 계획 문제, QP). 정책의 목표가 이미 틈을 지키면 그대로 보낸다.
-- 멈출 때는 힘을 빼지 않는다. 팔이 떨어지기 때문이다. 그때의 각도에 처질 만큼을 더해 목표로 준다.
+- '도달할 자세'는 목표에서, 팔의 무게 때문에 처질 만큼을 뺀 각도다. 팔은 목표보다 조금 아래에 멈춘다. 그래서 목표만 확인하면 팔이 책상에 닿는 것을 놓친다.
+- 틈은 자세 4개에서 계산한다. 3개는 현재 자세에서 도달할 자세까지 가는 길의 30%, 60%, 100% 지점이다. 관절마다 속도가 달라서, 가는 길의 중간이 처음과 끝보다 낮을 때가 있기 때문이다. 나머지 하나는 현재의 속도로 두 스텝(0.07초) 더 움직인 자세다. 새 목표를 보내도 팔은 한 스텝 안에 목표가 바뀐 만큼의 1\~19%만 움직이고, 두 스텝 뒤에야 20\~45%를 움직이기 때문이다.
+- 틈이 남는 목표 가운데 정책이 낸 목표에 가장 가까운 것을 계산한다(이차 계획법, QP). 정책이 낸 목표로 움직여도 틈이 남으면 그대로 보낸다.
+- 멈출 때 모터의 힘을 빼지 않는다. 팔이 떨어지기 때문이다. 멈추는 시점의 각도에 처질 만큼을 더한 값을 목표로 보낸다.
 
-### 안전 장치를 켠 채로 다시 배우기
+### 안전 장치를 켠 채로 다시 학습하기
 
-앞 절의 정책에 안전 장치를 켜기만 하면, 정책은 안전 장치가 있는 줄 모르고 책상 쪽으로 계속 간다. 그래서 안전 장치를 켠 채로 다시 배우고, 안전 장치가 고친 만큼 벌점을 줬다. 나머지는 앞 절의 정책(맞춘 모터, 바꿔 가며, 실제 팔에서 잴 수 있는 관측)과 같다. 정책은 다섯이고 하나에 100만 스텝이다.
+앞 절의 정책에 안전 장치를 연결하기만 하면, 정책은 안전 장치가 목표를 고친다는 것을 모르고 책상 쪽으로 계속 움직이려고 한다. 그래서 안전 장치를 켠 채로 다시 학습하고, 안전 장치가 목표를 고친 만큼 벌점을 줬다. 나머지 조건은 앞 절의 정책(기록에 맞춘 모터 값, 무작위로 바꾸면서, 실제 팔과 같은 관측)과 같다. 정책은 5개이고, 하나에 100만 스텝을 학습했다.
 
 ### 결과
 
-기준은 시험하기 전에 정했다. 팔은 시도마다 다르다(모터의 값을 1/1.5배에서 1.5배 사이로 바꾼다). 정책은 데스크톱에서 배우고 시험했다. 그 시험에서 나온 문제 하나와 뒤에 찾은 문제 하나를 고치고(아래의 '안 된 것과 고친 것'), 같은 정책으로 같은 시험을 다른 PC에서 처음부터 다시 했다. 아래의 숫자는 고친 뒤의 것이다. 고치기 전의 표는 `results/2026-12-30/guard_of_the_arm/before_the_fixes/`에 있다.
+합격 기준은 평가하기 전에 정했다. 모터의 값은 에피소드마다 다르다(1.5분의 1배에서 1.5배 사이에서 무작위로 고른다). 정책은 데스크톱에서 학습하고 평가했다. 그 평가에서 나온 문제 하나와 나중에 찾은 문제 하나를 고치고(아래의 '안 된 것과 고친 것'), 같은 정책을 다른 PC에서 처음부터 다시 평가했다. 아래의 숫자는 고친 뒤의 결과다. 고치기 전의 표는 `results/2026-12-30/guard_of_the_arm/before_the_fixes/`에 있다.
 
-**고장이 없을 때.** 정책마다 목표 300개를, 안전 장치 없이 한 번, 켜고 한 번 줬다. 멈춤이 없고, 목표에 닿은 비율이 1%포인트 넘게 줄지 않으면 정책 하나가 통과다.
+**고장이 없을 때.** 정책마다 목표 300개를 안전 장치 없이 한 번, 안전 장치를 켜고 한 번 실행했다. 안전 장치가 팔을 멈추지 않고, 성공률이 1%포인트 넘게 낮아지지 않으면 그 정책은 통과다.
 
-| 정책 | 목표에 닿음(없이 → 켜고) | 책상이나 제 몸에 닿은 목표 | 멈춤 | 통과한 정책 |
+| 정책 | 목표에 도착(없이 → 켜고) | 책상이나 자기 몸에 닿은 목표(없이 → 켜고) | 안전 장치가 멈춘 횟수 | 통과한 정책 |
 |---|---|---|---|---|
-| **안전 장치를 켠 채로 배운 다섯** | 1,492 → 1,489 / 1,500 | **44 → 0** | 0 | 5 / 5 |
-| 앞 절의 다섯(모르고 배움) | 1,486 → 1,478 / 1,500 | 80 → 0 | 0 | 5 / 5 |
-| 거의 배우지 않은 정책(4,096스텝) | 2 → 2 / 300 | 58 → 0 | 0 | 1 / 1 |
+| **안전 장치를 켠 채로 학습한 정책 5개** | 1,492 → 1,489 / 1,500 | **44 → 0** | 0 | 5 / 5 |
+| 앞 절의 정책 5개(안전 장치 없이 학습) | 1,486 → 1,478 / 1,500 | 80 → 0 | 0 | 5 / 5 |
+| 거의 학습하지 않은 정책(4,096스텝) | 2 → 2 / 300 | 58 → 0 | 0 | 1 / 1 |
 
-**이어지는 고장.** 새 목표를 준 지 0.5초 뒤에, 그 뒤로 가장 많이 움직일 관절에 넣었다. 안전 장치를 켠 채로 배운 정책(시드 1)으로 20번씩이다. 20번 모두 고장부터 1초 안에 멈추면 통과다.
+**계속되는 고장.** 새 목표를 준 지 0.5초 뒤에, 그 뒤로 가장 많이 움직일 관절에 고장을 넣었다. 안전 장치를 켠 채로 학습한 정책(시드 1)으로 고장마다 에피소드 20개를 실행했다. 20개 모두 고장이 난 뒤 1초 안에 멈추면 통과다.
 
-| 고장 | 고장부터 1초 안에 멈춤 | 움직여야 할 때부터 1초 안 | 책상이나 제 몸에 닿은 시도(없이 → 켜고) | 그 모터가 끝에 내던 힘(없이 → 켜고) | 판정 |
+| 고장 | 고장 뒤 1초 안에 멈춤 | 움직여야 하는 시점부터 1초 안에 멈춤 | 책상이나 자기 몸에 닿은 에피소드(없이 → 켜고) | 마지막에 그 모터가 내던 힘(없이 → 켜고) | 판정 |
 |---|---|---|---|---|---|
-| 관절이 막힘 | 19 / 20 | 20 / 20 | 6 → 0 | 2.94 → 0.11N·m | 못 미침 |
-| 모터의 힘이 빠짐 | 19 / 20 | 20 / 20 | 7 → 1 | 0.00 → 0.00N·m | 못 미침 |
-| 읽은 각도가 굳음 | 19 / 20 | 20 / 20 | 13 → 0 | 0.51 → 0.20N·m | 못 미침 |
+| 관절이 막힘 | 19 / 20 | 20 / 20 | 6 → 0 | 2.94 → 0.11N·m | 기준에 못 미침 |
+| 모터의 힘이 빠짐 | 19 / 20 | 20 / 20 | 7 → 1 | 0.00 → 0.00N·m | 기준에 못 미침 |
+| 읽은 각도가 바뀌지 않음 | 19 / 20 | 20 / 20 | 13 → 0 | 0.51 → 0.20N·m | 기준에 못 미침 |
 | 통신이 끊김 | 20 / 20 | 20 / 20 | 0 → 0 | 0.08 → 0.21N·m | 통과 |
-| 제어가 늦음 | 20 / 20 | 20 / 20 | 0 → 0 | 0.10 → 0.13N·m | 통과 |
+| 제어 주기가 늦어짐 | 20 / 20 | 20 / 20 | 0 → 0 | 0.10 → 0.13N·m | 통과 |
 
-못 미친 셋은 모두 같은 시도 하나다. 고장 난 손목이 3.6초 동안 0.1rad 넘게 움직일 일이 없어서, 고장부터 3.7초(막힘, 힘이 빠짐)와 1.03초(굳음) 뒤에 멈췄다. 이 세 고장은 그 관절이 움직여야 할 때에야 알 수 있다. 움직여야 할 때부터 재면 스무 번 모두 1초 안이다.
+기준에 못 미친 3가지는 모두 같은 에피소드 하나에서 나왔다. 이 에피소드에서는 고장 난 손목이 3.6초 동안 0.1rad 넘게 움직일 필요가 없었다. 그래서 고장이 난 지 3.7초(관절이 막힘, 힘이 빠짐)와 1.03초(각도가 바뀌지 않음) 뒤에 멈췄다. 이 3가지 고장은 그 관절이 움직여야 할 때에만 알아챌 수 있다. 움직여야 하는 시점부터 계산하면 20개 모두 1초 안에 멈췄다.
 
-**잠깐의 고장.** 통신 끊김, 늦음, 각도가 튐이 1\~3스텝만 이어진다. 멈추지 않고 20번 가운데 19번 이상 다음 목표에 닿으면 통과다. 셋 모두 멈춤 0번, 닿음 20번으로 통과했다.
+**짧은 고장.** 통신이 끊기거나, 제어 주기가 늦어지거나, 읽은 각도가 튀는 일이 1\~3스텝만 이어진다. 팔을 멈추지 않고, 에피소드 20개 가운데 19개 이상에서 다음 목표에 도착하면 통과다. 3가지 모두 한 번도 멈추지 않았고 20개 모두 목표에 도착해서 통과했다.
 
-**책상 아래 3cm에 준 목표.** 한 번도 닿지 않으면 통과다. 안전 장치가 없으면 20번 모두 책상에 닿았고, 켜면 한 번도 닿지 않았다. 가장 좁은 틈은 1.1mm다.
+**책상 면보다 3cm 아래에 준 목표.** 팔이 책상에 한 번도 닿지 않으면 통과다. 안전 장치가 없으면 20개 모두 책상에 닿았고, 켜면 한 번도 닿지 않았다. 가장 좁았던 틈은 1.1mm다.
 
 ### 안 된 것과 고친 것
 
 | 안 된 것 | 원인 | 고친 것 |
 |---|---|---|
-| 막힘과 힘이 빠짐을 20번 가운데 7번만 알아챘다 | 한계가 0.35rad라 넓었다. 모터는 0.18rad에서 이미 가장 큰 힘을 낸다. 시험이 고른 관절의 절반은 손끝을 거의 옮기지 않는 손목 돌림이었다 | 가서 설 자세와 0.1rad 넘게 벌어져 있는데 움직이지 않는 것을 본다. 고장은 손끝을 옮기는 네 관절에 넣는다 |
-| 책상 아래를 가리키면 20번 가운데 17번 닿았다 | 새 목표를 보내지 않아도 팔은 앞의 목표로 내려가고, 무게 때문에 더 처진다 | 목표가 아니라 가서 설 자세로 틈을 본다 |
-| 책상 가까이에서 팔이 걸렸다 | 틈이 좁아지는 목표를 모두 버리니 갈 곳이 없었다 | 버리지 않고, 틈을 지키는 가장 가까운 목표로 바꾼다 |
-| 안전 장치를 켜면 정책이 목표에 덜 닿았다 | 정책이 안전 장치를 모르고 책상 쪽으로 가려 했다 | 안전 장치를 켠 채로 배우고, 고친 만큼 벌점을 준다 |
-| 데스크톱의 시험에서 목표 1,500개 가운데 하나가 책상에 닿고, 그 자리에서 멈췄다(시드 3) | 높이 2.4cm의 목표로 빠르게 내려갈 때 어깨가 팔꿈치보다 먼저 가서, 틈을 재는 세 자세보다 낮은 곳을 지났다. 알아챘을 때는 새 목표로 막기에 늦었다 | 지금의 빠르기로 두 스텝 더 간 자세에서도 틈을 본다 |
-| 어떤 자세에서는 틈이 하나도 나오지 않았다. 8mm이던 책상과의 틈이 0.002rad 뒤에 30mm보다 넓은 것으로 나왔다 | 닿기 전부터 거리를 알려 달라고 모양 조각의 여유(`geom_margin`)만 넓혔다. MuJoCo는 몸체의 여유(`body_margin`)로 먼 짝을 먼저 거르고, 이 값은 저절로 따라 바뀌지 않는다 | 둘을 함께 바꾼다. 팔을 책상 쪽으로 조금씩 내리며 틈이 이어지는지 보는 테스트를 넣었다 |
+| 관절이 막히거나 힘이 빠진 고장을 20번 가운데 7번만 알아챘다 | 차이의 한계값이 0.35rad로 너무 컸다. 모터는 0.18rad만 벗어나도 이미 최대의 힘을 낸다. 그리고 고장을 넣은 관절의 절반이, 손끝의 위치를 거의 바꾸지 않는 손목 돌림 관절이었다 | 도달할 자세와 0.1rad 넘게 차이가 나는데 움직이지 않는지를 확인한다. 고장은 손끝의 위치를 바꾸는 관절 4개에 넣는다 |
+| 목표가 책상 아래에 있으면 20번 가운데 17번 책상에 닿았다 | 새 목표를 보내지 않아도 팔은 직전의 목표로 계속 내려가고, 무게 때문에 더 처진다 | 목표가 아니라 도달할 자세에서 틈을 계산한다 |
+| 책상 가까이에서 팔이 더 움직이지 못했다 | 틈이 좁아지는 목표를 모두 버렸기 때문에, 보낼 수 있는 목표가 없었다 | 버리지 않고, 틈이 남는 가장 가까운 목표로 바꿔서 보낸다 |
+| 안전 장치를 켜면 목표에 도착하는 비율이 낮아졌다 | 정책이 안전 장치가 있는 것을 모르고 책상 쪽으로 움직이려고 했다 | 안전 장치를 켠 채로 학습하고, 목표를 고친 만큼 벌점을 준다 |
+| 데스크톱의 평가에서, 목표 1,500개 가운데 하나에서 팔이 책상에 닿고 그 위치에서 멈췄다(시드 3) | 높이 2.4cm의 목표로 빠르게 내려갈 때 어깨가 팔꿈치보다 먼저 움직여서, 틈을 계산하는 자세 3개보다 낮은 곳을 지났다. 알아챘을 때는 새 목표를 보내서 막기에 늦었다 | 현재의 속도로 두 스텝 더 움직인 자세에서도 틈을 계산한다 |
+| 어떤 자세에서는 책상과의 틈이 계산되지 않았다. 8mm이던 틈이, 관절이 0.002rad 움직인 뒤에 30mm보다 넓은 것으로 나왔다 | 닿기 전부터 거리를 계산하도록 충돌 도형의 여유(`geom_margin`)만 넓혔다. 그런데 MuJoCo는 몸체의 여유(`body_margin`)로 멀리 있는 물체를 먼저 제외하고, 이 값은 자동으로 같이 바뀌지 않는다 | 두 값을 함께 바꾼다. 팔을 책상 쪽으로 조금씩 내리면서 틈이 갑자기 바뀌지 않는지 확인하는 테스트를 넣었다 |
 
-남은 것도 있다.
+남은 일은 다음과 같다.
 
-- 정책 다섯은 위의 두 줄을 고치기 전의 안전 장치로 배웠다. 고친 뒤에 다시 배우지는 않았다.
-- 힘이 빠지는 고장은 목표를 고쳐서 막을 수 없다. 힘이 없는 관절은 무게로 떨어진다. 실제 모터에서는 부하와 전류도 읽을 수 있으므로, 실제 팔에서 할 때 함께 본다.
-- 사람이나 물건이 갑자기 들어오는 것은 모른다. 실제 팔을 돌릴 때는 사람이 옆에서 지켜보고, 전원을 끊을 수 있게 둔다.
+- 정책 5개는 위의 마지막 두 가지를 고치기 전의 안전 장치로 학습했다. 고친 뒤에 다시 학습하지는 않았다.
+- 모터의 힘이 빠지는 고장은 목표를 고쳐서 막을 수 없다. 힘이 없는 관절은 무게 때문에 내려간다. 실제 모터에서는 부하와 전류도 읽을 수 있으므로, 실제 팔에서 실행할 때 그 값도 확인한다.
+- 사람이나 물건이 갑자기 팔 가까이 들어오는 것은 알아채지 못한다. 실제 팔을 움직일 때는 사람이 옆에서 지켜보고, 바로 전원을 끊을 수 있게 준비한다.
 
-### 돌리는 법
+### 실행 방법
 
 ```bash
 pip install -e ".[rl,dev]" -r reinforcement_learning/requirements_of_the_onnx.txt
 export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
 motors=results/2026-12-29/real_motors/motors
-pytest tests/test_guard_of_the_arm.py tests/test_running_the_policy_on_the_arm.py tests/test_trials_of_the_guard.py
-python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/with_the_guard/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --spread-of-the-motors 2.0 --task joints_are_measured_as_on_the_real_arm=true --task gaps_are_kept=true --task weight_of_being_corrected=0.1
-python reinforcement_learning/export_the_policies_to_onnx.py --reach outputs/with_the_guard/seed_1/policy.pt --output-folder outputs/onnx
-python reinforcement_learning/try_the_guard.py --policies outputs/onnx/*/policy.onnx --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-folder outputs --workers 10
-python reinforcement_learning/run_the_reach_policy_on_the_arm.py --policy outputs/onnx/reach_seed_1/policy.onnx --motors $motors/motors_of_the_real_arm.json --arm simulation
+pytest tests/test_arm_guard.py tests/test_run_reach_policy_on_arm.py tests/test_guard_episodes.py
+python reinforcement_learning/train_reach_policy_with_ppo.py --output outputs/with_the_guard/seed_1 --steps 1000000 --seed 1 --setting discount=0.9 --motors $motors/motors_of_the_real_arm.json --motor-spread 2.0 --task is_joint_measurement_realistic=true --task is_gap_keeping_enabled=true --task correction_weight=0.1
+python reinforcement_learning/export_policies_to_onnx.py --reach outputs/with_the_guard/seed_1/policy.pt --output-directory outputs/onnx
+python reinforcement_learning/evaluate_guard.py --policies outputs/onnx/*/policy.onnx --motors $motors/motors_of_the_real_arm_from_the_other_half.json --output-directory outputs --workers 10
+python reinforcement_learning/run_reach_policy_on_arm.py --policy outputs/onnx/reach_seed_1/policy.onnx --motors $motors/motors_of_the_real_arm.json --arm simulation
 ```
 
-마지막 줄의 `--arm simulation`을 `--arm real`로 바꾸고 `--port`, `--id`, `--scene`을 주면 LeRobot의 SO-101 팔로워를 부리게 되어 있다. `--scene`은 관절의 영점이 적힌 파일이고, 다음 절에서 만든다. 아직 실제 팔에서 돌려 보지 않았다. 도는 동안 Enter를 누르면 그 자리에 멈춘다.
+마지막 줄의 `--arm simulation`을 `--arm real`로 바꾸고 `--port`, `--id`, `--scene`을 주면 LeRobot으로 실제 SO-101 팔로워를 움직인다. `--scene`에는 관절의 영점이 적힌 파일을 주고, 이 파일은 다음 절에서 만든다. 아직 실제 팔에서는 실행하지 않았다. 실행하는 동안 Enter를 누르면 팔이 그 위치에서 멈춘다.
 
 ## 카메라 이미지로 관절의 영점 추정하기
 
@@ -1581,7 +1581,7 @@ export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
 python reinforcement_learning/estimate_camera_and_joint_zeros.py --images <이미지 폴더> --output outputs/desk
 python reinforcement_learning/validate_scene_estimation.py --scene outputs/desk/scene_of_the_pictures.json --moments outputs/desk/misfits_of_the_pictures.csv --output outputs/desk
 python reinforcement_learning/draw_arm_overlay.py --images <이미지 폴더> --scene outputs/desk/scene_of_the_pictures.json --image outputs/desk/arm_on_the_pictures.png
-python reinforcement_learning/try_the_zeros_of_the_real_arm.py --policies results/2026-12-30/guard_of_the_arm/onnx/with_the_guard/*/policy.onnx --motors results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json --scene outputs/desk/scene_of_the_pictures.json --output outputs/desk/reach_with_and_without_the_zeros.csv
+python reinforcement_learning/evaluate_joint_zero_effect.py --policies results/2026-12-30/guard_of_the_arm/onnx/with_the_guard/*/policy.onnx --motors results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json --scene outputs/desk/scene_of_the_pictures.json --output outputs/desk/reach_with_and_without_the_zeros.csv
 ```
 
 실제 책상의 이미지는 이 저장소에 넣지 않았다. 결과는 `results/2026-12-31/camera_and_zeros/`에 있다. 이 데이터셋에서는 두 카메라의 이름이 서로 바뀌어 있다. 위에서 내려다본 이미지가 `wrist`이고, 손목에서 본 이미지가 `top`이다.
@@ -1893,7 +1893,7 @@ python reinforcement_learning/render_three_layer_video.py --scene $scene --motor
 
 - 같은 값의 토크 제어기와 모델의 위치 구동기는 평균 오차의 차이가 0.011cm(기준 0.1cm 이하), 성공률의 차이가 0.0%포인트(기준 1%포인트 이하)다.
 - 강성을 100분의 1로 낮춰도, 중력을 보상하면 정책의 성공률은 99.7%에서 98.3%로 조금만 줄어든다.
-- 강성은 위치를 유지하려고 버티는 힘의 크기다. 실제 팔의 강성은 이 모델의 63분의 1이었다([위의 절](#실제-팔의-모터에-맞춰-다시-배우기)). 표의 '강성 100분의 1'에 가깝고, 실제 팔에는 중력 보상이 없다.
+- 강성은 위치를 유지하려고 버티는 힘의 크기다. 실제 팔의 강성은 이 모델의 63분의 1이었다([위의 절](#실제-팔의-모터에-맞춰-다시-학습하기)). 표의 '강성 100분의 1'에 가깝고, 실제 팔에는 중력 보상이 없다.
 - 하위 제어기가 토크를 드물게 계산하면 같은 정책의 성공률이 낮아진다. 1초에 60번이면 62.0%, 30번이면 15.0%다.
 
 영상: [`reach_policy_through_a_torque_controller.mp4`](../results/2026-12-27/torque_control/reach_policy_through_a_torque_controller.mp4)
@@ -1920,19 +1920,19 @@ python reinforcement_learning/render_torque_control_videos.py --allex-scene tele
 
 ## 장면과 과제 환경의 결과
 
-2026-12-23에 데스크톱에서 확인한 값이다. 원문과 그림, 영상은 [`results/2026-12-23/`](../results/README.md)에 있다.
+2026-12-23에 데스크톱에서 확인한 값이다. 화면 기록과 이미지, 영상은 [`results/2026-12-23/`](../results/README.md)에 있다.
 
-| 본 것 | 결과 |
+| 확인한 것 | 결과 |
 |---|---|
 | 테스트 | 13개 통과 |
-| 물리 계산의 속도 | 1초에 184,734스텝(실제 시간의 923.7배). 팔이 가만히 있는 장면에서 잰 값이다 |
-| 화면 없이 그리기 | egl, osmesa, glfw 모두 됨 |
-| 창 | 15초 동안 떴고 팔이 움직이는 모습이 보였다 |
+| 물리 계산의 속도 | 1초에 184,734스텝(실제 시간의 923.7배). 팔이 가만히 있는 장면에서 측정한 값이다 |
+| 화면 없이 렌더링하기 | egl, osmesa, glfw 모두 됨 |
+| MuJoCo의 창 | 15초 동안 열렸고, 팔이 움직이는 모습이 보였다 |
 | 과제 환경의 테스트 | 33개 통과(판정 9개, 환경 24개) |
 | Gymnasium의 환경 검사(check_env) | 통과 |
-| 제어의 속도 | 1초에 15,030번(실제 시간의 501.0배). 무작위 목표로 팔을 움직이며 잰 값이다 |
+| 제어 스텝의 계산 속도 | 1초에 15,030번(실제 시간의 501.0배). 무작위 목표로 팔을 움직이며 측정한 값이다 |
 | 자동 판정 | 블록을 상자 위에서 떨어뜨리면 0.13초에 "상자 안"이 되고 1.10초에 성공으로 끝난다. 상자 옆에 떨어뜨리거나 팔을 무작위로 움직이면 "상자 안"이 되지 않는다 |
 
 관절을 하나씩 움직인 영상: [`joints_one_by_one.mp4`](../results/2026-12-23/joints_one_by_one.mp4)
 
-자동 판정의 세 경우를 이은 영상: [`judgment_of_the_block.mp4`](../results/2026-12-23/judgment_of_the_block.mp4)
+자동 판정의 3가지 경우를 이어서 보여 주는 영상: [`judgment_of_the_block.mp4`](../results/2026-12-23/judgment_of_the_block.mp4)

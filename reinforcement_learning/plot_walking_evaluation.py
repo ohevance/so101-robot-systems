@@ -61,7 +61,7 @@ class ConditionPanel:
     # Go2만 바꾸지 않은 모델의 값이 다를 때 적는다.
     go2_default_value: float | None = None
 
-    def default_position(self, robot_name: str) -> float:
+    def find_default_position(self, robot_name: str) -> float:
         """조건을 바꾸지 않은 모델의 점이 놓일 가로축 위치."""
         value = self.default_value
         if robot_name == UNITREE_GO2.name and self.go2_default_value is not None:
@@ -89,13 +89,13 @@ def load_fall_rates(table_path: Path) -> dict[tuple[str, str], float]:
         return {(row["robot"], row["condition"]): float(row["fall_rate_percent"]) for row in csv.DictReader(file)}
 
 
-def panel_points(
+def select_panel_points(
     panel: ConditionPanel, robot_name: str, fall_rates: dict[tuple[str, str], float]
 ) -> list[tuple[float, float]]:
     points = {}
     for value in panel.values:
         points[value * panel.axis_scale] = fall_rates[(robot_name, f"{panel.condition_prefix}_{value}")]
-    points[panel.default_position(robot_name)] = fall_rates[(robot_name, STIFF_CONTACT_CONDITION)]
+    points[panel.find_default_position(robot_name)] = fall_rates[(robot_name, STIFF_CONTACT_CONDITION)]
     return sorted(points.items())
 
 
@@ -104,12 +104,12 @@ def plot_panel(axes: Axes, panel: ConditionPanel, fall_rates: dict[tuple[str, st
     axis_range = max(axis_values) - min(axis_values)
     axes.axhline(MAX_FALL_RATE_PERCENT, color=THRESHOLD_LINE_COLOR, linewidth=1.0, linestyle="--")
     for robot_name, (robot_label, color) in ROBOT_LABELS_AND_COLORS.items():
-        points = panel_points(panel, robot_name, fall_rates)
+        points = select_panel_points(panel, robot_name, fall_rates)
         offset = HORIZONTAL_OFFSETS[robot_name] * axis_range
         x_positions = [x_position + offset for x_position, _ in points]
         y_values = [fall_rate for _, fall_rate in points]
         axes.plot(x_positions, y_values, color=color, linewidth=2.0, marker="o", markersize=7, label=robot_label)
-        default_x = panel.default_position(robot_name)
+        default_x = panel.find_default_position(robot_name)
         axes.plot(
             [default_x + offset],
             [dict(points)[default_x]],

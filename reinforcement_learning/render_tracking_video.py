@@ -338,10 +338,10 @@ def main() -> None:
     arguments = read_arguments()
     video = ExplainedVideo(arguments.output)
     heading = f"휴머노이드가 사람의 동작 따라 하기: {arguments.title}"
-    video.add(card(heading, make_first_card_rows()), seconds=SECONDS_OF_THE_FIRST_CARD)
+    video.add(card(heading, make_first_card_rows()), duration_s=SECONDS_OF_THE_FIRST_CARD)
     render_motion(video, arguments, make_model_with_tiled_floor())
     rows = load_summary_rows(arguments.results_table, arguments.motion.stem)
-    video.add(card(f"결과: {arguments.title}", make_last_card_rows(rows)), seconds=SECONDS_OF_THE_LAST_CARD)
+    video.add(card(f"결과: {arguments.title}", make_last_card_rows(rows)), duration_s=SECONDS_OF_THE_LAST_CARD)
     video.close()
 
 

@@ -1,7 +1,7 @@
 """이미 만들어진 영상에 설명을 넣는다: 앞뒤의 설명 화면, 시간에 따라 바뀌는 글과 색, 화면에 보이는 것의 설명.
 
 다시 만들 수 없는 영상(예: 빌린 서버에서 만든 영상)에 쓴다. 정책을 다시 실행할 수 있으면
-make_the_explained_videos_of_the_reach_policies.py를 쓰는 것이 낫다. 그쪽은 스텝마다 계산해서 판정을 표시한다.
+render_reach_policy_videos.py를 쓰는 것이 낫다. 그쪽은 스텝마다 계산해서 판정을 표시한다.
 여기에서 넣는 글은 사람이 기록을 보고 목록 파일에 적은 것이고, 영상에서 측정한 것이 아니다.
 
 실행: python add_video_explanation.py --list explanations_of_other_videos.json --directory ../results

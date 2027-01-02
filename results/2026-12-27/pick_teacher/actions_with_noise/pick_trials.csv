@@ -1,4 +1,4 @@
-policy,number_of_the_place,forward,left,turn_in_degrees,is_success,seconds,how_far
+policy,position_number,forward_m,left_m,yaw_deg,is_success,duration_s,outcome
 middle_seed_1,1,0.20960777249428184,0.03988871068184349,14.059252872130962,True,3.433333333333333,in the box
 middle_seed_1,1,0.19656619288635718,0.04626787774650445,9.187155732333556,True,3.3,in the box
 middle_seed_1,1,0.197789418700345,0.03642048346655657,-1.2022597605766192,True,4.366666666666666,in the box

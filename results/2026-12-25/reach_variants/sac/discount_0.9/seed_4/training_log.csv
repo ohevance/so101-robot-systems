@@ -1,4 +1,4 @@
-number_of_the_row,steps_done,seconds_since_the_start,steps_per_second,mean_sum_of_rewards_of_an_episode,mean_distance_at_the_end_of_a_target_with_noise_cm,fraction_of_successes_with_noise,entropy_coefficient,entropy_of_the_policy,loss_of_the_action_values,mean_action_value,loss_of_the_policy,mean_distance_of_the_evaluation_cm,largest_distance_of_the_evaluation_cm,fraction_of_successes_of_the_evaluation
+row,environment_steps,elapsed_s,steps_per_second,mean_episode_return,mean_final_error_with_noise_cm,success_rate_with_noise,entropy_coefficient,policy_entropy,action_value_loss,mean_action_value,policy_loss,evaluation_mean_error_cm,evaluation_max_error_cm,evaluation_success_rate
 1,2048,0.21,9588.1,-73.92799529159896,17.00477153462851,0.0,nan,nan,nan,nan,nan,,,
 2,4096,0.46,8855.0,-70.6315227841294,16.65335923947505,0.0,nan,nan,nan,nan,nan,,,
 3,6144,19.23,319.5,-71.75392202160016,17.728026801566937,0.0,0.3940292298793793,3.4153947830200195,0.039139896631240845,6.691948890686035,-7.960153579711914,,,

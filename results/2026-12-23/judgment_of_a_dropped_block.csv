@@ -1,4 +1,4 @@
-seconds,height_of_the_block_m,is_between_the_walls,is_below_the_rim,is_released_by_the_arm,is_in_the_box
+time_s,block_height_m,is_between_walls,is_below_rim,is_released_by_arm,is_in_box
 0.0333,0.11510,yes,no,yes,no
 0.0667,0.09929,yes,no,yes,no
 0.1000,0.07259,yes,no,yes,no

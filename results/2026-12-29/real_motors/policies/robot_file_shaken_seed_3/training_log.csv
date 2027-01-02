@@ -1,4 +1,4 @@
-update,steps,seconds,mean_reward,share_grasped,share_lifted,share_in_the_box,standard_deviation_of_the_actions,approximate_divergence,share_of_successes_in_the_evaluation
+update,environment_steps,elapsed_s,mean_reward,grasped_fraction,lifted_fraction,in_box_fraction,action_standard_deviation,approximate_kl_divergence,evaluation_success_rate
 1,12288,4.3,0.35018607429901777,0.016194661458333332,0.007731119791666667,0.0,0.6060709357261658,0.008705545216798782,
 2,24576,5.7,0.3363796070609091,0.017171223958333332,0.01025390625,0.0,0.6059795022010803,0.010607588104903698,
 3,36864,7.1,0.5215766333390183,0.058349609375,0.037760416666666664,0.0,0.6054732203483582,0.00963857676833868,

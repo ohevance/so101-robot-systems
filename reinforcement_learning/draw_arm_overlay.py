@@ -110,7 +110,7 @@ def main() -> None:
     arguments = parser.parse_args()
 
     records = read_real_arm_records()
-    episode_indices = {record.number_of_the_episode for record in records}
+    episode_indices = {record.episode_index for record in records}
     images = read_images(arguments.images, OVERHEAD_CAMERA_NAME, episode_indices)
     _, validation_images = split_by_episode(images)
     estimator = SceneEstimator(ArmSilhouette(), records)

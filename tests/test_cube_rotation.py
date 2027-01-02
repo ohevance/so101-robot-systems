@@ -44,7 +44,7 @@ from hand_options import ALLEX_MODEL_PATH  # noqa: E402  위와 같은 이유다
 from hand_policy import HandActorCritic, load_policy, save_policy  # noqa: E402  위와 같은 이유다.
 from leap_hand import LEAP_MODEL_PATH, load_leap_hand  # noqa: E402  위와 같은 이유다.
 from measure_finger_joint_speeds import compute_joint_speeds  # noqa: E402  위와 같은 이유다.
-from ppo import RunningAverage  # noqa: E402  위와 같은 이유다.
+from ppo import RunningStatistics  # noqa: E402  위와 같은 이유다.
 from rotation_hand import (  # noqa: E402  위와 같은 이유다.
     CUBE_FRICTION,
     LINK_FRICTION,
@@ -405,12 +405,10 @@ def test_action_standard_deviation_decreases() -> None:
     )
     networks = HandActorCritic(32, 63, 15, 0.7)
     networks.limit_action_standard_deviation(0.4)
-    standard_deviations = torch.exp(networks.logarithm_of_the_standard_deviation.detach())
+    standard_deviations = torch.exp(networks.log_standard_deviation.detach())
     numpy.testing.assert_allclose(standard_deviations.numpy(), 0.4, rtol=1e-6)
     networks.limit_action_standard_deviation(0.6)
-    numpy.testing.assert_allclose(
-        torch.exp(networks.logarithm_of_the_standard_deviation.detach()).numpy(), 0.4, rtol=1e-6
-    )
+    numpy.testing.assert_allclose(torch.exp(networks.log_standard_deviation.detach()).numpy(), 0.4, rtol=1e-6)
 
 
 @pytest.mark.parametrize(("observes_cube", "observes_phase"), [(False, True), (True, True), (False, False)])
@@ -469,15 +467,15 @@ def test_randomization_scale_grows_linearly() -> None:
 
 def test_saved_policy_reproduces_network_actions(tmp_path: Path) -> None:
     networks = HandActorCritic(45, 63, 15, 0.2)
-    observation_statistics = RunningAverage((45,))
+    observation_statistics = RunningStatistics((45,))
     random_generator = numpy.random.default_rng(5)
-    observation_statistics.add(random_generator.normal(2.0, 3.0, (200, 45)))
+    observation_statistics.update(random_generator.normal(2.0, 3.0, (200, 45)))
     observations = random_generator.normal(2.0, 3.0, (8, 45))
     save_policy(networks.export_policy(observation_statistics), tmp_path / "policy.npz")
     policy = load_policy(tmp_path / "policy.npz")
-    visible_orientations = torch.as_tensor(observation_statistics.normalized(observations), dtype=torch.float32)
+    visible_orientations = torch.as_tensor(observation_statistics.normalize(observations), dtype=torch.float32)
     both = torch.cat([visible_orientations, torch.zeros(8, 63)], dim=1)
-    expected = networks.mean_of_the_actions(both).detach().numpy()
+    expected = networks.predict_action_mean(both).detach().numpy()
     numpy.testing.assert_allclose(policy.compute_actions(observations), expected, atol=1e-5)
 
 

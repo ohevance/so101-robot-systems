@@ -21,16 +21,16 @@ from demonstration_tracking_environment import (
     DemonstrationTrackingEnvironment,
     build_reference_motions,
 )
-from motors_of_the_so101 import MotorsOfTheTraining, load_the_motors
+from motors_of_the_so101 import TrainingMotors, load_the_motors
 from normalized_policy import NormalizedPolicy, make_policy, save_policy
 from ppo import (
-    CollectedExperience,
-    ScaleOfTheRewards,
-    SettingsOfPpo,
-    advantages_and_returns,
-    optimizer_for,
-    set_the_learning_rate,
-    update_the_networks,
+    ExperienceBatch,
+    PpoSettings,
+    RewardScaler,
+    compute_advantages_and_returns,
+    make_optimizer,
+    set_learning_rate,
+    update_networks,
 )
 from real_table_environment import build_real_table, load_scene
 from so101_pick_environments import NUMBER_OF_JOINTS
@@ -40,7 +40,7 @@ STEPS_PER_ROLLOUT = 48
 STEPS_PER_UPDATE = ENVIRONMENT_COUNT * STEPS_PER_ROLLOUT
 DEFAULT_TRAINING_STEPS = 10_000_000
 INITIAL_LOG_STANDARD_DEVIATION = -0.5
-PPO_SETTINGS = SettingsOfPpo(number_of_minibatches=6, number_of_epochs=5)
+PPO_SETTINGS = PpoSettings(minibatch_count=6, epoch_count=5)
 UPDATES_BETWEEN_LOG_LINES = 10
 TRACKING_POLICY_FILE_NAME = "follower.pt"
 TRAINING_LOG_NAME = "training_log.csv"
@@ -77,8 +77,8 @@ def convert_to_tensor(values: numpy.ndarray) -> torch.Tensor:
 
 
 def collect_rollout(
-    policy: NormalizedPolicy, environment: DemonstrationTrackingEnvironment, reward_scaler: ScaleOfTheRewards
-) -> tuple[CollectedExperience, RolloutStatistics]:
+    policy: NormalizedPolicy, environment: DemonstrationTrackingEnvironment, reward_scaler: RewardScaler
+) -> tuple[ExperienceBatch, RolloutStatistics]:
     """지금의 정책으로 모든 환경을 48스텝 실행해서 학습 데이터를 수집한다."""
     environment_count = environment.environment_count
     rollout_shape = (STEPS_PER_ROLLOUT, environment_count)
@@ -92,18 +92,18 @@ def collect_rollout(
     networks = policy.networks
     normalizer = policy.observation_normalizer
     for step in range(STEPS_PER_ROLLOUT):
-        policy_observation = environment.observations()
-        normalizer.add(policy_observation)
-        observations[step] = normalizer.normalized(policy_observation)
+        policy_observation = environment.make_observations()
+        normalizer.update(policy_observation)
+        observations[step] = normalizer.normalize(policy_observation)
         with torch.no_grad():
-            distribution = networks.distribution_of_the_actions(convert_to_tensor(observations[step]))
+            distribution = networks.make_action_distribution(convert_to_tensor(observations[step]))
             sampled_actions = distribution.sample()
             log_probabilities[step] = distribution.log_prob(sampled_actions).sum(dim=1).numpy()
-            values[step] = networks.value_of(convert_to_tensor(observations[step])).numpy()
+            values[step] = networks.predict_value(convert_to_tensor(observations[step])).numpy()
         actions[step] = sampled_actions.numpy()
         result = environment.step(actions[step])
         is_done_now = result.is_terminated | result.is_truncated
-        rewards[step] = reward_scaler.scaled(result.rewards, is_done_now)
+        rewards[step] = reward_scaler.scale(result.rewards, is_done_now)
         # 기준 동작이 끝나서 끝난 에피소드에는, 계속했다면 받았을 보상의 예측값(크리틱의 출력)을 더한다.
         # 기준 동작에서 벗어나서 끝난 에피소드에는 더하지 않는다.
         rewards[step, result.is_truncated] += PPO_SETTINGS.discount * values[step, result.is_truncated]
@@ -115,13 +115,15 @@ def collect_rollout(
         if is_done_now.any():
             environment.reset_to_random_reference_states(numpy.flatnonzero(is_done_now))
     with torch.no_grad():
-        last_values = networks.value_of(convert_to_tensor(normalizer.normalized(environment.observations()))).numpy()
-    advantages, returns = advantages_and_returns(rewards, values, last_values, is_done, PPO_SETTINGS)
+        last_values = networks.predict_value(
+            convert_to_tensor(normalizer.normalize(environment.make_observations()))
+        ).numpy()
+    advantages, returns = compute_advantages_and_returns(rewards, values, last_values, is_done, PPO_SETTINGS)
     sample_count = STEPS_PER_ROLLOUT * environment_count
-    experience = CollectedExperience(
+    experience = ExperienceBatch(
         observations=convert_to_tensor(observations.reshape(sample_count, TRACKING_OBSERVATION_SIZE)),
         actions=convert_to_tensor(actions.reshape(sample_count, NUMBER_OF_JOINTS)),
-        logarithms_of_the_probabilities=convert_to_tensor(log_probabilities.reshape(sample_count)),
+        log_probabilities=convert_to_tensor(log_probabilities.reshape(sample_count)),
         values=convert_to_tensor(values.reshape(sample_count)),
         advantages=convert_to_tensor(advantages.reshape(sample_count)),
         returns=convert_to_tensor(returns.reshape(sample_count)),
@@ -161,21 +163,21 @@ def main() -> None:
         arguments.seed,
         build_real_table(scene, motors),
         build_reference_motions(demonstrations),
-        MotorsOfTheTraining(motors, arguments.motor_randomization_spread, arguments.max_delay_steps),
+        TrainingMotors(motors, arguments.motor_randomization_spread, arguments.max_delay_steps),
         thread_count=arguments.threads,
     )
     policy = make_policy(TRACKING_OBSERVATION_SIZE, INITIAL_LOG_STANDARD_DEVIATION)
-    optimizer = optimizer_for(policy.networks, PPO_SETTINGS)
-    reward_scaler = ScaleOfTheRewards(ENVIRONMENT_COUNT, PPO_SETTINGS.discount)
+    optimizer = make_optimizer(policy.networks, PPO_SETTINGS)
+    reward_scaler = RewardScaler(ENVIRONMENT_COUNT, PPO_SETTINGS.discount)
     sample_order_generator = torch.Generator()
     sample_order_generator.manual_seed(arguments.seed)
     log_rows: list[TrainingLogRow] = []
     update_count = arguments.steps // STEPS_PER_UPDATE
     start_time_s = time.monotonic()
     for update in range(1, update_count + 1):
-        set_the_learning_rate(optimizer, PPO_SETTINGS.learning_rate * (1.0 - (update - 1) / update_count))
+        set_learning_rate(optimizer, PPO_SETTINGS.learning_rate * (1.0 - (update - 1) / update_count))
         experience, statistics = collect_rollout(policy, environment, reward_scaler)
-        result = update_the_networks(policy.networks, optimizer, experience, PPO_SETTINGS, sample_order_generator)
+        result = update_networks(policy.networks, optimizer, experience, PPO_SETTINGS, sample_order_generator)
         row = TrainingLogRow(
             update=update,
             environment_steps=update * STEPS_PER_UPDATE,
@@ -184,10 +186,8 @@ def main() -> None:
             early_terminations_per_episode_second=float(numpy.mean(statistics.terminated_fractions)) * 30.0,
             joint_error_deg=float(numpy.rad2deg(numpy.mean(statistics.joint_errors_rad))),
             hand_error_cm=float(numpy.mean(statistics.hand_errors_m)) * CENTIMETERS_PER_METER,
-            action_standard_deviation=float(
-                torch.exp(policy.networks.logarithm_of_the_standard_deviation.detach()).mean()
-            ),
-            approximate_kl_divergence=result.approximate_divergence,
+            action_standard_deviation=float(torch.exp(policy.networks.log_standard_deviation.detach()).mean()),
+            approximate_kl_divergence=result.approximate_kl_divergence,
         )
         log_rows.append(row)
         if update % UPDATES_BETWEEN_LOG_LINES == 0 or update == update_count:

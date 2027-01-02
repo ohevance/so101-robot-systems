@@ -7,7 +7,7 @@ import pytest
 import torch
 from action_chunk_queue import ActionChunkPolicy, ActionChunkQueue
 from demonstration_replay import SceneFromJointRecords
-from motors_of_the_so101 import MotorsOfTheTraining, load_the_motors
+from motors_of_the_so101 import TrainingMotors, load_the_motors
 from normalized_policy import load_policy, save_policy
 from real_table_environment import RealTablePickEnvironment, build_real_table
 from residual_action import (
@@ -24,7 +24,7 @@ from residual_policy_training import (
     SUCCESS_REWARD,
     ResidualPolicyTrainer,
 )
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_table_scene import SO101_MODEL_FILE
 
 REAL_ARM_MOTORS_PATH = (
     Path(__file__).resolve().parents[1] / "results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json"
@@ -136,7 +136,7 @@ def test_output_is_action_without_imitation() -> None:
 def test_saved_residual_policy_reproduces_actions(tmp_path: Path) -> None:
     torch.manual_seed(4)
     residual_policy = make_residual_policy()
-    residual_policy.observation_normalizer.add(
+    residual_policy.observation_normalizer.update(
         numpy.random.default_rng(0).normal(2.0, 3.0, (50, RESIDUAL_OBSERVATION_SIZE))
     )
     save_policy(residual_policy, tmp_path / "correction.pt", {"seed": 4})
@@ -148,26 +148,26 @@ def test_saved_residual_policy_reproduces_actions(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않았다")
+@pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 받지 않았다")
 def test_update_changes_residual_but_not_imitation() -> None:
     torch.manual_seed(1)
     motors = load_the_motors(REAL_ARM_MOTORS_PATH)
-    environment = RealTablePickEnvironment(6, 1, build_real_table(SCENE, motors), MotorsOfTheTraining(motors))
+    environment = RealTablePickEnvironment(6, 1, build_real_table(SCENE, motors), TrainingMotors(motors))
     residual_policy = make_residual_policy()
-    before = residual_policy.networks.logarithm_of_the_standard_deviation.detach().clone()
-    value_before_update = residual_policy.networks.network_of_the_value[0].weight.detach().clone()
+    before = residual_policy.networks.log_standard_deviation.detach().clone()
+    value_before_update = residual_policy.networks.value_network[0].weight.detach().clone()
     policy = CountingChunkPolicy()
     trainer = ResidualPolicyTrainer(
         residual_policy, environment, ActionChunkQueue(policy, 6), SUCCESS_REWARD, update_count=2, seed=1
     )
     _, statistics = trainer.update()
     # 처음에는 크리틱(critic)만 학습한다.
-    assert torch.equal(before, residual_policy.networks.logarithm_of_the_standard_deviation)
-    assert not torch.equal(value_before_update, residual_policy.networks.network_of_the_value[0].weight)
+    assert torch.equal(before, residual_policy.networks.log_standard_deviation)
+    assert not torch.equal(value_before_update, residual_policy.networks.value_network[0].weight)
     trainer.completed_updates = CRITIC_ONLY_UPDATES
     trainer.update_count = CRITIC_ONLY_UPDATES + 1
     trainer.update()
-    after = residual_policy.networks.logarithm_of_the_standard_deviation
+    after = residual_policy.networks.log_standard_deviation
     assert trainer.get_steps_per_update() == 6 * STEPS_PER_ROLLOUT
     assert len(statistics.grasped_fractions) == STEPS_PER_ROLLOUT
     assert not torch.equal(before, after)
@@ -175,14 +175,14 @@ def test_update_changes_residual_but_not_imitation() -> None:
     assert sum(policy.observation_counts) >= 6 * 17
 
 
-@pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않았다")
+@pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 받지 않았다")
 def test_success_ends_episode_with_single_reward() -> None:
     motors = load_the_motors(REAL_ARM_MOTORS_PATH)
-    environment = RealTablePickEnvironment(2, 1, build_real_table(SCENE, motors), MotorsOfTheTraining(motors))
-    environment.steps_done[:] = 0
+    environment = RealTablePickEnvironment(2, 1, build_real_table(SCENE, motors), TrainingMotors(motors))
+    environment.completed_steps[:] = 0
     # 첫째 환경의 블록을 상자 안에 놓는다. 팔은 시작 자세에 있어서 블록에 닿지 않는다.
     box_center = numpy.array([environment.task_table.box_center_m])
-    environment.put_the_blocks(numpy.array([0]), box_center, numpy.array([0.0]))
+    environment.place_blocks(numpy.array([0]), box_center, numpy.array([0.0]))
     trainer = ResidualPolicyTrainer(
         make_residual_policy(has_imitation=False), environment, None, SUCCESS_REWARD, 1, seed=1
     )
@@ -195,4 +195,4 @@ def test_success_ends_episode_with_single_reward() -> None:
     total_rewards = numpy.sum(rewards, axis=0)
     assert total_rewards.tolist() == [1.0, 0.0]
     # 성공한 환경은 새 에피소드를 시작했으므로, 블록이 다시 상자 밖에 있다.
-    assert not environment.blocks_in_the_box(environment.seen)[0]
+    assert not environment.are_blocks_in_box(environment.seen)[0]

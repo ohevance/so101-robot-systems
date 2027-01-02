@@ -21,12 +21,12 @@ from action_chunk_queue import ActionChunkQueue
 from demonstration_replay import compute_actions_toward
 from normalized_policy import NormalizedPolicy, make_policy
 from real_table_environment import EvaluatedPolicy
-from so101_pick_environments import HIGHEST_ACTION, LOWEST_ACTION, NUMBER_OF_JOINTS, NUMBER_OF_OBSERVED_VALUES
+from so101_pick_environments import HIGHEST_ACTION, LOWEST_ACTION, NUMBER_OF_JOINTS, OBSERVATION_SIZE
 
 MAX_RESIDUAL_CHANGE_PER_STEP_RAD = numpy.array([0.02, 0.02, 0.02, 0.02, 0.02, 0.06])
 MAX_RESIDUAL_RAD = numpy.array([0.3, 0.3, 0.3, 0.3, 0.3, 0.6])
 LOOKAHEAD_STEPS = (0, 10, 30)
-RESIDUAL_OBSERVATION_SIZE = NUMBER_OF_OBSERVED_VALUES + len(LOOKAHEAD_STEPS) * NUMBER_OF_JOINTS + NUMBER_OF_JOINTS
+RESIDUAL_OBSERVATION_SIZE = OBSERVATION_SIZE + len(LOOKAHEAD_STEPS) * NUMBER_OF_JOINTS + NUMBER_OF_JOINTS
 # 학습을 시작할 때 명령에 넣는 무작위 변화의 크기(표준편차). 보정은 누적되므로 작게 시작한다.
 # 0.5로 시작하면 모방 정책이 원래 하던 동작까지 망가진다.
 RESIDUAL_INITIAL_STANDARD_DEVIATION = 0.3
