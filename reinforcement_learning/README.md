@@ -105,6 +105,13 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `look_at_the_errors_by_when_the_curriculum_reached_a_target.py` | 평가의 목표를 커리큘럼이 그 목표에 이르는 때로 나눠 오차를 본다 |
 | `table_of_the_four_trainings.py`, `large_misses_of_the_evaluation.py` | 학습 묶음 여럿을 시드마다의 표와 가운데값으로 한 표에 놓고, 평가에서 크게 빗나간 목표(5cm를 넘게 남김)를 뽑는다 |
 | `compare_the_parts_of_the_hand_task.py` | 손의 과제에서 하나씩 빼고 배운 정책들을 같은 자로 견준 표와 그림을 만든다 |
+| `demonstration_replay.py`, `estimate_scene_from_joint_records.py`, `compare_demonstration_replay_on_two_scenes.py`, `plot_recovered_table_scene.py` | 실제 팔의 시범을 시뮬레이션의 책상에서 재생한다. 관절의 기록만으로 추정한 책상과 사진에서 측정한 책상을 비교한다 |
+| `real_table_environment.py`, `demonstration_selection.py` | 실제 책상에 맞춘 과제 환경(배치, 모터 값, 팔의 시작 자세)과, 그 환경에서 재생이 성공해서 학습에 쓸 수 있는 시범을 고르는 코드 |
+| `act_imitation_policy.py`, `action_chunk_queue.py`, `train_act_on_demonstrations.py` | 시범을 모방하도록 학습하는 정책(LeRobot의 ACT). 한 번에 출력한 여러 스텝의 목표(명령 묶음)를 한 스텝씩 꺼내 쓴다 |
+| `residual_action.py`, `residual_policy_training.py`, `normalized_policy.py`, `train_residual_policy_with_ppo.py` | 모방 정책의 출력에 더하는 작은 보정(residual)을 PPO로 학습한다. 보상은 블록을 상자에 넣었을 때만 준다 |
+| `demonstration_tracking_environment.py`, `train_tracking_policy_with_ppo.py`, `evaluate_demonstration_tracking.py` | 시범과 같이 움직일수록 보상을 많이 주는 환경과 그 학습, 그리고 시범을 얼마나 잘 따라가는지 평가하는 코드 |
+| `evaluate_policies_on_real_table.py` | 시범으로 학습한 정책들을 같은 평가 에피소드로 비교한다 |
+| `plot_learning_from_demonstrations.py`, `episode_video_panels.py`, `render_demonstration_learning_videos.py` | 결과를 그림 한 장으로 그리고, 두 정책을 나란히 보여 주는 영상을 만든다 |
 
 테스트는 `tests/`의 `test_so101_table_scene.py`, `test_so101_table_judgment.py`, `test_so101_table_environment.py`에 있다. MuJoCo나 Gymnasium이 없거나 모델을 받지 않은 곳에서는 건너뛴다.
 
@@ -129,6 +136,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 손으로 정육면체를 돌리는 것의 테스트는 `test_cube_on_the_hand.py`에, 블록 집기를 더 촘촘한 물리에서 시험하는 것의 테스트는 `test_try_the_pick_policies_with_finer_physics.py`에 있다. LEAP 손이나 ALLEX의 모델을 받지 않은 곳에서는 그것이 필요한 것을 건너뛴다.
 
 손의 과제에서 하나씩 빼는 것의 테스트는 `test_compare_the_parts_of_the_hand_task.py`와 `test_cube_on_the_hand.py`에 있다.
+
+시범에서 시작하는 강화학습의 테스트는 `test_demonstration_replay.py`, `test_real_table_environment.py`, `test_act_imitation_policy.py`, `test_residual_action.py`, `test_demonstration_tracking_environment.py`, `test_render_demonstration_learning_videos.py`에 있다. ACT를 쓰는 테스트는 LeRobot이 설치된 가상 환경에서만 실행된다.
 
 ## 쓰는 법
 
@@ -1545,6 +1554,86 @@ python reinforcement_learning/try_the_zeros_of_the_real_arm.py --policies result
 ```
 
 실제 책상의 사진은 이 저장소에 넣지 않았다. 결과는 `results/2026-12-31/camera_and_zeros/`에 있다. 이 데이터셋에서는 두 카메라의 이름이 서로 바뀌어 있다: 위에서 내려다본 것이 `wrist`, 손목에서 본 것이 `top`이다.
+
+## 실제 팔의 시범에서 시작하는 강화학습
+
+블록을 집어 상자에 넣는 과제를 처음부터 강화학습으로 학습시키려면 보상을 다섯 단계로 설계해야 했다. 여기서는 사람이 실제 팔을 조종해서 기록한 시범 49개에서 시작한다. 방법은 두 가지다.
+
+- **모방 정책에 보정을 더하기(post-training):** 시범을 모방하도록 학습한 정책(ACT)은 바꾸지 않고, 그 정책의 출력에 더하는 작은 보정(residual)만 강화학습으로 학습한다. 보상은 블록을 상자에 넣었을 때만 준다.
+- **시범을 따라가면 받는 보상(모방 보상, motion tracking):** 시범과 같이 움직일수록 보상을 많이 준다. 과제의 단계별 보상은 설계하지 않는다.
+
+시범은 실제 팔로 기록한 것이지만, 학습과 평가는 모두 시뮬레이션에서 했다.
+
+영상: [시범만 모방한 정책과, 그 정책에 강화학습으로 학습한 보정을 더한 정책](../results/2026-12-31/learning_from_the_demonstrations/imitation_and_correction.mp4), [시범의 명령을 그대로 재생한 것과, 시범을 따라가도록 학습한 정책](../results/2026-12-31/learning_from_the_demonstrations/replay_and_following.mp4)
+
+### 시범을 시뮬레이션으로 옮기기(Real2Sim)
+
+시범의 기록에는 관절에 보낸 명령과 관절의 각도, 그리고 카메라 사진이 있다. 책상의 어디에 무엇이 있었는지는 사진에서 측정한다.
+
+- 관절의 영점(각도를 0으로 읽는 위치), 카메라의 위치, 상자와 블록의 위치는 [위에서](#사진에서-카메라와-관절의-영점-찾기) 찾은 값이다. 시범마다 블록의 위치와 방향을 첫 사진에서 측정한다.
+- 시뮬레이션의 책상이 실제 책상과 맞는지는 재생으로 확인했다. 시범에 기록된 명령을 시뮬레이션에서 그대로 재생했을 때 블록이 상자에 들어가는지 본다. 시범 49개 가운데 43개가 성공했다. 검증용 시범 24개만 보면 83%가 성공했다(합격 기준 80%).
+- 처음에는 사진을 쓰지 않고 관절의 기록만으로 책상의 배치를 추정했다. 그렇게 추정한 책상에서도 시범 41개의 재생이 성공했지만, 실제 책상과 다른 배치였다. 아래의 '안 된 것과 고친 것'에 적었다.
+
+### 방법
+
+- **모방 정책**은 실제 팔에서 20번 가운데 17번 성공한 정책과 같은 종류인 ACT(LeRobot 0.7.0)다. 카메라 영상 대신 블록의 위치와 방향을 숫자로 입력받는다. 시범은 팔의 시작 자세와 블록의 위치를 조금씩 바꿔 20번씩 더 재생해서 수를 늘렸다(데이터 증강).
+- **보정은 누적된다.** 한 스텝에 0.02rad까지(집게는 0.06rad) 늘리거나 줄일 수 있고, 누적된 보정은 0.3rad(집게는 0.6rad)를 넘지 못한다. 블록이 상자 안에 1초 동안 있으면 보상 1을 한 번 주고 에피소드를 끝낸다. 에피소드의 절반은 시범을 재생한 동작의 중간 상태에서 시작한다. PPO로 3,000만 스텝 동안 학습했다.
+- **모방 보상**은 관절의 각도, 블록을 기준으로 한 손의 위치, 집게를 벌린 정도, 블록의 위치를 따라 할 기준 동작(reference, 시범을 재생해서 얻은 동작)과 비교해서 준다. 에피소드는 기준 동작에서 무작위로 고른 순간에서 시작하고, 손이나 블록이 기준 동작에서 8cm 넘게 벗어나면 끝난다. 1,000만 스텝 동안 학습했다.
+- **비교 대상이 둘 있다.** 하나는 같은 보상으로 모방 정책 없이 학습한 정책이다. 다른 하나는 시범을 전혀 쓰지 않은 정책이다. 사람이 다섯 단계로 설계한 보상으로 학습하고, 에피소드의 절반을 과제의 중간 상태(역기구학으로 미리 만든 동작에서 가져온 상태)에서 시작한다.
+
+### 결과
+
+정책마다 두 구역에서 에피소드 300개씩 평가했다. '주변'은 시범에서 블록이 놓여 있던 위치에서 1cm, 15도 이내이고, '사이'는 시범의 위치들 사이다. 합격 기준은 학습하기 전에 정했다: 전체 성공률 85% 이상, 블록 위치마다 성공률 70% 이상.
+
+| 정책 | 주변(중앙값, 최솟값\~최댓값) | 사이 | 기준을 통과한 시드: 주변 / 사이 |
+|---|---|---|---|
+| 시범의 명령을 그대로 재생 | 81.3% | 54.7% | 0 / 1, 0 / 1 |
+| 모방 정책(ACT) | 82.3%(76.3\~84.7) | 53.3%(48.7\~65.0) | 0 / 5, 0 / 5 |
+| **모방 정책 + 강화학습으로 학습한 보정** | 91.7%(88.3\~95.7) | 90.0%(83.0\~93.3) | 5 / 5, 4 / 5 |
+| **시범을 따라가면 받는 보상(모방 보상)** | 96.0%(94.3\~98.7) | 90.7%(84.3\~92.0) | 5 / 5, 4 / 5 |
+| 모방 정책 없이, 성공했을 때만 보상 | 0.0%(0.0\~0.0) | 0.0%(0.0\~0.0) | 0 / 2, 0 / 2 |
+| 시범 없이, 사람이 다섯 단계로 설계한 보상 | 99.7%(98.0\~100.0) | 97.7%(96.0\~98.3) | 3 / 3, 3 / 3 |
+
+![왼쪽은 학습하는 동안의 성공률, 오른쪽은 학습을 마친 뒤의 평가. 점 하나가 정책 하나다](../results/2026-12-31/learning_from_the_demonstrations/learning_from_the_demonstrations.png)
+
+- **시범만 모방한 정책은 다섯 개 모두 합격 기준에 못 미쳤다.** 시범에 없던 위치('사이')에서 성공률이 53.3%다.
+- **보정을 더하면 같은 위치에서 성공률이 90.0%가 된다.** 시드 다섯 개 가운데 네 개가 두 구역 모두에서 기준을 통과했고, 시드 1은 '사이'에서 83.0%였다. 블록을 상자에 넣을 때까지 걸리는 시간도 8.9초에서 5.0초로 줄었다('주변', 중앙값).
+- **시범을 따라가도록 학습한 정책은 '주변'에서 96.0%, '사이'에서 90.7%다.** 시드 다섯 개 가운데 네 개가 두 구역 모두에서 기준을 통과했고, 시드 4는 '사이'에서 84.3%였다. 시범의 속도를 그대로 따라가기 때문에 9.0초가 걸린다.
+- **모방 정책 없이 성공했을 때만 보상을 주면 학습이 되지 않았다(0.0%).** 사람이 다섯 단계로 설계한 보상으로 학습한 정책은 99.7%, 97.7%이고 3.1초가 걸린다. 시범에서 시작한 두 방법은 단계별 보상을 설계하지 않고도 기준을 통과했지만, 잘 설계한 보상으로 학습한 정책에는 못 미친다.
+
+### 안 된 것과 고친 것
+
+| 안 된 것 | 원인 | 고친 것 |
+|---|---|---|
+| 처음 학습한 보정(1,000만 스텝)은 '주변'에서 시드 다섯 개 가운데 세 개만 기준을 통과했고(86.0, 89.7, 86.7, 96.0, 90.7%), '사이'에서는 하나도 통과하지 못했다(76.0\~84.0%) | 학습하는 동안 평가한 성공률이 끝까지 오르고 있었다. 학습이 끝나기 전에 멈춘 것이다 | 학습 스텝을 3,000만으로 늘렸다 |
+| 처음에 쓴 시뮬레이션의 책상은 실제 책상과 달랐다. 손목 관절이 90도 가까이 돌아가 있었다 | 관절의 기록만으로 배치를 추정했다. 블록을 손이 있던 위치에 손의 방향대로 놓았기 때문에, 손이 돌아가 있으면 블록도 함께 돌아가서 재생이 성공했다 | 사진에서 관절의 영점과 블록의 위치를 측정하고, 모든 정책을 다시 학습했다 |
+| 시범 44개만으로 학습한 정책은 시작 자세만 보고 어느 시범인지 외웠다. 시범과 똑같은 자세에서 시작하면 75%, 조금 다르면 11%가 성공했다(다른 PC, 작은 신경망) | 팔의 시작 자세가 시범마다 조금씩 다르다 | 시작 자세와 블록의 위치를 바꿔 재생해서 시범의 수를 늘렸다. 45%가 됐다 |
+| 스텝마다 새로 정하는 보정은 300만 스텝에서 성공률이 55% 근처에 머물렀다(다른 PC) | 한 스텝 동안만 준 무작위 변화는 모터에서 평균되어 없어져서, 손이 다른 위치로 움직여 보지 못한다 | 보정이 누적되게 했다 |
+| 학습을 시작하자 모방 정책만 쓸 때보다 성공률이 낮아졌다(32% → 7%, 다른 PC) | 크리틱(critic)이 상태의 가치를 아직 모르는 채로 액터(actor)를 갱신했다 | 처음에는 크리틱만 학습하고, 명령에 넣는 무작위 변화의 크기를 줄였다 |
+| 3,000만 스텝을 학습한 뒤에도 보정을 더한 정책의 시드 1('사이' 83.0%)과 시범을 따라가는 정책의 시드 4('사이' 84.3%)는 기준에 못 미쳤다 | 원인을 확인하지 못했다. 시드만 다른 다섯 개 가운데 하나씩이다 | 고치지 않았다. 다섯 개 가운데 네 개가 기준을 통과했다고 그대로 적는다 |
+| 영상의 마지막 카드가 전체 결과와 다르게 읽혔다. '보정을 더한 정책도 83.0%로 기준에 못 미친다'고 적혔는데, 시드 다섯 개의 중앙값은 90.0%다 | 영상을 만드는 프로그램이 항상 시드 1을 보여 주고 카드에도 그 숫자만 적었다. 시드 1은 다섯 개 가운데 성공률이 가장 낮았다 | 성공률이 중앙값인 정책을 보여 주고, 카드에는 모든 시드의 중앙값과 범위, 기준을 통과한 시드의 수를 적는다 |
+
+재생이 성공한다는 것과 시뮬레이션이 실제와 같다는 것은 다르다. 관절의 기록만으로 추정한 책상은 재생의 합격 기준(80%)에 시범 한 개가 모자란 79%였고, 이 숫자만으로는 손목 관절이 90도 돌아가 있다는 것을 알 수 없었다. 실제 카메라 사진과 비교하고 나서야 알 수 있었다.
+
+### 실행 방법
+
+```bash
+export PYTHONPATH=reinforcement_learning:teleop_eval MUJOCO_GL=egl
+motors=results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json
+scene=results/2026-12-31/camera_and_zeros/scene_of_the_pictures.json
+pytest tests/test_demonstration_replay.py tests/test_real_table_environment.py tests/test_residual_action.py tests/test_demonstration_tracking_environment.py
+python reinforcement_learning/estimate_scene_from_joint_records.py --motors $motors --output outputs/scene
+python reinforcement_learning/compare_demonstration_replay_on_two_scenes.py --motors $motors --scene-from-records outputs/scene/scene_of_the_records.json --scene-from-images $scene --output outputs/desk
+python reinforcement_learning/train_act_on_demonstrations.py --scene $scene --motors $motors --seed 1 --steps 20000 --device cuda --output outputs/policies/imitation/seed_1
+python reinforcement_learning/train_residual_policy_with_ppo.py --scene $scene --motors $motors --seed 1 --steps 30000000 --threads 2 --imitation outputs/policies/imitation/seed_1/act.pt --device cuda --output outputs/policies/corrected/seed_1
+python reinforcement_learning/train_tracking_policy_with_ppo.py --scene $scene --motors $motors --seed 1 --steps 10000000 --threads 1 --output outputs/policies/follower/seed_1
+python reinforcement_learning/evaluate_policies_on_real_table.py --scene $scene --motors $motors --policies outputs/policies --output outputs
+python reinforcement_learning/evaluate_demonstration_tracking.py --scene $scene --motors $motors --tracking-policies outputs/policies/follower --output outputs
+```
+
+결과는 `results/2026-12-31/learning_from_the_demonstrations/`에 있다. 결과 표의 열 이름은 지금의 코드가 쓰는 이름이고, 시드마다의 화면 기록(`training_screen.txt`)은 실행했을 때의 화면 그대로다.
+
+남은 것: 이 정책들을 실제 팔에서 실행하는 것은 아직 하지 못했다.
 
 ## 토크로 팔을 움직이기
 
