@@ -23,7 +23,7 @@ import matplotlib.pyplot as pyplot
 import numpy
 from draw_the_arm_on_the_pictures import DOTS_PER_INCH, POINTS_OF_THE_SMALL_TEXT, use_a_korean_font
 from evaluate_walking_in_mujoco import EVALUATED_ACTION_DELAY_STEPS, STIFF_CONTACT_CONDITION
-from locomotion_runs import MOST_PERCENT_OF_FALLS, MOST_VELOCITY_ERROR
+from locomotion_runs import MAX_FALL_RATE_PERCENT, MAX_VELOCITY_ERROR_MPS
 from matplotlib.axes import Axes
 from mujoco_walking_simulation import CONTROL_TIMESTEP_S
 from plot_walking_evaluation import (
@@ -84,7 +84,7 @@ class ComparisonRow:
     velocity_error_mps: float
 
     def passes(self) -> bool:
-        return self.fall_rate_percent <= MOST_PERCENT_OF_FALLS and self.velocity_error_mps <= MOST_VELOCITY_ERROR
+        return self.fall_rate_percent <= MAX_FALL_RATE_PERCENT and self.velocity_error_mps <= MAX_VELOCITY_ERROR_MPS
 
 
 def load_rows(table_path: Path, method: str, seed: int) -> list[ComparisonRow]:
@@ -151,10 +151,10 @@ def print_verdicts(rows: list[ComparisonRow], comparison: Comparison) -> None:
 
 
 def plot_robot(axes: Axes, rows: list[ComparisonRow], comparison: Comparison, robot_name: str) -> None:
-    axes.axhline(MOST_PERCENT_OF_FALLS, color=THRESHOLD_LINE_COLOR, linewidth=1.0, linestyle="--")
+    axes.axhline(MAX_FALL_RATE_PERCENT, color=THRESHOLD_LINE_COLOR, linewidth=1.0, linestyle="--")
     axes.annotate(
-        f"합격 기준 {MOST_PERCENT_OF_FALLS:.0f}%",
-        xy=(float(numpy.mean(comparison.axis_values[:2])), MOST_PERCENT_OF_FALLS),
+        f"합격 기준 {MAX_FALL_RATE_PERCENT:.0f}%",
+        xy=(float(numpy.mean(comparison.axis_values[:2])), MAX_FALL_RATE_PERCENT),
         xytext=(0, 3),
         textcoords="offset points",
         ha="center",

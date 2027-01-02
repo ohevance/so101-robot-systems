@@ -46,7 +46,7 @@ from explained_video import (
     draw_a_filled_label,
     regular_font,
 )
-from locomotion_runs import MOST_PERCENT_OF_FALLS
+from locomotion_runs import MAX_FALL_RATE_PERCENT
 from mujoco_walking_simulation import (
     CONTROL_TIMESTEP_S,
     DEFAULT_SETTINGS,
@@ -303,7 +303,7 @@ def fall_count_row(
 ) -> RowOfACard:
     row = rows[(robot_name, condition)]
     color = RED
-    if float(row["fall_rate_percent"]) <= MOST_PERCENT_OF_FALLS:
+    if float(row["fall_rate_percent"]) <= MAX_FALL_RATE_PERCENT:
         color = GREEN
     return RowOfACard(label, color, f"{row['episodes']}번 가운데 {row['falls']}번 넘어짐")
 

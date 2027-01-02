@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy
 import torch
-from locomotion_runs import MOST_PERCENT_OF_FALLS, MOST_VELOCITY_ERROR
+from locomotion_runs import MAX_FALL_RATE_PERCENT, MAX_VELOCITY_ERROR_MPS
 from mujoco_walking_simulation import EpisodeResult, SimulationSettings, WalkingSimulation, load_policy, run_episode
 from walking_robots import UNITREE_GO2, WALKING_ROBOTS
 
@@ -144,8 +144,8 @@ def write_summary_table(rows: list[dict[str, object]], path: Path) -> None:
 
 
 def verdict(row: dict[str, object]) -> str:
-    fall_rate_passes = float(row["fall_rate_percent"]) <= MOST_PERCENT_OF_FALLS
-    if fall_rate_passes and float(row["velocity_error_mps"]) <= MOST_VELOCITY_ERROR:
+    fall_rate_passes = float(row["fall_rate_percent"]) <= MAX_FALL_RATE_PERCENT
+    if fall_rate_passes and float(row["velocity_error_mps"]) <= MAX_VELOCITY_ERROR_MPS:
         return "통과"
     return "기준에 못 미침"
 

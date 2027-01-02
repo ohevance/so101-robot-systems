@@ -10,7 +10,7 @@
 - 초록은 정상, 빨강은 문제, 파랑은 하는 중이다.
 - 마지막 화면에 결과가 적혀 있다.
 - 팔 뻗기의 영상은 저장된 정책을 `make_the_explained_videos_of_the_reach_policies.py`로 다시 돌려 그렸다. 책상에 닿은 채 버티는 에피소드는 끝의 거리가 아래의 기록과 조금 다르다(SAC 시드 4의 에피소드 2에서 27.30cm와 27.25cm, 22.73cm와 22.53cm). 판정은 같다.
-- 2026-12-23의 영상 둘은 처음 영상에 `put_an_explanation_on_a_video.py`로 설명을 붙였다.
+- 2026-12-23의 영상 2개는 처음에 만든 영상에 `add_video_explanation.py`로 설명을 넣은 것이다.
 - 그 뒤에 넣는 영상도 같은 규칙으로 만든다. `2026-12-26/keyboard_teleop/`의 영상은 2026-12-29에 만들었다.
 
 ## 2026-12-12
@@ -120,11 +120,11 @@
 | `reach_variants/task/desk_penalty/seed_?/desk_contacts.txt` | 결과를 받은 뒤 | `count_the_desk_contacts_of_the_reach_evaluation.py` | 책상에 닿으면 벌점을 준 정책 다섯 개에서 책상에 닿은 목표 |
 | `reach_variants/task/with_the_time_left/seed_2/episode_0.txt`, `reach_variants/episode_0_of_the_default_ppo_seed_5.txt`, `reach_variants/time_left_by_target.txt` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py`, 마지막 파일은 평가 표를 `awk`로 셈 | 남은 시간을 관측에 넣은 정책과 기본 과제의 정책으로 같은 에피소드를 돌린 기록(0.5초마다 한 줄), 몇 번째 목표인가로 나눈 끝의 오차 |
 | `reach_variants/reach_variants_of_ppo.mp4`, `reach_variants/reach_variants_of_task.mp4`, `reach_variants/reach_variants_of_sac.mp4`와 같은 이름에 `_moments.png`를 붙인 그림 셋 | 결과를 받은 뒤 | `make_the_explained_videos_of_the_reach_policies.py`(영상), `ffmpeg`(그림) | 같은 목표 세 개(에피소드 0)를 네 정책이 하는 영상과 4초, 8초, 12초의 장면. 정책은 설정마다 오차가 가운데인 시드다. PPO: 기본값(시드 5), 할인율 0.9(시드 3), 학습률 3e-3(시드 5), 람다 0(시드 5). 과제: 기본 과제(시드 5), 성공에만 보상(시드 3), 행동의 벌점을 뺌(시드 5), 남은 시간을 더함(시드 2). SAC: 기본값(시드 2), 할인율 0.9(시드 4), 할인율 0.999(시드 4), 엔트로피 계수 0.2(시드 4) |
-| `isaac_lab/screen.txt`, `isaac_lab/screen_2.txt` | 16:00\~17:15 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Isaac Lab을 설치하고 돌린 두 번의 화면 |
-| `isaac_lab/server/` | 같은 실행 | `uv sync` 따위 | 설치의 기록, 패키지의 목록, GPU의 확인 |
+| `isaac_lab/screen.txt`, `isaac_lab/screen_2.txt` | 16:00\~17:15 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Isaac Lab을 설치하고 실행한 기록. 두 번에 나눠서 실행했다 |
+| `isaac_lab/server/` | 같은 실행 | `uv sync` 등 | 설치 기록, 패키지 목록, GPU를 확인한 기록 |
 | `isaac_lab/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 32개. 명령, 콘솔, GPU의 기록과, 학습 31개의 설정(`params/`)과 마지막 체크포인트. 중간 체크포인트와 TensorBoard 파일은 넣지 않았다 |
-| `isaac_lab/runs/video/` | 같은 실행 | `isaaclab play --video`, `ffmpeg`, `put_an_explanation_on_a_video.py` | 서버가 만든 영상, 가운데를 자른 영상, 설명을 붙인 영상(`isaaclab_reach_policy_explained.mp4`) |
-| `isaac_lab/tables/` | 결과를 받은 뒤 | `look_at_the_isaaclab_trainings.py` | 실행 31개의 표와 그림 |
+| `isaac_lab/runs/video/` | 같은 실행 | `isaaclab play --video`, `ffmpeg`, `add_video_explanation.py` | 서버가 만든 영상, 가운데 부분을 확대한 영상, 설명을 넣은 영상(`isaaclab_reach_policy_explained.mp4`) |
+| `isaac_lab/tables/` | 결과를 받은 뒤 | `summarize_isaaclab_trainings.py` | 실행 31개의 표와 그림 |
 
 ## 2026-12-26
 
@@ -148,11 +148,11 @@
 | `reach_variants_at_equal_steps/inside_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.txt`, `reach_variants_at_equal_steps/excursions_and_the_error_of_sac.png` | 결과를 받은 뒤 | `look_inside_the_sac_trainings_of_the_variants.py`, `draw_the_excursions_and_the_error_of_the_sac_variants.py` | 999,424스텝까지 학습한 SAC 둘(기본값과 할인율 0.9)의 튄 구간, 행동 가치의 예측, 평균 오차 |
 | `reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.txt`, `episode_20.mp4`와 `seed_4/episode_0.txt`, `episode_0.mp4` | 결과를 받은 뒤 | `look_at_one_episode_of_the_reach_evaluation.py` | 크게 빗나간 두 가지를 다시 돌린 기록(0.5초마다 한 줄)과 영상. 시드 3의 에피소드 20은 팔이 접힌 채 멈추고(14.81cm), 시드 4의 에피소드 0은 셋째 목표에서 아래팔이 어깨에 닿은 채 9.55cm를 남긴다 |
 | `reach_variants_at_equal_steps/reach_policy_of_seed_1_moments.png`, `reach_variants_at_equal_steps/two_kinds_of_large_misses.png` | 결과를 받은 뒤 | `ffmpeg`(영상의 장면을 한 장에 놓음) | 시드 1의 영상의 여섯 장면, 크게 빗나간 두 에피소드의 두 장면씩 |
-| `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 돌린 화면과 설치의 기록 |
-| `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
-| `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 셋의 장면 네 개씩 |
-| `locomotion/screen.txt`, `locomotion/server/` | 19:38\~21:08 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2, H1, G1의 평지 걷기를 학습하고 점수를 잰 화면과 설치의 기록 |
-| `locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 13개. 명령, 콘솔, GPU의 기록과, 학습의 설정(`params/`)과 마지막 체크포인트. 영상 셋에는 설명을 붙인 것(`*_explained.mp4`)이 함께 있다 |
+| `isaac_sim/screen.txt`, `isaac_sim/server/` | 14:21\~14:58 | `isaaclab train`, `isaaclab play`, `isaaclab random_agent` | Isaac Sim 6.3.0.0을 설치하고 실행한 기록 |
+| `isaac_sim/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 8개. 영상 3개에는 설명을 넣은 것(`*_explained.mp4`)이 함께 있다 |
+| `isaac_sim/*_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 영상 3개에서 장면을 4개씩 모은 그림 |
+| `locomotion/screen.txt`, `locomotion/server/` | 19:38\~21:08 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2, H1, G1의 평지 걷기를 학습하고 평가한 기록과 설치 기록 |
+| `locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 13개. 명령, 콘솔, GPU의 기록과, 학습의 설정(`params/`)과 마지막 체크포인트. 영상 3개에는 설명을 넣은 것(`*_explained.mp4`)이 함께 있다 |
 | `keyboard_teleop/screen.txt` | 20:14 전(37분 28초) | `teleoperate_the_table_task.py`, `check_the_recorded_attempts.py`, `replay_the_recorded_attempts.py` | 데스크톱의 화면의 원문: 테스트 68개, 정해 둔 동작의 조종자가 창 없이 5번과 창에서 2번 블록을 상자에 넣음, 창 없이 남긴 시도의 검사와 다시 돌리기(차이 0), 창을 그리는 장치와 시간. 5단계(사람의 조종)는 이 실행에서 하지 않았다. 1단계의 "CPU 코어 1개"는 그 PC의 코어 수가 아니다. 코어 수를 읽은 명령(`nproc`)이 스레드 수의 설정(`OMP_NUM_THREADS=1`)을 따랐다. 그 PC의 코어는 12개다 |
 | `keyboard_teleop/script/`, `keyboard_teleop/window_script/` | 같은 실행 | `teleoperate_the_table_task.py --operator script`(뒤의 것은 `--window`) | 남긴 시도 5개와 2개(`attempt_*.npz`), 시도마다 한 줄인 표(`attempts.csv`), 세션의 기록(`session.json`) |
 | `keyboard_teleop/on_another_pc/screen.txt` | 결과를 받은 뒤 | `check_the_recorded_attempts.py`, `replay_the_recorded_attempts.py`, `how_far_off_the_hand_may_be.py`, `try_the_grasps_of_the_scripted_operator.py`, `make_the_video_of_the_guide_in_the_window.py` | 다른 PC의 화면의 원문: 데스크톱이 남긴 시도 7개의 검사와 다시 돌리기(차이 0), 집는 자리를 옮긴 표, 턱의 방향과 잡는 높이를 바꾼 표, 길잡이를 켠 창의 실행 |
@@ -160,7 +160,7 @@
 | `keyboard_teleop/on_another_pc/guide_in_the_window.mp4` | 같은 실행 | `make_the_video_of_the_guide_in_the_window.py` | 설명이 들어간 영상(67초). 길잡이를 켠 창을 스텝마다 그대로 읽은 것이다 |
 | `keyboard_teleop/on_another_pc/guide_in_the_window_moments.png` | 그 뒤 | `ffmpeg` | 위의 영상의 네 장면(블록 위로 가기, 그리퍼 닫기, 상자 위로 가기, 성공) |
 | `keyboard_teleop/on_another_pc/recorded_attempts.mp4` | 결과를 받은 뒤 | `look_at_the_recorded_attempts.py` | 데스크톱의 `script/`의 시도 다섯 개를 기록만으로 다시 그린 영상(54초). 띠의 글은 영어다 |
-| `keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4` | 그 뒤 | `put_an_explanation_on_a_video.py --list teleop_eval/explanations_of_the_videos.json` | 위의 영상에 설명을 붙인 것 |
+| `keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4` | 그 뒤 | `add_video_explanation.py --list teleop_eval/explanations_of_the_videos.json` | 위의 영상에 설명을 넣은 것 |
 | `sim_regression/screen.txt` | 20:17 전(2분 10초) | `pytest`, `check_the_regression_of_the_simulation.py`, 조사 도구(저장소에 넣지 않았다) | 데스크톱의 화면의 원문: 테스트 32개, 견준 것 12개가 모두 통과, MKL이 쓰는 명령어 집합을 바꿔 다시 한 평가 세 번, 가장 작은 차이를 넣었을 때 자란 크기, 시작할 때의 접촉, 접촉의 마찰, 한 곳을 일부러 바꿨을 때 어느 묶음이 알아채는지. 화면의 `<준비물 폴더>`는 도구들을 풀어 둔 폴더다 |
 | `sim_regression/on_another_pc/screen.txt` | 결과를 받은 뒤 | `pytest`, `check_the_regression_of_the_simulation.py`(세 번: 그대로, `MKL_ENABLE_INSTRUCTIONS=AVX2`, `MKL_ENABLE_INSTRUCTIONS=SSE4_2`) | 다른 PC의 화면의 원문: 회귀 시험의 테스트 26개, 견준 것 12개가 세 번 모두 통과, 저장된 정책의 평균 오차 0.4406cm, 0.4389cm, 0.4372cm |
 
@@ -175,16 +175,16 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `retargeting/retargeting_summary.csv`, `retargeting/retargeting_steps.csv` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 방법과 상한마다의 요약(16줄)과, 판정에 쓴 방법의 스텝마다의 기록(7,200줄) |
 | `retargeting/retargeting_errors_and_times.png`, `retargeting/retargeting_moments.png` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 오차, 계산 시간, 몸과의 거리의 그림과, 영상의 네 장면 |
 | `retargeting/retargeting_so101_to_allex.mp4` | 같은 실행 | `look_at_the_retargeting_from_so101_to_allex.py` | 두 로봇을 나란히 그린 영상(에피소드 1개, 12초) |
-| `retargeting/retargeting_so101_to_allex_explained.mp4` | 결과를 받은 뒤 | `put_an_explanation_on_a_video.py` | 위의 영상에 설명을 붙인 것 |
+| `retargeting/retargeting_so101_to_allex_explained.mp4` | 결과를 받은 뒤 | `add_video_explanation.py` | 위의 영상에 설명을 넣은 것 |
 | `torque_control/screen.txt` | 13:12\~13:24 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 8개, 여덟 가지의 값과 판정, 제어기 14가지의 평가 |
 | `torque_control/torque_control_of_the_allex_arm.csv` | 같은 실행 | `measure_the_torque_control_of_the_allex_arm.py` | ALLEX의 오른팔에서 잰 값(52줄) |
 | `torque_control/reach_policy_through_a_torque_controller.csv` | 같은 실행 | `run_the_reach_policy_through_a_torque_controller.py` | 제어기마다의 평가(14줄) |
 | `torque_control/torque_control_of_the_allex_arm.mp4`, `torque_control/reach_policy_through_a_torque_controller.mp4` | 같은 실행 | `make_the_videos_of_the_torque_control.py` | 설명이 들어간 영상 둘 |
 | `torque_control/torque_control_moments.png` | 결과를 받은 뒤 | `ffmpeg` | 첫 영상의 두 장면(중력 보상, 벽에 닿기) |
-| `go2_locomotion/screen.txt`, `go2_locomotion/server/` | 15:12\~16:03 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2를 값 하나씩만 바꿔 다섯 번 학습하고 판정한 화면과 설치의 기록 |
-| `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 점수 10개, 영상 5개) |
-| `go2_locomotion/tables/` | 결과를 받은 뒤 | `look_at_the_locomotion_trainings.py` | 이틀의 학습 여덟 번의 표와, Go2의 학습 여섯 번의 그림 |
-| `go2_locomotion/go2_before_and_after.mp4`, `go2_before_and_after_explained.mp4`, `go2_before_and_after_moment.png` | 결과를 받은 뒤 | `ffmpeg`, `put_an_explanation_on_a_video.py` | 300번과 1,000번 학습한 정책의 영상을 나란히 놓은 것, 설명을 붙인 것과 그 한 장면 |
+| `go2_locomotion/screen.txt`, `go2_locomotion/server/` | 15:12\~16:03 | `isaaclab train`, `isaaclab play` | 빌린 서버(NVIDIA T4)에서 Go2를 값을 바꿔 가며 5번 학습하고 평가한 기록과 설치 기록 |
+| `go2_locomotion/runs/` | 같은 실행 | 폴더마다의 `command.txt` | 실행 20개(학습 5개, 평가 10개, 영상 5개) |
+| `go2_locomotion/tables/` | 결과를 받은 뒤 | `summarize_locomotion_trainings.py` | 이틀 동안 실행한 학습 8개의 표와, Go2의 학습 6개의 그림 |
+| `go2_locomotion/go2_before_and_after.mp4`, `go2_before_and_after_explained.mp4`, `go2_before_and_after_moment.png` | 결과를 받은 뒤 | `ffmpeg`, `add_video_explanation.py` | 300번과 1,000번 반복해서 학습한 정책을 나란히 놓은 영상, 설명을 넣은 영상, 그 영상의 한 장면 |
 | `pick_teacher/screen.txt` | 20:34\~21:22 | `pytest`, 아래의 도구 셋 | 화면의 원문: 테스트 21개, 학습 7개의 진행, 정책마다 300번의 평가와 판정 |
 | `pick_teacher/policies/` | 같은 실행 | `train_so101_pick_with_ppo.py` | 학습 7개의 정책 파일과 기록. `middle_`은 절반을 과제의 중간에서, `start_`는 언제나 처음부터 시작한 것 |
 | `pick_teacher/pick_policies.csv`, `pick_teacher/pick_trials.csv`, `pick_teacher/pick_learning_curves.png` | 같은 실행 | `look_at_the_pick_policies.py` | 정책마다의 결과(7줄), 시도마다의 결과(2,100줄), 학습 곡선 |

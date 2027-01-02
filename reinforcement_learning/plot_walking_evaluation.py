@@ -24,7 +24,7 @@ from evaluate_walking_in_mujoco import (
     STIFF_CONTACT_CONDITION,
     TRUNK_MASS_SCALES,
 )
-from locomotion_runs import MOST_PERCENT_OF_FALLS
+from locomotion_runs import MAX_FALL_RATE_PERCENT
 from matplotlib.axes import Axes
 from mujoco_walking_simulation import CONTROL_TIMESTEP_S
 from walking_robots import UNITREE_G1, UNITREE_GO2, UNITREE_H1
@@ -102,7 +102,7 @@ def panel_points(
 def plot_panel(axes: Axes, panel: ConditionPanel, fall_rates: dict[tuple[str, str], float]) -> None:
     axis_values = [value * panel.axis_scale for value in (*panel.values, panel.default_value)]
     axis_range = max(axis_values) - min(axis_values)
-    axes.axhline(MOST_PERCENT_OF_FALLS, color=THRESHOLD_LINE_COLOR, linewidth=1.0, linestyle="--")
+    axes.axhline(MAX_FALL_RATE_PERCENT, color=THRESHOLD_LINE_COLOR, linewidth=1.0, linestyle="--")
     for robot_name, (robot_label, color) in ROBOT_LABELS_AND_COLORS.items():
         points = panel_points(panel, robot_name, fall_rates)
         offset = HORIZONTAL_OFFSETS[robot_name] * axis_range

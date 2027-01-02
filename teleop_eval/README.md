@@ -142,7 +142,7 @@ Shift와 Ctrl은 쓰지 않는다. Windows는 Shift를 다섯 번 이어 누르�
 | `try_the_grasps_of_the_scripted_operator.py` | 턱이 맞물리는 방향과 잡는 높이를 바꿔 다섯 자리에서 돌린다 |
 | `person_who_follows_the_guide.py` | 길잡이를 따르는 사람의 모형. 창과 길잡이를 사람 없이 돌려 볼 때 쓴다 |
 | `explanation_of_the_guide_in_the_window.py`, `make_the_video_of_the_guide_in_the_window.py` | 길잡이를 켠 창을 스텝마다 읽어 설명이 들어간 영상을 만든다 |
-| `explanations_of_the_videos.json` | 이미 만든 영상에 붙일 설명의 목록. `reinforcement_learning/put_an_explanation_on_a_video.py`가 읽는다 |
+| `explanations_of_the_videos.json` | 이미 만들어진 영상에 넣을 설명의 목록. `reinforcement_learning/add_video_explanation.py`가 읽는다 |
 
 ### 돌리는 법
 
