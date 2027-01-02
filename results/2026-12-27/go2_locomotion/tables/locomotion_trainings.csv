@@ -1,4 +1,4 @@
-name,task,seed,iterations,target_height,weight_of_the_height,falls_without_pushes,falls_with_pushes,velocity_error,success_rate,walks
+name,task,seed,iterations,target_height,height_reward_weight,fall_rate_without_pushes_percent,fall_rate_with_pushes_percent,velocity_error_mps,success_rate,walking_verdict
 g1,Isaac-Velocity-Flat-G1,1,1500,none,none,0.0,0.0,0.10386799999999999,0.9996120000000001,yes
 go2,Isaac-Velocity-Flat-UnitreeGo2,1,300,0.4,-30.0,19.14,34.67,0.714936,0.16152999999999998,no
 h1,Isaac-Velocity-Flat-H1,1,500,none,none,0.1,0.29,0.112366,0.994966,yes

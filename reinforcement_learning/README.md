@@ -22,7 +22,7 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `look_at_one_episode_of_the_reach_evaluation.py` | 평가의 에피소드 하나를 다시 돌려 0.5초마다 손끝, 관절, 닿은 곳을 찍고 영상으로 저장한다 |
 | `make_the_explained_videos_of_the_reach_policies.py`, `explained_videos_of_the_reach_policies.json` | 정책을 다시 돌려 설명이 들어간 영상을 만든다. json은 만들 영상의 목록이다 |
 | `explained_video.py`, `replay_of_a_reach_policy.py` | 위의 도구가 쓰는 부품이다. 설명 화면과 색, 정상과 문제를 스텝마다 가리는 규칙 |
-| `put_an_explanation_on_a_video.py`, `explanations_of_other_videos.json` | 이미 있는 영상에 설명을 붙인다. json은 붙일 글이다 |
+| `add_video_explanation.py`, `explanations_of_other_videos.json` | 이미 만들어진 영상에 설명을 넣는다. json에는 영상마다 넣을 글이 들어 있다 |
 | `so101_pick_environments.py` | 블록 집어 넣기를 배우는 환경 여러 벌을 `mujoco.rollout`으로 함께 돌린다. 관측, 행동, 보상 |
 | `starting_states_of_the_pick_task.py` | 과제의 중간 상태를 정해 둔 동작으로 만든다 |
 | `train_so101_pick_with_ppo.py`, `so101_pick_policy.py` | 블록 집어 넣기를 PPO로 학습한다. 정책을 저장하고 읽고 과제 환경에서 평가한다 |
@@ -53,8 +53,8 @@ SO-101과 실제 과제(블록을 집어 상자에 넣기)의 책상을 MuJoCo�
 | `measure_the_torque_control_of_the_allex_arm.py` | 그 팔을 여덟 가지로 재고 식의 값과 견준다 |
 | `run_the_reach_policy_through_a_torque_controller.py` | 학습한 정책과 모터 사이에 토크 제어기를 끼우고, 강성과 주기를 바꿔 평가한다 |
 | `make_the_videos_of_the_torque_control.py` | 토크 제어의 설명이 들어간 영상 둘을 만든다 |
-| `isaaclab_runs.py`, `look_at_the_isaaclab_trainings.py` | Isaac Lab으로 돌린 실행의 기록을 읽어 표와 그림으로 정리한다 |
-| `locomotion_runs.py`, `look_at_the_locomotion_trainings.py` | Isaac Lab으로 돌린 보행 학습의 기록을 읽어 판정하고, 표와 그림으로 정리한다 |
+| `isaaclab_runs.py`, `summarize_isaaclab_trainings.py` | Isaac Lab에서 실행한 학습의 기록을 읽어서 표와 그림으로 정리한다 |
+| `locomotion_runs.py`, `summarize_locomotion_trainings.py` | Isaac Lab에서 실행한 보행 학습의 기록을 읽어서 걷는지 판정하고, 표와 그림으로 정리한다 |
 | `walking_robots.py` | Isaac Lab에서 보행을 학습한 로봇 세 종류(H1, G1, Go2)의 정보: 관절의 순서, 기본 자세, 모터 설정값, 걸으라고 주는 속도의 범위 |
 | `mujoco_walking_simulation.py` | MuJoCo에서 로봇 한 대를 시뮬레이션한다. 정책에 넣을 관측(observation)을 만들고, 정책이 낸 명령(action)을 관절에 보낸다. 미는 속도, 바닥의 마찰, 몸통의 무게, 명령의 지연, 관측의 잡음을 바꿀 수 있다 |
 | `evaluate_walking_in_mujoco.py` | 조건마다 에피소드 200번을 실행하고, 넘어진 비율과 명령한 속도와 실제 속도의 차이를 표로 저장한다 |
@@ -579,52 +579,52 @@ python reinforcement_learning/train_so101_reach_with_ppo.py --output outputs/rea
 
 ## Isaac Lab: 로봇 수천 대로 동시에 학습하기
 
-Isaac Lab v3.1.0에 들어 있는 SO-101의 팔 뻗기(`Isaac-Reach-SO101-MDP2`)를 빌린 서버의 NVIDIA T4 한 대에서 학습했다. 위의 MuJoCo 과제와 다른 과제다. 손끝이 목표 2cm 안에 들면 그 자리에서 성공으로 끝난다. 물리는 Newton(MuJoCo Warp), 학습은 RSL-RL의 PPO다.
+Isaac Lab v3.1.0에 들어 있는 SO-101의 팔 뻗기 과제(`Isaac-Reach-SO101-MDP2`)를, 빌린 서버의 NVIDIA T4 1개로 학습했다. 위의 MuJoCo 과제와는 다른 과제다. 손끝이 목표의 2cm 안에 들어가면 그 자리에서 성공으로 끝난다. 물리는 Newton(MuJoCo Warp)으로 계산하고, 학습은 RSL-RL의 PPO로 한다.
 
 ```bash
 # Isaac Lab v3.1.0의 폴더에서
 uv run isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 4096 --max_iterations 300 --seed 1 physics=newton_mjwarp
 uv run --extra ovphysx isaaclab train --rl_library rsl_rl --task Isaac-Reach-SO101-MDP2 --num_envs 4096 --max_iterations 300 --seed 1 physics=ovphysx
-# 이 저장소에서: 기록을 읽어 표와 그림을 만든다
-python reinforcement_learning/look_at_the_isaaclab_trainings.py --runs-folder results/2026-12-25/isaac_lab/runs --output-folder outputs/isaac_lab
+# 이 저장소에서: 기록을 읽어서 표와 그림을 만든다
+python reinforcement_learning/summarize_isaaclab_trainings.py --runs-directory results/2026-12-25/isaac_lab/runs --output-directory outputs/isaac_lab
 ```
 
-환경 수만 바꾼 학습이다(반복 300번, 시드 5개씩, 가운데값과 범위).
+환경 수만 바꿔서 학습한 결과다. 300번 반복했고, 환경 수마다 시드 5개의 중앙값이다(괄호 안은 범위). 성공률은 성공으로 끝난 환경의 비율이다.
 
-| 환경 수 | 초당 스텝 | 성공으로 끝난 몫(끝) | 0.99에 이른 시간 | 그때까지의 스텝 |
+| 환경 수 | 초당 스텝 | 마지막 성공률 | 성공률이 0.99가 될 때까지 걸린 시간 | 그때까지의 스텝 |
 |---|---|---|---|---|
-| 64 | 10,380 | 0.08(0.03\~0.09) | 이르지 못함 | - |
+| 64 | 10,380 | 0.08(0.03\~0.09) | 0.99가 되지 못함 | - |
 | 256 | 34,534 | 1.00 | 46.6초 | 155만 |
 | 1,024 | 121,646 | 1.00 | 17.2초 | 197만 |
 | 4,096 | 315,253 | 1.00 | 19.9초 | 570만 |
 
 ![환경 수만 다른 학습](../results/2026-12-25/isaac_lab/tables/isaaclab_environments_side_by_side.png)
 
-- 환경을 늘리면 스텝은 더 쓰지만 스텝이 싸진다. 4,096개는 1,024개보다 0.99에 먼저 이르지 않았다.
-- 물리 엔진만 PhysX(ovphysx)로 바꾸면 배우는 속도는 같고(0.99에 이른 반복 57과 56), 초당 스텝은 0.54배, GPU 메모리는 5.6배다.
-- 반복을 1,000번까지 늘려도 닿기까지의 길이는 200번 뒤로 줄지 않는다(8.5\~8.6스텝).
+- 환경을 늘리면 스텝을 더 많이 쓰지만, 스텝 하나를 계산하는 시간은 짧아진다. 환경 4,096개가 1,024개보다 먼저 0.99에 도달하지는 않았다.
+- 물리 엔진만 PhysX(ovphysx)로 바꿔도 0.99가 되기까지의 반복 수는 거의 같다(57번과 56번). 초당 스텝은 0.54배이고 GPU 메모리는 5.6배를 쓴다.
+- 반복을 1,000번까지 늘려도, 목표에 닿을 때까지 걸리는 스텝은 200번 뒤로 줄지 않는다(8.5\~8.6스텝).
 
-### Isaac Sim을 설치해 돌리기
+### Isaac Sim을 설치해서 실행하기
 
-Isaac Sim 6.3.0.0을 함께 설치해 여덟 가지를 돌렸다(36분 51초). 같은 과제(Franka의 팔 뻗기, 환경 4,096개)에서 Newton은 1초에 149,361스텝, Isaac Sim의 PhysX는 79,967스텝이다. 10번 반복을 한 번씩 잰 값이다. Isaac Sim의 PhysX로 Franka의 학습 300번이 끝까지 갔고, RTX 화면의 영상 셋을 남겼다.
+Isaac Sim 6.3.0.0을 함께 설치하고 8가지를 실행했다(36분 51초). 같은 과제(Franka의 팔 뻗기, 환경 4,096개)에서 Newton은 1초에 149,361스텝, Isaac Sim의 PhysX는 79,967스텝을 계산한다. 10번 반복하는 학습을 한 번씩 실행해서 측정한 값이다. Isaac Sim의 PhysX로 Franka의 학습을 300번 끝까지 반복했고, RTX 화면의 영상 3개를 만들었다.
 
 ![Isaac Sim의 PhysX로 학습한 Franka의 네 장면](../results/2026-12-26/isaac_sim/franka_reach_physx_rtx_view_moments.png)
 
 ### 보행: 네 발 로봇과 휴머노이드의 평지 걷기
 
-Isaac Lab에 들어 있는 평지 걷기 과제로 Unitree Go2(네 발), H1과 G1(휴머노이드)을 학습했다. 로봇마다 4,096대이고, 가라고 명령한 속도를 따라 걷는 것을 배운다. 물리는 Newton, 학습은 RSL-RL의 PPO다. 모두 시뮬레이션이다.
+Isaac Lab에 들어 있는 평지 걷기 과제로 Unitree Go2(네 발), H1과 G1(휴머노이드)을 학습했다. 로봇마다 4,096대를 동시에 실행하고, 명령한 속도대로 걷도록 학습한다. 물리는 Newton으로 계산하고, 학습은 RSL-RL의 PPO로 한다. 모두 시뮬레이션이다.
 
-걷는다고 적는 기준은 둘이다. 정책을 1,024대에서 20초씩 밀지 않고 돌렸을 때 넘어져 끝난 비율이 5% 이하이고, 학습의 마지막 50번에서 선속도 오차의 평균이 0.25m/s 이하이면 된다. 제자리에 서 있기만 하면 이 오차가 0.75m/s쯤 된다. 첫날에는 앞의 조건만 정했고, 뒤의 조건은 다음 날의 다섯 학습을 돌리기 전에 더했다.
+걷는다고 판정하는 기준은 두 가지다. 정책을 로봇 1,024대에서 20초씩 밀지 않고 실행했을 때, 넘어져서 끝난 비율이 5% 이하여야 한다. 그리고 학습의 마지막 50번에서, 명령한 속도와 실제 속도의 차이가 평균 0.25m/s 이하여야 한다. 제자리에 서 있기만 하면 이 차이가 약 0.75m/s다. 첫날에는 첫째 기준만 정했고, 둘째 기준은 다음 날 학습 5개를 실행하기 전에 더했다.
 
-| 학습 | 반복 | 넘어짐(밀지 않음) | 넘어짐(밂) | 선속도 오차 | 걷는가 |
+| 학습 | 반복 | 넘어진 비율(밀지 않음) | 넘어진 비율(밂) | 명령한 속도와 실제 속도의 차이 | 판정 |
 |---|---|---|---|---|---|
 | H1 | 500 | 0.10% | 0.29% | 0.112m/s | 걸음 |
 | G1 | 1,500 | 0.00% | 0.00% | 0.104m/s | 걸음 |
 | Go2 | 300 | 19.14% | 34.67% | 0.715m/s | 걷지 못함 |
 
-Go2는 과제에 적힌 반복 수(300번)로는 걷지 못하고 제자리에 서 있었다. 까닭의 후보는 셋이었다. 몸통 높이 보상의 목표(0.4m)가 로봇에게 높다, 시드의 운이다, 반복이 모자란다. 다음 날 값을 하나씩만 바꿔 다섯 번 학습했다.
+Go2는 과제에 적힌 반복 수(300번)로는 걷지 못하고 제자리에 서 있었다. 원인의 후보는 세 가지였다. 몸통 높이 보상의 목표(0.4m)가 로봇에게 너무 높거나, 시드의 운이 나빴거나, 반복이 모자란 것이다. 다음 날 값을 바꿔 가며 5번 학습했다.
 
-| 바꾼 것 | 시드 | 반복 | 넘어짐(밀지 않음) | 선속도 오차 | 걷는가 |
+| 바꾼 것 | 시드 | 반복 | 넘어진 비율(밀지 않음) | 명령한 속도와 실제 속도의 차이 | 판정 |
 |---|---|---|---|---|---|
 | 목표 높이 0.32m | 1 | 300 | 23.14% | 0.256m/s | 걷지 못함 |
 | 시드 | 42 | 300 | 16.60% | 0.693m/s | 걷지 못함 |
@@ -634,32 +634,32 @@ Go2는 과제에 적힌 반복 수(300번)로는 걷지 못하고 제자리에 �
 
 ![왼쪽은 300번, 오른쪽은 1,000번 학습한 Go2](../results/2026-12-27/go2_locomotion/go2_before_and_after_moment.png)
 
-![Go2의 학습 여섯 번의 흐름](../results/2026-12-27/go2_locomotion/tables/locomotion_trainings.png)
+![Go2의 학습 6개의 과정](../results/2026-12-27/go2_locomotion/tables/locomotion_trainings.png)
 
-- 걷지 못한 까닭은 반복이 모자란 것이다. 과제를 바꾸지 않고 1,000번을 학습하면 걷는다. 시드의 운은 아니었다.
-- 처음에는 목표 높이를 까닭으로 짚었다. 목표를 낮춘 두 학습도 기준에 들지 못해, 그 해석은 확인되지 않았다.
-- 목표를 낮추거나 높이 보상을 끈 학습은 300번 안에 선속도 오차가 0.22\~0.26까지 줄었다. 높은 목표가 배우는 것을 늦추는 것으로 보인다. 결과를 본 뒤에 더한 해석이고 따로 확인하지 않았다.
+- 걷지 못한 원인은 반복이 모자란 것이었다. 과제를 바꾸지 않고 1,000번 반복하면 걷는다. 시드의 운은 원인이 아니었다.
+- 처음에는 목표 높이가 원인이라고 생각했다. 그런데 목표를 낮춘 학습 2개도 기준에 못 미쳐서, 그 생각은 확인되지 않았다.
+- 목표를 낮추거나 높이 보상을 끈 학습에서는, 명령한 속도와 실제 속도의 차이가 300번 안에 0.22\~0.26m/s까지 줄었다. 높은 목표가 학습을 느리게 하는 것으로 보인다. 이것은 결과를 본 뒤에 더한 해석이고, 따로 확인하지 않았다.
 
 ```bash
 # Isaac Lab v3.1.0의 폴더에서
 uv run --extra video isaaclab train --rl_library rsl_rl --task Isaac-Velocity-Flat-UnitreeGo2 --num_envs 4096 --max_iterations 1000 --seed 1 physics=newton_mjwarp
-# 과제의 값을 하나 바꿀 때는 끝에 붙인다
+# 과제의 값을 하나 바꿀 때는 명령의 끝에 붙인다
 #   env.rewards.base_height_l2.params.target_height=0.32
-# 이 저장소에서: 기록을 읽어 표와 그림을 만든다
-python reinforcement_learning/look_at_the_locomotion_trainings.py --runs-folder results/2026-12-26/locomotion/runs --runs-folder results/2026-12-27/go2_locomotion/runs --output-folder outputs/locomotion --task Go2
+# 이 저장소에서: 기록을 읽어서 표와 그림을 만든다
+python reinforcement_learning/summarize_locomotion_trainings.py --runs-directory results/2026-12-26/locomotion/runs --runs-directory results/2026-12-27/go2_locomotion/runs --output-directory outputs/locomotion --task Go2
 ```
 
 영상: [Go2의 300번과 1,000번](../results/2026-12-27/go2_locomotion/go2_before_and_after_explained.mp4), [H1](../results/2026-12-26/locomotion/runs/h1_video/h1_explained.mp4), [G1](../results/2026-12-26/locomotion/runs/g1_video/g1_explained.mp4)
 
-남은 것: 1,000번의 결과는 시드 하나의 것이다. 거친 지면은 학습하지 않았다. 실제 로봇은 없다. 다른 시뮬레이터로 옮겨 확인한 것은 [아래](#배운-걷기를-다른-시뮬레이터로-옮기기-sim-to-sim)에 있다.
+남은 것: 1,000번 반복한 결과는 시드 1개의 것이다. 실제 로봇에서는 확인하지 않았다. 학습한 정책을 다른 시뮬레이터에서 실행한 결과와, 울퉁불퉁한 바닥에서 추가로 학습한 결과는 [아래](#학습한-보행-정책을-다른-시뮬레이터에서-실행하기-sim-to-sim)에 있다.
 
 ### 안 된 것
 
-- 환경 64개는 300번으로 학습되지 않았다. 스텝이 46만뿐이었다. 반복을 늘리면 되는지는 돌려 보지 않았다.
-- SO-101의 팔 뻗기에는 Isaac Sim의 PhysX 설정이 없어 Franka로 대신했다.
-- SO-101의 영상 둘에는 목표가 그려지지 않는다. 닿았는지는 영상으로 알 수 없다. 목표를 그려 다시 찍는 일이 남았다.
-- 블록 쌓기는 무작위 행동으로 장면만 봤다. 학습하지 않았다.
-- Isaac Sim(Kit) 안에서 도는 길은 Isaac Lab 3.2에서 없어진다고 콘솔에 찍힌다. 이 방법은 3.1까지다.
+- 환경 64개로는 300번 반복해도 학습되지 않았다. 스텝이 46만 개뿐이었다. 반복을 늘리면 학습되는지는 실행해 보지 않았다.
+- SO-101의 팔 뻗기 과제에는 Isaac Sim의 PhysX 설정이 없어서 Franka의 과제로 대신했다.
+- SO-101의 영상 2개에는 목표가 화면에 표시되지 않는다. 손끝이 목표에 닿았는지 영상으로는 알 수 없다. 목표를 표시해서 다시 찍지는 않았다.
+- 블록 쌓기는 무작위 명령으로 장면만 확인했다. 학습하지 않았다.
+- Isaac Sim(Kit) 안에서 실행하는 방법은 Isaac Lab 3.2에서 없어진다고 콘솔에 나온다. 이 방법은 3.1까지만 쓸 수 있다.
 
 결과: [`results/2026-12-25/isaac_lab/`](../results/2026-12-25/isaac_lab/), [`results/2026-12-26/isaac_sim/`](../results/2026-12-26/isaac_sim/)
 

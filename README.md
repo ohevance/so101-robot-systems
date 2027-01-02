@@ -24,7 +24,7 @@ SO-101 로봇 팔로 조종 → 기록 → 검사 → 학습 → 로봇에서의
 
 ![MuJoCo로 옮긴 SO-101과 책상](results/2026-12-23/scene_overview.png)
 
-빌린 GPU(NVIDIA T4) 한 대의 Isaac Lab에서는 SO-101 4,096대로 동시에 학습했다. 1초에 315,253스텝이고 학습 하나에 2분쯤 걸린다. Isaac Sim을 설치해 PhysX로 학습하고 RTX 화면으로 그리는 것도 돌렸다.
+빌린 GPU(NVIDIA T4) 1개의 Isaac Lab에서는 SO-101 4,096대로 동시에 학습했다. 1초에 315,253스텝을 계산하고, 학습 한 번에 약 2분이 걸린다. Isaac Sim을 설치해서 PhysX로 학습하고 RTX 화면으로 영상을 만드는 것도 실행했다.
 
 SO-101의 손 움직임을 ALLEX 모델(휴머노이드)의 오른팔로 옮기는 모션 리타겟팅도 시뮬레이션에서 돌렸다. 손끝 추적 오차는 스텝의 95%에서 0.040cm 이하다. 자세한 것은 [`teleop_eval/README.md`](teleop_eval/README.md#모션-리타겟팅)에 있다.
 

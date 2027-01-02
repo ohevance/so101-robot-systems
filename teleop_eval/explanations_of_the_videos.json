@@ -1,10 +1,10 @@
 [
  {
-  "source": "2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts.mp4",
-  "file": "2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4",
+  "source_file": "2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts.mp4",
+  "output_file": "2026-12-26/keyboard_teleop/on_another_pc/recorded_attempts_explained.mp4",
   "heading": "남긴 기록만으로 시도를 다시 그리기",
-  "look_at": "빨간 블록이 초록 상자에 들어가는지. 아래 영어 줄의 IN THE BOX가 yes가 되는지",
-  "rows": [
+  "focus": "빨간 블록이 초록 상자에 들어가는지. 아래 영어 줄의 IN THE BOX가 yes가 되는지",
+  "first_card_rows": [
    [
     "무엇",
     "gray",
@@ -32,84 +32,84 @@
    "첫째 영어 줄: 시도, 자리, 그 스텝의 명령(앞, 왼쪽, 위, 돌리기, 그리퍼)",
    "둘째 영어 줄: 시간과 판정의 세 조건(벽 사이, 벽 윗면보다 낮음, 팔이 놓음)"
   ],
-  "times": [
+  "captions": [
    {
-    "start": 0.0,
+    "start_s": 0.0,
     "text": "하는 중: 자리 1번의 블록을 집어 상자로 옮김",
     "color": "blue"
    },
    {
-    "start": 7.63,
+    "start_s": 7.63,
     "text": "정상: 블록이 상자 안에 있음(자리 1번). 1초 동안 있으면 성공",
     "color": "green"
    },
    {
-    "start": 8.63,
+    "start_s": 8.63,
     "text": "정상: 성공(자리 1번). 블록이 상자 안에 1초 동안 있었음",
     "color": "green"
    },
    {
-    "start": 9.63,
+    "start_s": 9.63,
     "text": "하는 중: 자리 2번의 블록을 집어 상자로 옮김",
     "color": "blue"
    },
    {
-    "start": 17.8,
+    "start_s": 17.8,
     "text": "정상: 블록이 상자 안에 있음(자리 2번). 1초 동안 있으면 성공",
     "color": "green"
    },
    {
-    "start": 18.8,
+    "start_s": 18.8,
     "text": "정상: 성공(자리 2번). 블록이 상자 안에 1초 동안 있었음",
     "color": "green"
    },
    {
-    "start": 19.8,
+    "start_s": 19.8,
     "text": "하는 중: 자리 3번의 블록을 집어 상자로 옮김",
     "color": "blue"
    },
    {
-    "start": 28.53,
+    "start_s": 28.53,
     "text": "정상: 블록이 상자 안에 있음(자리 3번). 1초 동안 있으면 성공",
     "color": "green"
    },
    {
-    "start": 29.53,
+    "start_s": 29.53,
     "text": "정상: 성공(자리 3번). 블록이 상자 안에 1초 동안 있었음",
     "color": "green"
    },
    {
-    "start": 30.53,
+    "start_s": 30.53,
     "text": "하는 중: 자리 4번의 블록을 집어 상자로 옮김",
     "color": "blue"
    },
    {
-    "start": 39.83,
+    "start_s": 39.83,
     "text": "정상: 블록이 상자 안에 있음(자리 4번). 1초 동안 있으면 성공",
     "color": "green"
    },
    {
-    "start": 40.83,
+    "start_s": 40.83,
     "text": "정상: 성공(자리 4번). 블록이 상자 안에 1초 동안 있었음",
     "color": "green"
    },
    {
-    "start": 41.83,
+    "start_s": 41.83,
     "text": "하는 중: 자리 5번의 블록을 집어 상자로 옮김",
     "color": "blue"
    },
    {
-    "start": 51.97,
+    "start_s": 51.97,
     "text": "정상: 블록이 상자 안에 있음(자리 5번). 1초 동안 있으면 성공",
     "color": "green"
    },
    {
-    "start": 52.97,
+    "start_s": 52.97,
     "text": "정상: 성공(자리 5번). 블록이 상자 안에 1초 동안 있었음",
     "color": "green"
    }
   ],
-  "results": [
+  "last_card_rows": [
    [
     "정상",
     "green",

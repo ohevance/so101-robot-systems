@@ -1,4 +1,4 @@
-run,physics,environments,iterations,seed,exit_code,seconds,steps_per_second,most_gpu_memory_mib,middle_gpu_utilization_percent,final_share_ended_by_success,final_mean_episode_length,first_iteration_with_success_0.99,steps_until_it,seconds_until_it
+run,physics,environment_count,iteration_count,seed,exit_code,duration_s,steps_per_second,max_gpu_memory_mib,median_gpu_utilization_percent,final_success_rate,final_mean_episode_length,first_iteration_with_success_0.99,steps_to_success,time_to_success_s
 check_64_envs_2_iterations,newton_mjwarp,64,2,1,0,168,6914,291,0,0.0312,22.45,-,-,-
 speed_64_envs,newton_mjwarp,64,10,1,0,22,10386,291,0,0.0996,125.26,-,-,-
 speed_256_envs,newton_mjwarp,256,10,1,0,24,34043,301,0,0.0850,168.71,-,-,-
