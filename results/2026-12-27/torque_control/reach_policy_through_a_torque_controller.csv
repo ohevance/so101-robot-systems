@@ -1,4 +1,4 @@
-controller,mean_error_cm,median_error_cm,largest_error_cm,successes_percent,median_joint_speed_at_the_end_rad_per_s
+controller,mean_error_cm,median_error_cm,max_error_cm,success_rate_percent,median_final_joint_speed_radps
 position servo of the model,0.4388661651615864,0.3349046215195024,18.623526564927186,99.66666666666667,0.024695852295023336
 same as the servo,0.4276391083367314,0.3187185167935846,18.670575945725595,99.66666666666667,0.017902983112030563
 stiffness x 0.5,0.4522688575430728,0.3320746823855534,18.750198608881266,99.33333333333333,0.0042630740341609505
