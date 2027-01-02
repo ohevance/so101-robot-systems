@@ -20,24 +20,24 @@ import torch
 from action_chunk_queue import ActionChunkQueue
 from normalized_policy import NormalizedPolicy
 from ppo import (
-    CollectedExperience,
-    ResultOfAnUpdate,
-    ScaleOfTheRewards,
-    SettingsOfPpo,
-    advantages_and_returns,
-    optimizer_for,
-    set_the_learning_rate,
-    update_the_networks,
+    ExperienceBatch,
+    PpoSettings,
+    RewardScaler,
+    UpdateResult,
+    compute_advantages_and_returns,
+    make_optimizer,
+    set_learning_rate,
+    update_networks,
 )
 from real_table_environment import RealTablePickEnvironment
 from residual_action import RESIDUAL_OBSERVATION_SIZE, ResidualTargets
-from so101_pick_environments import NUMBER_OF_JOINTS, StepOfAllEnvironments
+from so101_pick_environments import NUMBER_OF_JOINTS, ParallelStepResult
 from so101_table_environment import CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX
 
 STEPS_PER_ROLLOUT = 48
-PPO_SETTINGS = SettingsOfPpo(number_of_minibatches=6, number_of_epochs=5)
-# 처음부터 학습하는 정책의 설정은 블록을 집어 상자에 넣는 다른 정책과 같다(train_so101_pick_with_ppo.py).
-PPO_SETTINGS_FROM_SCRATCH = SettingsOfPpo(number_of_minibatches=6, number_of_epochs=5, weight_of_the_entropy=0.002)
+PPO_SETTINGS = PpoSettings(minibatch_count=6, epoch_count=5)
+# 처음부터 학습하는 정책의 설정은 블록을 집어 상자에 넣는 다른 정책과 같다(train_pick_policy_with_ppo.py).
+PPO_SETTINGS_FROM_SCRATCH = PpoSettings(minibatch_count=6, epoch_count=5, entropy_weight=0.002)
 CRITIC_ONLY_UPDATES = 20
 
 SUCCESS_REWARD = "success"
@@ -75,9 +75,9 @@ class ResidualPolicyTrainer:
     ) -> None:
         self.residual_policy = residual_policy
         self.environment = environment
-        self.residual_targets = ResidualTargets(imitation_queue, environment.number_of_environments)
+        self.residual_targets = ResidualTargets(imitation_queue, environment.environment_count)
         self.uses_success_reward = reward_name == SUCCESS_REWARD
-        self.consecutive_steps_in_box = numpy.zeros(environment.number_of_environments, dtype=numpy.int64)
+        self.consecutive_steps_in_box = numpy.zeros(environment.environment_count, dtype=numpy.int64)
         self.update_count = update_count
         self.completed_updates = 0
         self.settings = PPO_SETTINGS
@@ -85,26 +85,26 @@ class ResidualPolicyTrainer:
         if imitation_queue is None:
             self.settings = PPO_SETTINGS_FROM_SCRATCH
             self.critic_only_updates = 0
-        self.reward_scaler = ScaleOfTheRewards(environment.number_of_environments, self.settings.discount)
-        self.optimizer = optimizer_for(residual_policy.networks, self.settings)
+        self.reward_scaler = RewardScaler(environment.environment_count, self.settings.discount)
+        self.optimizer = make_optimizer(residual_policy.networks, self.settings)
         self.sample_order_generator = torch.Generator()
         self.sample_order_generator.manual_seed(seed)
 
     def get_steps_per_update(self) -> int:
-        return self.environment.number_of_environments * STEPS_PER_ROLLOUT
+        return self.environment.environment_count * STEPS_PER_ROLLOUT
 
     def build_policy_observation(self) -> numpy.ndarray:
         return self.residual_targets.build_policy_observation(
-            self.environment.observations(), self.environment.targets_of_the_joints
+            self.environment.make_observations(), self.environment.joint_targets
         )
 
-    def update(self) -> tuple[ResultOfAnUpdate, RolloutStatistics]:
+    def update(self) -> tuple[UpdateResult, RolloutStatistics]:
         """학습 데이터를 한 번 수집해서 신경망을 갱신한다. 학습률은 학습이 끝날 때 0이 되도록 줄여 간다."""
         remaining_fraction = 1.0 - self.completed_updates / self.update_count
-        set_the_learning_rate(self.optimizer, self.settings.learning_rate * remaining_fraction)
+        set_learning_rate(self.optimizer, self.settings.learning_rate * remaining_fraction)
         self.set_actor_trainable(is_trainable=self.completed_updates >= self.critic_only_updates)
         experience, statistics = self.collect_rollout()
-        result = update_the_networks(
+        result = update_networks(
             self.residual_policy.networks, self.optimizer, experience, self.settings, self.sample_order_generator
         )
         self.completed_updates += 1
@@ -116,16 +116,16 @@ class ResidualPolicyTrainer:
         크리틱(critic)은 액터와 다른 신경망이어서 언제나 학습한다.
         """
         networks = self.residual_policy.networks
-        for parameter in networks.network_of_the_action_mean.parameters():
+        for parameter in networks.action_mean_network.parameters():
             parameter.requires_grad_(is_trainable)
-        networks.logarithm_of_the_standard_deviation.requires_grad_(is_trainable)
+        networks.log_standard_deviation.requires_grad_(is_trainable)
 
-    def collect_rollout(self) -> tuple[CollectedExperience, RolloutStatistics]:
+    def collect_rollout(self) -> tuple[ExperienceBatch, RolloutStatistics]:
         """지금의 보정 정책으로 모든 환경을 48스텝 실행해서 학습 데이터를 수집한다."""
         environment = self.environment
         networks = self.residual_policy.networks
         normalizer = self.residual_policy.observation_normalizer
-        rollout_shape = (STEPS_PER_ROLLOUT, environment.number_of_environments)
+        rollout_shape = (STEPS_PER_ROLLOUT, environment.environment_count)
         observations = numpy.zeros((*rollout_shape, RESIDUAL_OBSERVATION_SIZE), dtype=numpy.float32)
         residual_changes = numpy.zeros((*rollout_shape, NUMBER_OF_JOINTS), dtype=numpy.float32)
         log_probabilities = numpy.zeros(rollout_shape)
@@ -135,46 +135,46 @@ class ResidualPolicyTrainer:
         statistics = RolloutStatistics()
         for step in range(STEPS_PER_ROLLOUT):
             policy_observation = self.build_policy_observation()
-            normalizer.add(policy_observation)
-            observations[step] = normalizer.normalized(policy_observation)
+            normalizer.update(policy_observation)
+            observations[step] = normalizer.normalize(policy_observation)
             with torch.no_grad():
-                distribution = networks.distribution_of_the_actions(convert_to_tensor(observations[step]))
+                distribution = networks.make_action_distribution(convert_to_tensor(observations[step]))
                 sampled_actions = distribution.sample()
                 log_probabilities[step] = distribution.log_prob(sampled_actions).sum(dim=1).numpy()
-                values[step] = networks.value_of(convert_to_tensor(observations[step])).numpy()
+                values[step] = networks.predict_value(convert_to_tensor(observations[step])).numpy()
             residual_changes[step] = sampled_actions.numpy()
             result = environment.step(
-                self.residual_targets.compute_actions(residual_changes[step], environment.targets_of_the_joints)
+                self.residual_targets.compute_actions(residual_changes[step], environment.joint_targets)
             )
             step_rewards, has_succeeded = self.compute_rewards_and_successes(result)
-            is_done_now = result.episode_ended | has_succeeded
-            rewards[step] = self.reward_scaler.scaled(step_rewards, is_done_now)
+            is_done_now = result.is_episode_ended | has_succeeded
+            rewards[step] = self.reward_scaler.scale(step_rewards, is_done_now)
             is_done[step] = is_done_now
             # 시간이 다 되어 끝난 에피소드에는, 계속했다면 받았을 보상의 예측값(크리틱의 출력)을 더한다.
             # 성공해서 끝난 에피소드에는 더하지 않는다.
-            is_truncated = result.episode_ended & ~has_succeeded
+            is_truncated = result.is_episode_ended & ~has_succeeded
             rewards[step, is_truncated] += self.settings.discount * values[step, is_truncated]
-            self.reset_finished(is_done_now, has_succeeded & ~result.episode_ended)
+            self.reset_finished(is_done_now, has_succeeded & ~result.is_episode_ended)
             statistics.grasped_fractions.append(float(result.is_grasped.mean()))
             statistics.lifted_fractions.append(float(result.is_lifted.mean()))
-            statistics.in_box_fractions.append(float(result.is_in_the_box.mean()))
-        advantages, returns = advantages_and_returns(
+            statistics.in_box_fractions.append(float(result.is_in_box.mean()))
+        advantages, returns = compute_advantages_and_returns(
             rewards, values, self.compute_values_after_last_step(), is_done, self.settings
         )
         sample_count = self.get_steps_per_update()
-        experience = CollectedExperience(
+        experience = ExperienceBatch(
             observations=convert_to_tensor(observations.reshape(sample_count, RESIDUAL_OBSERVATION_SIZE)),
             actions=convert_to_tensor(residual_changes.reshape(sample_count, NUMBER_OF_JOINTS)),
-            logarithms_of_the_probabilities=convert_to_tensor(log_probabilities.reshape(sample_count)),
+            log_probabilities=convert_to_tensor(log_probabilities.reshape(sample_count)),
             values=convert_to_tensor(values.reshape(sample_count)),
             advantages=convert_to_tensor(advantages.reshape(sample_count)),
             returns=convert_to_tensor(returns.reshape(sample_count)),
         )
         return experience, statistics
 
-    def compute_rewards_and_successes(self, result: StepOfAllEnvironments) -> tuple[numpy.ndarray, numpy.ndarray]:
+    def compute_rewards_and_successes(self, result: ParallelStepResult) -> tuple[numpy.ndarray, numpy.ndarray]:
         """이번 스텝의 보상과, 이번 스텝에 성공해서 에피소드를 끝낼 환경들."""
-        self.consecutive_steps_in_box = numpy.where(result.is_in_the_box, self.consecutive_steps_in_box + 1, 0)
+        self.consecutive_steps_in_box = numpy.where(result.is_in_box, self.consecutive_steps_in_box + 1, 0)
         if not self.uses_success_reward:
             return result.rewards, numpy.zeros(len(result.rewards), dtype=bool)
         has_succeeded = self.consecutive_steps_in_box >= CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX
@@ -193,6 +193,6 @@ class ResidualPolicyTrainer:
 
     def compute_values_after_last_step(self) -> numpy.ndarray:
         """마지막 스텝 다음의 상태에 대해 크리틱(critic)이 예측한 가치."""
-        normalized_observation = self.residual_policy.observation_normalizer.normalized(self.build_policy_observation())
+        normalized_observation = self.residual_policy.observation_normalizer.normalize(self.build_policy_observation())
         with torch.no_grad():
-            return self.residual_policy.networks.value_of(convert_to_tensor(normalized_observation)).numpy()
+            return self.residual_policy.networks.predict_value(convert_to_tensor(normalized_observation)).numpy()

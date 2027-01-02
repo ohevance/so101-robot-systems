@@ -19,276 +19,277 @@ from gymnasium.utils.env_checker import check_env  # noqa: E402  위와 같은 �
 
 ONE_MILLIMETER = 0.001
 ONE_HUNDREDTH = 0.01
-SMALLEST_DIFFERENCE = 1e-9
-CONTROL_STEPS_OF_TWO_SECONDS = 2 * table.CONTROL_STEPS_PER_SECOND
-NUMBER_OF_RESETS_TO_LOOK_AT = 50
-SEED_OF_THE_TEST = 7
-FIRST_VALUE_OF_THE_DIFFERENCE_OF_THE_TARGETS = 2 * reach.NUMBER_OF_REACHING_JOINTS
-FIRST_VALUE_OF_THE_TARGET = 3 * reach.NUMBER_OF_REACHING_JOINTS
-VALUE_AFTER_THE_TARGET = FIRST_VALUE_OF_THE_TARGET + scene.NUMBER_OF_POSITION_VALUES
-VALUE_AFTER_THE_VECTOR_TO_THE_TARGET = VALUE_AFTER_THE_TARGET + scene.NUMBER_OF_POSITION_VALUES
-CONTROL_STEPS_THAT_REACH_THE_END_OF_ANY_RANGE = 200
-ACTION_LARGER_THAN_THE_LARGEST = 2.0
+MIN_DIFFERENCE = 1e-9
+TWO_SECOND_CONTROL_STEPS = 2 * table.CONTROL_STEPS_PER_SECOND
+CHECKED_RESET_COUNT = 50
+TEST_SEED = 7
+TARGET_ERROR_START = 2 * reach.REACHING_JOINT_COUNT
+TARGET_START = 3 * reach.REACHING_JOINT_COUNT
+TARGET_END = TARGET_START + scene.NUMBER_OF_POSITION_VALUES
+TARGET_VECTOR_END = TARGET_END + scene.NUMBER_OF_POSITION_VALUES
+CONTROL_STEPS_TO_REACH_RANGE_LIMIT = 200
+ACTION_ABOVE_MAX = 2.0
 THREE_TARGETS = numpy.array([[0.20, 0.00, 0.10], [0.25, 0.10, 0.05], [0.18, -0.10, 0.15]])
-PHYSICS_STEP_OF_THE_ROBOT_FILE = 0.005
+ROBOT_FILE_PHYSICS_STEP = 0.005
 
 pytestmark = pytest.mark.skipif(
-    not scene.FILE_OF_THE_SO101_MODEL.is_file(),
+    not scene.SO101_MODEL_FILE.is_file(),
     reason="SO-101 모델이 없습니다. reinforcement_learning/fetch_so101_model.sh를 먼저 실행하세요.",
 )
 
 
 @pytest.fixture(scope="module")
-def model_of_the_environment() -> mujoco.MjModel:
+def table_model() -> mujoco.MjModel:
     return reach.build_the_model_of_the_reach_environment()
 
 
 @pytest.fixture
-def environment(model_of_the_environment: mujoco.MjModel) -> Iterator[reach.So101ReachEnvironment]:
-    environment = reach.So101ReachEnvironment(model_of_the_environment)
+def environment(table_model: mujoco.MjModel) -> Iterator[reach.So101ReachEnvironment]:
+    environment = reach.So101ReachEnvironment(table_model)
     yield environment
     environment.close()
 
 
-def test_the_model_has_the_target_ball_and_the_physics_step_of_the_environment(
-    model_of_the_environment: mujoco.MjModel,
+def test_model_has_target_ball_and_environment_physics_step(
+    table_model: mujoco.MjModel,
 ) -> None:
-    assert model_of_the_environment.body(reach.NAME_OF_THE_TARGET).mocapid[0] >= 0
-    assert model_of_the_environment.opt.timestep == pytest.approx(table.SECONDS_OF_ONE_PHYSICS_STEP)
+    assert table_model.body(reach.NAME_OF_THE_TARGET).mocapid[0] >= 0
+    assert table_model.opt.timestep == pytest.approx(table.SECONDS_OF_ONE_PHYSICS_STEP)
 
 
-def test_the_target_ball_touches_nothing(model_of_the_environment: mujoco.MjModel) -> None:
-    ball = model_of_the_environment.geom(reach.NAME_OF_THE_TARGET)
+def test_target_ball_has_no_contacts(table_model: mujoco.MjModel) -> None:
+    ball = table_model.geom(reach.NAME_OF_THE_TARGET)
     assert int(ball.contype[0]) == 0
     assert int(ball.conaffinity[0]) == 0
 
 
-def test_the_model_has_no_block_and_no_box(model_of_the_environment: mujoco.MjModel) -> None:
-    names_of_the_bodies = [model_of_the_environment.body(index).name for index in range(model_of_the_environment.nbody)]
-    assert scene.NAME_OF_THE_BLOCK not in names_of_the_bodies
-    assert scene.NAME_OF_THE_BOX not in names_of_the_bodies
+def test_model_has_no_block_and_no_box(table_model: mujoco.MjModel) -> None:
+    body_names = [table_model.body(index).name for index in range(table_model.nbody)]
+    assert scene.NAME_OF_THE_BLOCK not in body_names
+    assert scene.NAME_OF_THE_BOX not in body_names
 
 
-def test_a_model_with_another_physics_step_is_refused() -> None:
+def test_model_with_other_physics_step_is_rejected() -> None:
     model = reach.build_the_model_of_the_reach_environment()
-    model.opt.timestep = PHYSICS_STEP_OF_THE_ROBOT_FILE
+    model.opt.timestep = ROBOT_FILE_PHYSICS_STEP
     with pytest.raises(ValueError, match="계산 간격"):
         reach.So101ReachEnvironment(model)
 
 
 @pytest.mark.filterwarnings("ignore:.*Box observation space.*")
-def test_the_environment_passes_the_check_of_gymnasium(environment: reach.So101ReachEnvironment) -> None:
+def test_environment_passes_gymnasium_check(environment: reach.So101ReachEnvironment) -> None:
     check_env(environment, skip_render_check=True)
 
 
-def test_the_shapes_of_the_action_and_the_observation(environment: reach.So101ReachEnvironment) -> None:
-    observation, _ = environment.reset(seed=SEED_OF_THE_TEST)
-    assert environment.action_space.shape == (reach.NUMBER_OF_REACHING_JOINTS,)
-    assert observation.shape == (reach.NUMBER_OF_OBSERVED_VALUES,)
+def test_action_and_observation_shapes(environment: reach.So101ReachEnvironment) -> None:
+    observation, _ = environment.reset(seed=TEST_SEED)
+    assert environment.action_space.shape == (reach.REACHING_JOINT_COUNT,)
+    assert observation.shape == (reach.OBSERVATION_SIZE,)
     assert observation.dtype == numpy.float32
 
 
-def test_random_targets_are_inside_the_range(environment: reach.So101ReachEnvironment) -> None:
-    for number_of_the_reset in range(NUMBER_OF_RESETS_TO_LOOK_AT):
-        environment.reset(seed=SEED_OF_THE_TEST + number_of_the_reset)
-        targets = environment.positions_of_the_targets
+def test_random_targets_are_within_range(environment: reach.So101ReachEnvironment) -> None:
+    for reset_index in range(CHECKED_RESET_COUNT):
+        environment.reset(seed=TEST_SEED + reset_index)
+        targets = environment.target_positions
         assert targets.shape == (reach.NUMBER_OF_TARGETS_IN_ONE_EPISODE, scene.NUMBER_OF_POSITION_VALUES)
-        assert numpy.all(targets >= numpy.array(reach.LOWEST_POSITION_OF_A_TARGET))
-        assert numpy.all(targets <= numpy.array(reach.HIGHEST_POSITION_OF_A_TARGET))
+        assert numpy.all(targets >= numpy.array(reach.MIN_TARGET_POSITION))
+        assert numpy.all(targets <= numpy.array(reach.MAX_TARGET_POSITION))
 
 
-def test_the_same_seed_gives_the_same_targets(environment: reach.So101ReachEnvironment) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    first_targets = environment.positions_of_the_targets.copy()
-    environment.reset(seed=SEED_OF_THE_TEST)
-    assert numpy.array_equal(environment.positions_of_the_targets, first_targets)
+def test_same_seed_gives_same_targets(environment: reach.So101ReachEnvironment) -> None:
+    environment.reset(seed=TEST_SEED)
+    first_targets = environment.target_positions.copy()
+    environment.reset(seed=TEST_SEED)
+    assert numpy.array_equal(environment.target_positions, first_targets)
 
 
-def test_the_targets_can_be_given_in_the_options(environment: reach.So101ReachEnvironment) -> None:
-    observation, information = environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: THREE_TARGETS})
-    assert numpy.allclose(observation[FIRST_VALUE_OF_THE_TARGET:VALUE_AFTER_THE_TARGET], THREE_TARGETS[0])
-    assert information["position_of_the_target"] == pytest.approx(tuple(THREE_TARGETS[0]))
+def test_targets_can_be_given_in_options(environment: reach.So101ReachEnvironment) -> None:
+    observation, information = environment.reset(options={reach.TARGETS_OPTION_KEY: THREE_TARGETS})
+    assert numpy.allclose(observation[TARGET_START:TARGET_END], THREE_TARGETS[0])
+    assert information["target_position"] == pytest.approx(tuple(THREE_TARGETS[0]))
 
 
-def test_targets_of_a_wrong_shape_are_refused(environment: reach.So101ReachEnvironment) -> None:
+def test_targets_of_wrong_shape_are_rejected(environment: reach.So101ReachEnvironment) -> None:
     with pytest.raises(ValueError, match="목표는"):
-        environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: THREE_TARGETS[:2]})
+        environment.reset(options={reach.TARGETS_OPTION_KEY: THREE_TARGETS[:2]})
 
 
-def test_an_action_of_a_wrong_shape_is_refused(environment: reach.So101ReachEnvironment) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    with pytest.raises(ValueError, match="행동은"):
+def test_action_of_wrong_shape_is_rejected(environment: reach.So101ReachEnvironment) -> None:
+    environment.reset(seed=TEST_SEED)
+    with pytest.raises(ValueError, match="명령은"):
         environment.step(numpy.zeros(table.NUMBER_OF_JOINTS, dtype=numpy.float32))
 
 
-def test_an_episode_is_twelve_seconds_and_the_target_changes_every_four_seconds(
+def test_episode_is_twelve_seconds_with_new_target_every_four_seconds(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: THREE_TARGETS})
-    action = environment.action_that_keeps_the_targets
-    steps_when_the_time_of_a_target_was_over = []
-    for step in range(1, reach.CONTROL_STEPS_OF_ONE_EPISODE + 1):
+    environment.reset(options={reach.TARGETS_OPTION_KEY: THREE_TARGETS})
+    action = environment.make_hold_action
+    target_end_steps = []
+    for step in range(1, reach.CONTROL_STEPS_PER_EPISODE + 1):
         observation, _, terminated, truncated, information = environment.step(action)
         assert not terminated
-        assert truncated == (step == reach.CONTROL_STEPS_OF_ONE_EPISODE)
-        target_of_this_step = (step - 1) // reach.CONTROL_STEPS_FOR_ONE_TARGET
-        assert information["number_of_the_target"] == target_of_this_step
+        assert truncated == (step == reach.CONTROL_STEPS_PER_EPISODE)
+        current_target = (step - 1) // reach.CONTROL_STEPS_PER_TARGET
+        assert information["target_index"] == current_target
         if information["time_for_this_target_is_over"]:
-            steps_when_the_time_of_a_target_was_over.append(step)
-        target_of_the_next_step = min(
-            step // reach.CONTROL_STEPS_FOR_ONE_TARGET, reach.NUMBER_OF_TARGETS_IN_ONE_EPISODE - 1
-        )
-        target_in_the_observation = observation[FIRST_VALUE_OF_THE_TARGET:VALUE_AFTER_THE_TARGET]
-        assert numpy.allclose(target_in_the_observation, THREE_TARGETS[target_of_the_next_step])
-    assert steps_when_the_time_of_a_target_was_over == [
-        reach.CONTROL_STEPS_FOR_ONE_TARGET,
-        2 * reach.CONTROL_STEPS_FOR_ONE_TARGET,
-        3 * reach.CONTROL_STEPS_FOR_ONE_TARGET,
+            target_end_steps.append(step)
+        next_step_target = min(step // reach.CONTROL_STEPS_PER_TARGET, reach.NUMBER_OF_TARGETS_IN_ONE_EPISODE - 1)
+        observed_target = observation[TARGET_START:TARGET_END]
+        assert numpy.allclose(observed_target, THREE_TARGETS[next_step_target])
+    assert target_end_steps == [
+        reach.CONTROL_STEPS_PER_TARGET,
+        2 * reach.CONTROL_STEPS_PER_TARGET,
+        3 * reach.CONTROL_STEPS_PER_TARGET,
     ]
 
 
-def test_keeping_the_start_pose_keeps_the_gripper_where_it_was(environment: reach.So101ReachEnvironment) -> None:
-    _, information = environment.reset(seed=SEED_OF_THE_TEST)
-    position_at_the_start = numpy.array(information["position_of_the_gripper"])
-    for _ in range(CONTROL_STEPS_OF_TWO_SECONDS):
-        _, _, _, _, information = environment.step(environment.action_that_keeps_the_targets)
-    moved = numpy.linalg.norm(numpy.array(information["position_of_the_gripper"]) - position_at_the_start)
-    assert moved < ONE_MILLIMETER
+def test_hold_action_keeps_gripper_in_place(environment: reach.So101ReachEnvironment) -> None:
+    _, information = environment.reset(seed=TEST_SEED)
+    initial_position = numpy.array(information["gripper_position"])
+    for _ in range(TWO_SECOND_CONTROL_STEPS):
+        _, _, _, _, information = environment.step(environment.make_hold_action)
+    movement = numpy.linalg.norm(numpy.array(information["gripper_position"]) - initial_position)
+    assert movement < ONE_MILLIMETER
 
 
-def test_the_gripper_joint_is_held_at_the_start_pose(environment: reach.So101ReachEnvironment) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    random_numbers = numpy.random.default_rng(SEED_OF_THE_TEST)
-    index_of_the_gripper = scene.NAMES_OF_THE_ARM_JOINTS.index(reach.NAME_OF_THE_GRIPPER_JOINT)
-    actuator_of_the_gripper = environment.indices_of_all_actuators[index_of_the_gripper]
+def test_gripper_joint_is_held_at_start_pose(environment: reach.So101ReachEnvironment) -> None:
+    environment.reset(seed=TEST_SEED)
+    random_generator = numpy.random.default_rng(TEST_SEED)
+    gripper_index = scene.NAMES_OF_THE_ARM_JOINTS.index(reach.GRIPPER_JOINT_NAME)
+    gripper_actuator = environment.all_actuator_indices[gripper_index]
     for _ in range(table.CONTROL_STEPS_PER_SECOND):
-        action = random_numbers.uniform(-1.0, 1.0, size=reach.NUMBER_OF_REACHING_JOINTS)
+        action = random_generator.uniform(-1.0, 1.0, size=reach.REACHING_JOINT_COUNT)
         environment.step(action)
-        target_of_the_gripper = environment.data.ctrl[actuator_of_the_gripper]
-        assert target_of_the_gripper == pytest.approx(table.START_POSE_OF_THE_ARM_IN_RADIANS[index_of_the_gripper])
+        gripper_target = environment.data.ctrl[gripper_actuator]
+        assert gripper_target == pytest.approx(table.START_POSE_OF_THE_ARM_IN_RADIANS[gripper_index])
 
 
-def test_a_target_at_the_gripper_is_a_success_and_the_reward_is_the_largest(
+def test_target_at_gripper_is_a_success_with_max_reward(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    _, information = environment.reset(seed=SEED_OF_THE_TEST)
-    targets_at_the_gripper = numpy.tile(information["position_of_the_gripper"], (3, 1))
-    environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: targets_at_the_gripper})
-    _, reward, _, _, information = environment.step(environment.action_that_keeps_the_targets)
+    _, information = environment.reset(seed=TEST_SEED)
+    gripper_targets = numpy.tile(information["gripper_position"], (3, 1))
+    environment.reset(options={reach.TARGETS_OPTION_KEY: gripper_targets})
+    _, reward, _, _, information = environment.step(environment.make_hold_action)
     assert information["is_success"]
-    assert information["distance_in_meters"] < ONE_MILLIMETER
-    assert reward == pytest.approx(reach.WEIGHT_OF_BEING_NEAR, abs=ONE_HUNDREDTH)
+    assert information["distance_m"] < ONE_MILLIMETER
+    assert reward == pytest.approx(reach.NEARNESS_WEIGHT, abs=ONE_HUNDREDTH)
 
 
-def test_a_far_target_is_not_a_success_and_the_reward_is_what_the_distance_gives(
+def test_far_target_is_not_a_success(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: THREE_TARGETS})
-    _, reward, _, _, information = environment.step(environment.action_that_keeps_the_targets)
-    nothing = numpy.zeros(reach.NUMBER_OF_REACHING_JOINTS)
+    environment.reset(options={reach.TARGETS_OPTION_KEY: THREE_TARGETS})
+    _, reward, _, _, information = environment.step(environment.make_hold_action)
+    zero_action = numpy.zeros(reach.REACHING_JOINT_COUNT)
     assert not information["is_success"]
-    assert information["distance_in_meters"] > reach.LARGEST_ERROR_OF_A_SUCCESS_IN_METERS
-    reward_of_the_distance_alone = reach.reward_of_a_step(information["distance_in_meters"], nothing, nothing)
-    assert reward == pytest.approx(reward_of_the_distance_alone, abs=ONE_MILLIMETER)
+    assert information["distance_m"] > reach.SUCCESS_THRESHOLD_M
+    distance_alone_reward = reach.compute_step_reward(information["distance_m"], zero_action, zero_action)
+    assert reward == pytest.approx(distance_alone_reward, abs=ONE_MILLIMETER)
 
 
-def test_the_vector_to_the_target_is_in_the_observation(environment: reach.So101ReachEnvironment) -> None:
-    observation, information = environment.reset(options={reach.KEY_OF_THE_TARGETS_IN_THE_OPTIONS: THREE_TARGETS})
-    expected_vector = THREE_TARGETS[0] - numpy.array(information["position_of_the_gripper"])
-    vector_in_the_observation = observation[VALUE_AFTER_THE_TARGET:VALUE_AFTER_THE_VECTOR_TO_THE_TARGET]
-    assert numpy.allclose(vector_in_the_observation, expected_vector, atol=ONE_MILLIMETER / 10)
+def test_observation_contains_vector_to_target(environment: reach.So101ReachEnvironment) -> None:
+    observation, information = environment.reset(options={reach.TARGETS_OPTION_KEY: THREE_TARGETS})
+    expected_vector = THREE_TARGETS[0] - numpy.array(information["gripper_position"])
+    observed_vector = observation[TARGET_END:TARGET_VECTOR_END]
+    assert numpy.allclose(observed_vector, expected_vector, atol=ONE_MILLIMETER / 10)
 
 
-def test_the_largest_error_of_a_success_is_half_the_side_of_the_block() -> None:
-    assert reach.LARGEST_ERROR_OF_A_SUCCESS_IN_METERS == pytest.approx(scene.SIDE_OF_THE_BLOCK / 2)
+def test_success_threshold_is_half_the_block_side() -> None:
+    assert reach.SUCCESS_THRESHOLD_M == pytest.approx(scene.SIDE_OF_THE_BLOCK / 2)
 
 
-def test_the_reward_at_the_target_without_any_motion_is_the_weight_of_being_near() -> None:
-    nothing = numpy.zeros(reach.NUMBER_OF_REACHING_JOINTS)
-    assert reach.reward_of_a_step(0.0, nothing, nothing) == pytest.approx(reach.WEIGHT_OF_BEING_NEAR)
+def test_reward_at_target_without_motion_is_nearness_weight() -> None:
+    zero_action = numpy.zeros(reach.REACHING_JOINT_COUNT)
+    assert reach.compute_step_reward(0.0, zero_action, zero_action) == pytest.approx(reach.NEARNESS_WEIGHT)
 
 
-def test_the_reward_grows_as_the_gripper_comes_nearer() -> None:
-    nothing = numpy.zeros(reach.NUMBER_OF_REACHING_JOINTS)
-    rewards = [reach.reward_of_a_step(distance, nothing, nothing) for distance in (0.20, 0.10, 0.05, 0.02, 0.01, 0.0)]
+def test_reward_grows_as_gripper_approaches() -> None:
+    zero_action = numpy.zeros(reach.REACHING_JOINT_COUNT)
+    rewards = [
+        reach.compute_step_reward(distance, zero_action, zero_action)
+        for distance in (0.20, 0.10, 0.05, 0.02, 0.01, 0.0)
+    ]
     assert rewards == sorted(rewards)
 
 
-def test_the_reward_adds_the_four_terms() -> None:
+def test_reward_adds_four_terms() -> None:
     distance = 0.1
     action = numpy.array([0.1, 0.0, 0.0, 0.0, 0.2])
     speeds = numpy.array([1.0, 2.0, 0.0, 0.0, 0.0])
-    nearness = 1.0 - numpy.tanh(distance / reach.DISTANCE_WHERE_BEING_NEAR_STARTS_TO_COUNT)
-    expected = reach.WEIGHT_OF_BEING_NEAR * nearness - (
-        reach.WEIGHT_OF_THE_DISTANCE * distance
-        + reach.WEIGHT_OF_THE_SIZE_OF_THE_ACTION * (0.1**2 + 0.2**2)
-        + reach.WEIGHT_OF_THE_JOINT_SPEED * (1.0**2 + 2.0**2)
+    nearness = 1.0 - numpy.tanh(distance / reach.NEARNESS_SCALE_M)
+    expected = reach.NEARNESS_WEIGHT * nearness - (
+        reach.DISTANCE_WEIGHT * distance
+        + reach.ACTION_SIZE_WEIGHT * (0.1**2 + 0.2**2)
+        + reach.JOINT_SPEED_WEIGHT * (1.0**2 + 2.0**2)
     )
-    assert reach.reward_of_a_step(distance, action, speeds) == pytest.approx(expected)
+    assert reach.compute_step_reward(distance, action, speeds) == pytest.approx(expected)
 
 
-def test_an_action_beyond_one_costs_more_than_an_action_of_one() -> None:
-    nothing = numpy.zeros(reach.NUMBER_OF_REACHING_JOINTS)
-    action_of_one = numpy.ones(reach.NUMBER_OF_REACHING_JOINTS)
-    action_beyond_one = numpy.full(reach.NUMBER_OF_REACHING_JOINTS, ACTION_LARGER_THAN_THE_LARGEST)
-    reward_of_one = reach.reward_of_a_step(0.0, action_of_one, nothing)
-    reward_beyond_one = reach.reward_of_a_step(0.0, action_beyond_one, nothing)
-    assert reward_beyond_one < reward_of_one < reach.reward_of_a_step(0.0, nothing, nothing)
+def test_action_beyond_one_costs_more() -> None:
+    zero_action = numpy.zeros(reach.REACHING_JOINT_COUNT)
+    action_of_one = numpy.ones(reach.REACHING_JOINT_COUNT)
+    action_beyond_one = numpy.full(reach.REACHING_JOINT_COUNT, ACTION_ABOVE_MAX)
+    reward_of_one = reach.compute_step_reward(0.0, action_of_one, zero_action)
+    reward_beyond_one = reach.compute_step_reward(0.0, action_beyond_one, zero_action)
+    assert reward_beyond_one < reward_of_one < reach.compute_step_reward(0.0, zero_action, zero_action)
 
 
-def test_an_action_of_one_moves_the_target_of_a_joint_by_the_largest_change(
+def test_action_of_one_moves_joint_target_by_max_change(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    targets_at_the_start = environment.targets_of_the_joints.copy()
+    environment.reset(seed=TEST_SEED)
+    initial_targets = environment.joint_targets.copy()
     action = numpy.array([1.0, 0.0, -1.0, 0.0, 0.5], dtype=numpy.float32)
     environment.step(action)
-    moved = environment.targets_of_the_joints - targets_at_the_start
-    assert moved == pytest.approx(action * reach.LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP)
+    movement = environment.joint_targets - initial_targets
+    assert movement == pytest.approx(action * reach.MAX_JOINT_TARGET_CHANGE_PER_STEP_RAD)
 
 
-def test_an_action_beyond_one_moves_the_target_no_farther_than_one_does(
+def test_action_beyond_one_moves_target_like_one(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    targets_at_the_start = environment.targets_of_the_joints.copy()
-    action = numpy.full(reach.NUMBER_OF_REACHING_JOINTS, ACTION_LARGER_THAN_THE_LARGEST, dtype=numpy.float32)
+    environment.reset(seed=TEST_SEED)
+    initial_targets = environment.joint_targets.copy()
+    action = numpy.full(reach.REACHING_JOINT_COUNT, ACTION_ABOVE_MAX, dtype=numpy.float32)
     environment.step(action)
-    moved = environment.targets_of_the_joints - targets_at_the_start
-    largest_change = numpy.full(reach.NUMBER_OF_REACHING_JOINTS, reach.LARGEST_CHANGE_OF_A_JOINT_TARGET_IN_ONE_STEP)
-    assert moved == pytest.approx(largest_change)
+    movement = environment.joint_targets - initial_targets
+    max_change = numpy.full(reach.REACHING_JOINT_COUNT, reach.MAX_JOINT_TARGET_CHANGE_PER_STEP_RAD)
+    assert movement == pytest.approx(max_change)
 
 
-def test_the_targets_of_the_joints_never_leave_the_range_of_the_joints(
+def test_joint_targets_stay_within_joint_ranges(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
+    environment.reset(seed=TEST_SEED)
     action = numpy.array([1.0, -1.0, 1.0, -1.0, 1.0], dtype=numpy.float32)
-    for _ in range(CONTROL_STEPS_THAT_REACH_THE_END_OF_ANY_RANGE):
+    for _ in range(CONTROL_STEPS_TO_REACH_RANGE_LIMIT):
         environment.step(action)
-    assert numpy.all(environment.targets_of_the_joints <= environment.highest_targets)
-    assert numpy.all(environment.targets_of_the_joints >= environment.lowest_targets)
-    assert environment.targets_of_the_joints[0] == pytest.approx(environment.highest_targets[0])
-    assert environment.targets_of_the_joints[1] == pytest.approx(environment.lowest_targets[1])
+    assert numpy.all(environment.joint_targets <= environment.highest_targets)
+    assert numpy.all(environment.joint_targets >= environment.lowest_targets)
+    assert environment.joint_targets[0] == pytest.approx(environment.highest_targets[0])
+    assert environment.joint_targets[1] == pytest.approx(environment.lowest_targets[1])
 
 
-def test_an_action_that_is_not_finite_is_refused(environment: reach.So101ReachEnvironment) -> None:
-    environment.reset(seed=SEED_OF_THE_TEST)
-    action = numpy.zeros(reach.NUMBER_OF_REACHING_JOINTS, dtype=numpy.float32)
+def test_non_finite_action_is_rejected(environment: reach.So101ReachEnvironment) -> None:
+    environment.reset(seed=TEST_SEED)
+    action = numpy.zeros(reach.REACHING_JOINT_COUNT, dtype=numpy.float32)
     action[2] = numpy.nan
     with pytest.raises(ValueError, match="유한"):
         environment.step(action)
 
 
-def test_the_difference_between_the_targets_and_the_angles_of_the_joints_is_in_the_observation(
+def test_observation_contains_joint_target_errors(
     environment: reach.So101ReachEnvironment,
 ) -> None:
-    observation, _ = environment.reset(seed=SEED_OF_THE_TEST)
-    difference_at_the_start = observation[FIRST_VALUE_OF_THE_DIFFERENCE_OF_THE_TARGETS:FIRST_VALUE_OF_THE_TARGET]
-    assert numpy.allclose(difference_at_the_start, 0.0, atol=SMALLEST_DIFFERENCE)
+    observation, _ = environment.reset(seed=TEST_SEED)
+    initial_difference = observation[TARGET_ERROR_START:TARGET_START]
+    assert numpy.allclose(initial_difference, 0.0, atol=MIN_DIFFERENCE)
     action = numpy.array([1.0, 0.0, 0.0, 0.0, 0.0], dtype=numpy.float32)
     observation, _, _, _, _ = environment.step(action)
-    angles = observation[: reach.NUMBER_OF_REACHING_JOINTS]
-    difference = observation[FIRST_VALUE_OF_THE_DIFFERENCE_OF_THE_TARGETS:FIRST_VALUE_OF_THE_TARGET]
-    assert numpy.allclose(angles + difference, environment.targets_of_the_joints, atol=ONE_MILLIMETER / 10)
+    angles = observation[: reach.REACHING_JOINT_COUNT]
+    difference = observation[TARGET_ERROR_START:TARGET_START]
+    assert numpy.allclose(angles + difference, environment.joint_targets, atol=ONE_MILLIMETER / 10)
     assert difference[0] > 0.0

@@ -1,4 +1,4 @@
-name,cameras,seed,samples,seconds_of_the_training,share_of_successes,lowest_share_of_a_place,median_seconds_of_a_success,share_with_covered_cameras,passes
+name,cameras,seed,samples,training_time_s,success_rate,min_position_success_rate,median_success_time_s,covered_camera_success_rate,is_passing
 teacher,,,,,0.9966666666666667,0.9833333333333333,2.7,,
 both_seed_1,both,1,55034,190.4,0.9933333333333333,0.9833333333333333,2.7333333333333334,0.0,True
 both_seed_2,both,2,55146,193.1,0.9866666666666667,0.9333333333333333,2.7333333333333334,0.0,True

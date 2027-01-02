@@ -14,14 +14,14 @@ from types import SimpleNamespace
 
 import numpy
 from so101_pick_environments import (
-    ANGLE_OF_AN_OPEN_JAW,
-    HEIGHT_OF_THE_BLOCK_ON_THE_DESK,
-    INDEX_OF_THE_JAW,
+    BLOCK_REST_HEIGHT_M,
+    JAW_INDEX,
     NUMBER_OF_JOINTS,
-    NUMBER_OF_OBSERVED_VALUES,
+    OBSERVATION_SIZE,
+    OPEN_JAW_ANGLE_RAD,
 )
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
-from so101_table_judgment import HEIGHT_OF_THE_RIM_OF_THE_BOX, InnerLimitsOfTheBox
+from so101_table_judgment import BOX_RIM_HEIGHT_M, BoxInnerLimits
 
 REWARD_FUNCTION_NAME = "reward"
 REWARD_ARGUMENT_NAME = "seen"
@@ -142,30 +142,30 @@ REWARD_OBSERVATION_DESCRIPTIONS = {
     "block_rests_in_the_box": "블록이 상자 안에 있고 두 턱이 떨어져 있으면 1, 아니면 0. 1초 이어지면 성공이다",
     "speed_of_the_joints": "관절 여섯의 속도를 제곱해 더한 값. 보통 0~5",
     "size_of_the_action": "행동(여섯, -1~1)을 제곱해 더한 값. 0~6",
-    "seconds_since_the_start": "에피소드를 시작한 뒤의 시간",
+    "elapsed_s": "에피소드를 시작한 뒤의 시간",
 }
 
 
 def compute_reward_observation(
-    observations: numpy.ndarray, actions: numpy.ndarray, completed_steps: numpy.ndarray, box_limits: InnerLimitsOfTheBox
+    observations: numpy.ndarray, actions: numpy.ndarray, completed_steps: numpy.ndarray, box_limits: BoxInnerLimits
 ) -> RewardObservation:
     """관측과 명령(action)에서 보상 코드가 읽을 값을 계산한다. 첫 축이 환경이다."""
-    if observations.shape[1] != NUMBER_OF_OBSERVED_VALUES:
-        raise ValueError(f"관측의 값이 {NUMBER_OF_OBSERVED_VALUES}개가 아닙니다: {observations.shape}")
+    if observations.shape[1] != OBSERVATION_SIZE:
+        raise ValueError(f"관측의 값이 {OBSERVATION_SIZE}개가 아닙니다: {observations.shape}")
     forward_m, left_m, height_m = observations[:, BLOCK_POSITION_COLUMNS].T
-    is_inside_along_x = (forward_m > box_limits.lowest_x) & (forward_m < box_limits.highest_x)
-    is_inside_along_y = (left_m > box_limits.lowest_y) & (left_m < box_limits.highest_y)
+    is_inside_along_x = (forward_m > box_limits.min_x) & (forward_m < box_limits.max_x)
+    is_inside_along_y = (left_m > box_limits.min_y) & (left_m < box_limits.max_y)
     is_between_walls = is_inside_along_x & is_inside_along_y
     is_fixed_jaw_touching = observations[:, FIXED_JAW_CONTACT_COLUMN] > 0
     is_moving_jaw_touching = observations[:, MOVING_JAW_CONTACT_COLUMN] > 0
-    is_below_rim = height_m < HEIGHT_OF_THE_RIM_OF_THE_BOX
+    is_below_rim = height_m < BOX_RIM_HEIGHT_M
     is_resting_in_box = is_between_walls & is_below_rim & ~is_fixed_jaw_touching & ~is_moving_jaw_touching
-    jaw_angles_rad = observations[:, JOINT_POSITION_COLUMNS][:, INDEX_OF_THE_JAW]
+    jaw_angles_rad = observations[:, JOINT_POSITION_COLUMNS][:, JAW_INDEX]
     return RewardObservation(
         distance_from_the_hand_to_the_block=compute_vector_lengths(observations[:, HAND_TO_BLOCK_COLUMNS]),
-        height_of_the_block_above_the_desk=numpy.maximum(height_m - HEIGHT_OF_THE_BLOCK_ON_THE_DESK, 0.0).astype(float),
+        height_of_the_block_above_the_desk=numpy.maximum(height_m - BLOCK_REST_HEIGHT_M, 0.0).astype(float),
         distance_from_the_block_to_above_the_box=compute_vector_lengths(observations[:, BLOCK_TO_ABOVE_BOX_COLUMNS]),
-        how_open_the_jaws_are=numpy.clip(jaw_angles_rad / ANGLE_OF_AN_OPEN_JAW, 0.0, 1.0).astype(float),
+        how_open_the_jaws_are=numpy.clip(jaw_angles_rad / OPEN_JAW_ANGLE_RAD, 0.0, 1.0).astype(float),
         fixed_jaw_touches_the_block=is_fixed_jaw_touching.astype(float),
         moving_jaw_touches_the_block=is_moving_jaw_touching.astype(float),
         block_is_between_the_walls_of_the_box=is_between_walls.astype(float),

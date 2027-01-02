@@ -1,4 +1,4 @@
-policy,has_the_guard,targets,reached,touched,stops
+policy,has_guard,target_count,reached_count,touched_count,stop_count
 with_the_guard/reach_seed_1,False,300,299,8,0
 with_the_guard/reach_seed_1,True,300,297,0,0
 with_the_guard/reach_seed_2,False,300,298,9,0

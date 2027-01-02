@@ -16,7 +16,7 @@ ROWS_OF_THE_EMPTY_DESK = slice(100, 140)
 COLUMNS_OF_THE_EMPTY_DESK = slice(300, 400)
 
 
-def positions_at_the_start() -> NDArray[numpy.float64]:
+def make_start_positions() -> NDArray[numpy.float64]:
     model = build_the_model_of_the_environment()
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
@@ -24,14 +24,14 @@ def positions_at_the_start() -> NDArray[numpy.float64]:
 
 
 def test_the_empty_desk_has_one_color() -> None:
-    picture = SceneInAVideo(WIDTH, HEIGHT).picture_of(positions_at_the_start())
+    picture = SceneInAVideo(WIDTH, HEIGHT).picture_of(make_start_positions())
     empty_desk = picture[ROWS_OF_THE_EMPTY_DESK, COLUMNS_OF_THE_EMPTY_DESK].reshape(-1, 3)
     assert len(numpy.unique(empty_desk, axis=0)) == 1
 
 
 def test_a_pose_that_did_not_change_is_not_drawn_again() -> None:
     scene = SceneInAVideo(WIDTH, HEIGHT)
-    positions = positions_at_the_start()
+    positions = make_start_positions()
     first = scene.picture_of(positions)
     assert scene.picture_of(positions.copy()) is first
     moved = positions.copy()

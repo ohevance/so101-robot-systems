@@ -1,6 +1,6 @@
 """사람의 동작을 G1의 동작으로 바르게 바꾸는지 확인한다. G1의 모델이나 사람의 동작 파일이 없으면 건너뛴다.
 
-모델의 경로는 환경 변수 SO101_FILE_OF_THE_G1(g1_mjlab.xml)에 적는다. 동작은 fetch_the_human_motions.sh가 내려받은
+모델의 경로는 환경 변수 SO101_FILE_OF_THE_G1(g1_mjlab.xml)에 적는다. 동작은 fetch_human_motions.sh가 내려받은
 폴더에서 읽는다.
 """
 

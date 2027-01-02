@@ -18,7 +18,7 @@ Isaac Lab에서 학습할 때는 정책이 낸 명령이 곧바로 모터에 도
 가장 적게 넘어졌을 때의 정책을 저장한다. 최종 평가는 evaluate_walking_in_mujoco.py로 따로 한다.
 
 실행: python train_walking_with_action_delay.py --robot h1 --method delay_and_memory --output <폴더> [--seed 1]
-만드는 파일: policy.pt(액터), networks.pt(액터와 크리틱), training_log.csv, facts_of_the_training.json
+만드는 파일: policy.pt(액터), networks.pt(액터와 크리틱), training_log.csv, training_facts.json
 """
 
 import argparse
@@ -35,13 +35,13 @@ from evaluate_walking_in_mujoco import GO2_MANUFACTURER_JOINT_DAMPING
 from mujoco_walking_simulation import MAX_ACTION_DELAY_STEPS, SimulationSettings
 from parallel_walking_environment import EPISODE_STEPS, ParallelWalkingEnvironment
 from ppo import (
-    CollectedExperience,
-    ResultOfAnUpdate,
-    SettingsOfPpo,
-    advantages_and_returns,
-    optimizer_for,
-    set_the_learning_rate,
-    update_the_networks,
+    ExperienceBatch,
+    PpoSettings,
+    UpdateResult,
+    compute_advantages_and_returns,
+    make_optimizer,
+    set_learning_rate,
+    update_networks,
 )
 from walking_actor_critic import ActorCritic, ObservationLayout, save_checkpoint
 from walking_robots import UNITREE_GO2, WALKING_ROBOTS, WalkingRobot
@@ -67,17 +67,17 @@ LEARNING_RATE_ADAPTATION_FACTOR = 1.5
 MIN_LEARNING_RATE = 1e-5
 MAX_LEARNING_RATE = 1e-3
 # Isaac Lab에서 학습할 때의 PPO 설정값(params/agent.yaml)이다. 학습률만 더 작은 값에서 시작한다.
-PPO_SETTINGS = SettingsOfPpo(
+PPO_SETTINGS = PpoSettings(
     learning_rate=1e-4,
-    learning_rate_goes_down_to_zero=False,
+    is_learning_rate_annealed=False,
     discount=0.99,
-    lambda_of_the_advantage=0.95,
-    number_of_minibatches=4,
-    number_of_epochs=5,
+    gae_lambda=0.95,
+    minibatch_count=4,
+    epoch_count=5,
     clip_range=0.2,
-    weight_of_the_value_loss=1.0,
-    weight_of_the_entropy=0.005,
-    largest_norm_of_the_gradient=1.0,
+    value_loss_weight=1.0,
+    entropy_weight=0.005,
+    max_gradient_norm=1.0,
 )
 
 
@@ -90,7 +90,7 @@ class TrainingConfig:
     thread_count: int | None
     device: str
 
-    def max_action_delay_steps_at(self, progress: float) -> int:
+    def compute_max_action_delay_steps(self, progress: float) -> int:
         """지금 넣을 지연의 최댓값(스텝). progress는 학습이 진행된 비율(0~1)이다.
 
         0스텝에서 시작해, 정해 둔 시점(DELAY_CURRICULUM_END_PROGRESS)까지 한 스텝씩 커진다.
@@ -129,7 +129,7 @@ class TrainingLogRow:
     learning_rate: float
 
 
-def training_settings(robot: WalkingRobot) -> SimulationSettings:
+def make_training_settings(robot: WalkingRobot) -> SimulationSettings:
     """추가 학습에 쓸 시뮬레이션 설정. 평가(evaluate_walking_in_mujoco.py)와 같은 설정이다.
 
     바닥은 Isaac Lab에서 학습할 때처럼 단단하게 하고, Go2는 관절의 움직임을 늦추는 힘(감쇠)을 로봇을 만든 회사의 값으로
@@ -162,11 +162,11 @@ class WalkingTrainer:
         self.config = config
         joint_count = len(config.robot.joint_names)
         action_history_size = joint_count * (MAX_ACTION_DELAY_STEPS - 1)
-        original_size = environment.observations().shape[1] - action_history_size
+        original_size = environment.make_observations().shape[1] - action_history_size
         self.layout = ObservationLayout(original_size, action_history_size, MAX_ACTION_DELAY_STEPS + 1)
         (pretrained_path,) = config.robot.training_directory.glob("model_*.pt")
         self.actor_critic = ActorCritic(pretrained_path, self.layout).to(config.device)
-        self.optimizer = optimizer_for(self.actor_critic, PPO_SETTINGS)
+        self.optimizer = make_optimizer(self.actor_critic, PPO_SETTINGS)
         self.learning_rate = PPO_SETTINGS.learning_rate
         self.random_generator = torch.Generator().manual_seed(config.seed)
         self.completed_updates = 0
@@ -180,7 +180,7 @@ class WalkingTrainer:
 
     def observe(self) -> torch.Tensor:
         """신경망에 넣을 입력을 만든다. 정책에 넣을 관측 뒤에, 크리틱만 받는 값(지금의 지연)을 이어 붙인다."""
-        observations = self.environment.observations()
+        observations = self.environment.make_observations()
         if self.config.method != METHOD_DELAY_WITH_ACTION_HISTORY:
             observations[:, self.layout.original_size :] = 0.0
         delay_one_hot = numpy.eye(self.layout.privileged_size)[self.environment.action_delay_steps]
@@ -190,9 +190,9 @@ class WalkingTrainer:
 
     @torch.no_grad()
     def predict_values(self, observations: torch.Tensor) -> numpy.ndarray:
-        return self.actor_critic.value_of(observations).cpu().numpy().astype(numpy.float64)
+        return self.actor_critic.predict_value(observations).cpu().numpy().astype(numpy.float64)
 
-    def collect_rollout(self) -> CollectedExperience:
+    def collect_rollout(self) -> ExperienceBatch:
         observations, actions, log_probabilities = [], [], []
         shape = (ROLLOUT_STEPS, self.environment.environment_count)
         values, rewards = numpy.zeros(shape), numpy.zeros(shape)
@@ -200,7 +200,7 @@ class WalkingTrainer:
         for step in range(ROLLOUT_STEPS):
             current_observations = self.observations
             with torch.no_grad():
-                distribution = self.actor_critic.distribution_of_the_actions(current_observations)
+                distribution = self.actor_critic.make_action_distribution(current_observations)
                 sampled_actions = distribution.sample()
                 log_probabilities.append(distribution.log_prob(sampled_actions).sum(dim=1))
             observations.append(current_observations)
@@ -220,11 +220,13 @@ class WalkingTrainer:
                 self.observations = self.observe()
         self.mean_step_reward = float(rewards.mean())
         bootstrap_values = self.predict_values(self.observations)
-        advantages, returns = advantages_and_returns(rewards, values, bootstrap_values, episode_ended, PPO_SETTINGS)
-        return CollectedExperience(
+        advantages, returns = compute_advantages_and_returns(
+            rewards, values, bootstrap_values, episode_ended, PPO_SETTINGS
+        )
+        return ExperienceBatch(
             observations=torch.cat(observations),
             actions=torch.cat(actions),
-            logarithms_of_the_probabilities=torch.cat(log_probabilities),
+            log_probabilities=torch.cat(log_probabilities),
             values=self.flatten(values),
             advantages=self.flatten(advantages),
             returns=self.flatten(returns),
@@ -236,15 +238,15 @@ class WalkingTrainer:
     def advance_curriculum(self) -> None:
         """커리큘럼 학습: 지금까지 업데이트한 횟수에 맞춰, 넣을 지연의 최댓값을 정한다."""
         progress = self.completed_updates / self.config.total_updates
-        self.environment.max_action_delay_steps = self.config.max_action_delay_steps_at(progress)
+        self.environment.max_action_delay_steps = self.config.compute_max_action_delay_steps(progress)
 
-    def update(self) -> ResultOfAnUpdate:
+    def update(self) -> UpdateResult:
         self.advance_curriculum()
-        set_the_learning_rate(self.optimizer, self.learning_rate)
+        set_learning_rate(self.optimizer, self.learning_rate)
         experience = self.collect_rollout()
         self.completed_updates += 1
-        result = update_the_networks(self.actor_critic, self.optimizer, experience, PPO_SETTINGS, self.random_generator)
-        self.learning_rate = adapt_learning_rate(self.learning_rate, result.approximate_divergence)
+        result = update_networks(self.actor_critic, self.optimizer, experience, PPO_SETTINGS, self.random_generator)
+        self.learning_rate = adapt_learning_rate(self.learning_rate, result.approximate_kl_divergence)
         return result
 
 
@@ -262,7 +264,7 @@ def evaluate_deterministic(trainer: WalkingTrainer, environment: ParallelWalking
     for _ in range(EPISODE_STEPS):
         # 환경은 걸으라고 주는 속도를 바꿀 때 지연도 새로 고른다. 그래서 스텝마다 지연을 다시 정해 준다.
         environment.action_delay_steps = delay_steps.copy()
-        observations = environment.observations(adds_noise=False)
+        observations = environment.make_observations(adds_noise=False)
         if trainer.config.method != METHOD_DELAY_WITH_ACTION_HISTORY:
             observations[:, trainer.layout.original_size :] = 0.0
         with torch.no_grad():
@@ -278,7 +280,7 @@ def evaluate_deterministic(trainer: WalkingTrainer, environment: ParallelWalking
 
 
 def make_log_row(
-    trainer: WalkingTrainer, result: ResultOfAnUpdate, evaluation: DeterministicEvaluation, elapsed_s: float
+    trainer: WalkingTrainer, result: UpdateResult, evaluation: DeterministicEvaluation, elapsed_s: float
 ) -> TrainingLogRow:
     standard_deviation = torch.exp(trainer.actor_critic.log_action_standard_deviation.detach()).mean()
     fall_rates = [round(fall_rate, 4) for fall_rate in evaluation.fall_rates]
@@ -291,7 +293,7 @@ def make_log_row(
         velocity_error_mps=round(evaluation.velocity_error_mps, 4),
         mean_step_reward=round(trainer.mean_step_reward, 5),
         action_standard_deviation=round(float(standard_deviation), 4),
-        approximate_kl_divergence=round(result.approximate_divergence, 5),
+        approximate_kl_divergence=round(result.approximate_kl_divergence, 5),
         learning_rate=trainer.learning_rate,
     )
 
@@ -343,7 +345,7 @@ def main() -> None:
     robot = WALKING_ROBOTS[arguments.robot]
     total_updates = arguments.steps // (arguments.environments * ROLLOUT_STEPS)
     config = TrainingConfig(robot, arguments.method, arguments.seed, total_updates, arguments.threads, arguments.device)
-    settings = training_settings(robot)
+    settings = make_training_settings(robot)
     environment = ParallelWalkingEnvironment(
         robot, arguments.environments, arguments.seed, settings, thread_count=arguments.threads
     )

@@ -44,7 +44,7 @@ class WalkingRobot:
     foot_names: tuple[str, ...]
 
 
-def per_joint_values(
+def make_per_joint_values(
     joint_names: tuple[str, ...], values_by_keyword: dict[str, float], default: float = 0.0
 ) -> tuple[float, ...]:
     """관절마다 값을 하나씩 정한다.
@@ -63,7 +63,7 @@ def per_joint_values(
     return tuple(resolved)
 
 
-def left_right_names(parts: tuple[str, ...], suffix: str = "") -> tuple[str, ...]:
+def make_left_right_names(parts: tuple[str, ...], suffix: str = "") -> tuple[str, ...]:
     names = []
     for side in ("left", "right"):
         names.extend(f"{side}_{part}{suffix}" for part in parts)
@@ -72,21 +72,21 @@ def left_right_names(parts: tuple[str, ...], suffix: str = "") -> tuple[str, ...
 
 H1_LEG_JOINTS = ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")
 H1_ARM_JOINTS = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow")
-H1_JOINT_NAMES = (*left_right_names(H1_LEG_JOINTS), "torso", *left_right_names(H1_ARM_JOINTS))
+H1_JOINT_NAMES = (*make_left_right_names(H1_LEG_JOINTS), "torso", *make_left_right_names(H1_ARM_JOINTS))
 UNITREE_H1 = WalkingRobot(
     name="h1",
     scene_path=ROBOT_MODEL_DIRECTORY / "unitree_h1" / "scene.xml",
     policy_path=LOCOMOTION_RUNS_DIRECTORY / "h1_video" / EXPORTED_POLICY_PATH,
     training_directory=LOCOMOTION_RUNS_DIRECTORY / "h1_train",
     joint_names=H1_JOINT_NAMES,
-    default_joint_positions=per_joint_values(
+    default_joint_positions=make_per_joint_values(
         H1_JOINT_NAMES, {"hip_pitch": -0.28, "knee": 0.79, "ankle": -0.52, "shoulder_pitch": 0.28, "elbow": 0.52}
     ),
-    joint_stiffness=per_joint_values(
+    joint_stiffness=make_per_joint_values(
         H1_JOINT_NAMES, {"hip_pitch": 200.0, "hip": 150.0, "ankle": 20.0, "torso": 200.0, "knee": 200.0}, 40.0
     ),
-    joint_damping=per_joint_values(H1_JOINT_NAMES, {"hip": 5.0, "knee": 5.0, "torso": 5.0, "ankle": 4.0}, 10.0),
-    torque_limits=per_joint_values(H1_JOINT_NAMES, {"ankle": 100.0}, 300.0),
+    joint_damping=make_per_joint_values(H1_JOINT_NAMES, {"hip": 5.0, "knee": 5.0, "torso": 5.0, "ankle": 4.0}, 10.0),
+    torque_limits=make_per_joint_values(H1_JOINT_NAMES, {"ankle": 100.0}, 300.0),
     initial_base_height_m=1.05,
     action_scale=0.5,
     base_body_name="pelvis",
@@ -101,9 +101,9 @@ G1_ARM_JOINTS = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow_pitch
 # G1의 손가락 관절은 이름이 숫자(zero, one, two …)로 되어 있다.
 G1_FINGER_JOINTS = ("five", "six", "three", "four", "zero", "one", "two")
 G1_JOINT_NAMES = (
-    *left_right_names(G1_LEG_JOINTS, "_joint"),
+    *make_left_right_names(G1_LEG_JOINTS, "_joint"),
     "torso_joint",
-    *left_right_names((*G1_ARM_JOINTS, *G1_FINGER_JOINTS), "_joint"),
+    *make_left_right_names((*G1_ARM_JOINTS, *G1_FINGER_JOINTS), "_joint"),
 )
 UNITREE_G1 = WalkingRobot(
     name="g1",
@@ -111,7 +111,7 @@ UNITREE_G1 = WalkingRobot(
     policy_path=LOCOMOTION_RUNS_DIRECTORY / "g1_video" / EXPORTED_POLICY_PATH,
     training_directory=LOCOMOTION_RUNS_DIRECTORY / "g1_train",
     joint_names=G1_JOINT_NAMES,
-    default_joint_positions=per_joint_values(
+    default_joint_positions=make_per_joint_values(
         G1_JOINT_NAMES,
         {
             "hip_pitch": -0.2,
@@ -127,11 +127,11 @@ UNITREE_G1 = WalkingRobot(
             "right_two": -0.52,
         },
     ),
-    joint_stiffness=per_joint_values(
+    joint_stiffness=make_per_joint_values(
         G1_JOINT_NAMES, {"hip_pitch": 200.0, "hip": 150.0, "ankle": 20.0, "torso": 200.0, "knee": 200.0}, 40.0
     ),
-    joint_damping=per_joint_values(G1_JOINT_NAMES, {"hip": 5.0, "knee": 5.0, "torso": 5.0, "ankle": 2.0}, 10.0),
-    torque_limits=per_joint_values(G1_JOINT_NAMES, {"ankle": 20.0}, 300.0),
+    joint_damping=make_per_joint_values(G1_JOINT_NAMES, {"hip": 5.0, "knee": 5.0, "torso": 5.0, "ankle": 2.0}, 10.0),
+    torque_limits=make_per_joint_values(G1_JOINT_NAMES, {"ankle": 20.0}, 300.0),
     initial_base_height_m=0.74,
     action_scale=0.5,
     base_body_name="pelvis",
@@ -142,7 +142,7 @@ UNITREE_G1 = WalkingRobot(
 )
 
 
-def quadruped_joint_names(parts: tuple[str, ...]) -> tuple[str, ...]:
+def make_quadruped_joint_names(parts: tuple[str, ...]) -> tuple[str, ...]:
     """네 다리의 관절 이름. 순서는 앞 왼쪽(FL), 앞 오른쪽(FR), 뒤 왼쪽(RL), 뒤 오른쪽(RR)이다."""
     names = []
     for leg in ("FL", "FR", "RL", "RR"):
@@ -150,14 +150,14 @@ def quadruped_joint_names(parts: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(names)
 
 
-GO2_JOINT_NAMES = quadruped_joint_names(("hip", "thigh", "calf"))
+GO2_JOINT_NAMES = make_quadruped_joint_names(("hip", "thigh", "calf"))
 UNITREE_GO2 = WalkingRobot(
     name="go2",
     scene_path=ROBOT_MODEL_DIRECTORY / "unitree_go2" / "scene.xml",
     policy_path=GO2_RUNS_DIRECTORY / "as_is_seed_1_longer_video" / EXPORTED_POLICY_PATH,
     training_directory=GO2_RUNS_DIRECTORY / "as_is_seed_1_longer_train",
     joint_names=GO2_JOINT_NAMES,
-    default_joint_positions=per_joint_values(
+    default_joint_positions=make_per_joint_values(
         GO2_JOINT_NAMES,
         {
             "FL_hip": 0.1,
@@ -171,9 +171,9 @@ UNITREE_GO2 = WalkingRobot(
             "calf": -1.5,
         },
     ),
-    joint_stiffness=per_joint_values(GO2_JOINT_NAMES, {}, 25.0),
-    joint_damping=per_joint_values(GO2_JOINT_NAMES, {}, 0.5),
-    torque_limits=per_joint_values(GO2_JOINT_NAMES, {"calf": 45.43}, 23.7),
+    joint_stiffness=make_per_joint_values(GO2_JOINT_NAMES, {}, 25.0),
+    joint_damping=make_per_joint_values(GO2_JOINT_NAMES, {}, 0.5),
+    torque_limits=make_per_joint_values(GO2_JOINT_NAMES, {"calf": 45.43}, 23.7),
     initial_base_height_m=0.4,
     action_scale=0.25,
     base_body_name="base",

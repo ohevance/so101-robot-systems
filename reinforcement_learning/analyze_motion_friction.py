@@ -26,11 +26,11 @@ from pathlib import Path
 
 import mujoco
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from evaluate_g1_push_recovery import MOTION_COLORS
 from g1_tracking_simulation import CONTROL_PERIOD_S, G1TrackingSimulation, ReferenceMotion, load_reference_motion
@@ -127,10 +127,10 @@ def save_rows_as_csv(rows: Sequence[MotionFriction | FloorEpisode], path: Path) 
 
 
 def style_axes(axes: Axes, title: str) -> None:
-    axes.set_title(title, color=COLOR_OF_THE_TEXT, loc="left", fontsize=11)
-    axes.grid(color=COLOR_OF_THE_GRID)
+    axes.set_title(title, color=TEXT_COLOR, loc="left", fontsize=11)
+    axes.grid(color=GRID_COLOR)
     axes.set_axisbelow(True)
-    axes.tick_params(colors=COLOR_OF_THE_SECONDARY_TEXT)
+    axes.tick_params(colors=SECONDARY_TEXT_COLOR)
     for spine in axes.spines.values():
         spine.set_visible(False)
 
@@ -169,7 +169,7 @@ def plot_friction_and_episodes(
             label=episode_label,
             edgecolors="white",
         )
-    right.axvline(SLIPPERY_FLOOR_FRICTION, color=COLOR_OF_THE_SECONDARY_TEXT, linestyle="--", linewidth=1.0)
+    right.axvline(SLIPPERY_FLOOR_FRICTION, color=SECONDARY_TEXT_COLOR, linestyle="--", linewidth=1.0)
     right.set_xlabel("floor friction coefficient")
     right.set_ylabel("episode duration (s)")
     right.legend(frameon=False, loc="center right")

@@ -4,7 +4,7 @@
   선은 그때까지 가장 높았던 성공률이다.
 - 가운데: 에이전트가 고른 후보와 사람이 설계한 보상으로 각각 1,000만 스텝을 학습한 정책들. 점 하나가 정책 하나다.
   점선은 합격 기준(85%)이다.
-- 오른쪽: 로봇 파일의 모터 값에서 학습한 정책을 다른 팔에 맞추는 동안, 그 팔에서의 성공률. 선 하나가 정책 하나다.
+- 오른쪽: 로봇 모델의 모터 값에서 학습한 정책을 다른 팔에 맞추는 동안, 그 팔에서의 성공률. 선 하나가 정책 하나다.
 
     python plot_agent_experiment.py --results <결과 폴더> --figure <그림 파일>
 """
@@ -14,11 +14,11 @@ import csv
 from pathlib import Path
 
 from compare_agent_and_human_rewards import AGENT_REWARD_LABEL, HUMAN_REWARD_LABEL
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -68,10 +68,10 @@ def plot_candidates(axes: Axes, candidates_csv_path: Path) -> None:
         best_so_far.append(max_percent)
     axes.plot(sorted(round_percents), best_so_far, color=BLUE, linewidth=2.0, label="best so far")
     axes.set_xticks(sorted(round_percents))
-    axes.set_xlabel("agent round", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_ylabel("success rate (%), 100 evaluation episodes", fontsize=9.5, color=COLOR_OF_THE_TEXT)
+    axes.set_xlabel("agent round", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_ylabel("success rate (%), 100 evaluation episodes", fontsize=9.5, color=TEXT_COLOR)
     title = f"Rewards written by the agent ({training_steps / MILLION:.0f}M steps each)"
-    axes.set_title(title, fontsize=11, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_title(title, fontsize=11, color=TEXT_COLOR, loc="left")
     axes.legend(fontsize=8.5, frameon=False, loc="lower right")
 
 
@@ -88,11 +88,11 @@ def plot_comparison(axes: Axes, comparison_csv_path: Path) -> None:
         axes.scatter(positions, percents, s=36, color=color, edgecolors="white", linewidths=0.7, label=label, zorder=3)
     plot_criterion_line(axes)
     axes.set_xticks(
-        range(len(REWARD_TICK_LABELS)), [label for _, label in REWARD_TICK_LABELS], fontsize=9, color=COLOR_OF_THE_TEXT
+        range(len(REWARD_TICK_LABELS)), [label for _, label in REWARD_TICK_LABELS], fontsize=9, color=TEXT_COLOR
     )
     axes.set_xlim(-0.6, len(REWARD_TICK_LABELS) - 0.4)
-    axes.set_ylabel("success rate (%), 300 evaluation episodes", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_title("After 10M steps, one dot per policy", fontsize=11, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_ylabel("success rate (%), 300 evaluation episodes", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("After 10M steps, one dot per policy", fontsize=11, color=TEXT_COLOR, loc="left")
     axes.legend(fontsize=8.5, frameon=False, loc="lower center")
 
 
@@ -106,16 +106,14 @@ def plot_adaptation(axes: Axes, directory: Path) -> None:
         axes.plot(trainings, percents, color=BLUE, linewidth=1.8, marker="o", markersize=5.5, markeredgecolor="white")
     plot_criterion_line(axes)
     axes.set_xticks(range(max_trainings + 1))
-    axes.set_xlabel(
-        "times the agent corrected the simulation\nand trained again", fontsize=9.5, color=COLOR_OF_THE_TEXT
-    )
-    axes.set_ylabel("success rate on the other arm (%)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_title("Transfer to an arm with different motors", fontsize=11, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_xlabel("times the agent corrected the simulation\nand trained again", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_ylabel("success rate on the other arm (%)", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("Transfer to an arm with different motors", fontsize=11, color=TEXT_COLOR, loc="left")
 
 
 def plot_criterion_line(axes: Axes) -> None:
     criterion_percent = MIN_SUCCESS_RATE * PERCENT
-    axes.axhline(criterion_percent, color=COLOR_OF_THE_SECONDARY_TEXT, linestyle=(0, (4, 3)), linewidth=1.0)
+    axes.axhline(criterion_percent, color=SECONDARY_TEXT_COLOR, linestyle=(0, (4, 3)), linewidth=1.0)
 
 
 def main() -> None:
@@ -130,13 +128,13 @@ def main() -> None:
     plot_adaptation(panels[2], arguments.results / "adaptation")
     for axes in panels:
         axes.set_ylim(-2.0, MAX_PANEL_PERCENT)
-        axes.grid(axis="y", color=COLOR_OF_THE_GRID, linewidth=0.8)
+        axes.grid(axis="y", color=GRID_COLOR, linewidth=0.8)
         axes.set_axisbelow(True)
-        axes.tick_params(colors=COLOR_OF_THE_SECONDARY_TEXT, labelsize=8.5)
+        axes.tick_params(colors=SECONDARY_TEXT_COLOR, labelsize=8.5)
         for name in ("top", "right"):
             axes.spines[name].set_visible(False)
         for name in ("left", "bottom"):
-            axes.spines[name].set_color(COLOR_OF_THE_GRID)
+            axes.spines[name].set_color(GRID_COLOR)
     figure.tight_layout(w_pad=2.2)
     figure.savefig(arguments.figure)
     print(f"[그림] 저장: {arguments.figure}")

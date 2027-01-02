@@ -43,10 +43,10 @@ from render_sim_to_sim_walking_video import (
     RecordedEpisode,
     VideoPanel,
     compose_frame,
+    get_status_label,
     record_episode,
-    status_label,
 )
-from train_walking_with_action_delay import METHOD_DELAY_WITH_ACTION_HISTORY, training_settings
+from train_walking_with_action_delay import METHOD_DELAY_WITH_ACTION_HISTORY, make_training_settings
 from walking_actor_critic import POLICY_FILE_NAME
 from walking_robots import WALKING_ROBOTS, WalkingRobot
 
@@ -102,15 +102,15 @@ def add_before_after_scene(video: ExplainedVideo, scene: BeforeAfterScene) -> No
         time_s = index / FRAMES_PER_SECOND
         panels = []
         for episode, caption in ((baseline, scene.baseline_caption), (finetuned, scene.finetuned_caption)):
-            label, color = status_label(episode, time_s, SHOWN_EPISODE_DURATION_S - 1.0 / FRAMES_PER_SECOND)
-            panels.append(VideoPanel(renderer.render(episode.frame_at(time_s)), caption, label, color))
+            label, color = get_status_label(episode, time_s, SHOWN_EPISODE_DURATION_S - 1.0 / FRAMES_PER_SECOND)
+            panels.append(VideoPanel(renderer.render(episode.get_frame_at(time_s)), caption, label, color))
         video_frame = compose_frame(scene.title, subtitle, panels)
         video.add(video_frame)
     video.add(video_frame, END_HOLD_DURATION_S)
     renderer.close()
 
 
-def fall_count_text(rows: list[dict[str, str]], robot_name: str, method: str, condition: str) -> str:
+def format_fall_counts(rows: list[dict[str, str]], robot_name: str, method: str, condition: str) -> str:
     """에피소드 수와 넘어진 횟수를 글로 만든다. 시드가 여러 개이면 모두 더한다."""
     matching_rows = [
         row for row in rows if (row["robot"], row["method"], row["condition"]) == (robot_name, method, condition)
@@ -140,8 +140,8 @@ def make_cards(rows: list[dict[str, str]], robots: list[WalkingRobot]) -> tuple[
     )
     result_rows = []
     for robot in robots:
-        baseline_text = fall_count_text(rows, robot.name, METHOD_BASELINE, SHOWN_CONDITION)
-        finetuned_text = fall_count_text(rows, robot.name, METHOD_DELAY_WITH_ACTION_HISTORY, SHOWN_CONDITION)
+        baseline_text = format_fall_counts(rows, robot.name, METHOD_BASELINE, SHOWN_CONDITION)
+        finetuned_text = format_fall_counts(rows, robot.name, METHOD_DELAY_WITH_ACTION_HISTORY, SHOWN_CONDITION)
         result_rows.append(
             RowOfACard(
                 ROBOT_DISPLAY_NAMES[robot.name],
@@ -174,7 +174,7 @@ def main() -> None:
     video.add(first_card, SECONDS_OF_THE_FIRST_CARD)
     for robot in robots:
         policy_directory = arguments.policies / f"{robot.name}_{METHOD_DELAY_WITH_ACTION_HISTORY}_seed_{arguments.seed}"
-        settings = replace(training_settings(robot), push_velocity_mps=0.0, action_delay_steps=SHOWN_DELAY_STEPS)
+        settings = replace(make_training_settings(robot), push_velocity_mps=0.0, action_delay_steps=SHOWN_DELAY_STEPS)
         scene = BeforeAfterScene(
             robot,
             settings,
@@ -187,7 +187,7 @@ def main() -> None:
         add_before_after_scene(video, scene)
     video.add(last_card, SECONDS_OF_THE_LAST_CARD)
     video.close()
-    print(f"[영상] 저장: {arguments.output} ({video.number_of_frames / FRAMES_PER_SECOND:.1f}초)")
+    print(f"[영상] 저장: {arguments.output} ({video.frame_count / FRAMES_PER_SECOND:.1f}초)")
 
 
 if __name__ == "__main__":

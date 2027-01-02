@@ -4,7 +4,7 @@
   색을 채운 점은 재생에서도 블록이 상자에 들어간 시범이고,
   빈 점은 들어가지 않은 시범이다. 회색은 측정하기 전에 가정했던 배치다.
 - 오른쪽: 값을 하나씩 보정했을 때, 시범 49개 가운데 블록이 상자에 들어간 수.
-  맨 아래 막대는 모터 값만 로봇 파일의 값으로 되돌린 경우다.
+  맨 아래 막대는 모터 값만 로봇 모델의 값으로 되돌린 경우다.
 
     python plot_recovered_table_scene.py --scene <estimate_scene_from_joint_records.py의 결과 폴더> \
         --figure <그림 파일>
@@ -15,11 +15,11 @@ import csv
 import json
 from pathlib import Path
 
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from estimate_scene_from_joint_records import (
     PARAMETER_EFFECT_CSV_NAME,
@@ -30,9 +30,9 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from so101_table_scene import (
+    BOX_INNER_LENGTH_X_M,
+    BOX_INNER_LENGTH_Y_M,
     CENTER_OF_THE_BOX,
-    INNER_LENGTH_OF_THE_BOX_ALONG_X,
-    INNER_LENGTH_OF_THE_BOX_ALONG_Y,
     places_of_the_block,
 )
 
@@ -67,8 +67,8 @@ def convert_to_map_cm(forward_m: float, left_m: float) -> tuple[float, float]:
 
 def make_box_outline(center_m: tuple[float, float], color: str, line_style: str) -> Rectangle:
     sideways_cm, forward_cm = convert_to_map_cm(*center_m)
-    width_cm = INNER_LENGTH_OF_THE_BOX_ALONG_Y * CENTIMETERS_PER_METER
-    depth_cm = INNER_LENGTH_OF_THE_BOX_ALONG_X * CENTIMETERS_PER_METER
+    width_cm = BOX_INNER_LENGTH_Y_M * CENTIMETERS_PER_METER
+    depth_cm = BOX_INNER_LENGTH_X_M * CENTIMETERS_PER_METER
     corner = (sideways_cm - width_cm / 2, forward_cm - depth_cm / 2)
     return Rectangle(corner, width_cm, depth_cm, fill=False, edgecolor=color, linestyle=line_style, linewidth=2.0)
 
@@ -77,13 +77,13 @@ def plot_scene_map(axes: Axes, directory: Path) -> None:
     contents = json.loads((directory / SCENE_FILE_NAME).read_text(encoding="utf-8"))
     half_side_cm = ARM_MARKER_SIDE_CM / 2
     axes.add_patch(
-        Rectangle((-half_side_cm, -half_side_cm), 2 * half_side_cm, 2 * half_side_cm, color=COLOR_OF_THE_SECONDARY_TEXT)
+        Rectangle((-half_side_cm, -half_side_cm), 2 * half_side_cm, 2 * half_side_cm, color=SECONDARY_TEXT_COLOR)
     )
-    axes.text(0.0, half_side_cm + 0.8, "arm", ha="center", fontsize=9, color=COLOR_OF_THE_TEXT)
+    axes.text(0.0, half_side_cm + 0.8, "arm", ha="center", fontsize=9, color=TEXT_COLOR)
 
-    axes.add_patch(make_box_outline(CENTER_OF_THE_BOX, COLOR_OF_THE_SECONDARY_TEXT, "dashed"))
+    axes.add_patch(make_box_outline(CENTER_OF_THE_BOX, SECONDARY_TEXT_COLOR, "dashed"))
     assumed_positions_cm = [convert_to_map_cm(*position_cm) for position_cm in places_of_the_block().values()]
-    axes.scatter(*zip(*assumed_positions_cm, strict=True), marker="x", s=36, color=COLOR_OF_THE_SECONDARY_TEXT)
+    axes.scatter(*zip(*assumed_positions_cm, strict=True), marker="x", s=36, color=SECONDARY_TEXT_COLOR)
     sideways_cm, forward_cm = convert_to_map_cm(*CENTER_OF_THE_BOX)
     axes.text(
         sideways_cm,
@@ -91,13 +91,13 @@ def plot_scene_map(axes: Axes, directory: Path) -> None:
         "assumed before measuring\n(box and block positions)",
         ha="center",
         fontsize=8.5,
-        color=COLOR_OF_THE_SECONDARY_TEXT,
+        color=SECONDARY_TEXT_COLOR,
     )
 
     box_center_m = tuple(contents["box_center_m"])
     axes.add_patch(make_box_outline(box_center_m, BOX_COLOR, "solid"))
     sideways_cm, forward_cm = convert_to_map_cm(*box_center_m)
-    axes.text(sideways_cm, forward_cm + 7.2, "box", ha="center", fontsize=9.5, color=COLOR_OF_THE_TEXT)
+    axes.text(sideways_cm, forward_cm + 7.2, "box", ha="center", fontsize=9.5, color=TEXT_COLOR)
 
     succeeded_positions_cm: list[tuple[float, float]] = []
     failed_positions_cm: list[tuple[float, float]] = []
@@ -128,9 +128,9 @@ def plot_scene_map(axes: Axes, directory: Path) -> None:
     axes.set_xlim(*MAP_SIDEWAYS_LIMITS_CM)
     axes.set_ylim(*MAP_FORWARD_LIMITS_CM)
     axes.set_aspect("equal")
-    axes.set_xlabel("to the right of the arm (cm)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_ylabel("in front of the arm (cm)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    axes.set_title("Table scene estimated from the joint records", fontsize=11.5, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_xlabel("to the right of the arm (cm)", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_ylabel("in front of the arm (cm)", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("Table scene estimated from the joint records", fontsize=11.5, color=TEXT_COLOR, loc="left")
     axes.legend(fontsize=9, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=2)
 
 
@@ -150,15 +150,13 @@ def plot_parameter_effects(axes: Axes, directory: Path) -> None:
     bar_positions = list(range(len(labels)))
     axes.barh(bar_positions, success_counts, height=0.56, color=colors)
     for bar_position, count in zip(bar_positions, success_counts, strict=True):
-        axes.text(count + 0.7, bar_position, str(count), va="center", fontsize=10, color=COLOR_OF_THE_TEXT)
+        axes.text(count + 0.7, bar_position, str(count), va="center", fontsize=10, color=TEXT_COLOR)
     demonstration_count = int(rows[0]["demonstration_count"])
-    axes.set_yticks(bar_positions, labels, fontsize=9.5, color=COLOR_OF_THE_TEXT)
+    axes.set_yticks(bar_positions, labels, fontsize=9.5, color=TEXT_COLOR)
     axes.invert_yaxis()
     axes.set_xlim(0, demonstration_count)
-    axes.set_xlabel(
-        f"replays that put the block in the box (of {demonstration_count})", fontsize=9.5, color=COLOR_OF_THE_TEXT
-    )
-    axes.set_title("Effect of each corrected parameter", fontsize=11.5, color=COLOR_OF_THE_TEXT, loc="left")
+    axes.set_xlabel(f"replays that put the block in the box (of {demonstration_count})", fontsize=9.5, color=TEXT_COLOR)
+    axes.set_title("Effect of each corrected parameter", fontsize=11.5, color=TEXT_COLOR, loc="left")
 
 
 def main() -> None:
@@ -172,9 +170,9 @@ def main() -> None:
     plot_parameter_effects(right_axes, arguments.scene)
     for axes in (left_axes, right_axes):
         axes.set_axisbelow(True)
-        axes.grid(visible=True, color=COLOR_OF_THE_GRID, linewidth=0.8)
+        axes.grid(visible=True, color=GRID_COLOR, linewidth=0.8)
         axes.spines[["top", "right"]].set_visible(False)
-        axes.tick_params(labelsize=9, colors=COLOR_OF_THE_TEXT)
+        axes.tick_params(labelsize=9, colors=TEXT_COLOR)
     right_axes.grid(visible=False, axis="y")
     arguments.figure.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(arguments.figure)

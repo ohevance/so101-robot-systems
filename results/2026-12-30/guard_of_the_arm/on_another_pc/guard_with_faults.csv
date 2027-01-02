@@ -1,4 +1,4 @@
-fault,is_short,has_the_guard,trial,joint,is_stopped,reason,seconds_from_the_fault,seconds_from_the_need,last_target_is_reached,torque_at_the_end,smallest_gap
+fault,is_short,has_guard,episode,joint,is_stopped,reason,time_from_fault_s,time_from_need_s,is_last_target_reached,final_torque_nm,min_gap_mm
 관절이 막힘,False,False,0,wrist_flex,False,그대로,,,False,2.94,2.2220097840814166
 관절이 막힘,False,False,1,wrist_flex,False,그대로,,,False,2.94,21.42521768404138
 관절이 막힘,False,False,2,shoulder_pan,False,그대로,,,False,2.94,6.098691619526142

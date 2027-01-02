@@ -60,7 +60,7 @@ from pick_instructions import (
 from PIL import Image
 from real_table_environment import RealTable, build_real_table
 from render_three_layer_video import choose_free_name_region, is_overlapping, list_name_regions
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_table_scene import SO101_MODEL_FILE
 from three_layer_system import (
     MAX_PICKS_PER_BLOCK,
     OUTCOME_ALL_PLACED,
@@ -88,7 +88,7 @@ RED_RGB = (200, 30, 30)
 BLUE_RGB = (30, 80, 210)
 TABLE_RGB = (222, 204, 173)
 
-pytestmark = pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 받지 않았다")
+pytestmark = pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 받지 않았다")
 
 
 def make_reply_listing(*block_names: str) -> dict[str, object]:
@@ -266,7 +266,7 @@ def test_square_yaw_does_not_depend_on_which_side_comes_first() -> None:
 
 
 def test_yaw_is_wrapped_to_training_range() -> None:
-    """바꾼 각도는 팔의 받침에서 블록을 향하는 방향에서 45도 안에 있고, 원래 각도와는 90도의 배수만큼만 다르다."""
+    """바꾼 각도는 팔의 밑동에서 블록을 향하는 방향에서 45도 안에 있고, 원래 각도와는 90도의 배수만큼만 다르다."""
     direction_rad = numpy.arctan2(-0.2, 0.3)
     for yaw_rad in (-1.4, -0.2, 0.7):
         wrapped_yaw_rad = wrap_yaw_to_training_range(yaw_rad, 0.3, -0.2)

@@ -24,6 +24,16 @@
 | 비대칭 액터-크리틱 | asymmetric actor-critic | 액터에는 실제 로봇에서 알 수 있는 값만 주고, 크리틱에는 시뮬레이션만 아는 값까지 주는 방법. 크리틱은 학습할 때만 쓰므로 실제 로봇에서 그 값을 몰라도 된다 | 논문 [Asymmetric Actor Critic for Image-Based Robot Learning](https://arxiv.org/abs/1710.06542) |
 | 가중치 | weight | 신경망 안에 들어 있는 숫자들. 학습은 이 숫자들을 바꾸는 일이다. 보상 항목에 곱하는 수도 가중치라고 한다 | 위키독스의 PyTorch 글 [모델 저장과 체크포인트](https://wikidocs.net/461316)("모델의 가중치를 저장합니다") |
 | PPO | Proximal Policy Optimization | 이 저장소에서 보행 정책과 팔의 정책을 학습시키는 데 쓴 강화학습 알고리즘. 신경망을 한 번 업데이트할 때 정책이 조금만 바뀌도록 제한한다 | Isaac Lab의 학습 설정(`params/agent.yaml`의 `algorithm`이 `PPO`) |
+| SAC | Soft Actor-Critic | 지금까지의 경험을 모두 저장해 두고 무작위로 골라 다시 학습하는 강화학습 알고리즘. 보상뿐 아니라 명령의 무작위성도 함께 크게 해서 탐색을 계속하게 한다 | Stable-Baselines3의 `SAC`, CleanRL의 `sac_continuous_action.py` |
+| 할인율 | discount factor | 나중에 받을 보상을 지금의 보상보다 얼마나 작게 칠지 정하는 수. 0.9이면 한 스텝 뒤의 보상을 90%로 계산한다. 기호는 γ(감마)다 | Stable-Baselines3의 `PPO` 설정값 `gamma`("Discount factor") |
+| 어드밴티지, GAE | advantage, generalized advantage estimation | 어떤 명령의 결과가 평소보다 얼마나 좋았는지 나타내는 값이 어드밴티지다. GAE는 그 값을 계산하는 방법이고, 람다(λ)는 몇 스텝 뒤의 결과까지 반영할지 정한다 | Stable-Baselines3의 `PPO` 설정값 `gae_lambda` |
+| 클리핑 | clipping | PPO에서 신경망을 한 번 업데이트할 때, 정책이 정해진 범위보다 많이 바뀐 만큼은 학습에 반영하지 않는 것 | Stable-Baselines3의 `PPO` 설정값 `clip_range` |
+| 엔트로피 | entropy | 정책이 내는 명령이 얼마나 무작위인지 나타내는 수. 엔트로피가 클 때 주는 추가 보상이 엔트로피 보너스이고, 그 크기를 정하는 수가 엔트로피 계수다 | Stable-Baselines3의 `PPO` 설정값 `ent_coef`("Entropy coefficient") |
+| 에포크 | epoch | 모은 데이터 전체로 한 번 학습하는 것. PPO에서는 방금 모은 데이터로 학습을 몇 번 반복할지가 에포크의 수다 | Stable-Baselines3의 `PPO` 설정값 `n_epochs`, CleanRL의 `update_epochs` |
+| 미니배치, 배치 | minibatch, batch | 신경망을 한 번 업데이트할 때 쓰는 데이터의 묶음 | Stable-Baselines3의 `PPO` 설정값 `batch_size`("Minibatch size"), CleanRL의 `num_minibatches` |
+| 행동 가치 | action value, Q value | 이 상태에서 이 명령을 냈을 때 앞으로 받을 보상을 모두 합한 값의 예측 | MathWorks 한국어 문서 [정책 및 가치 함수](https://kr.mathworks.com/help/reinforcement-learning/policies-and-value-functions.html) |
+| 버퍼 | replay buffer | SAC에서 지금까지의 경험을 저장하는 곳 | Stable-Baselines3의 `ReplayBuffer` |
+| 타깃 신경망 | target network | 행동 가치를 학습할 때 정답을 계산하는 데 쓰는 신경망. 학습하는 신경망의 가중치를 조금씩만 따라가게 해서 정답이 갑자기 바뀌지 않게 한다 | Stable-Baselines3의 `SAC` 설정값 `tau`, `target_update_interval`("update the target network") |
 | 학습률 | learning rate | 신경망을 한 번 업데이트할 때 가중치를 얼마나 크게 바꿀지 정하는 수 | Isaac Lab의 학습 설정 `learning_rate` |
 | 커리큘럼 학습 | curriculum learning | 쉬운 조건에서 시작해 조금씩 어렵게 하면서 학습시키는 방법 | 논문 [Robust Humanoid Walking on Compliant and Uneven Terrain with Deep Reinforcement Learning](https://arxiv.org/pdf/2504.13619)의 "Curriculum Learning" 절 |
 | 도메인 랜덤화 | domain randomization | 학습할 때마다 로봇과 환경의 값(무게, 마찰, 모터의 값)을 조금씩 바꾸는 방법. 실제 로봇이 시뮬레이션과 조금 달라도 동작하게 하려는 것이다 | 논문 [Robot Learning From Randomized Simulations: A Review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9038844/) |
@@ -39,6 +49,9 @@
 |---|---|---|---|
 | 시범 | demonstration | 사람이 로봇을 조종해서 과제를 한 번 해 보인 기록. 논문에서는 "시연"이라고도 쓴다 | 산업일보 기사 [보여주면 따라하는 AI 모방학습 로봇](https://kidd.co.kr/news/236292)("사람이 시범을 보이면"), NVIDIA 한국어 페이지 [로봇 학습](https://www.nvidia.com/ko-kr/use-cases/robot-learning/)("전문가 시연") |
 | 모방학습 | imitation learning | 시범에서 사람이 준 명령을 정답으로 삼아, 같은 상황에서 같은 명령을 내도록 정책을 학습시키는 방법 | 위의 NVIDIA 한국어 페이지("모방 학습") |
+| teacher, student | teacher, student | 시뮬레이션에서만 알 수 있는 값까지 받아서 먼저 학습한 정책이 teacher이고, 실제 로봇에서 얻을 수 있는 값만 받아서 teacher가 내는 명령을 따라 내도록 학습한 정책이 student다 | 논문 [Learning-based legged locomotion; state of the art and future perspectives](https://arxiv.org/pdf/2406.01152)의 "Privileged Learning" 절 |
+| 특권 정보 | privileged information | 시뮬레이션에서는 바로 알 수 있지만 실제 로봇에서는 얻을 수 없는 값. 블록의 정확한 위치와 접촉이 그 예다 | 논문 [Learning by Cheating](https://arxiv.org/abs/1912.12294) |
+| DAgger | Dataset Aggregation | student가 직접 움직이고, 그 상태마다 teacher가 낼 명령을 정답으로 기록해서 학습 데이터에 계속 추가하는 모방학습 방법 | 논문 [A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning](https://arxiv.org/abs/1011.0686) |
 | ACT | Action Chunking with Transformers | 이 저장소에서 쓴 모방학습 정책. 한 번에 여러 스텝의 관절 목표를 출력한다 | LeRobot 문서 [ACT](https://huggingface.co/docs/lerobot/en/act) |
 | 명령 묶음 | action chunk | 정책이 한 번에 출력한 여러 스텝의 명령. 이 저장소의 ACT는 100스텝을 출력한다 | LeRobot의 ACT 설정 `chunk_size`, 위키독스의 LeRobot 글 <https://wikidocs.net/431676>("묶음") |
 | 보정 | residual | 다른 정책의 출력에 더하는 작은 값. 원래 정책은 바꾸지 않고 이 값만 강화학습으로 학습한다(residual reinforcement learning) | 논문 [Residual Reinforcement Learning for Robot Control](https://arxiv.org/abs/1812.03201), [Residual Policy Learning](https://arxiv.org/abs/1812.06298) |
@@ -85,5 +98,8 @@
 | 역기구학 | inverse kinematics | 손이 가야 할 위치에서 관절의 각도를 계산하는 것 | MathWorks 한국어 문서 [2링크 로봇 팔의 역기구학 유도 및 적용](https://kr.mathworks.com/help/symbolic/derive-and-apply-inverse-kinematics-to-robot-arm.html) |
 | Real2Sim | real-to-sim | 실제 환경을 측정해서 시뮬레이션에 같게 만드는 일. sim-to-real의 반대 방향이다 | 논문 [Reconciling Reality through Simulation: A Real-to-Sim-to-Real Approach for Robust Manipulation](https://arxiv.org/abs/2403.03949), [Scalable Real2Sim](https://arxiv.org/abs/2503.00370) |
 | System ID | system identification | 실제 로봇을 움직인 기록에서, 모터의 값처럼 시뮬레이션에 넣을 값을 찾는 일. 한국어 문서에서는 "시스템 식별"이라고 쓴다 | MathWorks 한국어 문서 [System Identification Toolbox 시작하기](https://kr.mathworks.com/help/ident/getting-started-1.html) |
+| ONNX | Open Neural Network Exchange | 신경망을 저장하는 공개 파일 형식. PyTorch로 학습한 정책을 이 형식으로 변환하면 PyTorch가 없는 기기에서도 ONNX Runtime으로 실행할 수 있다 | PyTorch의 `torch.onnx.export()`, [ONNX Runtime](https://onnxruntime.ai/docs/) |
+| 이차 계획법 | quadratic programming, QP | 정해진 조건을 모두 지키는 값 가운데, 원하는 값과의 차이(제곱의 합)가 가장 작은 값을 찾는 계산 | MathWorks의 [`quadprog`](https://mathworks.com/help/optim/ug/quadprog.html)("Quadratic programming") |
+| 순열 검정 | permutation test | 두 그룹의 값을 섞어서 다시 나누는 모든 경우를 계산해, 관찰한 차이가 우연히도 얼마나 자주 나오는지 구하는 방법 | SciPy의 `scipy.stats.permutation_test()` |
 | 정상 상태 오차 | steady-state error | 명령이 더 바뀌지 않고 시간이 충분히 지난 뒤에도 남아 있는, 목표값과 실제값의 차이. 이 저장소에서는 관절이 멈춰 있을 때 명령한 각도에서 벗어난 각도로 측정한다 | IT위키 [정상 상태 오차](https://itwiki.kr/w/정상_상태_오차) |
 | (1+1) 진화 전략 | (1+1) evolution strategy, (1+1)-ES | 지금까지 가장 좋았던 값을 무작위로 조금 바꿔 보고, 더 좋으면 그 값으로 옮겨 가는 탐색 방법. 좋아지면 바꾸는 크기를 키우고, 좋아지지 않으면 줄인다 | 논문 [Global Convergence of the (1+1) Evolution Strategy](https://arxiv.org/abs/1706.02887) |

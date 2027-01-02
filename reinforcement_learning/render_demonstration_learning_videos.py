@@ -152,8 +152,8 @@ def add_close_up(
         return numpy.asarray(frame)
 
     for step in range(0, last_step, CLOSE_UP_STEPS_PER_FRAME):
-        video.add(render_frame(step), seconds=compute_frame_duration_s(CLOSE_UP_STEPS_PER_FRAME))
-    video.add(render_frame(last_step), seconds=FINAL_HOLD_DURATION_S)
+        video.add(render_frame(step), duration_s=compute_frame_duration_s(CLOSE_UP_STEPS_PER_FRAME))
+    video.add(render_frame(last_step), duration_s=FINAL_HOLD_DURATION_S)
 
 
 def add_episode_grid(video: ExplainedVideo, recording: RecordedEvaluation, renderer: TableRenderer) -> None:
@@ -189,8 +189,8 @@ def add_episode_grid(video: ExplainedVideo, recording: RecordedEvaluation, rende
         return numpy.asarray(frame)
 
     for step in range(0, recording.get_last_step(), GRID_STEPS_PER_FRAME):
-        video.add(render_frame(step), seconds=compute_frame_duration_s(GRID_STEPS_PER_FRAME))
-    video.add(render_frame(recording.get_last_step()), seconds=FINAL_HOLD_DURATION_S)
+        video.add(render_frame(step), duration_s=compute_frame_duration_s(GRID_STEPS_PER_FRAME))
+    video.add(render_frame(recording.get_last_step()), duration_s=FINAL_HOLD_DURATION_S)
 
 
 def read_seed_rows(summary_path: Path, policy_name: str) -> list[dict[str, str]]:
@@ -334,7 +334,7 @@ def main() -> None:
         recordings.append(RecordedEvaluation(f"{ordinal}. {title}", evaluation, create_policy(episodes)))
 
     video = ExplainedVideo(arguments.output)
-    video.add(build_first_card(pair), seconds=SECONDS_OF_THE_FIRST_CARD)
+    video.add(build_first_card(pair), duration_s=SECONDS_OF_THE_FIRST_CARD)
     render_environment = TableEvaluation(real_table, episodes, motors).environment
     renderer = TableRenderer(render_environment, CLOSE_UP_WIDTH_PX, CLOSE_UP_HEIGHT_PX, uses_shadows=True)
     add_close_up(video, recordings, renderer, pair.heading)
@@ -344,7 +344,7 @@ def main() -> None:
     for recording in recordings:
         add_episode_grid(video, recording, small_renderer)
     last_card_rows = build_last_card_rows(pair, arguments.summary, seed)
-    video.add(card("결과: 시범에 없던 위치에 놓인 블록", last_card_rows), seconds=SECONDS_OF_THE_LAST_CARD)
+    video.add(card("결과: 시범에 없던 위치에 놓인 블록", last_card_rows), duration_s=SECONDS_OF_THE_LAST_CARD)
     video.close()
 
 

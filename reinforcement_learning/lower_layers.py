@@ -92,7 +92,7 @@ def make_yaw_rotation_matrix(yaw_rad: float) -> numpy.ndarray:
 def wrap_yaw_to_training_range(yaw_rad: float, forward_m: float, left_m: float) -> float:
     """블록의 방향을 학습할 때와 같은 범위의 각도로 바꾼다.
 
-    정육면체는 90도 회전시키면 같은 모양이다. 그래서 팔의 받침에서 블록을 향하는 방향을 기준으로,
+    정육면체는 90도 회전시키면 같은 모양이다. 그래서 팔의 밑동에서 블록을 향하는 방향을 기준으로,
     ±45도 안에 있는 각도로 바꾼다.
     """
     direction_rad = numpy.arctan2(left_m, forward_m)
@@ -171,7 +171,7 @@ class LowerLayers:
             detector = BlockDetector(camera)
         self.detector = detector
         self.kinematics = GripperKinematics(environment.model)
-        self.start_joint_targets = environment.targets_of_the_joints[0].copy()
+        self.start_joint_targets = environment.joint_targets[0].copy()
         self.tracker: BlockTracker | None = None
 
     def capture_image(self) -> numpy.ndarray:
@@ -190,23 +190,25 @@ class LowerLayers:
         """검출한 위치가 상자의 네 벽 사이에 있는지 확인한다. 검출하지 못한 블록(None)은 상자 밖에 있다고 본다."""
         if detection is None:
             return False
-        box_limits = self.environment.limits_of_the_box
-        is_inside_along_x = box_limits.lowest_x < detection.forward_m < box_limits.highest_x
-        return is_inside_along_x and box_limits.lowest_y < detection.left_m < box_limits.highest_y
+        box_limits = self.environment.box_limits
+        is_inside_along_x = box_limits.min_x < detection.forward_m < box_limits.max_x
+        return is_inside_along_x and box_limits.min_y < detection.left_m < box_limits.max_y
 
     def build_observation(self, tracker: BlockTracker) -> numpy.ndarray:
         """학습할 때와 같은 관측 38개를 만든다. 블록의 위치와 방향만 시뮬레이터의 값 대신 추적한 값을 쓴다."""
         environment = self.environment
-        joint_positions = environment.states[:, environment.columns_of_the_angles]
+        joint_positions = environment.states[:, environment.joint_position_columns]
         gripper_position_m, _ = self.kinematics.compute_gripper_pose(joint_positions[0])
         inputs = ObservationInputs(
             joint_positions=joint_positions,
-            joint_velocities=environment.states[:, environment.columns_of_the_speeds],
-            joint_targets=environment.targets_of_the_joints,
+            joint_velocities=environment.states[:, environment.joint_velocity_columns],
+            joint_targets=environment.joint_targets,
             gripper_positions=gripper_position_m[None, :],
             block_positions=tracker.position_m[None, :],
             block_rotation_columns=numpy.concatenate([tracker.rotation[:, 0], tracker.rotation[:, 1]])[None, :],
-            jaw_contacts=numpy.stack([environment.seen.fixed_jaw_touches, environment.seen.moving_jaw_touches], axis=1),
+            jaw_contacts=numpy.stack(
+                [environment.seen.is_fixed_jaw_touching, environment.seen.is_moving_jaw_touching], axis=1
+            ),
         )
         return build_observations(inputs, environment.position_above_box)
 
@@ -233,27 +235,26 @@ class LowerLayers:
 
     def step_policy(self, tracker: BlockTracker) -> None:
         environment = self.environment
-        actions = self.policy.select_actions(self.build_observation(tracker), environment.targets_of_the_joints)
+        actions = self.policy.select_actions(self.build_observation(tracker), environment.joint_targets)
         environment.step(actions)
-        joint_positions = environment.states[0, environment.columns_of_the_angles]
-        has_both_jaw_contacts = bool(environment.seen.fixed_jaw_touches[0] and environment.seen.moving_jaw_touches[0])
+        joint_positions = environment.states[0, environment.joint_position_columns]
+        has_both_jaw_contacts = bool(
+            environment.seen.is_fixed_jaw_touching[0] and environment.seen.is_moving_jaw_touching[0]
+        )
         tracker.update_from_gripper(
             *self.kinematics.compute_gripper_pose(joint_positions), has_both_jaw_contacts=has_both_jaw_contacts
         )
 
     def describe_release(self, tracker: BlockTracker) -> str:
-        box_limits = self.environment.limits_of_the_box
+        box_limits = self.environment.box_limits
         forward_m, left_m, _ = tracker.position_m
-        if (
-            box_limits.lowest_x < forward_m < box_limits.highest_x
-            and box_limits.lowest_y < left_m < box_limits.highest_y
-        ):
+        if box_limits.min_x < forward_m < box_limits.max_x and box_limits.min_y < left_m < box_limits.max_y:
             return OUTCOME_RELEASED_OVER_BOX
         return OUTCOME_RELEASED_ELSEWHERE
 
     def return_to_start(self, on_step: StepCallback | None = None) -> None:
         """손을 들어 올려 상자의 벽을 넘긴 뒤, 처음 자세로 돌아가서 멈춘다."""
-        current_joint_targets = self.environment.targets_of_the_joints[0].copy()
+        current_joint_targets = self.environment.joint_targets[0].copy()
         lifted_joint_targets = current_joint_targets + LIFT_JOINT_OFFSETS_RAD
         self.move_joints_to(lifted_joint_targets, LIFT_DURATION_S, on_step)
         self.move_joints_to(self.start_joint_targets, RETURN_DURATION_S, on_step)
@@ -261,7 +262,7 @@ class LowerLayers:
 
     def move_joints_to(self, joint_targets: numpy.ndarray, duration_s: float, on_step: StepCallback | None) -> None:
         environment = self.environment
-        start_joint_targets = environment.targets_of_the_joints[0].copy()
+        start_joint_targets = environment.joint_targets[0].copy()
         clipped_joint_targets = numpy.clip(joint_targets, environment.lowest_targets, environment.highest_targets)
         step_count = int(duration_s * CONTROL_STEPS_PER_SECOND)
         max_target_changes = numpy.asarray(LARGEST_CHANGES_OF_THE_TARGETS_IN_ONE_STEP)
@@ -270,7 +271,7 @@ class LowerLayers:
                 start_joint_targets + (clipped_joint_targets - start_joint_targets) * step / step_count
             )
             actions = numpy.clip(
-                (interpolated_joint_targets - environment.targets_of_the_joints[0]) / max_target_changes,
+                (interpolated_joint_targets - environment.joint_targets[0]) / max_target_changes,
                 LOWEST_ACTION,
                 HIGHEST_ACTION,
             )

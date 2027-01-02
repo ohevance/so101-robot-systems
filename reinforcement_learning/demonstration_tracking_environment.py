@@ -18,13 +18,13 @@ from dataclasses import dataclass, replace
 
 import numpy
 from demonstration_selection import TrainingDemonstration
-from joint_records_of_the_follower import INDEX_OF_THE_JAW
-from motors_of_the_so101 import MotorsOfTheTraining
+from joint_records_of_the_follower import JAW_INDEX
+from motors_of_the_so101 import TrainingMotors
 from normalized_policy import NormalizedPolicy
 from real_table_environment import EvaluatedPolicy, RealTable
 from so101_pick_environments import (
     NUMBER_OF_JOINTS,
-    NUMBER_OF_OBSERVED_VALUES,
+    OBSERVATION_SIZE,
     So101PickEnvironments,
 )
 
@@ -36,7 +36,7 @@ POSITION_SIZE = 3
 # 정책의 입력에는 다음 스텝의 기준 동작과, 조금 뒤(0.17초, 0.5초)의 기준 동작을 넣는다.
 # 모터가 목표 각도에 도달하는 데 시간이 걸리기 때문이다.
 LOOKAHEAD_STEPS = (1, 5, 15)
-TRACKING_OBSERVATION_SIZE = NUMBER_OF_OBSERVED_VALUES + len(LOOKAHEAD_STEPS) * NUMBER_OF_JOINTS + 2 * POSITION_SIZE
+TRACKING_OBSERVATION_SIZE = OBSERVATION_SIZE + len(LOOKAHEAD_STEPS) * NUMBER_OF_JOINTS + 2 * POSITION_SIZE
 
 # 블록의 중심을 처음 위치에서 옮기는 최대 폭. 손이 블록에서 이 거리 넘게 떨어져 있는 순간에서 시작할 때만 옮긴다.
 MAX_BLOCK_OFFSET_M = 0.03
@@ -191,7 +191,7 @@ class DemonstrationTrackingEnvironment:
         seed: int,
         real_table: RealTable,
         references: ReferenceMotions,
-        motors: MotorsOfTheTraining,
+        motors: TrainingMotors,
         reward_settings: TrackingRewardSettings = DEFAULT_TRACKING_REWARD_SETTINGS,
         thread_count: int | None = None,
     ) -> None:
@@ -204,7 +204,7 @@ class DemonstrationTrackingEnvironment:
         self.pick_environment = So101PickEnvironments(
             environment_count,
             seed,
-            number_of_threads=thread_count,
+            thread_count=thread_count,
             motors=motors,
             task_table=replace(real_table.task_table, episode_length_steps=steps_beyond_longest),
         )
@@ -228,7 +228,7 @@ class DemonstrationTrackingEnvironment:
         offsets_m = self.random_generator.uniform(-MAX_BLOCK_OFFSET_M, MAX_BLOCK_OFFSET_M, (len(environment_ids), 2))
         yaws_rad = self.random_generator.uniform(-MAX_BLOCK_YAW_RAD, MAX_BLOCK_YAW_RAD, len(environment_ids))
         self.move_blocks(environment_ids, offsets_m * can_move_block[:, None], yaws_rad * can_move_block)
-        self.pick_environment.seen = self.pick_environment.sensors_without_moving()
+        self.pick_environment.seen = self.pick_environment.read_sensors_without_moving()
 
     def reset_to_reference_states(
         self, environment_ids: numpy.ndarray, reference_indices: numpy.ndarray, step_indices: numpy.ndarray
@@ -236,12 +236,10 @@ class DemonstrationTrackingEnvironment:
         """주어진 환경들을, 지정한 기준 동작의 지정한 스텝의 상태로 만든다."""
         environment = self.pick_environment
         if environment.motors.are_random():
-            environment.change_the_motors(environment_ids)
+            environment.randomize_motors(environment_ids)
         environment.states[environment_ids] = self.references.states[reference_indices, step_indices]
-        environment.targets_of_the_joints[environment_ids] = self.references.joint_targets[
-            reference_indices, step_indices
-        ]
-        environment.steps_done[environment_ids] = 0
+        environment.joint_targets[environment_ids] = self.references.joint_targets[reference_indices, step_indices]
+        environment.completed_steps[environment_ids] = 0
         self.reference_cursor.reference_indices[environment_ids] = reference_indices
         self.reference_cursor.step_indices[environment_ids] = step_indices
         self.reference_cursor.block_offsets_m[environment_ids] = 0.0
@@ -249,7 +247,7 @@ class DemonstrationTrackingEnvironment:
     def move_blocks(self, environment_ids: numpy.ndarray, offsets_m: numpy.ndarray, yaws_rad: numpy.ndarray) -> None:
         """블록을 지금 위치에서 옮기고, 위에서 볼 때 주어진 각도만큼 회전시킨다."""
         environment = self.pick_environment
-        block_column = environment.first_column_of_the_block
+        block_column = environment.block_first_column
         quaternion_columns = slice(block_column + 3, block_column + 7)
         environment.states[environment_ids, block_column : block_column + 2] += offsets_m
         quaternion_w, quaternion_x, quaternion_y, quaternion_z = environment.states[
@@ -267,19 +265,19 @@ class DemonstrationTrackingEnvironment:
         )
         self.reference_cursor.block_offsets_m[environment_ids, :2] = offsets_m
 
-    def observations(self) -> numpy.ndarray:
-        return self.reference_cursor.build_policy_observation(self.pick_environment.observations())
+    def make_observations(self) -> numpy.ndarray:
+        return self.reference_cursor.build_policy_observation(self.pick_environment.make_observations())
 
     def step(self, actions: numpy.ndarray) -> TrackingStepResult:
         """환경마다 명령(action) 하나를 적용해 1/30초를 시뮬레이션하고, 같은 만큼 진행한 기준 동작과 비교한다."""
         result = self.pick_environment.step(actions)
         self.reference_cursor.step_indices += 1
-        observations = result.last_observations
+        observations = result.final_observations
         joint_differences = observations[:, JOINT_POSITION_COLUMNS] - self.reference_cursor.get_values_ahead(
             self.references.joint_positions, 0
         )
-        joint_errors_rad = numpy.sqrt(numpy.mean(joint_differences[:, :INDEX_OF_THE_JAW] ** 2, axis=1))
-        jaw_errors_rad = numpy.abs(joint_differences[:, INDEX_OF_THE_JAW])
+        joint_errors_rad = numpy.sqrt(numpy.mean(joint_differences[:, :JAW_INDEX] ** 2, axis=1))
+        jaw_errors_rad = numpy.abs(joint_differences[:, JAW_INDEX])
         hand_errors_m = numpy.linalg.norm(self.reference_cursor.compute_hand_errors(observations, 0), axis=1)
         block_errors_m = numpy.linalg.norm(
             observations[:, BLOCK_POSITION_COLUMNS] - self.reference_cursor.compute_desired_block_positions(0), axis=1
@@ -303,7 +301,7 @@ class DemonstrationTrackingEnvironment:
             is_at_reference_end & ~is_terminated,
             joint_errors_rad,
             hand_errors_m,
-            result.is_in_the_box,
+            result.is_in_box,
         )
 
 

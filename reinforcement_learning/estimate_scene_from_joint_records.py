@@ -32,15 +32,15 @@ from demonstration_replay import (
     SceneFromJointRecords,
     load_real_arm_demonstrations,
 )
-from joint_records_of_the_follower import halves_of
-from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, load_the_motors
+from joint_records_of_the_follower import split_records
+from motors_of_the_so101 import ROBOT_FILE_MOTORS, load_the_motors
 
 SCENE_FILE_NAME = "scene_of_the_records.json"
 SEARCH_CSV_NAME = "search_of_the_scene.csv"
 REPLAY_CSV_NAME = "replays_of_the_demonstrations.csv"
 PARAMETER_EFFECT_CSV_NAME = "what_each_value_does.csv"
 
-# 팔꿈치를 끝까지 접으면 실제 팔꿈치는 93.1도에서 멈추고, 로봇 파일의 한계는 96.8도다.
+# 팔꿈치를 끝까지 접으면 실제 팔꿈치는 93.1도에서 멈추고, 로봇 모델의 한계는 96.8도다.
 ELBOW_OFFSET_DEG = 3.7
 SHOULDER_LIFT_OFFSET_CANDIDATES_DEG = (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
 JAW_FRICTION_CANDIDATES = (0.5, 1.0, 1.5, 2.0, 2.5)
@@ -167,7 +167,7 @@ def make_replay_rows(
         rows.append(
             {
                 "scene": scene_name,
-                "episode_index": replayer.records[index].number_of_the_episode,
+                "episode_index": replayer.records[index].episode_index,
                 "forward_m": round(block_pose.forward_m, 4),
                 "left_m": round(block_pose.left_m, 4),
                 "yaw_deg": round(float(numpy.rad2deg(block_pose.yaw_rad)), 1),
@@ -201,7 +201,7 @@ def measure_parameter_effects(
 ) -> list[dict[str, object]]:
     """추정한 값을 하나씩 더했을 때마다 재생이 성공한 횟수.
 
-    마지막 줄은 모터 값만 로봇 파일의 값으로 되돌린 경우다.
+    마지막 줄은 모터 값만 로봇 모델의 값으로 되돌린 경우다.
     """
     rows = []
     for parameter_name, partial_scene in build_incremental_scenes(scene):
@@ -212,7 +212,7 @@ def measure_parameter_effects(
                 **count_replay_outcomes(full_replayer, partial_scene),
             }
         )
-    robot_file_replayer = DemonstrationReplayer(full_replayer.records, MOTORS_OF_THE_ROBOT_FILE, thread_count)
+    robot_file_replayer = DemonstrationReplayer(full_replayer.records, ROBOT_FILE_MOTORS, thread_count)
     rows.append(
         {
             "corrected_parameters": "everything",
@@ -242,7 +242,7 @@ def main() -> None:
 
     motors = load_the_motors(arguments.motors)
     records = load_real_arm_demonstrations()
-    search_records, validation_records = halves_of(records)
+    search_records, validation_records = split_records(records)
     search_replayer = DemonstrationReplayer(search_records, motors, arguments.threads)
     search_rows: list[dict[str, object]] = []
     scene = search_box_offset(search_replayer, search_grasp_parameters(search_replayer, search_rows), search_rows)
@@ -261,7 +261,7 @@ def main() -> None:
     save_csv(replay_rows, arguments.output / REPLAY_CSV_NAME)
     parameter_rows = measure_parameter_effects(full_replayer, scene, arguments.threads)
     save_csv(parameter_rows, arguments.output / PARAMETER_EFFECT_CSV_NAME)
-    episode_indices = [record.number_of_the_episode for record in records]
+    episode_indices = [record.episode_index for record in records]
     block_poses = full_replayer.get_block_poses(scene)
     contents = {
         "scene": asdict(scene),

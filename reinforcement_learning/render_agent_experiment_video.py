@@ -209,8 +209,8 @@ def add_round(
 
 def add_playback(video: ExplainedVideo, render_frame: Callable[[int], numpy.ndarray], last_step: int) -> None:
     for step in range(0, last_step, GRID_STEPS_PER_FRAME):
-        video.add(render_frame(step), seconds=compute_frame_duration_s(GRID_STEPS_PER_FRAME))
-    video.add(render_frame(last_step), seconds=FINAL_HOLD_DURATION_S)
+        video.add(render_frame(step), duration_s=compute_frame_duration_s(GRID_STEPS_PER_FRAME))
+    video.add(render_frame(last_step), duration_s=FINAL_HOLD_DURATION_S)
 
 
 def add_arm_transfer(
@@ -393,7 +393,7 @@ def main() -> None:
     renderer = TableRenderer(render_environment, width, height, uses_shadows=False)
 
     video = ExplainedVideo(arguments.output)
-    video.add(build_first_card(), seconds=SECONDS_OF_THE_FIRST_CARD)
+    video.add(build_first_card(), duration_s=SECONDS_OF_THE_FIRST_CARD)
     candidates_by_round = load_round_candidates(results)
     for round_number, candidates in sorted(candidates_by_round.items()):
         trained_candidates = [candidate for candidate in candidates if candidate.success_rate is not None]
@@ -405,7 +405,7 @@ def main() -> None:
         )
         heading = f"{round_number}회차(전체 {max(candidates_by_round)}회차): 에이전트가 쓴 후보 {len(candidates)}개"
         add_round(video, heading, candidates, best_candidate, EpisodeImageGrid(recording, renderer))
-    video.add(build_comparison_card(results), seconds=MIDDLE_CARD_DURATION_S)
+    video.add(build_comparison_card(results), duration_s=MIDDLE_CARD_DURATION_S)
 
     adaptations = load_adaptations(results)
     seed = arguments.seed
@@ -420,7 +420,7 @@ def main() -> None:
             EpisodeImageGrid(record_policy_evaluation(policy_path, real_table, motors, episodes), renderer)
         )
     add_arm_transfer(video, recordings[0], recordings[1], REWARD_TITLES[reward_label])
-    video.add(build_last_card(adaptations, seed), seconds=SECONDS_OF_THE_LAST_CARD)
+    video.add(build_last_card(adaptations, seed), duration_s=SECONDS_OF_THE_LAST_CARD)
     video.close()
 
 

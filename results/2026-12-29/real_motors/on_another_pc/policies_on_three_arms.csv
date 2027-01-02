@@ -1,4 +1,4 @@
-trained_on,policy,arm,share_of_successes,lowest_share_of_a_place,median_seconds_of_a_success,passes
+trained_on,policy,arm,success_rate,min_position_success_rate,median_success_time_s,is_passing
 "records, randomized",records_shaken_seed_2,robot file,0.4166666666666667,0.25,3.6,False
 "records, randomized",records_shaken_seed_2,records,0.9966666666666667,0.9833333333333333,2.966666666666667,True
 "records, randomized",records_shaken_seed_2,varied,0.9833333333333333,0.9166666666666666,3.033333333333333,True

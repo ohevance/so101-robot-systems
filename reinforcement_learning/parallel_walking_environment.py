@@ -36,9 +36,9 @@ from mujoco_walking_simulation import (
     SimulationSettings,
     add_training_noise,
     apply_settings,
-    robot_spec,
+    build_robot_spec,
 )
-from uneven_terrain import FLOOR_GEOM_NAME, MAX_SPAWN_OFFSET_M, max_terrain_height_under
+from uneven_terrain import FLOOR_GEOM_NAME, MAX_SPAWN_OFFSET_M, find_max_terrain_height
 from walking_rewards import FootContactState, StepState, WalkingReward
 from walking_robots import WalkingRobot
 
@@ -73,7 +73,7 @@ def build_training_model(robot: WalkingRobot, settings: SimulationSettings) -> m
 
     화면에 보이기만 하는 모양은 빼고, 센서를 단다: 발에 걸리는 힘, 발의 속도, 몸통이 바닥에 닿았는지.
     """
-    spec = robot_spec(robot, settings.terrain_height_m)
+    spec = build_robot_spec(robot, settings.terrain_height_m)
     spec.compiler.discardvisual = True
     replace_meshes_with_convex_hulls(spec)
     foot_object_type = mujoco.mjtObj.mjOBJ_BODY
@@ -108,7 +108,7 @@ def build_training_model(robot: WalkingRobot, settings: SimulationSettings) -> m
     return model
 
 
-def trunk_mass_variants(robot: WalkingRobot, model: mujoco.MjModel) -> list[mujoco.MjModel]:
+def build_trunk_mass_variants(robot: WalkingRobot, model: mujoco.MjModel) -> list[mujoco.MjModel]:
     variants = []
     for mass_scale in numpy.geomspace(MIN_TRUNK_MASS_SCALE, MAX_TRUNK_MASS_SCALE, TRUNK_MASS_VARIANT_COUNT):
         variant = copy.copy(model)
@@ -145,7 +145,7 @@ class FootContactTracker:
         self.air_time_s = numpy.where(is_in_contact, 0.0, air_time_s)
         self.contact_time_s = numpy.where(is_in_contact, contact_time_s, 0.0)
 
-    def snapshot(self, sliding_speeds_mps: numpy.ndarray) -> FootContactState:
+    def make_contact_state(self, sliding_speeds_mps: numpy.ndarray) -> FootContactState:
         is_in_contact = self.contact_time_s > 0.0
         half_sampling_period = 0.5 * CONTACT_SAMPLING_PERIOD_S
         return FootContactState(
@@ -183,7 +183,7 @@ class BatchedVelocityCommand:
         self.target_headings_rad[environment_ids] = self.random_generator.uniform(-math.pi, math.pi, count)
         self.is_standing[environment_ids] = self.random_generator.random(count) < STANDING_COMMAND_PROBABILITY
 
-    def for_heading(self, current_headings_rad: numpy.ndarray) -> numpy.ndarray:
+    def compute_target_velocity(self, current_headings_rad: numpy.ndarray) -> numpy.ndarray:
         heading_error_rad = (self.target_headings_rad - current_headings_rad + math.pi) % (2.0 * math.pi) - math.pi
         yaw_rates = numpy.clip(HEADING_CONTROL_STIFFNESS * heading_error_rad, -MAX_YAW_RATE_RADPS, MAX_YAW_RATE_RADPS)
         target_velocities = numpy.concatenate([self.linear_velocity_mps, yaw_rates[:, None]], axis=1)
@@ -230,7 +230,7 @@ class ParallelWalkingEnvironment:
         ]
         self.model = models[0]
         # 바닥 종류마다, 몸통의 무게마다 모델을 하나씩 만들어 둔다.
-        self.models_by_terrain_level = [trunk_mass_variants(robot, model) for model in models]
+        self.models_by_terrain_level = [build_trunk_mass_variants(robot, model) for model in models]
         self.models = [
             self.models_by_terrain_level[0][environment_id % TRUNK_MASS_VARIANT_COUNT]
             for environment_id in range(environment_count)
@@ -297,7 +297,7 @@ class ParallelWalkingEnvironment:
             start = self.qpos_start
             positions_xy = self.random_generator.uniform(-max_offset, max_offset, (count, 2))
             states[:, start : start + 2] = positions_xy
-            states[:, start + 2] += max_terrain_height_under(
+            states[:, start + 2] += find_max_terrain_height(
                 positions_xy, self.terrain_heights_m[self.terrain_levels[environment_ids]]
             )
         self.states[environment_ids] = states
@@ -307,7 +307,7 @@ class ParallelWalkingEnvironment:
         self.velocity_command.resample(environment_ids)
         self.resample_action_delay(environment_ids)
         self.next_push_step[environment_ids] = self.sample_push_interval_steps(count)
-        self.target_velocities = self.velocity_command.for_heading(self.headings_rad())
+        self.target_velocities = self.velocity_command.compute_target_velocity(self.compute_headings_rad())
 
     def assign_terrain(self, environment_ids: numpy.ndarray, terrain_levels: numpy.ndarray) -> None:
         """그 로봇들에게 바닥 종류를 정해 준다. 몸통의 무게는 바꾸지 않는다."""
@@ -326,32 +326,32 @@ class ParallelWalkingEnvironment:
         intervals_s = self.random_generator.uniform(MIN_PUSH_INTERVAL_S, MAX_PUSH_INTERVAL_S, count)
         return numpy.ceil(intervals_s / CONTROL_TIMESTEP_S).astype(numpy.int64)
 
-    def base_rotations(self) -> numpy.ndarray:
+    def get_base_rotations(self) -> numpy.ndarray:
         start = self.qpos_start + 3
         return compute_rotation_matrices(self.states[:, start : start + 4])
 
-    def headings_rad(self) -> numpy.ndarray:
-        rotations = self.base_rotations()
+    def compute_headings_rad(self) -> numpy.ndarray:
+        rotations = self.get_base_rotations()
         return numpy.arctan2(rotations[:, 1, 0], rotations[:, 0, 0])
 
-    def base_velocities(self) -> tuple[numpy.ndarray, numpy.ndarray]:
+    def compute_base_velocities(self) -> tuple[numpy.ndarray, numpy.ndarray]:
         """몸통 무게중심의 속도와 몸통의 회전 속도. 둘 다 몸통을 기준으로 한 좌표계의 값이다."""
         start = self.qvel_start
-        world_linear_velocity = self.states[:, start : start + 3]
+        linear_velocity_in_world_frame = self.states[:, start : start + 3]
         angular_velocity = self.states[:, start + 3 : start + 6]
-        linear_velocity = numpy.einsum("rij,ri->rj", self.base_rotations(), world_linear_velocity)
+        linear_velocity = numpy.einsum("rij,ri->rj", self.get_base_rotations(), linear_velocity_in_world_frame)
         return linear_velocity + numpy.cross(angular_velocity, self.base_center_of_mass), angular_velocity
 
-    def relative_joint_positions(self) -> numpy.ndarray:
+    def compute_relative_joint_positions(self) -> numpy.ndarray:
         return self.states[:, self.joint_position_columns] - self.default_joint_positions
 
-    def observations(self, *, adds_noise: bool = True) -> numpy.ndarray:
+    def make_observations(self, *, adds_noise: bool = True) -> numpy.ndarray:
         """정책에 넣을 관측을 만든다.
 
         로봇 한 대일 때(mujoco_walking_simulation.py)와 같은 순서이고, 끝에 그 이전에 보낸 명령들이 붙는다.
         """
-        linear_velocity, angular_velocity = self.base_velocities()
-        projected_gravity = -self.base_rotations()[:, 2, :]
+        linear_velocity, angular_velocity = self.compute_base_velocities()
+        projected_gravity = -self.get_base_rotations()[:, 2, :]
         last_action = self.action_history[:, 0]
         joint_velocities = self.states[:, self.joint_velocity_columns]
         observation_parts = [
@@ -359,7 +359,7 @@ class ParallelWalkingEnvironment:
             angular_velocity,
             projected_gravity,
             self.target_velocities,
-            self.relative_joint_positions(),
+            self.compute_relative_joint_positions(),
             joint_velocities,
             last_action,
         ]
@@ -387,7 +387,7 @@ class ParallelWalkingEnvironment:
         self.episode_steps += 1
         has_fallen = has_diverged | self.detect_falls(sensor_data[:, -1])
         state = self.compute_step_state(states, sensor_data, joint_targets, actions, previous_actions, has_fallen)
-        rewards = numpy.where(has_diverged, 0.0, self.reward.total(state))
+        rewards = numpy.where(has_diverged, 0.0, self.reward.compute_total(state))
         velocity_error = numpy.linalg.norm(self.target_velocities[:, :2] - state.base_linear_velocity[:, :2], axis=1)
         self.resample_commands_and_push()
         return StepResult(rewards, has_fallen, self.episode_steps >= self.episode_step_limits, velocity_error)
@@ -410,7 +410,7 @@ class ParallelWalkingEnvironment:
             -max_push_velocity, max_push_velocity, (len(pushed_ids), 2)
         )
         self.next_push_step[pushed_ids] += self.sample_push_interval_steps(len(pushed_ids))
-        self.target_velocities = self.velocity_command.for_heading(self.headings_rad())
+        self.target_velocities = self.velocity_command.compute_target_velocity(self.compute_headings_rad())
 
     def update_foot_contacts(self, sensor_data: numpy.ndarray) -> FootContactState:
         foot_speeds = []
@@ -426,7 +426,7 @@ class ParallelWalkingEnvironment:
         sample_interval = self.physics_steps_per_contact_sample
         for sample in range(sample_interval - 1, sensor_data.shape[1], sample_interval):
             self.foot_contact_tracker.update(foot_contacts[:, sample])
-        return self.foot_contact_tracker.snapshot(numpy.stack(foot_speeds, axis=1))
+        return self.foot_contact_tracker.make_contact_state(numpy.stack(foot_speeds, axis=1))
 
     def compute_step_state(
         self,
@@ -438,15 +438,17 @@ class ParallelWalkingEnvironment:
         has_fallen: numpy.ndarray,
     ) -> StepState:
         """보상을 계산하는 데 필요한 값들을 모은다."""
-        linear_velocity, angular_velocity = self.base_velocities()
-        rotations = self.base_rotations()
-        world_velocity = numpy.einsum("rij,rj->ri", rotations, linear_velocity)
+        linear_velocity, angular_velocity = self.compute_base_velocities()
+        rotations = self.get_base_rotations()
+        velocity_in_world_frame = numpy.einsum("rij,rj->ri", rotations, linear_velocity)
         headings_rad = numpy.arctan2(rotations[:, 1, 0], rotations[:, 0, 0])
         forward_velocity = (
-            numpy.cos(headings_rad) * world_velocity[:, 0] + numpy.sin(headings_rad) * world_velocity[:, 1]
+            numpy.cos(headings_rad) * velocity_in_world_frame[:, 0]
+            + numpy.sin(headings_rad) * velocity_in_world_frame[:, 1]
         )
         lateral_velocity = (
-            numpy.cos(headings_rad) * world_velocity[:, 1] - numpy.sin(headings_rad) * world_velocity[:, 0]
+            numpy.cos(headings_rad) * velocity_in_world_frame[:, 1]
+            - numpy.sin(headings_rad) * velocity_in_world_frame[:, 0]
         )
         joint_positions = self.states[:, self.joint_position_columns]
         joint_velocities = self.states[:, self.joint_velocity_columns]
@@ -455,9 +457,9 @@ class ParallelWalkingEnvironment:
         return StepState(
             base_height_m=self.states[:, self.qpos_start + 2],
             base_linear_velocity=linear_velocity,
-            heading_frame_velocity=numpy.stack([forward_velocity, lateral_velocity], axis=1),
+            velocity_in_heading_frame=numpy.stack([forward_velocity, lateral_velocity], axis=1),
             base_angular_velocity=angular_velocity,
-            world_yaw_rate=numpy.einsum("rj,rj->r", rotations[:, 2, :], angular_velocity),
+            yaw_rate_in_world_frame=numpy.einsum("rj,rj->r", rotations[:, 2, :], angular_velocity),
             projected_gravity=-rotations[:, 2, :],
             target_velocity=self.target_velocities,
             joint_positions=joint_positions,

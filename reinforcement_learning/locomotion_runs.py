@@ -56,7 +56,7 @@ class LocomotionRun:
     walking_verdict: str
 
 
-def console_text(run_directory: Path) -> str:
+def read_console_text(run_directory: Path) -> str:
     """console.txt를 읽는다. 글자의 색을 바꾸는 코드는 뺀다."""
     text = (run_directory / CONSOLE_FILE_NAME).read_text(encoding="utf-8", errors="replace")
     return COLOR_CODE_PATTERN.sub("", text)
@@ -64,7 +64,7 @@ def console_text(run_directory: Path) -> str:
 
 def parse_iteration_values(run_directory: Path) -> dict[int, dict[str, float]]:
     """학습 기록에서 반복 번호마다 {이름: 값}을 읽는다."""
-    parts = ITERATION_START_PATTERN.split(console_text(run_directory))
+    parts = ITERATION_START_PATTERN.split(read_console_text(run_directory))
     values_by_iteration = {}
     # split의 결과는 [앞의 글, 반복 번호, 전체 반복 수, 그 반복의 글, 반복 번호, ...]의 순서다.
     for part_index in range(1, len(parts) - 2, PARTS_PER_ITERATION):
@@ -101,7 +101,7 @@ def read_fall_rate_percent(score_directory: Path) -> float | None:
     """평가에서 넘어져서 끝난 에피소드의 비율(%)을 읽는다. 평가 결과가 없으면 None, 넘어진 에피소드가 없으면 0이다."""
     if not (score_directory / CONSOLE_FILE_NAME).is_file():
         return None
-    text = console_text(score_directory)
+    text = read_console_text(score_directory)
     if EPISODES_PATTERN.search(text) is None:
         return None
     fall_match = FALL_PATTERN.search(text)

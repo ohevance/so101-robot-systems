@@ -27,7 +27,7 @@ import torch
 from act_imitation_policy import ActImitationPolicy, load_imitation_policy
 from action_chunk_queue import ActionChunkQueue
 from demonstration_selection import collect_states_before_reaching_box, collect_successful_demonstrations
-from motors_of_the_so101 import MotorsOfTheTraining, MotorValues, load_the_motors
+from motors_of_the_so101 import MotorValues, TrainingMotors, load_the_motors
 from normalized_policy import save_policy
 from real_table_environment import (
     AREA_BETWEEN_DEMONSTRATIONS,
@@ -47,7 +47,7 @@ from residual_policy_training import (
     ResidualPolicyTrainer,
 )
 from so101_pick_environments import StartingStates
-from so101_table_judgment import inner_limits_of_the_box
+from so101_table_judgment import compute_box_inner_limits
 from starting_states_of_the_pick_task import collect_scripted_motion_states
 
 ENVIRONMENT_COUNT = 256
@@ -118,7 +118,7 @@ def collect_mid_task_states(
             SCRIPTED_MOTION_ATTEMPTS,
             SCRIPTED_MOTION_SEED,
             real_table,
-            MotorsOfTheTraining(motors),
+            TrainingMotors(motors),
             thread_count=thread_count,
         )
         states, scripted_success_rate = collect_scripted_motion_states(scripted_environment)
@@ -126,7 +126,7 @@ def collect_mid_task_states(
     else:
         demonstrations = collect_successful_demonstrations(real_table.scene, motors, thread_count)
         states = collect_states_before_reaching_box(
-            demonstrations, inner_limits_of_the_box(real_table.task_table.box_center_m)
+            demonstrations, compute_box_inner_limits(real_table.task_table.box_center_m)
         )
         text = f"시범 {len(demonstrations)}개"
     print(f"에피소드를 시작할 중간 상태 {len(states.states):,}개를 다음에서 얻었습니다: {text}", flush=True)
@@ -163,7 +163,7 @@ def main() -> None:
         ENVIRONMENT_COUNT,
         arguments.seed,
         real_table,
-        MotorsOfTheTraining(motors),
+        TrainingMotors(motors),
         thread_count=arguments.threads,
     )
     mid_task_start_fraction = arguments.mid_task_start_fraction
@@ -171,7 +171,7 @@ def main() -> None:
         environment.starting_states = collect_mid_task_states(
             arguments.mid_task_states_from, real_table, motors, arguments.threads
         )
-        environment.share_of_the_starts_in_the_middle = mid_task_start_fraction
+        environment.mid_task_start_fraction = mid_task_start_fraction
     residual_policy = make_residual_policy(has_imitation=imitation_policy is not None)
     update_count = arguments.steps // (ENVIRONMENT_COUNT * STEPS_PER_ROLLOUT)
     trainer = ResidualPolicyTrainer(
@@ -197,7 +197,7 @@ def main() -> None:
         evaluation_success_rate = None
         if update % UPDATES_BETWEEN_EVALUATIONS == 0 or update == update_count:
             evaluation_success_rate = compute_success_rate(evaluation.run(evaluated_policy))
-        log_standard_deviation = residual_policy.networks.logarithm_of_the_standard_deviation.detach()
+        log_standard_deviation = residual_policy.networks.log_standard_deviation.detach()
         log_rows.append(
             TrainingLogRow(
                 update=update,
@@ -207,7 +207,7 @@ def main() -> None:
                 lifted_fraction=float(numpy.mean(statistics.lifted_fractions)),
                 in_box_fraction=float(numpy.mean(statistics.in_box_fractions)),
                 action_standard_deviation=float(torch.exp(log_standard_deviation).mean()),
-                approximate_kl_divergence=result.approximate_divergence,
+                approximate_kl_divergence=result.approximate_kl_divergence,
                 evaluation_success_rate=evaluation_success_rate,
             )
         )

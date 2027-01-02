@@ -28,7 +28,7 @@ from so101_reach_policy import (
     environment_for_the_policy_of,
     evaluate_without_noise,
     load_the_policy,
-    summary_of,
+    summarize_results,
 )
 from so101_table_environment import SECONDS_OF_ONE_PHYSICS_STEP
 
@@ -99,7 +99,7 @@ class ArmTorqueController:
 
     def get_target_positions(self) -> numpy.ndarray:
         """정책이 정한 관절의 목표 위치. 정책이 움직이지 않는 그리퍼는 시작 각도를 유지한다."""
-        self.target_positions[self.environment.indices_of_the_actuators] = self.environment.targets_of_the_joints
+        self.target_positions[self.environment.indices_of_the_actuators] = self.environment.joint_targets
         return self.target_positions
 
     def compute_torques(self, data: mujoco.MjData) -> numpy.ndarray:
@@ -142,17 +142,17 @@ def evaluate_controller(policy_directory: Path, settings: TorqueControllerSettin
         controller.target_positions[:] = environment.data.qpos[controller.joint_position_addresses]
         mujoco.set_mjcb_control(controller)
     try:
-        summary = summary_of(evaluate_without_noise(policy, environment, EVALUATION_EPISODE_COUNT))
+        summary = summarize_results(evaluate_without_noise(policy, environment, EVALUATION_EPISODE_COUNT))
     finally:
         mujoco.set_mjcb_control(None)
     environment.close()
     return ControllerResult(
         controller=name,
-        mean_error_cm=summary.mean_distance * CENTIMETERS_PER_METER,
-        median_error_cm=summary.median_distance * CENTIMETERS_PER_METER,
-        max_error_cm=summary.largest_distance * CENTIMETERS_PER_METER,
-        success_rate_percent=summary.fraction_of_successes * PERCENT,
-        median_final_joint_speed_radps=summary.median_of_the_largest_speed_of_a_joint_in_the_last_second,
+        mean_error_cm=summary.mean_distance_m * CENTIMETERS_PER_METER,
+        median_error_cm=summary.median_distance_m * CENTIMETERS_PER_METER,
+        max_error_cm=summary.max_distance_m * CENTIMETERS_PER_METER,
+        success_rate_percent=summary.success_rate * PERCENT,
+        median_final_joint_speed_radps=summary.median_max_last_second_joint_speed_radps,
     )
 
 

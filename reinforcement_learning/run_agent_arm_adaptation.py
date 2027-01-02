@@ -3,7 +3,7 @@
 다른 팔에서 몇 번 실행해 보고, 시뮬레이션의 모터 값을 고치고, 그 시뮬레이션에서 정책을 추가로 학습시키는 일을 반복한다.
 
 실제 팔에서 하기 전에, 모터 값을 알려 주지 않는 시뮬레이션의 팔(hidden_motor_arm.py)로 한다. 실제 팔의 기록에서 찾은
-모터 값을 그 팔에 숨겨 두고, 에이전트의 시뮬레이션은 로봇 파일의 모터 값으로 시작한다.
+모터 값을 그 팔에 숨겨 두고, 에이전트의 시뮬레이션은 로봇 모델의 모터 값으로 시작한다.
 팔을 움직이는 횟수의 한도는 실험을 시작하기 전에 정한다. 회차마다 10번이다.
 
 --output 폴더에 저장하는 것:
@@ -38,7 +38,7 @@ from arm_adaptation_tools import (
 )
 from hidden_motor_arm import HiddenMotorArm
 from local_language_model import DEFAULT_MODEL, LOCAL_SERVER_URL, LanguageModel, LocalLanguageModel
-from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, load_the_motors
+from motors_of_the_so101 import ROBOT_FILE_MOTORS, load_the_motors
 from normalized_policy import load_policy
 from real_table_environment import build_real_table, compute_success_rate, load_scene
 from residual_action import ImitationWithResidual
@@ -219,7 +219,7 @@ def main() -> None:
     parser.add_argument("--scene", type=Path, required=True)
     parser.add_argument("--hidden-motors", type=Path, required=True, help="숨겨 둘 모터 값. 에이전트는 볼 수 없다")
     parser.add_argument("--candidate", type=Path, required=True, help="reward.py와 settings.json이 있는 폴더")
-    parser.add_argument("--policy", type=Path, required=True, help="로봇 파일의 모터 값에서 학습한 policy.pt")
+    parser.add_argument("--policy", type=Path, required=True, help="로봇 모델의 모터 값에서 학습한 policy.pt")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--address", default=LOCAL_SERVER_URL)
@@ -250,7 +250,7 @@ def main() -> None:
         arm=HiddenMotorArm(real_table, hidden_motors),
         candidate_directory=arguments.candidate,
         policy_path=arguments.policy,
-        current_values=to_agent_values(MOTORS_OF_THE_ROBOT_FILE),
+        current_values=to_agent_values(ROBOT_FILE_MOTORS),
         trainer=ContinuedTrainer(options),
         random_generator=numpy.random.default_rng(EPISODE_SEED + arguments.seed),
         approve=approve_always,

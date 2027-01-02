@@ -45,13 +45,13 @@ from cuboid_outline import (
     project_cuboid_outline,
 )
 from joint_records_of_the_follower import JointRecord
-from motors_of_the_so101 import NUMBER_OF_MOTORS
+from motors_of_the_so101 import MOTOR_COUNT
 from overhead_camera import CAMERA_PARAMETER_COUNT, OverheadCamera
 
 POSE_PARAMETER_COUNT = 3
 COLOR_COUNT = 3
 FIRST_ESTIMATED_JOINT = 1
-ZERO_COUNT = NUMBER_OF_MOTORS - FIRST_ESTIMATED_JOINT
+ZERO_COUNT = MOTOR_COUNT - FIRST_ESTIMATED_JOINT
 # 벡터에서 값들의 순서: 카메라, 영점 5개, 지연, 색 경계의 치우침 3개, 상자, 블록들.
 FIRST_ZERO_INDEX = CAMERA_PARAMETER_COUNT
 DELAY_INDEX = FIRST_ZERO_INDEX + ZERO_COUNT
@@ -187,7 +187,7 @@ class SceneEstimator:
 
     def __init__(self, arm: ArmSilhouette, records: list[JointRecord]) -> None:
         self.arm = arm
-        self.records_by_episode = {record.number_of_the_episode: record for record in records}
+        self.records_by_episode = {record.episode_index: record for record in records}
 
     def compute_arm_residuals(self, image: DeskImage, scene: DeskScene, search_range_px: float) -> OutlineResiduals:
         outline = self.arm.compute_outline(scene.camera, scene.compute_joint_positions(image, self.records_by_episode))

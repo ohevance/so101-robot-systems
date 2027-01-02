@@ -33,7 +33,7 @@ class SyntheticImageRenderer:
 
     def __init__(self, true_scene: DeskScene, records: list[JointRecord], seed: int = 0) -> None:
         self.true_scene = true_scene
-        self.records_by_episode = {record.number_of_the_episode: record for record in records}
+        self.records_by_episode = {record.episode_index: record for record in records}
         self.noise_generator = numpy.random.default_rng(seed)
         self.model = build_the_table_scene()
         self.paint_objects()

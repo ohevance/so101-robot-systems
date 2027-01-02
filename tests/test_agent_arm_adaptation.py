@@ -30,32 +30,32 @@ from hidden_motor_arm import (
 )
 from local_language_model import Message, ModelReply, ToolCall
 from motor_parameter_search import perturb_values, search_matching_values
-from motors_of_the_so101 import MOTORS_OF_THE_ROBOT_FILE, MotorValues, load_the_motors, the_same_motor_six_times
+from motors_of_the_so101 import ROBOT_FILE_MOTORS, MotorValues, load_the_motors, repeat_for_six_motors
 from normalized_policy import save_policy
 from real_table_environment import RealTable, build_real_table
 from residual_action import ImitationWithResidual, make_residual_policy
 from reward_experiment_tools import FINISH_TOOL_NAME
 from run_agent_arm_adaptation import build_adaptation_task_prompt, run_adaptation
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_table_scene import SO101_MODEL_FILE
 
 SCENE = SceneFromJointRecords(2.0, 3.7, 2.0, 0.005, (0.02, 0.02))
 REAL_ARM_MOTORS_PATH = (
     Path(__file__).resolve().parents[1] / "results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json"
 )
 # 숨겨 둘 모터 값. 에이전트가 쓰는 값 여섯 개로 정확히 같게 만들 수 있도록, 모든 관절에 같은 값을 쓴다.
-HIDDEN_MOTORS = the_same_motor_six_times(16.0, 0.5, 0.8, 0.1, 0.025, 4)
+HIDDEN_MOTORS = repeat_for_six_motors(16.0, 0.5, 0.8, 0.1, 0.025, 4)
 
 
 @pytest.fixture(scope="module")
 def real_table() -> RealTable:
-    if not FILE_OF_THE_SO101_MODEL.is_file():
+    if not SO101_MODEL_FILE.is_file():
         pytest.skip("SO-101 모델이 없습니다(tools/get_the_so101_model.sh).")
     return build_real_table(SCENE, load_the_motors(REAL_ARM_MOTORS_PATH))
 
 
 def test_agent_values_round_trip_to_motor_values() -> None:
     assert make_motor_values(to_agent_values(HIDDEN_MOTORS)) == HIDDEN_MOTORS
-    assert to_agent_values(MOTORS_OF_THE_ROBOT_FILE)["stiffness"] == pytest.approx(998.22)
+    assert to_agent_values(ROBOT_FILE_MOTORS)["stiffness"] == pytest.approx(998.22)
 
 
 def test_replaying_commands_with_same_motors_gives_same_joint_positions(real_table: RealTable) -> None:
@@ -74,7 +74,7 @@ def test_replaying_commands_with_same_motors_gives_same_joint_positions(real_tab
         )
 
     assert compute_difference(HIDDEN_MOTORS) < 1e-6
-    assert compute_difference(MOTORS_OF_THE_ROBOT_FILE) > 0.5
+    assert compute_difference(ROBOT_FILE_MOTORS) > 0.5
 
 
 def test_weak_and_delayed_joint_shows_steady_state_error_and_lag() -> None:
@@ -122,7 +122,7 @@ def test_agent_asks_for_episodes_replays_and_trains(tmp_path: Path, real_table: 
         arm=HiddenMotorArm(real_table, HIDDEN_MOTORS, thread_count=1, evaluation_episodes_per_position=1),
         candidate_directory=candidate_directory,
         policy_path=policy_path,
-        current_values=to_agent_values(MOTORS_OF_THE_ROBOT_FILE),
+        current_values=to_agent_values(ROBOT_FILE_MOTORS),
         trainer=trainer,
         random_generator=numpy.random.default_rng(1),
         approve=bool,

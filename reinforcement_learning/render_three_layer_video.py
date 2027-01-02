@@ -191,7 +191,7 @@ class VideoRecordingListener(ExecutionListener):
             if result_text.startswith("문제"):
                 result_color = RED
             draw_a_filled_label(draw, RESULT_LABEL_BOX_PX, result_text, result_color, bold_font(26))
-        self.video.add(numpy.asarray(frame), seconds=duration_s)
+        self.video.add(numpy.asarray(frame), duration_s=duration_s)
 
     def draw_text_row(
         self, draw: ImageDraw.ImageDraw, top_px: int, label: str, color: tuple[int, int, int], text: str
@@ -440,7 +440,7 @@ def main() -> None:
     evaluation = ThreeLayerEvaluation(environment, policy, model)
 
     video = ExplainedVideo(arguments.output)
-    video.add(build_first_card(), seconds=SECONDS_OF_THE_FIRST_CARD)
+    video.add(build_first_card(), duration_s=SECONDS_OF_THE_FIRST_CARD)
     listener = VideoRecordingListener(
         video, TableRenderer(environment, IMAGE_WIDTH_PX, IMAGE_HEIGHT_PX, uses_shadows=True)
     )
@@ -458,7 +458,7 @@ def main() -> None:
         result_text = describe_result(episode, is_completed=sorted(blocks_in_box) == sorted(episode.target_blocks))
         listener.add_frame("기다리는 중", LESS_DARK, RESULT_HOLD_DURATION_S, result_text=result_text)
     last_card = build_last_card(arguments.results_table, uses_recorded_plans=recorded_plans is not None)
-    video.add(last_card, seconds=SECONDS_OF_THE_LAST_CARD)
+    video.add(last_card, duration_s=SECONDS_OF_THE_LAST_CARD)
     video.close()
 
 

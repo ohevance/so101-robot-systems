@@ -12,24 +12,24 @@ pytest.importorskip("mujoco")
 
 import so101_table_judgment as judgment  # noqa: E402  mujoco가 없으면 위에서 건너뛰어야 해서 그 뒤에 불러온다.
 
-HEIGHT_OF_A_BLOCK_LYING_IN_THE_BOX = 0.02
-HEIGHT_OF_A_BLOCK_LYING_ON_THE_DESK = 0.015
-OUTER_HEIGHT_OF_THE_REAL_BOX = 0.07
+BLOCK_HEIGHT_IN_BOX = 0.02
+BLOCK_HEIGHT_ON_DESK = 0.015
+REAL_BOX_OUTER_HEIGHT = 0.07
 
 
-def middle_of_the_box() -> tuple[float, float]:
-    limits = judgment.inner_limits_of_the_box()
-    return (limits.lowest_x + limits.highest_x) / 2, (limits.lowest_y + limits.highest_y) / 2
+def get_box_middle() -> tuple[float, float]:
+    limits = judgment.compute_box_inner_limits()
+    return (limits.min_x + limits.max_x) / 2, (limits.min_y + limits.max_y) / 2
 
 
-def judgment_of_a_released_block_at(forward: float, left: float, height: float) -> judgment.JudgmentOfTheBlock:
-    return judgment.judge_the_block((forward, left, height), arm_touches_the_block=False)
+def judge_released_block_at(forward: float, left: float, height: float) -> judgment.JudgmentOfTheBlock:
+    return judgment.judge_block((forward, left, height), is_arm_touching_block=False)
 
 
-def test_a_released_block_lying_in_the_box_is_in_the_box() -> None:
-    x_of_the_middle, y_of_the_middle = middle_of_the_box()
+def test_released_block_inside_box_is_in_box() -> None:
+    middle_x, middle_y = get_box_middle()
 
-    result = judgment_of_a_released_block_at(x_of_the_middle, y_of_the_middle, HEIGHT_OF_A_BLOCK_LYING_IN_THE_BOX)
+    result = judge_released_block_at(middle_x, middle_y, BLOCK_HEIGHT_IN_BOX)
 
     assert result.is_between_the_walls
     assert result.is_below_the_rim
@@ -37,58 +37,56 @@ def test_a_released_block_lying_in_the_box_is_in_the_box() -> None:
     assert result.block_is_in_the_box()
 
 
-def test_a_block_on_the_desk_next_to_the_box_is_not_in_the_box() -> None:
-    limits = judgment.inner_limits_of_the_box()
-    _, y_of_the_middle = middle_of_the_box()
-    five_centimeters_outside_the_wall = limits.lowest_x - 0.05
+def test_block_next_to_box_is_not_in_box() -> None:
+    limits = judgment.compute_box_inner_limits()
+    _, middle_y = get_box_middle()
+    x_outside_wall = limits.min_x - 0.05
 
-    result = judgment_of_a_released_block_at(
-        five_centimeters_outside_the_wall, y_of_the_middle, HEIGHT_OF_A_BLOCK_LYING_ON_THE_DESK
-    )
+    result = judge_released_block_at(x_outside_wall, middle_y, BLOCK_HEIGHT_ON_DESK)
 
     assert not result.is_between_the_walls
     assert result.is_below_the_rim
     assert not result.block_is_in_the_box()
 
 
-def test_the_inner_face_of_a_wall_is_outside_and_the_nearest_value_inside_it_is_inside() -> None:
-    limits = judgment.inner_limits_of_the_box()
-    x_of_the_middle, y_of_the_middle = middle_of_the_box()
-    height = HEIGHT_OF_A_BLOCK_LYING_IN_THE_BOX
+def test_inner_wall_face_is_outside_the_box() -> None:
+    limits = judgment.compute_box_inner_limits()
+    middle_x, middle_y = get_box_middle()
+    height = BLOCK_HEIGHT_IN_BOX
 
-    assert not judgment_of_a_released_block_at(limits.highest_x, y_of_the_middle, height).is_between_the_walls
-    assert not judgment_of_a_released_block_at(limits.lowest_x, y_of_the_middle, height).is_between_the_walls
-    assert not judgment_of_a_released_block_at(x_of_the_middle, limits.highest_y, height).is_between_the_walls
-    assert not judgment_of_a_released_block_at(x_of_the_middle, limits.lowest_y, height).is_between_the_walls
+    assert not judge_released_block_at(limits.max_x, middle_y, height).is_between_the_walls
+    assert not judge_released_block_at(limits.min_x, middle_y, height).is_between_the_walls
+    assert not judge_released_block_at(middle_x, limits.max_y, height).is_between_the_walls
+    assert not judge_released_block_at(middle_x, limits.min_y, height).is_between_the_walls
 
-    just_inside_the_highest_x = math.nextafter(limits.highest_x, -math.inf)
-    just_inside_the_lowest_x = math.nextafter(limits.lowest_x, math.inf)
-    just_inside_the_highest_y = math.nextafter(limits.highest_y, -math.inf)
-    just_inside_the_lowest_y = math.nextafter(limits.lowest_y, math.inf)
-    assert judgment_of_a_released_block_at(just_inside_the_highest_x, y_of_the_middle, height).is_between_the_walls
-    assert judgment_of_a_released_block_at(just_inside_the_lowest_x, y_of_the_middle, height).is_between_the_walls
-    assert judgment_of_a_released_block_at(x_of_the_middle, just_inside_the_highest_y, height).is_between_the_walls
-    assert judgment_of_a_released_block_at(x_of_the_middle, just_inside_the_lowest_y, height).is_between_the_walls
-
-
-def test_the_top_of_the_wall_is_outside_and_the_nearest_value_below_it_is_inside() -> None:
-    x_of_the_middle, y_of_the_middle = middle_of_the_box()
-    height_of_the_rim = judgment.HEIGHT_OF_THE_RIM_OF_THE_BOX
-    just_below_the_rim = math.nextafter(height_of_the_rim, -math.inf)
-
-    assert not judgment_of_a_released_block_at(x_of_the_middle, y_of_the_middle, height_of_the_rim).is_below_the_rim
-    assert judgment_of_a_released_block_at(x_of_the_middle, y_of_the_middle, just_below_the_rim).is_below_the_rim
+    just_inside_max_x = math.nextafter(limits.max_x, -math.inf)
+    just_inside_min_x = math.nextafter(limits.min_x, math.inf)
+    just_inside_max_y = math.nextafter(limits.max_y, -math.inf)
+    just_inside_min_y = math.nextafter(limits.min_y, math.inf)
+    assert judge_released_block_at(just_inside_max_x, middle_y, height).is_between_the_walls
+    assert judge_released_block_at(just_inside_min_x, middle_y, height).is_between_the_walls
+    assert judge_released_block_at(middle_x, just_inside_max_y, height).is_between_the_walls
+    assert judge_released_block_at(middle_x, just_inside_min_y, height).is_between_the_walls
 
 
-def test_the_rim_is_as_high_as_the_real_box() -> None:
-    assert judgment.HEIGHT_OF_THE_RIM_OF_THE_BOX == pytest.approx(OUTER_HEIGHT_OF_THE_REAL_BOX)
+def test_wall_top_is_outside_the_box() -> None:
+    middle_x, middle_y = get_box_middle()
+    rim_height = judgment.BOX_RIM_HEIGHT_M
+    just_below_rim = math.nextafter(rim_height, -math.inf)
+
+    assert not judge_released_block_at(middle_x, middle_y, rim_height).is_below_the_rim
+    assert judge_released_block_at(middle_x, middle_y, just_below_rim).is_below_the_rim
 
 
-def test_a_block_the_arm_still_touches_is_not_in_the_box() -> None:
-    x_of_the_middle, y_of_the_middle = middle_of_the_box()
-    position_inside_the_box = (x_of_the_middle, y_of_the_middle, HEIGHT_OF_A_BLOCK_LYING_IN_THE_BOX)
+def test_rim_height_matches_real_box() -> None:
+    assert judgment.BOX_RIM_HEIGHT_M == pytest.approx(REAL_BOX_OUTER_HEIGHT)
 
-    result = judgment.judge_the_block(position_inside_the_box, arm_touches_the_block=True)
+
+def test_block_touched_by_arm_is_not_in_box() -> None:
+    middle_x, middle_y = get_box_middle()
+    position_inside_box = (middle_x, middle_y, BLOCK_HEIGHT_IN_BOX)
+
+    result = judgment.judge_block(position_inside_box, is_arm_touching_block=True)
 
     assert result.is_between_the_walls
     assert result.is_below_the_rim
@@ -96,11 +94,9 @@ def test_a_block_the_arm_still_touches_is_not_in_the_box() -> None:
     assert not result.block_is_in_the_box()
 
 
-@pytest.mark.parametrize("value_that_is_not_finite", [math.nan, math.inf, -math.inf])
-def test_a_position_that_is_not_finite_is_refused(value_that_is_not_finite: float) -> None:
-    x_of_the_middle, y_of_the_middle = middle_of_the_box()
+@pytest.mark.parametrize("non_finite_value", [math.nan, math.inf, -math.inf])
+def test_non_finite_position_is_rejected(non_finite_value: float) -> None:
+    middle_x, middle_y = get_box_middle()
 
     with pytest.raises(ValueError, match="유한하지 않은"):
-        judgment.judge_the_block(
-            (x_of_the_middle, y_of_the_middle, value_that_is_not_finite), arm_touches_the_block=False
-        )
+        judgment.judge_block((middle_x, middle_y, non_finite_value), is_arm_touching_block=False)

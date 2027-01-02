@@ -35,7 +35,7 @@ from reward_experiment_tools import (
     get_success_rate,
     load_result,
 )
-from so101_table_judgment import inner_limits_of_the_box
+from so101_table_judgment import compute_box_inner_limits
 from train_candidate import DEFAULT_TRAINING_STEPS
 
 CANDIDATE_CSV_NAME = "candidates.csv"
@@ -199,7 +199,7 @@ def main() -> None:
         limits=limits,
         trainer=CandidateTrainer(options),
         demonstrations=collect_successful_demonstrations(real_table.scene, motors),
-        box_limits=inner_limits_of_the_box(real_table.task_table.box_center_m),
+        box_limits=compute_box_inner_limits(real_table.task_table.box_center_m),
     )
     tools.load_completed_rounds()
     model = LocalLanguageModel(arguments.model, arguments.address, arguments.seed)

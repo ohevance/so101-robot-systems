@@ -96,7 +96,7 @@ class RecordedEpisode:
     frames: list[EpisodeFrame]
     result: EpisodeResult
 
-    def frame_at(self, time_s: float) -> EpisodeFrame:
+    def get_frame_at(self, time_s: float) -> EpisodeFrame:
         return self.frames[min(round(time_s / CONTROL_TIMESTEP_S), len(self.frames) - 1)]
 
     def push_time_s(self) -> float:
@@ -126,7 +126,7 @@ def record_episode(
     return RecordedEpisode(robot, settings, frames, result)
 
 
-def first_moving_episode(robot: WalkingRobot, settings: SimulationSettings) -> RecordedEpisode:
+def find_first_moving_episode(robot: WalkingRobot, settings: SimulationSettings) -> RecordedEpisode:
     """시드를 차례로 실행해 보고, 걸으라고 준 속도가 충분히 빠른(0.6m/s 이상) 첫 에피소드를 고른다.
 
     넘어지는지는 고르는 기준에 넣지 않는다.
@@ -163,7 +163,7 @@ class EpisodeRenderer:
         self.camera.lookat[:] = (frame.qpos[0], frame.qpos[1], 0.75 * self.robot.initial_base_height_m)
         self.mujoco_renderer.update_scene(data, camera=self.camera)
         arrow_start = data.xpos[self.simulation.base_body_id] + (0.0, 0.0, ARROW_HEIGHTS_ABOVE_BASE_M[self.robot.name])
-        rotation = self.simulation.base_rotation()
+        rotation = self.simulation.get_base_rotation()
         self.add_arrow(arrow_start, rotation[:, :2] @ frame.target_velocity[:2], COMMAND_ARROW_COLOR)
         lower_start = arrow_start - (0.0, 0.0, 3.0 * ARROW_RADIUS_M)
         self.add_arrow(lower_start, rotation[:, :2] @ frame.base_velocity[:2], VELOCITY_ARROW_COLOR)
@@ -213,7 +213,7 @@ def compose_frame(title: str, subtitle: str, panels: list[VideoPanel]) -> numpy.
     return numpy.asarray(canvas)
 
 
-def status_label(episode: RecordedEpisode, time_s: float, end_time_s: float) -> tuple[str, tuple[int, int, int]]:
+def get_status_label(episode: RecordedEpisode, time_s: float, end_time_s: float) -> tuple[str, tuple[int, int, int]]:
     if episode.result.has_fallen and time_s >= episode.result.duration_s - CONTROL_TIMESTEP_S:
         return f"문제: {episode.result.duration_s:.1f}초에 넘어짐", RED
     if time_s >= end_time_s:
@@ -222,7 +222,7 @@ def status_label(episode: RecordedEpisode, time_s: float, end_time_s: float) -> 
 
 
 def add_simulator_comparison(video: ExplainedVideo, robot: WalkingRobot) -> None:
-    episode = first_moving_episode(robot, SimulationSettings())
+    episode = find_first_moving_episode(robot, SimulationSettings())
     renderer = EpisodeRenderer(robot)
     title = f"{ROBOT_DISPLAY_NAMES[robot.name]}: 같은 정책을 두 시뮬레이터에서 실행"
     subtitle = "정책은 다시 학습시키지 않았습니다. 오른쪽은 로봇 모델도 다른 곳에서 만든 것입니다."
@@ -231,11 +231,11 @@ def add_simulator_comparison(video: ExplainedVideo, robot: WalkingRobot) -> None
     clip_frames = read_clip_frames(ISAAC_LAB_CLIPS[robot.name], SHOWN_EPISODE_DURATION_S)
     for index, clip_frame in enumerate(clip_frames):
         time_s = index / FRAMES_PER_SECOND
-        label, color = status_label(episode, time_s, end_time_s)
+        label, color = get_status_label(episode, time_s, end_time_s)
         left_panel = VideoPanel(
             clip_frame, "학습한 시뮬레이터: Isaac Lab(여러 대를 동시에)", "학습한 시뮬레이터에서 걷는 모습", BLUE
         )
-        right_panel = VideoPanel(renderer.render(episode.frame_at(time_s)), "옮긴 시뮬레이터: MuJoCo", label, color)
+        right_panel = VideoPanel(renderer.render(episode.get_frame_at(time_s)), "옮긴 시뮬레이터: MuJoCo", label, color)
         video_frame = compose_frame(title, subtitle, [left_panel, right_panel])
         video.add(video_frame)
     video.add(video_frame, END_HOLD_DURATION_S)
@@ -244,8 +244,10 @@ def add_simulator_comparison(video: ExplainedVideo, robot: WalkingRobot) -> None
 
 def add_damping_comparison(video: ExplainedVideo) -> None:
     """두 에피소드는 시드가 같아서 걸으라고 준 속도도 같다. 다른 것은 관절의 움직임을 늦추는 힘(감쇠) 하나뿐이다."""
-    fixed_episode = first_moving_episode(UNITREE_GO2, SimulationSettings(joint_damping=GO2_MANUFACTURER_JOINT_DAMPING))
-    default_episode = first_moving_episode(UNITREE_GO2, SimulationSettings())
+    fixed_episode = find_first_moving_episode(
+        UNITREE_GO2, SimulationSettings(joint_damping=GO2_MANUFACTURER_JOINT_DAMPING)
+    )
+    default_episode = find_first_moving_episode(UNITREE_GO2, SimulationSettings())
     renderer = EpisodeRenderer(UNITREE_GO2)
     title = "네 발 로봇 Go2: 관절의 움직임을 늦추는 힘(감쇠)이 다른 두 모델"
     subtitle = "왼쪽 모델에는 이 값이 로봇을 만든 회사의 값보다 20배 크게 적혀 있습니다. 이 값 하나만 바꾸면 걷습니다."
@@ -258,8 +260,8 @@ def add_damping_comparison(video: ExplainedVideo) -> None:
             (default_episode, "모델에 적힌 그대로: 2N·m·s/rad"),
             (fixed_episode, "로봇을 만든 회사의 값: 0.1N·m·s/rad"),
         ):
-            label, color = status_label(episode, time_s, duration_s - 1.0 / FRAMES_PER_SECOND)
-            panels.append(VideoPanel(renderer.render(episode.frame_at(time_s)), caption, label, color))
+            label, color = get_status_label(episode, time_s, duration_s - 1.0 / FRAMES_PER_SECOND)
+            panels.append(VideoPanel(renderer.render(episode.get_frame_at(time_s)), caption, label, color))
         video_frame = compose_frame(title, subtitle, panels)
         video.add(video_frame)
     video.add(video_frame, END_HOLD_DURATION_S)
@@ -271,7 +273,7 @@ def add_push_scene(video: ExplainedVideo, robots: list[WalkingRobot]) -> None:
     episodes, renderers = [], []
     settings = SimulationSettings(push_velocity_mps=SHOWN_PUSH_VELOCITY_MPS, uses_stiff_contact=True)
     for robot in robots:
-        episodes.append(first_moving_episode(robot, settings))
+        episodes.append(find_first_moving_episode(robot, settings))
         renderers.append(EpisodeRenderer(robot))
     title = f"걷고 있는 로봇을 갑자기 밀기(앞뒤와 좌우로 최대 {SHOWN_PUSH_VELOCITY_MPS:.0f}m/s)"
     subtitle = "학습할 때 밀었던 것(최대 0.5m/s)보다 두 배 세게 밉니다."
@@ -283,12 +285,12 @@ def add_push_scene(video: ExplainedVideo, robots: list[WalkingRobot]) -> None:
         for episode, renderer in zip(episodes, renderers, strict=True):
             time_s = episode.push_time_s() + time_since_push_s
             end_time_s = episode.push_time_s() + SHOWN_AFTER_PUSH_S - 1.0 / FRAMES_PER_SECOND
-            label, color = status_label(episode, time_s, end_time_s)
+            label, color = get_status_label(episode, time_s, end_time_s)
             if 0.0 <= time_since_push_s < PUSH_NOTICE_DURATION_S and color == BLUE:
                 label = "지금 밀었습니다"
             panels.append(
                 VideoPanel(
-                    renderer.render(episode.frame_at(time_s)), ROBOT_DISPLAY_NAMES[episode.robot.name], label, color
+                    renderer.render(episode.get_frame_at(time_s)), ROBOT_DISPLAY_NAMES[episode.robot.name], label, color
                 )
             )
         video_frame = compose_frame(title, subtitle, panels)
@@ -298,7 +300,7 @@ def add_push_scene(video: ExplainedVideo, robots: list[WalkingRobot]) -> None:
         renderer.close()
 
 
-def fall_count_row(
+def make_fall_count_row(
     rows: dict[tuple[str, str], dict[str, str]], robot_name: str, condition: str, label: str
 ) -> RowOfACard:
     row = rows[(robot_name, condition)]
@@ -329,11 +331,11 @@ def make_cards(table_path: Path) -> tuple[numpy.ndarray, numpy.ndarray]:
     last_card = card(
         "결과와 뜻",
         [
-            fall_count_row(rows, UNITREE_G1.name, DEFAULT_MODEL_CONDITION, "G1, 모델 그대로"),
-            fall_count_row(rows, UNITREE_H1.name, DEFAULT_MODEL_CONDITION, "H1, 모델 그대로"),
-            fall_count_row(rows, UNITREE_H1.name, STIFF_CONTACT_CONDITION, "H1, 고친 뒤"),
-            fall_count_row(rows, UNITREE_GO2.name, DEFAULT_MODEL_CONDITION, "Go2, 모델 그대로"),
-            fall_count_row(rows, UNITREE_GO2.name, MANUFACTURER_DAMPING_CONDITION, "Go2, 고친 뒤"),
+            make_fall_count_row(rows, UNITREE_G1.name, DEFAULT_MODEL_CONDITION, "G1, 모델 그대로"),
+            make_fall_count_row(rows, UNITREE_H1.name, DEFAULT_MODEL_CONDITION, "H1, 모델 그대로"),
+            make_fall_count_row(rows, UNITREE_H1.name, STIFF_CONTACT_CONDITION, "H1, 고친 뒤"),
+            make_fall_count_row(rows, UNITREE_GO2.name, DEFAULT_MODEL_CONDITION, "Go2, 모델 그대로"),
+            make_fall_count_row(rows, UNITREE_GO2.name, MANUFACTURER_DAMPING_CONDITION, "Go2, 고친 뒤"),
             RowOfACard(
                 "뜻",
                 BLUE,
@@ -361,7 +363,7 @@ def main() -> None:
     add_push_scene(video, [UNITREE_H1, UNITREE_G1])
     video.add(last_card, SECONDS_OF_THE_LAST_CARD)
     video.close()
-    print(f"[영상] 저장: {arguments.output} ({video.number_of_frames / FRAMES_PER_SECOND:.1f}초)")
+    print(f"[영상] 저장: {arguments.output} ({video.frame_count / FRAMES_PER_SECOND:.1f}초)")
 
 
 if __name__ == "__main__":

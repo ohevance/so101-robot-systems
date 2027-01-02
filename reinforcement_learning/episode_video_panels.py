@@ -125,7 +125,7 @@ class TableRenderer:
 
     def __init__(self, environment: So101PickEnvironments, width: int, height: int, *, uses_shadows: bool) -> None:
         self.model = environment.model
-        self.state_spec = environment.kind_of_the_state
+        self.state_spec = environment.state_kind
         self.data = mujoco.MjData(self.model)
         self.renderer = mujoco.Renderer(self.model, height=height, width=width)
         self.renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = uses_shadows

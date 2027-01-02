@@ -1,4 +1,4 @@
-round,samples,share_of_successes_while_collecting,loss,share_of_successes_in_the_evaluation,seconds
+round,samples,collection_success_rate,loss,evaluation_success_rate,elapsed_s
 1,20637,0.7566666666666667,0.046427292674779894,1.0,38.2
 2,29009,0.8666666666666667,0.03463248046115041,0.98,68.7
 3,36443,0.9133333333333333,0.02862573115155101,0.98,100.4

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy
 from overhead_camera import IMAGE_HEIGHT_PX, IMAGE_WIDTH_PX, OverheadCamera
-from so101_table_scene import FILE_OF_THE_SO101_MODEL, NAMES_OF_THE_ARM_JOINTS
+from so101_table_scene import NAMES_OF_THE_ARM_JOINTS, SO101_MODEL_FILE
 
 CAMERA_NAME = "over the desk"
 CAMERA_MOUNT_BODY_NAME = "camera_mount"
@@ -52,7 +52,7 @@ class ArmSilhouette:
     """시뮬레이션의 팔. 관절 각도와 카메라를 주면 윤곽을 반환한다."""
 
     def __init__(self) -> None:
-        specification = mujoco.MjSpec.from_file(str(FILE_OF_THE_SO101_MODEL))
+        specification = mujoco.MjSpec.from_file(str(SO101_MODEL_FILE))
         specification.worldbody.add_camera(name=CAMERA_NAME)
         self.model = specification.compile()
         self.data = mujoco.MjData(self.model)

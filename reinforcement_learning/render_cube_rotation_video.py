@@ -231,11 +231,11 @@ def main() -> None:
         RowOfACard("정상이면", GREEN, "정육면체의 색이 계속 바뀌고, 돈 바퀴 수가 늘어납니다."),
         RowOfACard("문제이면", RED, "정육면체가 제자리에서 멈추거나 손에서 떨어집니다."),
     ]
-    video.add(card(make_heading(hand), first_rows), seconds=SECONDS_OF_THE_FIRST_CARD)
+    video.add(card(make_heading(hand), first_rows), duration_s=SECONDS_OF_THE_FIRST_CARD)
     step_count = len(panels[0].motion)
     for step in range(step_count):
-        video.add(render_frame(panels, step), seconds=CONTROL_PERIOD_S)
-    video.add(render_frame(panels, step_count - 1), seconds=LAST_FRAME_DURATION_S)
+        video.add(render_frame(panels, step), duration_s=CONTROL_PERIOD_S)
+    video.add(render_frame(panels, step_count - 1), duration_s=LAST_FRAME_DURATION_S)
     random_hand_row = find_policy_row(arguments.results_table, RANDOM_HAND_NAME)
     trained_hand_row = find_policy_row(arguments.results_table, arguments.policy)
     max_drop_percent = MAX_DROP_RATE * PERCENT
@@ -248,7 +248,7 @@ def main() -> None:
         RowOfACard("합격 기준", LESS_DARK, criterion_text),
         RowOfACard("참고", BLUE, "공개된 로봇 모델의 손입니다. 시뮬레이션에서만 확인했습니다."),
     ]
-    video.add(card(f"결과: {hand.name}으로 정육면체 돌리기", last_rows), seconds=SECONDS_OF_THE_LAST_CARD)
+    video.add(card(f"결과: {hand.name}으로 정육면체 돌리기", last_rows), duration_s=SECONDS_OF_THE_LAST_CARD)
     video.close()
 
 

@@ -1,4 +1,4 @@
-part,name,numbers_found,delay_in_milliseconds,stiffness,degrees_where_it_was_found,degrees_where_it_was_checked,hand_in_centimeters_where_it_was_checked
+part,name,estimated_parameter_count,delay_ms,stiffness,estimation_joint_error_deg,validation_joint_error_deg,validation_hand_error_cm
 robot file,robot file,0,0.0,998.22,2.385872658770215,2.458835605309159,1.7846053199450658
 other file,maker's earlier file,0,0.0,17.8,1.768206017574129,1.82151953348475,1.0316670416795315
 other file,Isaac Lab,0,0.0,41.8798,1.3497563864408904,1.3976691875704832,1.053648850931004

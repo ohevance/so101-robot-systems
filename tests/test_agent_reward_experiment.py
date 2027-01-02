@@ -35,7 +35,7 @@ from local_language_model import (
     ModelRequestError,
     ToolCall,
 )
-from motors_of_the_so101 import MotorsOfTheTraining, MotorValues, load_the_motors
+from motors_of_the_so101 import MotorValues, TrainingMotors, load_the_motors
 from real_table_environment import PROGRESS_LIFTED, RealTable, RealTablePickEnvironment, build_real_table
 from reward_along_demonstrations import (
     PHASE_APPROACHING,
@@ -59,8 +59,8 @@ from reward_experiment_tools import (
     build_tool_descriptions,
 )
 from run_agent_reward_experiment import run_experiment
-from so101_table_judgment import inner_limits_of_the_box
-from so101_table_scene import FILE_OF_THE_SO101_MODEL
+from so101_table_judgment import compute_box_inner_limits
+from so101_table_scene import SO101_MODEL_FILE
 
 REAL_ARM_MOTORS_PATH = (
     Path(__file__).resolve().parents[1] / "results/2026-12-29/real_motors/motors/motors_of_the_real_arm.json"
@@ -94,7 +94,7 @@ def make_reward_observation(environment_count: int = 3) -> RewardObservation:
         numpy.zeros((environment_count, 38)),
         numpy.zeros((environment_count, 6)),
         numpy.zeros(environment_count),
-        inner_limits_of_the_box(),
+        compute_box_inner_limits(),
     )
 
 
@@ -143,13 +143,13 @@ def test_unusable_term_values_are_rejected(line: str, message: str) -> None:
 
 
 def test_reward_observation_matches_environment_observation() -> None:
-    box_limits = inner_limits_of_the_box()
+    box_limits = compute_box_inner_limits()
     observations = numpy.zeros((2, 38))
     # 첫째 환경: 블록이 상자 가운데의 바닥에 있고 어느 턱도 닿지 않았다.
     # 둘째 환경: 블록이 책상 위 2cm에 들려 있고 두 턱이 닿았다.
     observations[0, 21:24] = [
-        (box_limits.lowest_x + box_limits.highest_x) / 2,
-        (box_limits.lowest_y + box_limits.highest_y) / 2,
+        (box_limits.min_x + box_limits.max_x) / 2,
+        (box_limits.min_y + box_limits.max_y) / 2,
         0.02,
     ]
     observations[1, 21:24] = [0.2, -0.1, 0.035]
@@ -184,7 +184,7 @@ def test_mid_task_start_settings_are_required() -> None:
 
 @pytest.fixture(scope="module")
 def motors() -> MotorValues:
-    if not FILE_OF_THE_SO101_MODEL.is_file():
+    if not SO101_MODEL_FILE.is_file():
         pytest.skip("SO-101 모델이 없습니다(tools/get_the_so101_model.sh).")
     return load_the_motors(REAL_ARM_MOTORS_PATH)
 
@@ -205,22 +205,20 @@ def test_environment_returns_candidate_reward(
     code = "def reward(seen):\n    return {'time': seen.seconds_since_the_start, 'fixed': 2}"
     settings = CandidateSettings(0.8, 0.2, seconds_of_one_episode=5.0)
     environment = CandidateEnvironment(8, 1, real_table, motors, CandidateReward(code), settings)
-    environment.set_mid_task_start_states(
-        collect_states_before_reaching_box(demonstrations, environment.limits_of_the_box)
-    )
-    assert environment.share_of_the_starts_in_the_middle == pytest.approx(0.8)
+    environment.set_mid_task_start_states(collect_states_before_reaching_box(demonstrations, environment.box_limits))
+    assert environment.mid_task_start_fraction == pytest.approx(0.8)
     environment.set_training_progress(training_progress=0.5)
-    assert environment.share_of_the_starts_in_the_middle == pytest.approx(0.5)
-    environment.steps_done[:] = 149
+    assert environment.mid_task_start_fraction == pytest.approx(0.5)
+    environment.completed_steps[:] = 149
     result = environment.step(numpy.zeros((8, 6)))
     # 5초(150스텝)짜리 에피소드의 마지막 스텝이다. 보상은 새 에피소드의 0초가 아니라, 끝난 순간의 5초로 계산해야 한다.
-    assert result.episode_ended.all()
+    assert result.is_episode_ended.all()
     assert result.rewards == pytest.approx(numpy.full(8, 7.0))
     assert environment.take_term_means() == {"time": pytest.approx(5.0), "fixed": pytest.approx(2.0)}
 
 
 def test_reward_table_covers_every_phase(real_table: RealTable, demonstrations: list[TrainingDemonstration]) -> None:
-    box_limits = inner_limits_of_the_box(real_table.task_table.box_center_m)
+    box_limits = compute_box_inner_limits(real_table.task_table.box_center_m)
     rewards = {
         phase_reward.phase: phase_reward
         for phase_reward in compute_rewards_along_demonstrations(
@@ -234,7 +232,7 @@ def test_reward_table_covers_every_phase(real_table: RealTable, demonstrations: 
 
 
 def test_non_growing_phases_are_reported(real_table: RealTable, demonstrations: list[TrainingDemonstration]) -> None:
-    box_limits = inner_limits_of_the_box(real_table.task_table.box_center_m)
+    box_limits = compute_box_inner_limits(real_table.task_table.box_center_m)
     assert (
         describe_non_growing_phases(
             compute_rewards_along_demonstrations(CandidateReward(VALID_REWARD_CODE), demonstrations, box_limits)
@@ -255,10 +253,10 @@ def test_human_reward_as_candidate_matches_environment_reward(
     real_table: RealTable, motors: MotorValues, demonstrations: list[TrainingDemonstration]
 ) -> None:
     reward = CandidateReward(HUMAN_REWARD_CODE)
-    environment = RealTablePickEnvironment(32, 1, real_table, MotorsOfTheTraining(motors))
-    box_limits = environment.limits_of_the_box
+    environment = RealTablePickEnvironment(32, 1, real_table, TrainingMotors(motors))
+    box_limits = environment.box_limits
     environment.starting_states = collect_states_before_reaching_box(demonstrations, box_limits)
-    environment.share_of_the_starts_in_the_middle = 1.0
+    environment.mid_task_start_fraction = 1.0
     environment.start_again(numpy.arange(32))
     random_generator = numpy.random.default_rng(1)
     grasp_step_count = 0
@@ -266,7 +264,7 @@ def test_human_reward_as_candidate_matches_environment_reward(
         actions = random_generator.uniform(-0.4, 0.4, (32, 6))
         result = environment.step(actions)
         terms = reward.compute_terms(
-            compute_reward_observation(result.last_observations, actions, numpy.zeros(32), box_limits)
+            compute_reward_observation(result.final_observations, actions, numpy.zeros(32), box_limits)
         )
         assert sum(terms.values()) == pytest.approx(result.rewards, abs=1e-5)
         grasp_step_count += int(result.is_grasped.sum())
@@ -275,7 +273,7 @@ def test_human_reward_as_candidate_matches_environment_reward(
 
 
 def test_state_is_assigned_to_latest_matching_phase() -> None:
-    box_limits = inner_limits_of_the_box()
+    box_limits = compute_box_inner_limits()
     observations = numpy.zeros((4, 38))
     observations[:, 21:24] = [0.2, -0.1, 0.015]
     # 손에서 블록까지의 거리: 20cm, 7cm, 1cm(집게를 오므린 상태), 1cm(두 턱이 닿은 상태)
@@ -337,7 +335,7 @@ def make_tools_with_fixed_results(
     def trainer(directories: Sequence[Path]) -> list[dict[str, object] | str]:
         return [make_result(remaining_rates.pop(0)) for _ in directories]
 
-    return RewardExperimentTools(directory, limits, trainer, demonstrations, inner_limits_of_the_box())
+    return RewardExperimentTools(directory, limits, trainer, demonstrations, compute_box_inner_limits())
 
 
 def test_agent_works_in_rounds_and_sees_previous_results(

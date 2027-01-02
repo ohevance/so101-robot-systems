@@ -20,11 +20,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy
-from compare_the_reach_learning_of_ppo_and_sac import (
-    COLOR_OF_THE_GRID,
-    COLOR_OF_THE_SECONDARY_TEXT,
-    COLOR_OF_THE_TEXT,
+from compare_ppo_and_sac import (
     DOTS_PER_INCH,
+    GRID_COLOR,
+    SECONDARY_TEXT_COLOR,
+    TEXT_COLOR,
 )
 from g1_tracking_policy import TrackingPolicy, load_policy
 from g1_tracking_simulation import CONTROL_PERIOD_S, G1TrackingSimulation, load_reference_motion
@@ -140,18 +140,18 @@ def compute_standing_rates(results: Sequence[PushResult], motion: str) -> list[f
 def plot_standing_rates(results: Sequence[PushResult], motion_names: Sequence[str], figure_path: Path) -> None:
     figure = Figure(figsize=FIGURE_SIZE_IN, dpi=DOTS_PER_INCH)
     panel = figure.subplots()
-    panel.axvspan(0.0, MAX_TRAINING_PUSH_MPS, color=COLOR_OF_THE_GRID, alpha=0.6, label="push speeds used in training")
+    panel.axvspan(0.0, MAX_TRAINING_PUSH_MPS, color=GRID_COLOR, alpha=0.6, label="push speeds used in training")
     for motion, color in zip(motion_names, MOTION_COLORS, strict=False):
         standing_percentages = [standing_rate * PERCENT for standing_rate in compute_standing_rates(results, motion)]
         panel.plot(
             PUSH_SPEEDS_MPS, standing_percentages, color=color, linewidth=2.0, marker="o", markersize=5, label=motion
         )
     panel.set_ylim(-2.0, 103.0)
-    panel.set_xlabel("velocity change of the pelvis by the push (m/s)", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    panel.set_ylabel("still standing after 3 s (%), 40 pushes each", fontsize=9.5, color=COLOR_OF_THE_TEXT)
-    panel.grid(axis="y", color=COLOR_OF_THE_GRID, linewidth=0.8)
+    panel.set_xlabel("velocity change of the pelvis by the push (m/s)", fontsize=9.5, color=TEXT_COLOR)
+    panel.set_ylabel("still standing after 3 s (%), 40 pushes each", fontsize=9.5, color=TEXT_COLOR)
+    panel.grid(axis="y", color=GRID_COLOR, linewidth=0.8)
     panel.set_axisbelow(True)
-    panel.tick_params(colors=COLOR_OF_THE_SECONDARY_TEXT, labelsize=8.5)
+    panel.tick_params(colors=SECONDARY_TEXT_COLOR, labelsize=8.5)
     for name in ("top", "right"):
         panel.spines[name].set_visible(False)
     panel.legend(fontsize=8.5, frameon=False)

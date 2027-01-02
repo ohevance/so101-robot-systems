@@ -31,7 +31,7 @@ from demonstration_tracking_environment import (
     pad_with_last_value,
 )
 from evaluate_policies_on_real_table import find_seeds
-from motors_of_the_so101 import MotorsOfTheTraining, MotorValues, load_the_motors
+from motors_of_the_so101 import MotorValues, TrainingMotors, load_the_motors
 from normalized_policy import NormalizedPolicy, load_policy
 from real_table_environment import RealTable, build_real_table, load_scene
 from so101_table_environment import CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX
@@ -76,7 +76,7 @@ def track_to_end(
     all_ids = numpy.arange(environment_count)
     reference_indices = all_ids % len(references.length_steps)
     environment.reset_to_reference_states(all_ids, reference_indices, numpy.zeros(environment_count, dtype=numpy.int64))
-    environment.pick_environment.seen = environment.pick_environment.sensors_without_moving()
+    environment.pick_environment.seen = environment.pick_environment.read_sensors_without_moving()
     length_steps = references.length_steps[reference_indices]
     joint_errors_rad = []
     hand_errors_m = []
@@ -107,9 +107,7 @@ def make_replay_actions(demonstrations: list[TrainingDemonstration], environment
     demonstration_indices = numpy.arange(environment_count) % len(demonstrations)
 
     def replay_actions(environment: DemonstrationTrackingEnvironment, step: int) -> numpy.ndarray:
-        return compute_actions_toward(
-            targets[demonstration_indices, step], environment.pick_environment.targets_of_the_joints
-        )
+        return compute_actions_toward(targets[demonstration_indices, step], environment.pick_environment.joint_targets)
 
     return replay_actions
 
@@ -117,24 +115,24 @@ def make_replay_actions(demonstrations: list[TrainingDemonstration], environment
 def make_policy_actions(policy: NormalizedPolicy) -> ActionSource:
     def select_policy_actions(environment: DemonstrationTrackingEnvironment, step: int) -> numpy.ndarray:
         del step
-        return policy.select_deterministic_actions(environment.observations())
+        return policy.select_deterministic_actions(environment.make_observations())
 
     return select_policy_actions
 
 
 def make_tracking_environment(
-    real_table: RealTable, references: ReferenceMotions, motors: MotorsOfTheTraining, sample_count: int
+    real_table: RealTable, references: ReferenceMotions, motors: TrainingMotors, sample_count: int
 ) -> DemonstrationTrackingEnvironment:
     """모터 값을 무작위로 고르는 시드가 같으므로, 비교하는 방법들은 모두 같은 모터 값에서 평가된다."""
     environment_count = len(references.length_steps) * sample_count
     return DemonstrationTrackingEnvironment(environment_count, RANDOMIZED_MOTOR_SEED, real_table, references, motors)
 
 
-def build_motor_conditions(nominal_motors: MotorValues) -> dict[str, tuple[MotorsOfTheTraining, int]]:
+def build_motor_conditions(nominal_motors: MotorValues) -> dict[str, tuple[TrainingMotors, int]]:
     return {
-        NOMINAL_MOTORS_NAME: (MotorsOfTheTraining(nominal_motors), 1),
+        NOMINAL_MOTORS_NAME: (TrainingMotors(nominal_motors), 1),
         RANDOMIZED_MOTORS_NAME: (
-            MotorsOfTheTraining(nominal_motors, RANDOMIZED_MOTOR_SPREAD, MAX_DELAY_PHYSICS_STEPS),
+            TrainingMotors(nominal_motors, RANDOMIZED_MOTOR_SPREAD, MAX_DELAY_PHYSICS_STEPS),
             RANDOMIZED_MOTOR_SAMPLE_COUNT,
         ),
     }

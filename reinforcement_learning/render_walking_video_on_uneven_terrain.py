@@ -33,9 +33,9 @@ from explained_video import (
     card,
 )
 from render_sim_to_sim_walking_video import ROBOT_DISPLAY_NAMES
-from render_walking_video_with_action_delay import BeforeAfterScene, add_before_after_scene, fall_count_text
+from render_walking_video_with_action_delay import BeforeAfterScene, add_before_after_scene, format_fall_counts
 from train_walking_on_uneven_terrain import METHOD_UNEVEN_TERRAIN
-from train_walking_with_action_delay import METHOD_DELAY_WITH_ACTION_HISTORY, training_settings
+from train_walking_with_action_delay import METHOD_DELAY_WITH_ACTION_HISTORY, make_training_settings
 from walking_actor_critic import POLICY_FILE_NAME
 from walking_robots import WALKING_ROBOTS, WalkingRobot
 
@@ -65,8 +65,8 @@ def make_cards(
     condition = f"bumps_{height_cm}cm"
     result_rows = []
     for robot in robots:
-        baseline_text = fall_count_text(rows, robot.name, METHOD_DELAY_WITH_ACTION_HISTORY, condition)
-        finetuned_text = fall_count_text(rows, robot.name, METHOD_UNEVEN_TERRAIN, condition)
+        baseline_text = format_fall_counts(rows, robot.name, METHOD_DELAY_WITH_ACTION_HISTORY, condition)
+        finetuned_text = format_fall_counts(rows, robot.name, METHOD_UNEVEN_TERRAIN, condition)
         result_rows.append(
             RowOfACard(
                 ROBOT_DISPLAY_NAMES[robot.name],
@@ -81,7 +81,7 @@ def make_cards(
     return first_card, card("결과와 뜻", [*result_rows, RowOfACard("뜻", BLUE, conclusion)])
 
 
-def policy_path_of(directory: Path, robot: WalkingRobot, method: str, seed: int) -> Path:
+def find_policy_path(directory: Path, robot: WalkingRobot, method: str, seed: int) -> Path:
     return directory / f"{robot.name}_{method}_seed_{seed}" / POLICY_FILE_NAME
 
 
@@ -106,11 +106,11 @@ def main() -> None:
     for robot in robots:
         scene = BeforeAfterScene(
             robot,
-            replace(training_settings(robot), push_velocity_mps=0.0, terrain_height_m=terrain_height_m),
-            baseline_policy_path=policy_path_of(
+            replace(make_training_settings(robot), push_velocity_mps=0.0, terrain_height_m=terrain_height_m),
+            baseline_policy_path=find_policy_path(
                 arguments.policies, robot, METHOD_DELAY_WITH_ACTION_HISTORY, arguments.seed
             ),
-            finetuned_policy_path=policy_path_of(arguments.policies, robot, METHOD_UNEVEN_TERRAIN, arguments.seed),
+            finetuned_policy_path=find_policy_path(arguments.policies, robot, METHOD_UNEVEN_TERRAIN, arguments.seed),
             title=f"{ROBOT_DISPLAY_NAMES[robot.name]}: 높이 차이가 최대 {arguments.height_cm}cm인 바닥",
             baseline_caption="평평한 바닥에서만 학습한 정책",
             finetuned_caption="울퉁불퉁한 바닥에서 추가 학습한 후",
@@ -119,7 +119,7 @@ def main() -> None:
         add_before_after_scene(video, scene)
     video.add(last_card, SECONDS_OF_THE_LAST_CARD)
     video.close()
-    print(f"[영상] 저장: {arguments.output} ({video.number_of_frames / FRAMES_PER_SECOND:.1f}초)")
+    print(f"[영상] 저장: {arguments.output} ({video.frame_count / FRAMES_PER_SECOND:.1f}초)")
 
 
 if __name__ == "__main__":

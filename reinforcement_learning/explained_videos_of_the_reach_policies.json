@@ -2,11 +2,11 @@
   {
     "file": "2026-12-24/reach_ppo/reach_policy.mp4",
     "heading": "정상인 예: PPO로 학습한 정책",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
-    "conclusion": "학습이 됐습니다. 이 영상의 목표에는 모두 닿습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
+    "conclusion": "학습에 성공했습니다. 이 영상의 목표에는 모두 도착합니다.",
     "episodes": [
       0,
       1,
@@ -15,36 +15,36 @@
     "policies": [
       {
         "name": "PPO",
-        "folder": "2026-12-24/reach_ppo"
+        "directory": "2026-12-24/reach_ppo"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo/episode_88.mp4",
     "heading": "문제인 예: PPO의 집게가 책상에 걸림",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "첫 4초. 집게가 책상에 닿은 뒤 움직이지 못함",
-    "conclusion": "첫 목표가 책상에서 1.5cm 높이라 집게가 책상에 먼저 닿았습니다. 보상에 책상에 닿는 것을 다루는 항이 없습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "첫 4초. 집게가 책상에 닿은 뒤 팔이 움직이지 못합니다",
+    "conclusion": "첫 목표가 책상에서 1.5cm 높이라 집게가 책상에 먼저 닿았습니다. 이 보상에는 책상에 닿는 것을 막는 항이 없습니다.",
     "episodes": [
       88
     ],
     "policies": [
       {
         "name": "PPO",
-        "folder": "2026-12-24/reach_ppo"
+        "directory": "2026-12-24/reach_ppo"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo_and_sac/sac/seed_1/reach_policy.mp4",
     "heading": "정상인 예: SAC로 학습한 정책(307,200스텝)",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
-    "conclusion": "SAC로도 학습이 됐습니다. 이 영상의 목표에는 모두 닿습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
+    "conclusion": "SAC로도 학습에 성공했습니다. 이 영상의 목표에는 모두 도착합니다.",
     "episodes": [
       0,
       1,
@@ -53,58 +53,58 @@
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-24/reach_ppo_and_sac/sac/seed_1"
+        "directory": "2026-12-24/reach_ppo_and_sac/sac/seed_1"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo_and_sac/sac/seed_4/episode_2.mp4",
-    "heading": "문제인 예: 학습이 모자란 SAC가 책상을 누름",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "1초쯤 목표 가까이 갔다가 도로 내려가 책상을 누름",
-    "conclusion": "307,200스텝에서 멈춘 시드 4의 정책입니다. 학습을 999,424스텝까지 이어 가면 없어집니다(앞과 뒤의 영상).",
+    "heading": "문제인 예: 학습이 부족한 SAC가 책상을 누름",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "1초쯤 목표 가까이 갔다가 다시 내려가 책상을 누름",
+    "conclusion": "307,200스텝에서 멈춘 시드 4의 정책입니다. 999,424스텝까지 학습하면 이 문제가 없어집니다(전과 후를 비교한 영상).",
     "episodes": [
       2
     ],
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-24/reach_ppo_and_sac/sac/seed_4"
+        "directory": "2026-12-24/reach_ppo_and_sac/sac/seed_4"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo_and_sac_at_equal_steps/episode_2_of_seed_4_before_and_after.mp4",
-    "heading": "앞과 뒤: 학습을 더 하면 고쳐지는가",
-    "what": "학습이 모자란 정책과 더 학습한 정책이 같은 목표 셋을 나란히 합니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "왼쪽(앞)은 빨강으로 끝나고, 오른쪽(뒤)은 초록으로 끝남",
-    "conclusion": "같은 학습을 더 이어 간 것만으로 책상에 걸리던 것이 없어졌습니다.",
+    "heading": "전과 후: 학습을 더 하면 고쳐지는가",
+    "description": "학습이 부족한 정책과 더 학습한 정책이 같은 목표 3개를 나란히 수행합니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "왼쪽(전)은 빨강으로 끝나고, 오른쪽(후)은 초록으로 끝남",
+    "conclusion": "학습을 더 오래 한 것만으로, 팔이 책상에 걸리던 문제가 없어졌습니다.",
     "episodes": [
       2
     ],
     "policies": [
       {
-        "name": "앞: 307,200스텝까지 학습",
-        "folder": "2026-12-24/reach_ppo_and_sac/sac/seed_4"
+        "name": "왼쪽: 307,200스텝까지 학습",
+        "directory": "2026-12-24/reach_ppo_and_sac/sac/seed_4"
       },
       {
-        "name": "뒤: 999,424스텝까지 학습",
-        "folder": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4"
+        "name": "오른쪽: 999,424스텝까지 학습",
+        "directory": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1/reach_policy.mp4",
     "heading": "정상인 예: SAC로 학습한 정책(999,424스텝)",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
-    "conclusion": "더 오래 학습한 정책입니다. 이 영상의 목표에는 모두 닿습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
+    "conclusion": "더 오래 학습한 정책입니다. 이 영상의 목표에는 모두 도착합니다.",
     "episodes": [
       0,
       1,
@@ -113,126 +113,126 @@
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1"
+        "directory": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_1"
       }
     ]
   },
   {
     "file": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4/episode_2.mp4",
-    "heading": "고쳐진 예: 책상에 걸리던 목표에 닿음(999,424스텝)",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
-    "conclusion": "307,200스텝에서 책상을 누르던 바로 그 목표 셋입니다. 학습을 더 한 뒤에는 모두 닿습니다.",
+    "heading": "고쳐진 예: 책상에 걸리던 목표에 도착함(999,424스텝)",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
+    "conclusion": "307,200스텝에서 책상을 누르던 바로 그 목표 3개입니다. 더 학습한 뒤에는 모두 도착합니다.",
     "episodes": [
       2
     ],
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4"
+        "directory": "2026-12-24/reach_ppo_and_sac_at_equal_steps/sac/seed_4"
       }
     ]
   },
   {
     "file": "2026-12-25/reach_variants/reach_variants_of_ppo.mp4",
     "heading": "PPO의 설정값을 하나씩 바꾸면",
-    "what": "설정값 하나만 다르게 학습한 정책 넷이 같은 목표 셋을 나란히 합니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
-    "conclusion": "할인율은 낮춰도 되지만, 학습률을 너무 올리거나 람다를 0으로 하면 학습이 망가집니다.",
+    "description": "설정값 하나만 다르게 학습한 정책 4개가 같은 목표 3개를 나란히 수행합니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
+    "conclusion": "할인율은 낮춰도 되지만, 학습률을 너무 올리거나 람다를 0으로 하면 목표에 도착하지 못합니다.",
     "episodes": [
       0
     ],
     "policies": [
       {
         "name": "기본값",
-        "folder": "2026-12-24/reach_ppo_and_sac/ppo/seed_5"
+        "directory": "2026-12-24/reach_ppo_and_sac/ppo/seed_5"
       },
       {
         "name": "할인율 0.9",
-        "folder": "2026-12-25/reach_variants/ppo/discount_0.9/seed_3"
+        "directory": "2026-12-25/reach_variants/ppo/discount_0.9/seed_3"
       },
       {
         "name": "학습률 3e-3(기본의 10배)",
-        "folder": "2026-12-25/reach_variants/ppo/learning_rate_3e-3/seed_5"
+        "directory": "2026-12-25/reach_variants/ppo/learning_rate_3e-3/seed_5"
       },
       {
         "name": "람다 0",
-        "folder": "2026-12-25/reach_variants/ppo/lambda_of_the_advantage_0/seed_5"
+        "directory": "2026-12-25/reach_variants/ppo/lambda_of_the_advantage_0/seed_5"
       }
     ]
   },
   {
     "file": "2026-12-25/reach_variants/reach_variants_of_task.mp4",
-    "heading": "과제(보상과 관측)를 하나씩 바꾸면",
-    "what": "과제 하나만 다르게 학습한 정책 넷이 같은 목표 셋을 나란히 합니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
-    "conclusion": "성공했을 때만 보상을 주면 어디로 가야 하는지 배우지 못합니다. 가까워질수록 보상을 줘야 합니다.",
+    "heading": "과제 설정(보상과 관측)을 하나씩 바꾸면",
+    "description": "과제 설정 하나만 다르게 학습한 정책 4개가 같은 목표 3개를 나란히 수행합니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
+    "conclusion": "성공했을 때만 보상을 주면 어디로 가야 하는지 학습하지 못합니다. 가까워질수록 보상을 줘야 합니다.",
     "episodes": [
       0
     ],
     "policies": [
       {
         "name": "기본 과제",
-        "folder": "2026-12-24/reach_ppo_and_sac/ppo/seed_5"
+        "directory": "2026-12-24/reach_ppo_and_sac/ppo/seed_5"
       },
       {
-        "name": "성공에만 보상",
-        "folder": "2026-12-25/reach_variants/task/success_only/seed_3"
+        "name": "성공했을 때만 보상",
+        "directory": "2026-12-25/reach_variants/task/success_only/seed_3"
       },
       {
-        "name": "행동의 벌점을 뺌",
-        "folder": "2026-12-25/reach_variants/task/no_action_penalty/seed_5"
+        "name": "큰 명령에 주는 벌점을 뺌",
+        "directory": "2026-12-25/reach_variants/task/no_action_penalty/seed_5"
       },
       {
         "name": "남은 시간을 알려 줌",
-        "folder": "2026-12-25/reach_variants/task/with_the_time_left/seed_2"
+        "directory": "2026-12-25/reach_variants/task/with_the_time_left/seed_2"
       }
     ]
   },
   {
     "file": "2026-12-25/reach_variants/reach_variants_of_sac.mp4",
     "heading": "SAC의 설정값을 하나씩 바꾸면",
-    "what": "설정값 하나만 다르게 학습한 정책 넷이 같은 목표 셋을 나란히 합니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
-    "conclusion": "할인율 0.999와 엔트로피 계수 0.2는 나빠집니다. 할인율 0.9는 평균은 가장 좋지만 가끔 크게 빗나갑니다.",
+    "description": "설정값 하나만 다르게 학습한 정책 4개가 같은 목표 3개를 나란히 수행합니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "초록으로 끝나는 칸과 빨강으로 끝나는 칸의 차이",
+    "conclusion": "할인율 0.999와 엔트로피 계수 0.2에서는 오차가 커집니다. 할인율 0.9에서는 평균 오차가 가장 작지만 가끔 크게 빗나갑니다.",
     "episodes": [
       0
     ],
     "policies": [
       {
         "name": "기본값",
-        "folder": "2026-12-24/reach_ppo_and_sac/sac/seed_2"
+        "directory": "2026-12-24/reach_ppo_and_sac/sac/seed_2"
       },
       {
         "name": "할인율 0.9",
-        "folder": "2026-12-25/reach_variants/sac/discount_0.9/seed_4"
+        "directory": "2026-12-25/reach_variants/sac/discount_0.9/seed_4"
       },
       {
         "name": "할인율 0.999",
-        "folder": "2026-12-25/reach_variants/sac/discount_0.999/seed_4"
+        "directory": "2026-12-25/reach_variants/sac/discount_0.999/seed_4"
       },
       {
         "name": "엔트로피 계수 0.2",
-        "folder": "2026-12-25/reach_variants/sac/fixed_entropy_coefficient_0.2/seed_4"
+        "directory": "2026-12-25/reach_variants/sac/fixed_entropy_coefficient_0.2/seed_4"
       }
     ]
   },
   {
     "file": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1/reach_policy.mp4",
     "heading": "정상인 예: 할인율 0.9의 SAC(999,424스텝)",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
-    "conclusion": "이 영상의 목표에는 모두 닿습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "분홍 점(손끝)이 초록 고리(목표) 안에 들어가는지",
+    "conclusion": "이 영상의 목표에는 모두 도착합니다.",
     "episodes": [
       0,
       1,
@@ -241,54 +241,54 @@
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1"
+        "directory": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_1"
       }
     ]
   },
   {
     "file": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3/episode_20.mp4",
     "heading": "문제인 예: 팔이 접힌 채 멈춤",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "첫 4초. 아무것에도 닿지 않았는데 목표로 가지 않음",
-    "conclusion": "부딪힌 것이 아닙니다. 정책이 어깨 들기 관절을 범위 끝에 붙여 둔 채 되돌리지 않아 팔이 펴지지 않습니다.",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "첫 4초. 아무것에도 닿지 않았는데 목표로 가지 않음",
+    "conclusion": "부딪힌 것이 아닙니다. 정책이 어깨 들기 관절을 움직일 수 있는 범위의 끝에 둔 채 되돌리지 않아서 팔이 펴지지 않습니다.",
     "episodes": [
       20
     ],
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3"
+        "directory": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_3"
       }
     ]
   },
   {
     "file": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4/episode_0.mp4",
-    "heading": "문제인 예: 아래팔이 제 어깨에 걸림",
-    "what": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 기준은 4초가 끝날 때 1.5cm 안입니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 간 채 멈추고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "마지막 4초(목표 3). 팔을 너무 접어 아래팔이 어깨에 닿음",
-    "conclusion": "목표 1과 2는 정상입니다. 목표 3은 몸 가까이에 있어 팔을 접다가 제 몸에 걸렸습니다. 보상에 제 몸에 닿는 것을 막는 항이 없습니다.",
+    "heading": "문제인 예: 아래팔이 자기 어깨에 걸림",
+    "description": "학습한 정책이 SO-101의 손끝을 목표까지 보냅니다. 4초가 끝났을 때 목표까지의 거리가 1.5cm 이하이면 정상입니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "마지막 4초(목표 3). 팔을 너무 접어 아래팔이 어깨에 닿음",
+    "conclusion": "목표 1과 2는 정상입니다. 목표 3은 팔의 밑동 가까이에 있어서, 팔을 접다가 자기 몸에 걸렸습니다. 보상에 자기 몸에 닿는 것을 막는 항이 없습니다.",
     "episodes": [
       0
     ],
     "policies": [
       {
         "name": "SAC",
-        "folder": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4"
+        "directory": "2026-12-26/reach_variants_at_equal_steps/sac/discount_0.9/seed_4"
       }
     ]
   },
   {
     "file": "2026-12-30/reach_on_the_real_motors/before_and_after_on_the_same_arm.mp4",
-    "heading": "같은 팔에서: 다시 배우기 전과 뒤",
-    "what": "두 화면의 팔은 같습니다. 모터의 값을 실제 팔의 기록에서 찾아 넣은 시뮬레이션의 팔입니다. 정책만 다릅니다.",
-    "normal": "손끝이 초록 고리(목표) 안에 들어가 머물고, 아래 판정이 초록(정상)이 됨. 목표는 4초마다 바뀜",
-    "problem": "손끝이 고리에 못 미친 채 멈추거나 떨고, 아래 판정이 빨강(문제)이 됨",
-    "look_at": "목표가 바뀌기 직전, 왼쪽(앞의 정책)과 오른쪽(다시 배운 정책)의 판정",
-    "conclusion": "로봇 파일의 팔로만 배운 정책은 실제 팔에 맞춘 팔에서 목표를 놓칩니다. 그 팔로 다시 배우면 닿습니다.",
+    "heading": "같은 팔에서: 다시 학습하기 전과 후",
+    "description": "두 화면의 팔은 같습니다. 실제 팔의 기록에서 찾은 모터 값을 적용한 시뮬레이션의 팔입니다. 정책만 다릅니다.",
+    "normal": "손끝이 초록 고리(목표) 안에 들어가 머물고, 아래 판정이 초록(정상)이 됩니다. 목표는 4초마다 바뀝니다",
+    "problem": "손끝이 고리 안에 들어가지 못하고 멈추거나 떨며, 아래 판정이 빨강(문제)이 됩니다",
+    "focus": "목표가 바뀌기 직전, 왼쪽(이전 정책)과 오른쪽(다시 학습한 정책)의 판정",
+    "conclusion": "로봇 모델의 팔로만 학습한 정책은 기록에 맞춘 팔에서 목표를 놓칩니다. 그 팔로 다시 학습하면 목표에 도착합니다.",
     "episodes": [
       0,
       1,
@@ -296,13 +296,13 @@
     ],
     "policies": [
       {
-        "name": "로봇 파일의 팔로 배운 정책",
-        "folder": "2026-12-25/reach_variants/ppo/discount_0.9/seed_1",
+        "name": "로봇 모델의 팔로 학습한 정책",
+        "directory": "2026-12-25/reach_variants/ppo/discount_0.9/seed_1",
         "motors": "2026-12-29/real_motors/motors/motors_of_the_real_arm_from_the_other_half.json"
       },
       {
-        "name": "실제 팔에 맞춘 팔로 다시 배운 정책",
-        "folder": "2026-12-30/reach_on_the_real_motors/policies/records_shaken_measured/seed_1",
+        "name": "기록에 맞춘 팔로 다시 학습한 정책",
+        "directory": "2026-12-30/reach_on_the_real_motors/policies/records_shaken_measured/seed_1",
         "motors": "2026-12-29/real_motors/motors/motors_of_the_real_arm_from_the_other_half.json"
       }
     ]

@@ -20,14 +20,14 @@ from demonstration_replay import (
     SceneFromJointRecords,
     load_real_arm_demonstrations,
 )
-from motors_of_the_so101 import MotorsOfTheTraining, MotorValues
+from motors_of_the_so101 import MotorValues, TrainingMotors
 from scene_in_the_pictures import DeskScene
 from scene_in_the_pictures import load_the_scene as load_the_scene_in_the_pictures
 from so101_pick_environments import (
     DEFAULT_REWARDS,
-    RewardsOfThePickTask,
+    ParallelStepResult,
+    PickTaskRewards,
     So101PickEnvironments,
-    StepOfAllEnvironments,
     TaskTable,
 )
 from so101_table_environment import (
@@ -35,17 +35,17 @@ from so101_table_environment import (
     CONTROL_STEPS_PER_SECOND,
     CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX,
 )
-from so101_table_judgment import InnerLimitsOfTheBox, inner_limits_of_the_box
+from so101_table_judgment import BoxInnerLimits, compute_box_inner_limits
 
 EPISODE_DURATION_S = 20
 BLOCK_POSITION_COUNT = 5
 FIRST_EPISODE_AT_POSITION_ONE = 10
 
 SCENE_FROM_IMAGES_KEY = "camera"
-# 집게 턱의 마찰은 사진으로 알 수 없다.
+# 집게 턱의 마찰은 이미지로 알 수 없다.
 # 기록에서 장면을 추정할 때, 재생에서 블록을 들어 올린 시범이 가장 많았던 값을 쓴다.
 JAW_FRICTION = 2.0
-# 6번 시범에서는 팔이 움직이는 도중에 사람이 손으로 블록을 옮겼다(387번째 스텝의 사진). 첫 사진의 위치는 쓰지 않는다.
+# 6번 시범에서는 팔이 움직이는 도중에 사람이 블록을 손으로 옮겼다(387번째 이미지). 첫 이미지의 위치는 쓰지 않는다.
 EPISODES_WITH_BLOCK_MOVED_BY_HAND = (6,)
 
 # 정육면체는 90도 회전시키면 같은 모양이다. 어느 쪽으로든 45도까지 회전시키면 가능한 방향이 모두 나온다.
@@ -113,8 +113,8 @@ class RealTable:
         selected_poses = poses[random_generator.integers(0, len(poses), count)]
         return selected_poses + random_generator.uniform(-limits, limits, (count, len(limits)))
 
-    def get_box_limits(self) -> InnerLimitsOfTheBox:
-        return inner_limits_of_the_box(self.task_table.box_center_m)
+    def get_box_limits(self) -> BoxInnerLimits:
+        return compute_box_inner_limits(self.task_table.box_center_m)
 
     def find_nearest_position_number(self, forward_m: float, left_m: float) -> int:
         """가장 가까운 시범의 블록이 놓여 있던 위치의 번호(1~5)."""
@@ -164,7 +164,7 @@ def find_position_number(episode_index: int) -> int:
 
 
 def load_scene(path: Path) -> DemonstrationScene:
-    """기록에서 추정한 장면이나 사진에서 측정한 장면을 읽는다. 파일에 카메라 항목이 있으면 사진에서 측정한 장면이다."""
+    """기록에서 추정한 장면이나 이미지에서 측정한 장면을 읽는다. 파일에 카메라 항목이 있으면 뒤의 것이다."""
     contents = json.loads(path.read_text(encoding="utf-8"))
     if SCENE_FROM_IMAGES_KEY in contents:
         return build_scene_from_images(load_the_scene_in_the_pictures(path))
@@ -193,7 +193,7 @@ def build_real_table(scene: DemonstrationScene, motors: MotorValues) -> RealTabl
     position_numbers = []
     for record, key_steps in zip(replayer.records, replayer.key_steps, strict=True):
         start_joint_positions.append(record.measured[key_steps.first_movement_step] + joint_offsets)
-        position_numbers.append(find_position_number(record.number_of_the_episode))
+        position_numbers.append(find_position_number(record.episode_index))
     clipped_start_joint_positions = numpy.clip(
         start_joint_positions, environment.lowest_targets, environment.highest_targets
     )
@@ -217,23 +217,23 @@ class RealTablePickEnvironment(So101PickEnvironments):
         environment_count: int,
         seed: int,
         real_table: RealTable,
-        motors: MotorsOfTheTraining,
-        rewards: RewardsOfThePickTask = DEFAULT_REWARDS,
+        motors: TrainingMotors,
+        rewards: PickTaskRewards = DEFAULT_REWARDS,
         thread_count: int | None = None,
     ) -> None:
         self.real_table = real_table
         super().__init__(environment_count, seed, rewards, thread_count, motors, real_table.task_table)
 
-    def random_places_of_the_block(self, number: int) -> tuple[numpy.ndarray, numpy.ndarray]:
-        between_poses = self.real_table.sample_poses_between_demonstrations(number, self.random_numbers)
-        around_poses = self.real_table.sample_poses_around_demonstrations(number, self.random_numbers)
-        is_near_demonstration = self.random_numbers.random(number) < TRAINING_FRACTION_NEAR_DEMONSTRATIONS
+    def sample_block_positions(self, number: int) -> tuple[numpy.ndarray, numpy.ndarray]:
+        between_poses = self.real_table.sample_poses_between_demonstrations(number, self.random_generator)
+        around_poses = self.real_table.sample_poses_around_demonstrations(number, self.random_generator)
+        is_near_demonstration = self.random_generator.random(number) < TRAINING_FRACTION_NEAR_DEMONSTRATIONS
         poses = numpy.where(is_near_demonstration[:, None], around_poses, between_poses)
         return poses[:, :2], poses[:, 2]
 
-    def put_the_blocks(self, indices: numpy.ndarray, places: numpy.ndarray, turns: numpy.ndarray) -> None:
-        super().put_the_blocks(indices, places, turns)
-        selected = self.random_numbers.integers(0, len(self.real_table.start_joint_positions), len(indices))
+    def place_blocks(self, indices: numpy.ndarray, places: numpy.ndarray, turns: numpy.ndarray) -> None:
+        super().place_blocks(indices, places, turns)
+        selected = self.random_generator.integers(0, len(self.real_table.start_joint_positions), len(indices))
         self.set_arm_joint_positions(indices, self.real_table.start_joint_positions[selected])
 
 
@@ -292,11 +292,11 @@ class EpisodeProgressTracker:
         self.was_grasped = numpy.zeros(episode_count, dtype=bool)
         self.was_lifted = numpy.zeros(episode_count, dtype=bool)
 
-    def add(self, result: StepOfAllEnvironments) -> None:
+    def add(self, result: ParallelStepResult) -> None:
         self.completed_steps += 1
         self.was_grasped |= result.is_grasped
         self.was_lifted |= result.is_lifted
-        self.consecutive_steps_in_box = numpy.where(result.is_in_the_box, self.consecutive_steps_in_box + 1, 0)
+        self.consecutive_steps_in_box = numpy.where(result.is_in_box, self.consecutive_steps_in_box + 1, 0)
         is_succeeding_now = self.consecutive_steps_in_box >= CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX
         self.steps_until_success[is_succeeding_now & ~self.has_succeeded] = self.completed_steps
         self.has_succeeded |= is_succeeding_now
@@ -338,8 +338,8 @@ class TableEvaluation:
         self.environment = So101PickEnvironments(
             len(episodes),
             seed=0,
-            number_of_threads=thread_count,
-            motors=MotorsOfTheTraining(motors),
+            thread_count=thread_count,
+            motors=TrainingMotors(motors),
             task_table=replace(real_table.task_table, episode_length_steps=CONTROL_STEPS_OF_ONE_TRIAL + 1),
         )
 
@@ -351,12 +351,12 @@ class TableEvaluation:
             [(episode.block_pose.forward_m, episode.block_pose.left_m) for episode in self.episodes]
         )
         yaws_rad = numpy.array([episode.block_pose.yaw_rad for episode in self.episodes])
-        environment.put_the_blocks(all_ids, block_centers, yaws_rad)
+        environment.place_blocks(all_ids, block_centers, yaws_rad)
         start_joint_positions = self.real_table.start_joint_positions[
             [episode.start_index for episode in self.episodes]
         ]
         environment.set_arm_joint_positions(all_ids, start_joint_positions)
-        environment.seen = environment.sensors_without_moving()
+        environment.seen = environment.read_sensors_without_moving()
 
     def run(
         self, policy: EvaluatedPolicy, on_step: Callable[[EpisodeProgressTracker], None] | None = None
@@ -367,9 +367,7 @@ class TableEvaluation:
         policy.reset(numpy.ones(len(self.episodes), dtype=bool))
         progress = EpisodeProgressTracker(len(self.episodes))
         for _ in range(CONTROL_STEPS_OF_ONE_TRIAL):
-            result = environment.step(
-                policy.select_actions(environment.observations(), environment.targets_of_the_joints)
-            )
+            result = environment.step(policy.select_actions(environment.make_observations(), environment.joint_targets))
             progress.add(result)
             if on_step is not None:
                 on_step(progress)

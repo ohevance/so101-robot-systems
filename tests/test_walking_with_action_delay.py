@@ -20,9 +20,9 @@ from mujoco_walking_simulation import (  # noqa: E402  위와 같은 이유다.
     MAX_ACTION_DELAY_STEPS,
     SimulationSettings,
     WalkingSimulation,
+    build_robot_spec,
     load_policy,
-    policy_observation_size,
-    robot_spec,
+    read_policy_observation_size,
 )
 from parallel_walking_environment import FootContactTracker, ParallelWalkingEnvironment  # noqa: E402  위와 같은 이유다.
 from train_walking_with_action_delay import (  # noqa: E402  위와 같은 이유다.
@@ -71,7 +71,7 @@ def load_training_config(directory: Path) -> dict:
     return yaml.load(text, TrainingConfigLoader)
 
 
-def reward_term_from_config(config: dict) -> RewardTerm:
+def read_reward_term(config: dict) -> RewardTerm:
     parameters = config["params"]
     joint_patterns = parameters.get("asset_cfg", {}).get("joint_names")
     if joint_patterns is None:
@@ -94,7 +94,7 @@ def test_reward_terms_match_training(name: str) -> None:
     expected = []
     for term_config in config["rewards"].values():
         if term_config is not None and term_config["weight"] != 0.0:
-            expected.append(reward_term_from_config(term_config))
+            expected.append(read_reward_term(term_config))
     assert TRAINING_REWARD_TERMS[name] == tuple(expected)
 
 
@@ -111,12 +111,12 @@ def test_parallel_environment_matches_single_simulation(name: str) -> None:
     state = numpy.zeros(parallel.states.shape[1])
     mujoco.mj_getState(single.model, single.data, state, mujoco.mjtState.mjSTATE_FULLPHYSICS)
     parallel.states[:] = state
-    parallel.target_velocities = parallel.velocity_command.for_heading(parallel.headings_rad())
+    parallel.target_velocities = parallel.velocity_command.compute_target_velocity(parallel.compute_headings_rad())
     action = numpy.zeros(len(robot.joint_names))
     for _ in range(round(0.5 / CONTROL_TIMESTEP_S)):
-        observation_parts = single.observation_parts(parallel.target_velocities[0], action)
+        observation_parts = single.make_observation_parts(parallel.target_velocities[0], action)
         observation = numpy.concatenate(observation_parts)
-        parallel_observation = parallel.observations(adds_noise=False)[:, : len(observation)]
+        parallel_observation = parallel.make_observations(adds_noise=False)[:, : len(observation)]
         assert parallel_observation[0] == pytest.approx(observation, abs=1e-5)
         with torch.no_grad():
             action = policy(torch.from_numpy(observation.astype(numpy.float32)[None]))[0].numpy().astype(numpy.float64)
@@ -125,7 +125,7 @@ def test_parallel_environment_matches_single_simulation(name: str) -> None:
     assert parallel.states[0, 1 : 1 + single.model.nq] == pytest.approx(single.data.qpos, abs=1e-5)
 
 
-def lowest_mesh_heights(model: "mujoco.MjModel", qpos: "numpy.ndarray") -> "numpy.ndarray":
+def compute_lowest_mesh_heights(model: "mujoco.MjModel", qpos: "numpy.ndarray") -> "numpy.ndarray":
     """로봇을 주어진 자세(qpos)로 놓았을 때, 메시로 된 모양(geom)마다 가장 낮은 점의 높이(m).
 
     바닥에 가장 먼저 닿는 곳이다.
@@ -146,7 +146,7 @@ def lowest_mesh_heights(model: "mujoco.MjModel", qpos: "numpy.ndarray") -> "nump
 @needs_robot_models
 def test_convex_hulls_keep_contact_height() -> None:
     """G1의 메시를 볼록 껍질의 꼭짓점만 남긴 메시로 바꿔도, 어떤 자세로 놓든 바닥에 닿는 높이의 차이가 3mm 안이다."""
-    spec = robot_spec(UNITREE_G1)
+    spec = build_robot_spec(UNITREE_G1)
     spec.compiler.discardvisual = True
     full_model = spec.compile()
     replace_meshes_with_convex_hulls(spec)
@@ -158,8 +158,8 @@ def test_convex_hulls_keep_contact_height() -> None:
         random_quaternion = random_generator.normal(size=4)
         qpos[3:7] = random_quaternion / numpy.linalg.norm(random_quaternion)
         qpos[7:] = random_generator.uniform(full_model.jnt_range[1:, 0], full_model.jnt_range[1:, 1])
-        expected = lowest_mesh_heights(full_model, qpos)
-        assert lowest_mesh_heights(hull_model, qpos) == pytest.approx(expected, abs=0.003)
+        expected = compute_lowest_mesh_heights(full_model, qpos)
+        assert compute_lowest_mesh_heights(hull_model, qpos) == pytest.approx(expected, abs=0.003)
 
 
 @needs_robot_models
@@ -194,7 +194,7 @@ def test_action_history_is_appended_to_observation() -> None:
     joint_count = len(UNITREE_GO2.joint_names)
     for value in (0.1, 0.2, 0.3):
         parallel.step(numpy.full((2, joint_count), value))
-    observation = parallel.observations(adds_noise=False)
+    observation = parallel.make_observations(adds_noise=False)
     latest, older, oldest = (
         observation[0, -3 * joint_count : -2 * joint_count],
         observation[0, -2 * joint_count : -joint_count],
@@ -212,7 +212,7 @@ def test_foot_air_time_is_tracked() -> None:
     for _ in range(10):
         tracker.update(numpy.array([[False, True]]))
     tracker.update(numpy.array([[True, True]]))
-    contact_state = tracker.snapshot(numpy.zeros((1, 2)))
+    contact_state = tracker.make_contact_state(numpy.zeros((1, 2)))
     assert contact_state.last_air_time_s[0, 0] == pytest.approx(0.055)
     assert contact_state.has_just_landed.tolist() == [[True, False]]
     assert contact_state.contact_time_s[0] == pytest.approx([0.005, 0.055])
@@ -232,11 +232,13 @@ def test_extended_networks_reproduce_pretrained_policy(name: str, tmp_path: Path
     observations = torch.randn(5, layout.original_size + layout.action_history_size + layout.privileged_size)
     pretrained_policy = load_policy(robot)
     expected = pretrained_policy(observations[:, : layout.original_size])
-    assert torch.allclose(actor_critic.distribution_of_the_actions(observations).mean, expected, atol=1e-5)
+    assert torch.allclose(actor_critic.make_action_distribution(observations).mean, expected, atol=1e-5)
     save_checkpoint(actor_critic, tmp_path)
     saved_policy = load_policy(robot, tmp_path / "policy.pt")
-    assert policy_observation_size(saved_policy) == layout.original_size + layout.action_history_size
-    assert torch.allclose(saved_policy(observations[:, : policy_observation_size(saved_policy)]), expected, atol=1e-5)
+    assert read_policy_observation_size(saved_policy) == layout.original_size + layout.action_history_size
+    assert torch.allclose(
+        saved_policy(observations[:, : read_policy_observation_size(saved_policy)]), expected, atol=1e-5
+    )
 
 
 def test_training_resumes_from_checkpoint(tmp_path: Path) -> None:
@@ -251,10 +253,10 @@ def test_training_resumes_from_checkpoint(tmp_path: Path) -> None:
     restored = ActorCritic(pretrained_path, layout)
     load_checkpoint(restored, tmp_path)
     observations = torch.randn(5, layout.original_size + layout.action_history_size + layout.privileged_size)
-    assert torch.equal(restored.value_of(observations), trained.value_of(observations))
+    assert torch.equal(restored.predict_value(observations), trained.predict_value(observations))
     assert torch.equal(
-        restored.distribution_of_the_actions(observations).stddev,
-        trained.distribution_of_the_actions(observations).stddev,
+        restored.make_action_distribution(observations).stddev,
+        trained.make_action_distribution(observations).stddev,
     )
 
 
@@ -286,7 +288,7 @@ def test_published_policies_contain_no_source_paths() -> None:
 
 def test_delay_curriculum_increases_gradually() -> None:
     config = TrainingConfig(UNITREE_H1, METHOD_DELAY, 1, 100, None, "cpu")
-    assert [config.max_action_delay_steps_at(progress) for progress in (0.0, 0.1, 0.2, 0.3, 0.4, 1.0)] == [
+    assert [config.compute_max_action_delay_steps(progress) for progress in (0.0, 0.1, 0.2, 0.3, 0.4, 1.0)] == [
         0,
         1,
         2,
@@ -295,7 +297,7 @@ def test_delay_curriculum_increases_gradually() -> None:
         3,
     ]
     no_delay_config = TrainingConfig(UNITREE_H1, METHOD_NO_DELAY, 1, 100, None, "cpu")
-    assert no_delay_config.max_action_delay_steps_at(1.0) == 0
+    assert no_delay_config.compute_max_action_delay_steps(1.0) == 0
 
 
 def test_each_robot_has_one_pretrained_checkpoint() -> None:

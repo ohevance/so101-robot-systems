@@ -53,11 +53,11 @@ from scene_in_the_pictures import (  # noqa: E402  위와 같은 이유다.
     load_the_scene,
     save_scene,
 )
-from so101_table_scene import FILE_OF_THE_SO101_MODEL  # noqa: E402  위와 같은 이유다.
+from so101_table_scene import SO101_MODEL_FILE  # noqa: E402  위와 같은 이유다.
 from synthetic_images import SyntheticImageRenderer  # noqa: E402  위와 같은 이유다.
 from validate_scene_estimation import compute_angle_difference_deg, compute_distance_mm  # noqa: E402  위와 같은 이유다.
 
-pytestmark = pytest.mark.skipif(not FILE_OF_THE_SO101_MODEL.is_file(), reason="SO-101 모델을 내려받지 않은 PC")
+pytestmark = pytest.mark.skipif(not SO101_MODEL_FILE.is_file(), reason="SO-101 모델을 내려받지 않은 PC")
 requires_rendering = pytest.mark.skipif(
     "MUJOCO_GL" not in os.environ, reason="화면을 그리는 방식(MUJOCO_GL)을 정하지 않은 PC"
 )

@@ -15,8 +15,8 @@ from add_video_explanation import (  # noqa: E402  mujoco가 없으면 위에서
     load_video_explanations,
 )
 from explained_video import lines_that_fit  # noqa: E402  mujoco가 없으면 위에서 건너뛰어야 해서 그 뒤에 불러온다.
-from make_the_explained_videos_of_the_reach_policies import videos_in_the_list  # noqa: E402  위와 같은 이유다.
 from PIL import ImageFont  # noqa: E402  위와 같은 이유다.
+from render_reach_policy_videos import read_video_list  # noqa: E402  위와 같은 이유다.
 from so101_reach_policy import NAME_OF_THE_POLICY_FILE  # noqa: E402  위와 같은 이유다.
 
 REPOSITORY_DIRECTORY = Path(__file__).resolve().parent.parent
@@ -41,11 +41,11 @@ def test_caption_changes_at_its_start_time() -> None:
 
 
 def test_every_listed_policy_is_in_repository() -> None:
-    videos = videos_in_the_list(LIST_DIRECTORY / "explained_videos_of_the_reach_policies.json")
+    videos = read_video_list(LIST_DIRECTORY / "explained_videos_of_the_reach_policies.json")
     assert videos
     for video in videos:
         for policy in video.policies:
-            assert (REPOSITORY_DIRECTORY / "results" / policy.folder / NAME_OF_THE_POLICY_FILE).is_file()
+            assert (REPOSITORY_DIRECTORY / "results" / policy.directory / NAME_OF_THE_POLICY_FILE).is_file()
 
 
 def test_explanation_list_can_be_loaded() -> None:

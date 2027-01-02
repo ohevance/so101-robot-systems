@@ -69,8 +69,8 @@ class HiddenMotorArm:
 
         def record_step(_: EpisodeProgressTracker) -> None:
             environment = evaluation.environment
-            commands.append(environment.targets_of_the_joints.copy())
-            joint_positions.append(environment.states[:, environment.columns_of_the_angles].copy())
+            commands.append(environment.joint_targets.copy())
+            joint_positions.append(environment.states[:, environment.joint_position_columns].copy())
 
         logs = []
         for index, result in enumerate(evaluation.run(policy, record_step)):
@@ -123,8 +123,8 @@ def replay_commands_in_simulation(
         desired_targets = numpy.array(
             [episode_log.commands[min(step, len(episode_log.commands) - 1)] for episode_log in logs]
         )
-        environment.step(compute_actions_toward(desired_targets, environment.targets_of_the_joints))
-        joint_positions[step] = environment.states[:, environment.columns_of_the_angles]
+        environment.step(compute_actions_toward(desired_targets, environment.joint_targets))
+        joint_positions[step] = environment.states[:, environment.joint_position_columns]
     return [joint_positions[: len(episode_log.commands), index] for index, episode_log in enumerate(logs)]
 
 

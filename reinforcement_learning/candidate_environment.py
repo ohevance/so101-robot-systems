@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy
 from candidate_reward import CandidateReward, compute_reward_observation
-from motors_of_the_so101 import MotorsOfTheTraining, MotorValues
+from motors_of_the_so101 import MotorValues, TrainingMotors
 from real_table_environment import RealTable, RealTablePickEnvironment
-from so101_pick_environments import StartingStates, StepOfAllEnvironments
+from so101_pick_environments import ParallelStepResult, StartingStates
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
 
 
@@ -117,7 +117,7 @@ class CandidateEnvironment(RealTablePickEnvironment):
             environment_count,
             seed,
             replace(real_table, task_table=task_table),
-            MotorsOfTheTraining(motors, spread=settings.spread_of_the_motors),
+            TrainingMotors(motors, spread=settings.spread_of_the_motors),
             thread_count=thread_count,
         )
 
@@ -129,27 +129,23 @@ class CandidateEnvironment(RealTablePickEnvironment):
         """학습이 진행된 정도에 맞춰, 과제의 중간 상태에서 시작하는 에피소드의 비율을 바꾼다."""
         initial_fraction = self.settings.share_of_the_starts_in_the_middle_at_first
         final_fraction = self.settings.share_of_the_starts_in_the_middle_at_the_end
-        self.share_of_the_starts_in_the_middle = (
-            initial_fraction + (final_fraction - initial_fraction) * training_progress
-        )
+        self.mid_task_start_fraction = initial_fraction + (final_fraction - initial_fraction) * training_progress
 
-    def random_places_of_the_block(self, number: int) -> tuple[numpy.ndarray, numpy.ndarray]:
-        between_poses = self.real_table.sample_poses_between_demonstrations(number, self.random_numbers)
-        around_poses = self.real_table.sample_poses_around_demonstrations(number, self.random_numbers)
+    def sample_block_positions(self, number: int) -> tuple[numpy.ndarray, numpy.ndarray]:
+        between_poses = self.real_table.sample_poses_between_demonstrations(number, self.random_generator)
+        around_poses = self.real_table.sample_poses_around_demonstrations(number, self.random_generator)
         is_near_demonstration = (
-            self.random_numbers.random(number) < self.settings.share_of_the_blocks_near_the_demonstrations
+            self.random_generator.random(number) < self.settings.share_of_the_blocks_near_the_demonstrations
         )
         poses = numpy.where(is_near_demonstration[:, None], around_poses, between_poses)
         return poses[:, :2], poses[:, 2]
 
-    def step(self, actions: numpy.ndarray) -> StepOfAllEnvironments:
-        steps_done = self.steps_done + 1
+    def step(self, actions: numpy.ndarray) -> ParallelStepResult:
+        steps_done = self.completed_steps + 1
         result = super().step(actions)
-        # last_observations는 새 에피소드로 넘어가기 직전의 관측이다. 보상은 이 스텝이 끝난 순간의 값으로 계산해야 한다.
-        reward_observation = compute_reward_observation(
-            result.last_observations, actions, steps_done, self.limits_of_the_box
-        )
-        rewards = numpy.zeros(self.number_of_environments)
+        # final_observations는 새 에피소드로 넘어가기 직전의 관측이다. 보상은 이 스텝이 끝난 시점의 값으로 계산한다.
+        reward_observation = compute_reward_observation(result.final_observations, actions, steps_done, self.box_limits)
+        rewards = numpy.zeros(self.environment_count)
         for name, values in self.candidate_reward.compute_terms(reward_observation).items():
             rewards += values
             self.term_sums[name] = self.term_sums.get(name, 0.0) + float(values.mean())

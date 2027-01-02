@@ -8,9 +8,9 @@
    - 블록의 위치: 집게가 블록을 쥔 순간에 손이 있던 위치.
    - 상자의 중심: 블록을 놓은 순간들에 손이 있던 위치의 평균에서 조금 옮긴 곳.
    - 관절 각도의 보정값: 어깨와 팔꿈치의 각도에 몇 도를 더한다. 재생이 가장 많이 성공하는 값으로 고른다.
-2. 카메라 사진에서 측정한다(SceneFromImages, 두 번째 방법).
-   - 카메라 사진 101장에 시뮬레이션의 팔을 겹쳐서, 관절마다의 영점과 블록과 상자의 위치를 측정한다
-     (find_the_camera_and_the_zeros.py). 이 방법은 재생이 성공하는지를 보지 않고 값을 정한다.
+2. 카메라 이미지에서 측정한다(SceneFromImages, 두 번째 방법).
+   - 카메라 이미지 101장에 시뮬레이션의 팔을 겹쳐서, 관절마다의 영점과 블록과 상자의 위치를 측정한다
+     (estimate_camera_and_joint_zeros.py). 이 방법은 재생이 성공하는지를 보지 않고 값을 정한다.
 
 기록의 한 스텝을 환경의 한 스텝(1/30초)으로 재생한다.
 재생하는 도중에 블록을 옮겨 주거나 팔을 실제 각도로 되돌리지 않는다.
@@ -22,14 +22,14 @@ from typing import Protocol
 
 import mujoco
 import numpy
+from joint_record_replay import FOLDED_ELBOW_LIMIT_RAD
 from joint_records_of_the_follower import (
-    INDEX_OF_THE_JAW,
+    JAW_INDEX,
     LIMITS_OF_THE_REAL_JAW,
     JointRecord,
-    records_of_the_real_arm,
+    load_real_arm_records,
 )
-from motors_of_the_so101 import NUMBER_OF_MOTORS, MotorsOfTheTraining, MotorValues
-from replay_of_the_joint_records import ANGLE_WHERE_THE_FOLDED_ELBOW_STOPS
+from motors_of_the_so101 import MOTOR_COUNT, MotorValues, TrainingMotors
 from so101_pick_environments import (
     ELBOW_JOINT_INDEX,
     HIGHEST_ACTION,
@@ -120,7 +120,7 @@ class SceneFromJointRecords:
     box_offset_from_releases_m: tuple[float, float]
 
     def get_joint_offsets_rad(self) -> numpy.ndarray:
-        joint_offsets = numpy.zeros(NUMBER_OF_MOTORS)
+        joint_offsets = numpy.zeros(MOTOR_COUNT)
         joint_offsets[SHOULDER_LIFT_INDEX] = numpy.deg2rad(self.shoulder_lift_offset_deg)
         joint_offsets[ELBOW_JOINT_INDEX] = numpy.deg2rad(self.elbow_offset_deg)
         return joint_offsets
@@ -142,11 +142,11 @@ class SceneFromJointRecords:
 
 @dataclass(frozen=True)
 class SceneFromImages:
-    """카메라 사진에서 측정한 장면의 값들.
+    """카메라 이미지에서 측정한 장면의 값들.
 
     joint_zero_offsets_rad는 관절마다 기록된 각도에 더할 보정값(rad)이다.
 
-    첫 사진에 블록이 찍히지 않은 시범이 있다. 그 블록의 위치는, 블록을 쥔 순간의 손에서 본 블록의 위치가
+    첫 이미지에 블록이 찍히지 않은 시범이 있다. 그 블록의 위치는, 블록을 쥔 순간의 손에서 본 블록의 위치가
     다른 시범들의 중앙값과 같다고 보고 정한다.
     """
 
@@ -214,7 +214,7 @@ class ReplayResult:
 
 def load_real_arm_demonstrations() -> list[JointRecord]:
     """시범 49개를 읽는다. 집게의 각도는 실제 집게가 움직이는 범위로 바꾼 값이다."""
-    return records_of_the_real_arm(LIMITS_OF_THE_REAL_JAW)
+    return load_real_arm_records(LIMITS_OF_THE_REAL_JAW)
 
 
 def find_longest_true_run(is_true: numpy.ndarray) -> tuple[int, int]:
@@ -235,15 +235,15 @@ def find_key_steps(record: JointRecord) -> DemonstrationKeySteps:
 
     쥐려다가 놓친 구간은 짧아서 선택되지 않는다.
     """
-    jaw_angles_rad = record.measured[:, INDEX_OF_THE_JAW]
-    is_holding = jaw_angles_rad - record.commands[:, INDEX_OF_THE_JAW] > HOLDING_JAW_GAP_RAD
+    jaw_angles_rad = record.measured[:, JAW_INDEX]
+    is_holding = jaw_angles_rad - record.commands[:, JAW_INDEX] > HOLDING_JAW_GAP_RAD
     hold_start, hold_end = find_longest_true_run(is_holding)
     if hold_end == hold_start:
-        raise ValueError(f"시범 {record.number_of_the_episode}번에는 블록을 쥔 순간이 없습니다.")
+        raise ValueError(f"시범 {record.episode_index}번에는 블록을 쥔 순간이 없습니다.")
     holding_angle_rad = numpy.median(jaw_angles_rad[hold_start:hold_end])
     is_near_holding_angle = jaw_angles_rad[hold_start:hold_end] < holding_angle_rad + HOLDING_ANGLE_TOLERANCE_RAD
     grasp_step = hold_start + int(numpy.argmax(is_near_holding_angle))
-    arm_commands = record.commands[:, :INDEX_OF_THE_JAW]
+    arm_commands = record.commands[:, :JAW_INDEX]
     has_moved = numpy.abs(arm_commands - arm_commands[0]).max(axis=1) > MOVEMENT_THRESHOLD_RAD
     first_movement_step = max(int(numpy.argmax(has_moved)) - STEPS_KEPT_BEFORE_FIRST_MOVEMENT, 0)
     return DemonstrationKeySteps(first_movement_step, grasp_step, hold_end)
@@ -256,7 +256,7 @@ class DemonstrationReplayer:
         self.records = records
         self.key_steps = [find_key_steps(record) for record in records]
         self.environment = So101PickEnvironments(
-            len(records), seed=0, number_of_threads=thread_count, motors=MotorsOfTheTraining(motors)
+            len(records), seed=0, thread_count=thread_count, motors=TrainingMotors(motors)
         )
         self.data = mujoco.MjData(self.environment.model)
 
@@ -266,7 +266,7 @@ class DemonstrationReplayer:
         self.data.qpos[: len(joint_positions)] = joint_positions
         mujoco.mj_kinematics(self.environment.model, self.data)
         gripper_site = self.data.site(NAME_OF_THE_GRIPPER_SITE)
-        return HandPose(record.number_of_the_episode, gripper_site.xpos.copy(), gripper_site.xmat.reshape(3, 3).copy())
+        return HandPose(record.episode_index, gripper_site.xpos.copy(), gripper_site.xmat.reshape(3, 3).copy())
 
     def compute_grasp_hand_poses(self, scene: DemonstrationScene) -> list[HandPose]:
         hand_poses = []
@@ -290,7 +290,7 @@ class DemonstrationReplayer:
     def make_task_table(self, scene: DemonstrationScene) -> TaskTable:
         # 영점 보정값을 더하면 실제 팔꿈치가 멈추는 각도도 그만큼 달라진다.
         # 시범은 모두 팔꿈치를 그 각도까지 접고 쉬는 자세에서 시작한다.
-        elbow_stop_rad = ANGLE_WHERE_THE_FOLDED_ELBOW_STOPS + scene.get_joint_offsets_rad()[ELBOW_JOINT_INDEX]
+        elbow_stop_rad = FOLDED_ELBOW_LIMIT_RAD + scene.get_joint_offsets_rad()[ELBOW_JOINT_INDEX]
         return TaskTable(
             box_center_m=self.get_box_center(scene),
             gripper_max_torque_nm=REAL_GRIPPER_MAX_TORQUE_NM,
@@ -305,7 +305,7 @@ class DemonstrationReplayer:
         for record, key_steps in zip(self.records, self.key_steps, strict=True):
             command_paths.append(record.commands[key_steps.first_movement_step :] + joint_offsets)
         length_steps = numpy.array([len(command_path) + STEPS_AFTER_LAST_COMMAND for command_path in command_paths])
-        targets = numpy.zeros((int(length_steps.max()), len(command_paths), NUMBER_OF_MOTORS))
+        targets = numpy.zeros((int(length_steps.max()), len(command_paths), MOTOR_COUNT))
         for index, command_path in enumerate(command_paths):
             targets[: len(command_path), index] = command_path
             targets[len(command_path) :, index] = command_path[-1]
@@ -333,9 +333,9 @@ class DemonstrationReplayer:
         all_ids = numpy.arange(len(self.records))
         block_centers = numpy.array([(block_pose.forward_m, block_pose.left_m) for block_pose in block_poses])
         yaws_rad = numpy.array([block_pose.yaw_rad for block_pose in block_poses])
-        environment.put_the_blocks(all_ids, block_centers, yaws_rad)
+        environment.place_blocks(all_ids, block_centers, yaws_rad)
         environment.set_arm_joint_positions(all_ids, initial_joint_positions)
-        environment.seen = environment.sensors_without_moving()
+        environment.seen = environment.read_sensors_without_moving()
 
     def replay(
         self,
@@ -362,13 +362,13 @@ class DemonstrationReplayer:
         is_in_box = []
         for step, targets in enumerate(desired_targets):
             states.append(environment.states.copy())
-            applied_targets.append(environment.targets_of_the_joints.copy())
-            observations.append(environment.observations())
-            result = environment.step(compute_actions_toward(targets, environment.targets_of_the_joints))
+            applied_targets.append(environment.joint_targets.copy())
+            observations.append(environment.make_observations())
+            result = environment.step(compute_actions_toward(targets, environment.joint_targets))
             is_within_demonstration = step < length_steps
-            block_positions.append(environment.seen.places_of_the_block.copy())
+            block_positions.append(environment.seen.block_positions.copy())
             is_lifted.append(result.is_lifted & is_within_demonstration)
-            is_in_box.append(result.is_in_the_box & is_within_demonstration)
+            is_in_box.append(result.is_in_box & is_within_demonstration)
         return ReplayResult(
             states=numpy.array(states),
             applied_targets=numpy.array(applied_targets),

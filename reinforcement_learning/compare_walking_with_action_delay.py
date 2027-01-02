@@ -83,7 +83,7 @@ class ComparisonRow:
     fall_rate_percent: float
     velocity_error_mps: float
 
-    def passes(self) -> bool:
+    def is_passing(self) -> bool:
         return self.fall_rate_percent <= MAX_FALL_RATE_PERCENT and self.velocity_error_mps <= MAX_VELOCITY_ERROR_MPS
 
 
@@ -115,7 +115,7 @@ def load_all_rows(baseline_table: Path, evaluations_directory: Path) -> list[Com
     return rows
 
 
-def fall_rates_by_seed(
+def read_fall_rates_by_seed(
     rows: list[ComparisonRow], comparison: Comparison, robot_name: str, method: str
 ) -> numpy.ndarray:
     """넘어진 비율(%)의 배열. 모양(shape)은 (시드 수, 조건 수)이다. 평가한 결과가 없으면 빈 배열이다."""
@@ -134,7 +134,7 @@ def print_verdicts(rows: list[ComparisonRow], comparison: Comparison) -> None:
     print(f"  넘어진 비율. {comparison.axis_label}: {axis_values_text}")
     for robot_name in ROBOT_LABELS_AND_COLORS:
         for method in comparison.methods:
-            fall_rates = fall_rates_by_seed(rows, comparison, robot_name, method)
+            fall_rates = read_fall_rates_by_seed(rows, comparison, robot_name, method)
             if len(fall_rates) == 0:
                 continue
             judged_rows = [
@@ -142,7 +142,7 @@ def print_verdicts(rows: list[ComparisonRow], comparison: Comparison) -> None:
                 for row in rows
                 if (row.robot, row.method) == (robot_name, method) and row.condition in comparison.pass_conditions
             ]
-            failed_seeds = {row.seed for row in judged_rows if not row.passes()}
+            failed_seeds = {row.seed for row in judged_rows if not row.is_passing()}
             fall_rate_text = ", ".join(f"{fall_rate:.1f}%" for fall_rate in fall_rates.mean(axis=0))
             print(
                 f"  {robot_name:4s} {method:17s} {fall_rate_text} | "
@@ -162,7 +162,7 @@ def plot_robot(axes: Axes, rows: list[ComparisonRow], comparison: Comparison, ro
         fontsize=SMALL_FONT_SIZE,
     )
     for method, (label, color) in comparison.methods.items():
-        fall_rates = fall_rates_by_seed(rows, comparison, robot_name, method)
+        fall_rates = read_fall_rates_by_seed(rows, comparison, robot_name, method)
         if len(fall_rates) == 0:
             continue
         for seed_fall_rates in fall_rates:

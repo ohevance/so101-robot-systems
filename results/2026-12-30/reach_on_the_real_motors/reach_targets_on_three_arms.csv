@@ -1,4 +1,4 @@
-trained_on,policy,arm,number_of_the_episode,number_of_the_target,height_of_the_target,steps_on_the_desk,distance_at_the_end,largest_speed_in_the_last_second
+trained_on,policy,arm,episode_index,target_index,target_height_m,desk_contact_steps,final_distance_m,last_second_max_joint_speed_radps
 robot file,discount_0.9/seed_1,robot file,0,0,0.17520883189152486,0,0.0012709078392930133,0.06668701497745655
 robot file,discount_0.9/seed_1,robot file,0,1,0.14100075325348949,0,0.0005708347591613557,0.008511244769994127
 robot file,discount_0.9/seed_1,robot file,0,2,0.13455684770366708,0,0.0008269597832552493,0.0028610679779300986
