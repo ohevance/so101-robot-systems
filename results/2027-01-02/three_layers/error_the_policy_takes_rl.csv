@@ -1,0 +1,6 @@
+policy,camera_error_mm,pick_count,success_rate,median_duration_s
+RL,0,60,0.9833,2.6
+RL,5,60,0.9667,2.6
+RL,10,60,0.8833,2.5
+RL,15,60,0.85,2.7
+RL,20,60,0.6667,2.8

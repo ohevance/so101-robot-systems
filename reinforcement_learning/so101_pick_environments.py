@@ -174,7 +174,11 @@ def add_a_sensor_of_a_place(
 
 
 def add_a_sensor_of_the_contacts_with_the_block(
-    specification: mujoco.MjSpec, name: str, kind_of_the_thing: int, name_of_the_thing: str
+    specification: mujoco.MjSpec,
+    name: str,
+    kind_of_the_thing: int,
+    name_of_the_thing: str,
+    block_name: str = NAME_OF_THE_BLOCK,
 ) -> None:
     """그 몸체(또는 그 몸체에서 뻗은 것 전부)와 블록이 닿은 곳의 수를 내는 센서."""
     sensor = specification.add_sensor()
@@ -183,20 +187,15 @@ def add_a_sensor_of_the_contacts_with_the_block(
     sensor.objtype = kind_of_the_thing
     sensor.objname = name_of_the_thing
     sensor.reftype = mujoco.mjtObj.mjOBJ_BODY
-    sensor.refname = NAME_OF_THE_BLOCK
+    sensor.refname = block_name
     sensor.intprm[0] = ONLY_THE_NUMBER_OF_CONTACTS
     sensor.intprm[1] = NO_REDUCTION_OF_THE_CONTACTS
     sensor.intprm[2] = ONE_CONTACT
 
 
-def build_the_model_of_the_pick_environments(*, without_the_looks: bool = False) -> mujoco.MjModel:
-    """책상 장면에 센서를 더해 모델로 만든다. 계산 간격은 과제 환경과 같은 1/300초다.
-
-    without_the_looks가 참이면 보이기만 하고 닿지 않는 모양을 뺀다. 모델 하나가 63MB에서 2MB로 줄어, 벌마다 모델을
-    따로 둘 수 있다. 물리 계산은 달라지지 않는다.
-    """
+def build_scene_specification_with_sensors() -> mujoco.MjSpec:
+    """책상 장면에 센서를 추가한다. 아직 모델로 만들기 전이어서 블록이나 센서를 더 추가할 수 있다."""
     specification = specification_of_the_table_scene()
-    specification.compiler.discardvisual = without_the_looks
     objects = mujoco.mjtObj
     add_a_sensor_of_a_place(
         specification,
@@ -228,6 +227,17 @@ def build_the_model_of_the_pick_environments(*, without_the_looks: bool = False)
     add_a_sensor_of_the_contacts_with_the_block(
         specification, "arm_touches", objects.mjOBJ_XBODY, NAME_OF_THE_BASE_OF_THE_ARM
     )
+    return specification
+
+
+def build_the_model_of_the_pick_environments(*, without_the_looks: bool = False) -> mujoco.MjModel:
+    """센서를 추가한 책상 장면을 모델로 만든다. 계산 간격은 과제 환경과 같은 1/300초다.
+
+    without_the_looks가 참이면 보이기만 하고 닿지 않는 모양을 뺀다. 모델 하나가 63MB에서 2MB로 줄어, 벌마다 모델을
+    따로 둘 수 있다. 물리 계산은 달라지지 않는다.
+    """
+    specification = build_scene_specification_with_sensors()
+    specification.compiler.discardvisual = without_the_looks
     model = specification.compile()
     model.opt.timestep = SECONDS_OF_ONE_PHYSICS_STEP
     return model
@@ -263,6 +273,40 @@ def first_two_columns_of_the_rotations(quaternions: numpy.ndarray) -> numpy.ndar
     )
 
 
+@dataclass(frozen=True)
+class ObservationInputs:
+    """정책의 관측을 만드는 데 쓰는 값들. 첫 번째 축이 환경이다.
+
+    block_rotation_columns는 블록의 방향이다(회전 행렬의 앞쪽 열 2개).
+    """
+
+    joint_positions: numpy.ndarray
+    joint_velocities: numpy.ndarray
+    joint_targets: numpy.ndarray
+    gripper_positions: numpy.ndarray
+    block_positions: numpy.ndarray
+    block_rotation_columns: numpy.ndarray
+    jaw_contacts: numpy.ndarray
+
+
+def build_observations(inputs: ObservationInputs, position_above_box: numpy.ndarray) -> numpy.ndarray:
+    """관측 38개를 만든다. 학습 환경과, 카메라 이미지에서 블록을 검출하는 하위 계층(lower_layers.py)이 함께 쓴다."""
+    return numpy.concatenate(
+        [
+            inputs.joint_positions,
+            inputs.joint_velocities,
+            inputs.joint_targets - inputs.joint_positions,
+            inputs.gripper_positions,
+            inputs.block_positions,
+            inputs.block_rotation_columns,
+            inputs.block_positions - inputs.gripper_positions,
+            position_above_box - inputs.block_positions,
+            inputs.jaw_contacts,
+        ],
+        axis=1,
+    ).astype(numpy.float32)
+
+
 class So101PickEnvironments:
     """같은 과제를 여러 벌 한꺼번에 돌린다. 에피소드가 끝난 벌은 바로 새 에피소드를 시작한다."""
 
@@ -278,7 +322,7 @@ class So101PickEnvironments:
         if motors is None:
             motors = MotorsOfTheTraining(MOTORS_OF_THE_ROBOT_FILE)
         self.motors = motors
-        self.model = build_the_model_of_the_pick_environments(without_the_looks=motors.are_random())
+        self.model = self.build_model()
         self.set_task_table(task_table)
         if motors.center != MOTORS_OF_THE_ROBOT_FILE:
             put_the_motors_into(self.model, motors.center)
@@ -322,6 +366,10 @@ class So101PickEnvironments:
         # 모든 벌이 같은 때에 끝나지 않게, 첫 에피소드는 저마다 다른 길이로 끝낸다. 그러지 않으면 한 번에 모은 경험이
         # 모두 에피소드의 같은 때(앞이나 뒤)의 것이 된다.
         self.steps_done = self.random_numbers.integers(0, task_table.episode_length_steps, number_of_environments)
+
+    def build_model(self) -> mujoco.MjModel:
+        """이 환경이 계산에 쓸 모델을 만든다. 블록이 여러 개인 환경에서는 이 메서드를 다시 정의해서 다른 모델을 쓴다."""
+        return build_the_model_of_the_pick_environments(without_the_looks=self.motors.are_random())
 
     def set_task_table(self, task_table: TaskTable) -> None:
         """책상 위의 배치와 팔의 조건을 바꾼다.
@@ -418,23 +466,17 @@ class So101PickEnvironments:
         )
 
     def observations(self) -> numpy.ndarray:
-        angles = self.states[:, self.columns_of_the_angles]
         seen = self.seen
-        touches = numpy.stack([seen.fixed_jaw_touches, seen.moving_jaw_touches], axis=1)
-        return numpy.concatenate(
-            [
-                angles,
-                self.states[:, self.columns_of_the_speeds],
-                self.targets_of_the_joints - angles,
-                seen.places_of_the_gripper,
-                seen.places_of_the_block,
-                first_two_columns_of_the_rotations(seen.quaternions_of_the_block),
-                seen.places_of_the_block - seen.places_of_the_gripper,
-                self.position_above_box - seen.places_of_the_block,
-                touches,
-            ],
-            axis=1,
-        ).astype(numpy.float32)
+        inputs = ObservationInputs(
+            joint_positions=self.states[:, self.columns_of_the_angles],
+            joint_velocities=self.states[:, self.columns_of_the_speeds],
+            joint_targets=self.targets_of_the_joints,
+            gripper_positions=seen.places_of_the_gripper,
+            block_positions=seen.places_of_the_block,
+            block_rotation_columns=first_two_columns_of_the_rotations(seen.quaternions_of_the_block),
+            jaw_contacts=numpy.stack([seen.fixed_jaw_touches, seen.moving_jaw_touches], axis=1),
+        )
+        return build_observations(inputs, self.position_above_box)
 
     def blocks_between_the_walls(self, seen: WhatTheSensorsSaw) -> numpy.ndarray:
         """위에서 볼 때 블록의 가운데가 상자의 네 벽 사이에 있는가(높이는 보지 않는다)."""

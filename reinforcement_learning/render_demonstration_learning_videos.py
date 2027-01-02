@@ -335,12 +335,12 @@ def main() -> None:
 
     video = ExplainedVideo(arguments.output)
     video.add(build_first_card(pair), seconds=SECONDS_OF_THE_FIRST_CARD)
-    render_evaluation = TableEvaluation(real_table, episodes, motors)
-    renderer = TableRenderer(render_evaluation, CLOSE_UP_WIDTH_PX, CLOSE_UP_HEIGHT_PX, uses_shadows=True)
+    render_environment = TableEvaluation(real_table, episodes, motors).environment
+    renderer = TableRenderer(render_environment, CLOSE_UP_WIDTH_PX, CLOSE_UP_HEIGHT_PX, uses_shadows=True)
     add_close_up(video, recordings, renderer, pair.heading)
     cell_image_width_px = CELL_WIDTH_PX - 2 * CELL_BORDER_PX
     cell_image_height_px = CELL_HEIGHT_PX - 2 * CELL_BORDER_PX
-    small_renderer = TableRenderer(render_evaluation, cell_image_width_px, cell_image_height_px, uses_shadows=False)
+    small_renderer = TableRenderer(render_environment, cell_image_width_px, cell_image_height_px, uses_shadows=False)
     for recording in recordings:
         add_episode_grid(video, recording, small_renderer)
     last_card_rows = build_last_card_rows(pair, arguments.summary, seed)

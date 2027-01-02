@@ -28,6 +28,7 @@
 | 도메인 랜덤화 | domain randomization | 학습할 때마다 로봇과 환경의 값(무게, 마찰, 모터의 값)을 조금씩 바꾸는 방법. 실제 로봇이 시뮬레이션과 조금 달라도 동작하게 하려는 것이다 | 논문 [Robot Learning From Randomized Simulations: A Review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9038844/) |
 | sim-to-sim, sim-to-real | | 한 시뮬레이터에서 학습한 정책을 다른 시뮬레이터로 옮기는 것(sim-to-sim), 실제 로봇으로 옮기는 것(sim-to-real) | 논문 [Sim-to-Real of Humanoid Locomotion Policies via Joint Torque Space Perturbation Injection](https://arxiv.org/html/2504.06585v1) |
 | KL divergence | | 두 확률 분포가 얼마나 다른지 나타내는 수. 이 저장소의 보행 학습은 신경망을 업데이트하기 전과 후의 정책이 이 값으로 쟀을 때 목표값(0.01) 근처만큼만 달라지도록 학습률을 조절한다 | Isaac Lab의 학습 설정 `desired_kl` |
+| 상위 계층, 하위 계층 | high level, low level | 일을 여러 계층으로 나눴을 때, 무엇을 할지 정하는 쪽이 상위 계층이고 그것을 받아서 모터를 움직이는 쪽이 하위 계층이다. 이 저장소에서는 비전 언어 모델이 계획을 세우는 상위 모델(planner)이고, 검출과 강화학습 정책이 하위 계층이다 | 논문 [Gondola: Grounded Vision Language Planning for Robotic Manipulation](https://arxiv.org/abs/2506.11261)(high-level planning, low-level control). 한국어 논문 [잠수함 어뢰기만전술을 위한 다중 하위 계층 에이전트 기반 계층적 강화학습](https://d2j16w31g89z0j.cloudfront.net/site/2025s/abs/0267-DQUNW.pdf)에서도 "상위 계층", "하위 계층"이라고 쓴다 |
 
 ## 모방학습과 시범
 
@@ -54,6 +55,16 @@
 | 도구 호출 | tool calling, function calling | 언어 모델이 글로 답하는 대신 "이 도구를 이 인자로 실행해 달라"고 요청하는 것. 실행은 우리 코드가 하고, 결과를 글로 돌려준다 | Ollama 문서 [Tool calling](https://docs.ollama.com/capabilities/tool-calling), IBM 한국어 튜토리얼 [Ollama를 통한 도구 호출](https://www.ibm.com/kr-ko/think/tutorials/local-tool-calling-ollama-granite) |
 | 보상 설계 | reward design | 과제를 잘할수록 보상이 커지도록 보상 함수를 만드는 일. 언어 모델에게 보상 코드를 쓰게 한 연구로 Eureka가 있다 | 논문 [Eureka: Human-Level Reward Design via Coding Large Language Models](https://arxiv.org/abs/2310.12931) |
 | 추상 구문 트리 | abstract syntax tree, AST | 코드를 문법 요소의 나무 구조로 나타낸 것. 이 저장소에서는 에이전트가 쓴 코드에 허용한 문법만 있는지 검사하는 데 쓴다 | 파이썬 한국어 문서 [ast — 추상 구문 트리](https://docs.python.org/ko/3.9/library/ast.html) |
+| 비전 언어 모델 | vision-language model, VLM | 이미지와 글을 함께 입력으로 받아서 글로 답하는 언어 모델. 이 저장소에서는 책상의 이미지와 지시를 보고, 상자에 넣을 블록과 순서를 답하는 상위 모델로 쓴다 | Ultralytics 한국어 용어집 [비전 언어 모델 (VLM)](https://www.ultralytics.com/ko/glossary/vision-language-model-vlm) |
+| 구조화된 출력 | structured output | 언어 모델의 답을 미리 정한 JSON 스키마에 맞춰서 받는 것. 답에서 값을 꺼내는 코드가 답의 모양 때문에 실패하지 않는다 | Google Gemini API 한국어 문서 [구조화된 출력](https://ai.google.dev/gemini-api/docs/structured-output?hl=ko) |
+| 지시 | instruction | 로봇에게 할 일을 말로 알려 주는 문장. "파란 블록을 상자에 넣어 줘" 같은 것이다. "자연어 지시"라고도 쓴다 | 위키독스 드론 & 로봇 사전 [VLA: Vision-Language-Action](https://wikidocs.net/315181) |
+
+## 컴퓨터 비전
+
+| 용어 | 영어 | 뜻 | 쓰는 곳 |
+|---|---|---|---|
+| 객체 검출 | object detection | 이미지에서 물체가 어디에 있는지 찾는 일. 이 저장소에서는 위쪽 카메라의 이미지에서 블록의 위치와 방향을 구하는 일이고, 짧게 '검출'이라고 쓴다 | MathWorks 한국어 문서 [객체 검출](https://kr.mathworks.com/help/vision/object-detection.html) |
+| 경계 상자 | bounding box | 이미지에서 물체를 둘러싸는 사각형. 왼쪽, 위, 오른쪽, 아래의 좌표로 나타낸다 | MathWorks 한국어 문서 [객체 검출](https://kr.mathworks.com/help/vision/object-detection.html) |
 
 ## 시뮬레이션과 로봇 모델
 

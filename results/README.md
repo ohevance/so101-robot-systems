@@ -417,3 +417,19 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `walk_on_bumps/walks/*/` | 같은 실행 | `evaluate_walking_in_mujoco.py --policy` | 추가 학습한 정책마다 평가한 표. 에피소드마다 한 줄인 표와 조건마다 한 줄인 표 |
 | `walk_on_bumps/walk_on_bumps.csv`, `walk_on_bumps/falls_on_bumps.png` | 같은 실행. 그래프는 2027-01-01에 다시 그림 | `compare_walking_on_uneven_terrain.py` | 정책을 비교한 표와 그래프. 그래프는 같은 표로 다시 그렸고, 달라진 것은 글자뿐이다 |
 | `walk_on_bumps/walk_on_bumps.mp4` | 2027-01-02, 다른 PC | `render_walking_video_on_uneven_terrain.py` | 설명이 들어간 영상. 왼쪽은 지연을 넣어 추가 학습한 정책(시드 1), 오른쪽은 위의 정책(시드 1)이다. 데스크톱에서 만든 영상은 추가 학습 전의 정책이 넘어지는 에피소드를 40번 안에서만 찾아서, H1과 G1은 왼쪽과 오른쪽이 똑같이 걸었다. 400번까지 찾도록 고친 뒤 다른 PC에서 다시 만들었다 |
+
+## 2027-01-02
+
+말로 지시하면 세 계층(상위 모델, 검출, 강화학습 정책)이 나눠서 수행하는 것을 평가한 기록이다(`reinforcement_learning/`). 모두 시뮬레이션이다. 데스크톱에서 실행했다.
+
+지시 문장과 상위 모델이 답한 글(`three_layers.jsonl`)은 실행했을 때의 글 그대로다. 지시의 종류(`kind`)와 끝난 이유(`outcome`)에 적힌 이름은 실행한 뒤에 알기 쉬운 말로 바꿨다(예: 빗대기 → 비유). 숫자는 바꾸지 않았다.
+
+| 파일 | 시각 | 명령 | 내용 |
+|---|---|---|---|
+| `three_layers/model_rl/`, `three_layers/model_act_and_rl/` | 10:45\~12:10 | `evaluate_three_layer_system.py --planner model` | 상위 모델이 계획을 세운 지시 60개. 지시마다 한 행인 표(`three_layers.csv`), 집으러 간 시도마다 한 행인 표(`three_layers_picks.csv`), 상위 모델이 답한 계획과 시도마다의 결과(`three_layers.jsonl`) |
+| `three_layers/answer_rl/`, `three_layers/answer_act_and_rl/`, `three_layers/answer_act/` | 같은 실행 | `evaluate_three_layer_system.py --planner answer` | 같은 지시를, 상위 모델 대신 정답으로 만든 계획으로 수행한 것. 하위 계층만의 결과다 |
+| `three_layers/what_the_upper_layer_sees.csv` | 같은 실행 | `evaluate_planner_perception.py` | 상위 모델이 이미지에서 답한 블록의 이름, 경계 상자의 위치, 상자 안에 있는지 |
+| `three_layers/error_the_policy_takes_rl.csv`, `three_layers/error_the_policy_takes_act_and_rl.csv` | 같은 실행 | `evaluate_localization_error_tolerance.py` | 카메라 위치에 오차를 주어서 블록의 위치를 틀리게 검출하게 했을 때의 집기 성공률 |
+| `three_layers/seeds_that_were_chosen.csv` | 같은 실행 | 실행 스크립트 | 하위 계층에 쓴 정책의 시드. 정책의 신경망과 책상의 배치는 `2026-12-31/learning_from_the_demonstrations/`에 있다 |
+| `three_layers/three_layers.png` | 같은 실행 | `plot_three_layer_results.py` | 결과를 그린 그림 |
+| `three_layers/three_layers.mp4` | 같은 실행 | `render_three_layer_video.py --planner recorded` | 설명이 들어간 영상. 상위 모델의 계획은 평가할 때 기록한 것을 다시 실행했다 |

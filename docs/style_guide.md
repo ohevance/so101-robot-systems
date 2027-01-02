@@ -65,6 +65,17 @@
 | 짚어 주다 | 알려 주다 |
 | 커튼 뒤의 팔 | 모터 값을 에이전트에게 알려 주지 않는 팔 |
 | 물음(언어 모델에게) | 요청 |
+| 세 층, 위층, 아래층 | 세 계층, 상위 모델, 하위 계층 |
+| 부탁(팔에게 말로 시키는 것) | 지시(instruction) |
+| 찾기(이미지에서 블록을) | 검출 |
+| 네모(언어 모델이 답한) | 경계 상자(bounding box) |
+| 그림(카메라가 찍은) | 이미지. 결과를 그린 그래프는 그대로 "그림"이라고 쓴다 |
+| 차례 | 순서 |
+| 적다(언어 모델이) | 답하다 |
+| 정해 둔 모양의 답 | JSON 스키마에 맞춘 답(구조화된 출력) |
+| 층 사이의 약속 | 계층 사이의 인터페이스 |
+| 층을 잇다 | 계층을 연결하다, 하위 계층으로 통합하다 |
+| 알아듣다 | 이해하다 |
 
 다음 풀어 쓴 말은 그대로 쓴다: 버티는 힘(강성), 움직임을 늦추는 힘(감쇠).
 
@@ -100,6 +111,10 @@
 | what was learned, go on from | checkpoint, load | 학습 도중의 신경망을 저장한 파일을 checkpoint라고 하고, 그것을 읽는 일을 load라고 한다 |
 | networks(신경망 둘) | actor critic | 명령을 정하는 신경망(actor)과 지금 상태가 얼마나 좋은지 예측하는 신경망(critic)을 함께 부르는 이름이다 |
 | folder | directory | 파이썬과 리눅스에서는 directory라고 한다(`Path.is_dir()`) |
+| request(팔에게 말로 시키는 것) | instruction | 로봇에게 말로 준 지시를 instruction이라고 한다. VLA 모델을 설명하는 한국어 문서에서도 "자연어 지시(instruction)"라고 쓴다 |
+| upper layer(이미지를 보는 모델) | planner, vision-language model | 무엇을 어떤 순서로 할지 정하는 부분을 planner라고 한다(Gondola 논문의 high-level planning). 그 아래에서 모터를 움직이는 부분은 lower layers라고 묶어 부른다 |
+| finder | detector | 이미지에서 물체의 위치를 찾는 일을 object detection, 그 일을 하는 부분을 detector라고 한다 |
+| square(모델이 답한 네모) | bounding box | 이미지에서 물체를 둘러싸는 사각형의 이름이다. 모델에게 준 JSON 스키마의 항목 이름(`box_2d`)은 평가를 실행했을 때의 것이어서 그대로 두었다 |
 
 ### 보기: 같은 코드의 이전과 이후
 

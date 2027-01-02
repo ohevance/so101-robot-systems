@@ -121,21 +121,22 @@ def add_the_top_camera(world: mujoco.MjsBody) -> None:
     camera.fovy = VERTICAL_FIELD_OF_VIEW_OF_THE_TOP_CAMERA_IN_DEGREES
 
 
-def add_the_block(world: mujoco.MjsBody) -> None:
-    """블록을 2번 자리에, 자유롭게 움직이는 물체로 더한다."""
+def add_block(
+    world: mujoco.MjsBody, name: str, position_m: tuple[float, float], rgba: tuple[float, float, float, float]
+) -> None:
+    """블록 하나를 책상 위의 position_m에, 자유롭게 움직이는 물체로 추가한다."""
     half_side = SIDE_OF_THE_BLOCK / 2
-    x_of_place_two, y_of_place_two = PLACE_TWO_OF_THE_BLOCK
     block = world.add_body()
-    block.name = NAME_OF_THE_BLOCK
-    block.pos = (x_of_place_two, y_of_place_two, half_side)
+    block.name = name
+    block.pos = (*position_m, half_side)
     free_joint = block.add_freejoint()
-    free_joint.name = NAME_OF_THE_BLOCK
+    free_joint.name = name
     shape = block.add_geom()
-    shape.name = NAME_OF_THE_BLOCK
+    shape.name = name
     shape.type = mujoco.mjtGeom.mjGEOM_BOX
     shape.size = (half_side, half_side, half_side)
     shape.mass = MASS_OF_THE_BLOCK
-    shape.rgba = COLOR_OF_THE_BLOCK
+    shape.rgba = rgba
     shape.friction = FRICTION_OF_THE_BLOCK
     shape.solref = CONTACT_STIFFNESS_OF_THE_BLOCK
     shape.contype = CONTACT_TYPE_OF_THE_BLOCK
@@ -221,7 +222,7 @@ def specification_of_the_table_scene() -> mujoco.MjSpec:
     add_the_desk(specification)
     add_the_light(world)
     add_the_top_camera(world)
-    add_the_block(world)
+    add_block(world, NAME_OF_THE_BLOCK, PLACE_TWO_OF_THE_BLOCK, COLOR_OF_THE_BLOCK)
     add_the_box(world)
     return specification
 
