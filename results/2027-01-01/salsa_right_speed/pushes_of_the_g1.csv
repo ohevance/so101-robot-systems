@@ -1,4 +1,4 @@
-motion,speed,direction_in_degrees,second_of_the_push,stayed_up,seconds_until_the_fall
+motion,speed_mps,direction_deg,push_time_s,is_standing,time_to_fall_s
 61_01,0.0,0.0,1.0,True,3.0
 61_01,0.0,0.0,9.31,True,3.0
 61_01,0.0,0.0,17.63,True,3.0

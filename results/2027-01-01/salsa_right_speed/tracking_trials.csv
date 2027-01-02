@@ -1,4 +1,4 @@
-motion,seed,reached_the_end,has_fallen,seconds,error_of_the_joints_in_degrees,error_of_the_places_in_centimeters,number_of_pushes
+motion,seed,is_completed,has_fallen,duration_s,joint_error_deg,body_position_error_cm,push_count
 61_01,0,True,False,37.34,5.477923458549048,3.2638641079774144,20
 61_01,1,True,False,37.34,5.274808072025591,3.0469847029551693,20
 61_01,2,True,False,37.34,5.288516019928073,2.9802609649635374,17

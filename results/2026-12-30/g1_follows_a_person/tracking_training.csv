@@ -1,4 +1,4 @@
-motion,iteration,iterations_to_do,steps,steps_in_a_second,seconds_of_an_episode,reward,error_of_the_places_in_centimeters
+motion,iteration,total_iterations,environment_steps,steps_per_second,episode_duration_s,mean_reward,body_position_error_cm
 36_02,1,4000,98304,48097,0.48,-3.72,15.290000000000001
 36_02,2,4000,196608,61785,0.5752,-3.99,28.310000000000002
 36_02,3,4000,294912,83638,0.6202000000000001,-3.96,28.17

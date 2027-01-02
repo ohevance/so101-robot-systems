@@ -205,19 +205,19 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `guard_of_the_arm/the_arm_with_and_without_the_guard.mp4` | 11:59\~12:01 | `make_the_video_of_the_guard.py` | 설명이 들어간 영상. 안전 장치가 없는 팔과 있는 팔을, 관절이 막힌 때, 책상 아래에 목표를 준 때, 고장이 없는데 제 몸에 닿는 때의 셋으로 견준다. 고친 안전 장치로 다른 PC에서 만들었다 |
 | `guard_of_the_arm/the_arm_with_and_without_the_guard_moment.png` | 같은 때 | `ffmpeg` | 위의 영상의 13초 |
 
-휴머노이드 G1이 사람의 동작 셋을 온몸으로 따라 하게 배웠다(`reinforcement_learning/`). 데스크톱(노트북의 GPU)에서 돌렸고, 더 세게 민 시험(`on_another_pc/`)만 다른 PC에서 돌렸다. 시뮬레이션이다.
+휴머노이드 G1이 사람의 동작 3가지를 온몸으로 따라 하도록 학습했다(`reinforcement_learning/`). 데스크톱(노트북의 GPU)에서 실행했고, 더 세게 미는 평가(`on_another_pc/`)만 다른 PC에서 실행했다. 시뮬레이션이다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `g1_follows_a_person/screen.txt` | 04:01\~10:30 | `pytest`, 아래의 도구들 | 화면의 원문: 테스트 35개, 동작 셋을 옮긴 판정, 로봇의 수마다의 빠르기와 GPU 메모리, 정책 셋을 배우는 진행, 밀면서 100번씩 시험한 결과와 판정 |
-| `g1_follows_a_person/moved_motions/` | 같은 실행 | `move_a_motion_to_the_g1.py` | 옮긴 동작마다의 판정 값(미끄러짐, 잠긴 깊이, 방향 차이, 가장 빠른 관절). 동작의 파일은 넣지 않았다. 받는 스크립트와 이 명령으로 다시 만들 수 있다 |
-| `g1_follows_a_person/speeds_by_the_number_of_robots.csv` | 같은 실행 | `mujoco_playground.rl.rsl_rl.train` | 로봇 2,048대와 4,096대의 초당 스텝과 GPU 메모리 |
-| `g1_follows_a_person/tracking_training.csv`, `g1_follows_a_person/tracking_training.png` | 같은 실행 | `records_of_the_tracking_training.py` | 학습의 기록(동작마다 4,000줄)과 그 그림 |
-| `g1_follows_a_person/policies/` | 같은 실행 | `tracking_policy_of_the_g1.py` | 정책 셋. 학습의 파일에서 행동을 내는 신경망만 꺼낸 것이다 |
-| `g1_follows_a_person/tracking_of_the_motions.csv`, `g1_follows_a_person/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 동작과 조건마다의 결과(9줄)와, 밀면서 한 시도마다의 결과(300줄) |
-| `g1_follows_a_person/g1_follows_a_person_36_02.mp4`, `g1_follows_a_person/g1_follows_a_person_13_29.mp4`, `g1_follows_a_person/g1_follows_a_person_61_01.mp4` | 같은 실행 | `make_the_video_of_the_tracking.py` | 설명이 들어간 영상. 사람, 정책 없이 각도만 받은 로봇, 학습한 로봇을 나란히 보인다. 차례로 걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤 |
-| `g1_follows_a_person/g1_follows_a_person_13_29_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 둘째 영상의 8초 |
-| `g1_follows_a_person/on_another_pc/pushes_of_the_g1.csv`, `g1_follows_a_person/on_another_pc/pushes_of_the_g1.png` | 12:13\~12:15 | `push_the_g1_harder.py` | 세기 일곱, 방향 여덟, 때 다섯으로 한 번씩 민 결과(동작마다 280줄)와 그 그림 |
+| `g1_follows_a_person/screen.txt` | 04:01\~10:30 | `pytest`, 아래의 프로그램들 | 화면에 출력된 그대로의 기록: 테스트 35개, 세 동작을 로봇의 동작으로 바꾸고 측정한 값, 로봇의 수마다 학습 속도와 GPU 메모리, 정책 3개를 학습하는 과정, 밀면서 에피소드 100개씩 평가한 결과와 판정. 프로그램의 이름은 실행할 때의 이름이다 |
+| `g1_follows_a_person/moved_motions/` | 같은 실행 | `retarget_motion_to_g1.py` | 로봇의 동작으로 바꾼 결과를 측정한 값(발이 미끄러진 속도, 바닥 아래로 내려간 깊이, 팔다리 방향의 차이, 관절의 가장 빠른 속도). 동작 파일은 넣지 않았다. 내려받는 스크립트와 이 명령으로 다시 만들 수 있다 |
+| `g1_follows_a_person/speeds_by_the_number_of_robots.csv` | 같은 실행 | `mujoco_playground.rl.rsl_rl.train` | 로봇이 2,048대일 때와 4,096대일 때의 초당 스텝 수와 GPU 메모리 |
+| `g1_follows_a_person/tracking_training.csv`, `g1_follows_a_person/tracking_training.png` | 같은 실행 | `extract_tracking_training_log.py` | 학습 기록(동작마다 4,000행)과 그 그림 |
+| `g1_follows_a_person/policies/` | 같은 실행 | `g1_tracking_policy.py` | 정책 3개. 학습 파일에서 명령을 계산하는 신경망만 꺼낸 것이다 |
+| `g1_follows_a_person/tracking_of_the_motions.csv`, `g1_follows_a_person/tracking_trials.csv` | 같은 실행 | `evaluate_tracking_policies.py` | 동작과 조건마다의 결과(9행)와, 밀면서 실행한 에피소드마다의 결과(300행) |
+| `g1_follows_a_person/g1_follows_a_person_36_02.mp4`, `g1_follows_a_person/g1_follows_a_person_13_29.mp4`, `g1_follows_a_person/g1_follows_a_person_61_01.mp4` | 결과를 받은 뒤 | `render_tracking_video.py` | 설명이 들어간 영상. 사람, 관절 각도만 받은 로봇, 학습한 로봇을 나란히 보여 준다. 순서대로 걷다가 돌아서기, 팔 벌려 뛰기와 몸통 비틀기, 살사 춤(2배 빠른 속도)이다 |
+| `g1_follows_a_person/g1_follows_a_person_13_29_moment.png` | 결과를 받은 뒤 | `ffmpeg` | 위의 두 번째 영상의 8초 장면 |
+| `g1_follows_a_person/on_another_pc/pushes_of_the_g1.csv`, `g1_follows_a_person/on_another_pc/pushes_of_the_g1.png` | 12:13\~12:15 | `evaluate_g1_push_recovery.py` | 7가지 세기, 8개 방향, 5개 시각으로 한 번씩 민 결과(동작마다 280행)와 그 그림 |
 
 ## 2026-12-29
 
@@ -305,18 +305,18 @@ SO-101의 손 움직임을 ALLEX 모델의 오른팔로 옮기고(`teleop_eval/`
 | `on_another_pc/pose_of_the_hand_of_allex/` | `search_cube_holding_pose.py` | ALLEX의 손이 정육면체를 받쳐 드는 자세를 찾은 기록 |
 | `on_another_pc/pick_policies_with_finer_physics/` | `try_the_pick_policies_with_finer_physics.py` | 2026-12-27에 학습한 블록 집기 정책 5개를 평가한 결과. 물리를 1/300초, 1/600초, 1/1200초 간격으로 계산하면서 에피소드 300개씩 실행했다 |
 
-살사 춤을 따라 하는 정책을 이어서 4,000번 더 배우고, 떨어지는 까닭을 찾았다(`reinforcement_learning/`). 학습과 시험은 데스크톱에서, 까닭을 찾는 셈은 다른 PC에서 돌렸다.
+살사 춤을 따라 하는 정책을 4,000번 더 학습시키고, 실패하는 원인을 찾았다(`reinforcement_learning/`). 학습과 평가는 데스크톱에서, 원인을 찾는 계산은 다른 PC에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `salsa_again/screen.txt` | 03:34\~05:47 | 학습, 아래의 도구들 | 화면의 원문: 이어서 배우는 진행, 100번의 시험, 세게 밀기 |
-| `salsa_again/tracking_training.csv` | 같은 실행 | `records_of_the_tracking_training.py` | 반복마다의 버틴 시간, 보상, 어긋남(4,000번\~7,999번) |
-| `salsa_again/tracking_of_the_motions.csv`, `salsa_again/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 시험의 요약과, 시도마다 한 줄 |
-| `salsa_again/pushes_of_the_g1.csv`, `salsa_again/pushes_of_the_g1.png` | 같은 실행 | `push_the_g1_harder.py` | 학습할 때보다 세게 한 번 민 것 |
-| `salsa_again/policies/61_01.npz` | 같은 실행 | `tracking_policy_of_the_g1.py` | 8,000번 배운 정책 |
-| `salsa_again/on_another_pc/friction_the_motions_need.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 동작 셋을 그대로 따라 하는 데 드는 마찰 |
-| `salsa_again/on_another_pc/trials_on_the_floors.csv` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 시도 400번의 바닥의 마찰과 끝까지 갔는지. 마찰은 시도의 씨앗으로 다시 뽑은 것이다 |
-| `salsa_again/on_another_pc/friction_and_the_trials.png`, `salsa_again/on_another_pc/screen.txt` | 결과를 받은 뒤 | `friction_a_motion_needs.py` | 위의 둘을 그린 그림과 화면의 원문 |
+| `salsa_again/screen.txt` | 03:34\~05:47 | 학습, 아래의 프로그램들 | 화면에 출력된 그대로의 기록: 추가로 학습하는 과정, 에피소드 100개의 평가, 세게 밀기 |
+| `salsa_again/tracking_training.csv` | 같은 실행 | `extract_tracking_training_log.py` | 반복마다 넘어지지 않고 따라 한 시간, 보상, 몸체 위치의 차이(4,000번\~7,999번) |
+| `salsa_again/tracking_of_the_motions.csv`, `salsa_again/tracking_trials.csv` | 같은 실행 | `evaluate_tracking_policies.py` | 평가의 요약과, 에피소드마다 한 행 |
+| `salsa_again/pushes_of_the_g1.csv`, `salsa_again/pushes_of_the_g1.png` | 같은 실행 | `evaluate_g1_push_recovery.py` | 학습할 때보다 세게 한 번 민 결과 |
+| `salsa_again/policies/61_01.npz` | 같은 실행 | `g1_tracking_policy.py` | 8,000번 학습한 정책 |
+| `salsa_again/on_another_pc/friction_the_motions_need.csv` | 결과를 받은 뒤 | `analyze_motion_friction.py` | 세 동작을 그대로 따라 하는 데 필요한 마찰 계수 |
+| `salsa_again/on_another_pc/trials_on_the_floors.csv` | 결과를 받은 뒤 | `analyze_motion_friction.py` | 에피소드 400개마다, 바닥의 마찰 계수와 끝까지 갔는지. 마찰 계수는 에피소드의 시드로 다시 구한 것이다 |
+| `salsa_again/on_another_pc/friction_and_the_trials.png`, `salsa_again/on_another_pc/screen.txt` | 결과를 받은 뒤 | `analyze_motion_friction.py` | 위의 두 표를 그린 그림과, 화면에 출력된 그대로의 기록 |
 
 실제 책상의 사진에서 카메라의 자리, 관절의 영점, 블록과 상자의 자리를 찾았다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
 
@@ -381,18 +381,18 @@ Isaac Lab에서 배운 걷기 정책 셋을 MuJoCo로 옮겨 걷게 했다(`rein
 | `parts_of_the_hand_task/leap/hand_policies.csv`, `parts_of_the_hand_task/allex/hand_policies.csv` | 같은 실행 | `evaluate_cube_rotation_policies.py` | 정책마다 25초짜리 에피소드 1,024개로 평가한 결과 |
 | `parts_of_the_hand_task/comparison/` | 결과를 받은 뒤, 다른 PC에서 | `compare_cube_rotation_ablations.py` | 바퀴 수, 떨어뜨린 비율, 처음으로 기준을 통과한 시점을 비교한 표와 그림. 저장한 정책과 학습을 마쳤을 때의 정책을 따로 적는다 |
 
-살사 춤의 빠르기를 바로잡아 다시 배웠다(`reinforcement_learning/`). 데스크톱에서 돌렸다.
+살사 춤의 재생 속도를 바로잡고 다시 학습시켰다(`reinforcement_learning/`). 데스크톱에서 실행했다.
 
 | 파일 | 시각 | 명령 | 내용 |
 |---|---|---|---|
-| `salsa_right_speed/screen.txt` | 1월 1일 00:21 ~ 05시 20분쯤 | 학습, 아래의 도구들 | 화면의 원문: 빠르기 확인, 옮기기, 배우는 진행, 100번의 시험, 세게 밀기 |
-| `salsa_right_speed/tracking_training.csv`, `salsa_right_speed/tracking_training.png` | 결과를 받은 뒤 | `records_of_the_tracking_training.py` | 반복마다의 버틴 시간, 보상, 어긋남 |
-| `salsa_right_speed/tracking_of_the_motions.csv`, `salsa_right_speed/tracking_trials.csv` | 같은 실행 | `try_the_tracking_policies.py` | 시험의 요약과, 시도마다 한 줄 |
-| `salsa_right_speed/pushes_of_the_g1.csv`, `salsa_right_speed/pushes_of_the_g1.png` | 같은 실행 | `push_the_g1_harder.py` | 학습할 때보다 세게 한 번 민 것 |
-| `salsa_right_speed/friction_the_motions_need.csv` | 같은 실행 | `friction_a_motion_needs.py` | 바로잡은 춤을 그대로 따라 하는 데 드는 마찰 |
-| `salsa_right_speed/policies/61_01.npz` | 같은 실행 | `tracking_policy_of_the_g1.py` | 8,000번 배운 정책 |
-| `salsa_right_speed/g1_follows_a_person_61_01_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_tracking.py` | 바로잡은 춤을 따라 하는 로봇 |
-| `salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4` | 같은 실행 | `make_the_video_of_the_wrong_speed.py` | 무엇이 문제였고 어떻게 달라졌는지 |
+| `salsa_right_speed/screen.txt` | 1월 1일 00:21\~약 05:20 | 학습, 아래의 프로그램들 | 화면에 출력된 그대로의 기록: 재생 속도 확인, 로봇의 동작으로 바꾸기, 학습하는 과정, 에피소드 100개의 평가, 세게 밀기 |
+| `salsa_right_speed/tracking_training.csv`, `salsa_right_speed/tracking_training.png` | 결과를 받은 뒤 | `extract_tracking_training_log.py` | 반복마다 넘어지지 않고 따라 한 시간, 보상, 몸체 위치의 차이 |
+| `salsa_right_speed/tracking_of_the_motions.csv`, `salsa_right_speed/tracking_trials.csv` | 같은 실행 | `evaluate_tracking_policies.py` | 평가의 요약과, 에피소드마다 한 행 |
+| `salsa_right_speed/pushes_of_the_g1.csv`, `salsa_right_speed/pushes_of_the_g1.png` | 같은 실행 | `evaluate_g1_push_recovery.py` | 학습할 때보다 세게 한 번 민 결과 |
+| `salsa_right_speed/friction_the_motions_need.csv` | 같은 실행 | `analyze_motion_friction.py` | 속도를 바로잡은 춤을 그대로 따라 하는 데 필요한 마찰 계수 |
+| `salsa_right_speed/policies/61_01.npz` | 같은 실행 | `g1_tracking_policy.py` | 8,000번 학습한 정책 |
+| `salsa_right_speed/g1_follows_a_person_61_01_right_speed.mp4` | 결과를 받은 뒤 | `render_tracking_video.py` | 속도를 바로잡은 춤을 따라 하는 로봇 |
+| `salsa_right_speed/salsa_wrong_speed_and_right_speed.mp4` | 결과를 받은 뒤 | `render_wrong_speed_video.py` | 무엇이 문제였고, 바로잡은 뒤 어떻게 달라졌는지 |
 
 보행 정책을 추가로 학습시키고 평가했다(`reinforcement_learning/`). 물리 계산과 신경망의 학습 모두 CPU로 했다. 데스크톱에서 실행했다.
 

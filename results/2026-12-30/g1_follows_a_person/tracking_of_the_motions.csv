@@ -1,4 +1,4 @@
-motion,condition,seconds_of_the_motion,trials,reached_the_end,fallen,average_seconds,error_of_the_joints_in_degrees,error_of_the_places_in_centimeters,passes
+motion,condition,motion_duration_s,episode_count,completed_count,fallen_count,mean_duration_s,joint_error_deg,body_position_error_cm,verdict
 36_02,정책 없이 각도만 보냄,13.98,1,0,1,0.62,4.584789903989586,8.383958898870691,
 36_02,그대로,13.98,1,1,0,13.96,2.722175343696452,1.728042778976446,
 36_02,밀면서,13.98,100,100,0,13.960000000000006,2.9859902519743953,2.128375705988326,통과
