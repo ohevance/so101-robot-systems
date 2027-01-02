@@ -21,6 +21,7 @@
 | 체크포인트 | checkpoint | 학습 도중의 신경망을 저장한 파일. 이 파일을 읽어서 학습을 이어 갈 수 있다 | 파이토치 한국어 튜토리얼 [레시피 목록](https://tutorials.pytorch.kr/recipes/recipes/index.html)("체크포인트(checkpoint) 저장하기 & 불러오기") |
 | 액터 | actor | 명령을 정하는 신경망. 이것이 정책이고, 실제 로봇에 올리는 것도 이것이다 | MathWorks 한국어 문서 [정책 및 가치 함수](https://kr.mathworks.com/help/reinforcement-learning/policies-and-value-functions.html) |
 | 크리틱 | critic | 지금 상태가 얼마나 좋은지 점수로 예측하는 신경망. 학습할 때 액터를 고치는 데만 쓰고, 실제 로봇에는 올리지 않는다 | 위와 같은 문서 |
+| 비대칭 액터-크리틱 | asymmetric actor-critic | 액터에는 실제 로봇에서 알 수 있는 값만 주고, 크리틱에는 시뮬레이션만 아는 값까지 주는 방법. 크리틱은 학습할 때만 쓰므로 실제 로봇에서 그 값을 몰라도 된다 | 논문 [Asymmetric Actor Critic for Image-Based Robot Learning](https://arxiv.org/abs/1710.06542) |
 | 가중치 | weight | 신경망 안에 들어 있는 숫자들. 학습은 이 숫자들을 바꾸는 일이다. 보상 항목에 곱하는 수도 가중치라고 한다 | 위키독스의 PyTorch 글 [모델 저장과 체크포인트](https://wikidocs.net/461316)("모델의 가중치를 저장합니다") |
 | PPO | Proximal Policy Optimization | 이 저장소에서 보행 정책과 팔의 정책을 학습시키는 데 쓴 강화학습 알고리즘. 신경망을 한 번 업데이트할 때 정책이 조금만 바뀌도록 제한한다 | Isaac Lab의 학습 설정(`params/agent.yaml`의 `algorithm`이 `PPO`) |
 | 학습률 | learning rate | 신경망을 한 번 업데이트할 때 가중치를 얼마나 크게 바꿀지 정하는 수 | Isaac Lab의 학습 설정 `learning_rate` |
@@ -28,6 +29,8 @@
 | 도메인 랜덤화 | domain randomization | 학습할 때마다 로봇과 환경의 값(무게, 마찰, 모터의 값)을 조금씩 바꾸는 방법. 실제 로봇이 시뮬레이션과 조금 달라도 동작하게 하려는 것이다 | 논문 [Robot Learning From Randomized Simulations: A Review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9038844/) |
 | sim-to-sim, sim-to-real | | 한 시뮬레이터에서 학습한 정책을 다른 시뮬레이터로 옮기는 것(sim-to-sim), 실제 로봇으로 옮기는 것(sim-to-real) | 논문 [Sim-to-Real of Humanoid Locomotion Policies via Joint Torque Space Perturbation Injection](https://arxiv.org/html/2504.06585v1) |
 | KL divergence | | 두 확률 분포가 얼마나 다른지 나타내는 수. 이 저장소의 보행 학습은 신경망을 업데이트하기 전과 후의 정책이 이 값으로 쟀을 때 목표값(0.01) 근처만큼만 달라지도록 학습률을 조절한다 | Isaac Lab의 학습 설정 `desired_kl` |
+| 주기 신호 | phase | 걸음이나 손가락처럼 반복되는 동작에서, 지금이 한 주기의 어느 시점인지 정책에게 알려 주는 입력. 사인과 코사인 값으로 준다 | Unitree의 강화학습 코드 [`g1_env.py`](https://github.com/unitreerobotics/unitree_rl_gym/blob/main/legged_gym/envs/g1/g1_env.py)의 `phase`, `sin_phase`, `cos_phase` |
+| 절제 연구 | ablation study | 구성 요소를 하나씩 빼고 다시 학습한 뒤, 빼지 않은 것과 비교해서 그 요소가 얼마나 도움이 되는지 확인하는 실험 | Ultralytics 한국어 용어집 [Ablation Study](https://www.ultralytics.com/ko/glossary/ablation-study)("절제 연구") |
 | 상위 계층, 하위 계층 | high level, low level | 일을 여러 계층으로 나눴을 때, 무엇을 할지 정하는 쪽이 상위 계층이고 그것을 받아서 모터를 움직이는 쪽이 하위 계층이다. 이 저장소에서는 비전 언어 모델이 계획을 세우는 상위 모델(planner)이고, 검출과 강화학습 정책이 하위 계층이다 | 논문 [Gondola: Grounded Vision Language Planning for Robotic Manipulation](https://arxiv.org/abs/2506.11261)(high-level planning, low-level control). 한국어 논문 [잠수함 어뢰기만전술을 위한 다중 하위 계층 에이전트 기반 계층적 강화학습](https://d2j16w31g89z0j.cloudfront.net/site/2025s/abs/0267-DQUNW.pdf)에서도 "상위 계층", "하위 계층"이라고 쓴다 |
 
 ## 모방학습과 시범

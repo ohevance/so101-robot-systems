@@ -1,16 +1,16 @@
 {
   "hand": "leap",
   "seed": 2,
-  "steps": 29982720,
-  "steps_of_the_saved_policy": 29982720,
-  "environments": 1024,
-  "share_with_one_hand": 0.2,
-  "share_at_the_full_width": 0.6,
-  "sees_the_cube": false,
-  "hears_the_beat": true,
-  "counts_the_angle_really_turned": false,
-  "penalty_of_a_drop": 100.0,
-  "weight_of_the_entropy": 0.001,
-  "seconds": 3769.5,
-  "device_of_the_networks": "cpu"
+  "environment_steps": 29982720,
+  "saved_policy_environment_steps": 29982720,
+  "environment_count": 1024,
+  "nominal_hand_fraction": 0.2,
+  "full_randomization_fraction": 0.6,
+  "observes_cube": false,
+  "observes_phase": true,
+  "uses_actual_rotation": false,
+  "drop_penalty_radps": 100.0,
+  "entropy_weight": 0.001,
+  "elapsed_s": 3769.5,
+  "network_device": "cpu"
 }

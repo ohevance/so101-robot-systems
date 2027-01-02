@@ -1,4 +1,4 @@
-policy,median_radians_per_second,ninety_fifth_percentile,fastest
+policy,median_speed_radps,speed_percentile_95_radps,max_speed_radps
 still hand,0.0,0.0,7.17
 random hand,2.38,6.09,27.45
 by_feel_seed_1,2.88,7.66,19.98

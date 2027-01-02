@@ -1,4 +1,4 @@
-hand,way,seeds,seeds_that_pass,turns,turns_with_finer_physics,turns_with_other_values,worst_share_of_drops,million_steps_until_the_criteria,turns_at_the_end,worst_share_of_drops_at_the_end
+hand,variant,seed_count,passing_seed_count,median_revolutions,median_revolutions_finer_physics,median_revolutions_randomized,max_drop_rate,million_steps_to_criteria,final_median_revolutions,final_max_drop_rate
 leap,by_feel,3,3,3.17,3.06,2.8,0.0449,20.5,2.78,0.0781
 leap,no_curriculum,3,3,3.23,3.21,2.79,0.0781,14.3,2.87,0.0938
 leap,no_beat,3,3,3.64,3.56,3.16,0.0996,20.5,3.16,0.1406
