@@ -32,6 +32,7 @@ from real_table_environment import (
     EvaluatedPolicy,
     TableEvaluation,
 )
+from so101_pick_environments import So101PickEnvironments
 from so101_table_environment import CONTROL_STEPS_PER_SECOND
 
 # 가장 멀리 놓인 블록과 블록을 높이 든 팔이 모두 화면 안에 들어오는, 가장 가까운 카메라 위치다.
@@ -122,9 +123,9 @@ class RecordedEvaluation:
 class TableRenderer:
     """시뮬레이션의 상태 하나를 정해 둔 크기의 화면으로 렌더링한다."""
 
-    def __init__(self, evaluation: TableEvaluation, width: int, height: int, *, uses_shadows: bool) -> None:
-        self.model = evaluation.environment.model
-        self.state_spec = evaluation.environment.kind_of_the_state
+    def __init__(self, environment: So101PickEnvironments, width: int, height: int, *, uses_shadows: bool) -> None:
+        self.model = environment.model
+        self.state_spec = environment.kind_of_the_state
         self.data = mujoco.MjData(self.model)
         self.renderer = mujoco.Renderer(self.model, height=height, width=width)
         self.renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = uses_shadows

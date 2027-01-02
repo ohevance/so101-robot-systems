@@ -389,7 +389,8 @@ def main() -> None:
     ]
     width = CELL_WIDTH_PX - 2 * CELL_BORDER_PX
     height = CELL_HEIGHT_PX - 2 * CELL_BORDER_PX
-    renderer = TableRenderer(TableEvaluation(real_table, episodes, motors), width, height, uses_shadows=False)
+    render_environment = TableEvaluation(real_table, episodes, motors).environment
+    renderer = TableRenderer(render_environment, width, height, uses_shadows=False)
 
     video = ExplainedVideo(arguments.output)
     video.add(build_first_card(), seconds=SECONDS_OF_THE_FIRST_CARD)

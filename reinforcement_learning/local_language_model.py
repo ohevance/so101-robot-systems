@@ -1,8 +1,11 @@
 """이 PC에서 실행하는 공개 언어 모델에게 메시지를 보내고 답을 받는다(Ollama의 /api/chat).
 
-모델도 기록도 이 PC 밖으로 나가지 않는다. 모델의 답은 두 가지 가운데 하나다: 글, 또는 도구를 호출해 달라는 요청.
+모델도 기록도 이 PC 밖으로 나가지 않는다. 모델의 답은 세 가지 가운데 하나다: 글, 도구를 호출해 달라는 요청,
+JSON 스키마에 맞춘 JSON(구조화된 출력).
+메시지에 이미지를 함께 넣어서 보낼 수도 있다(make_image_message).
 """
 
+import base64
 import json
 import time
 import urllib.error
@@ -19,6 +22,8 @@ CONTEXT_LENGTH_TOKENS = 24_576
 # 생각이 끝나지 않는 것을 막는다. 이만큼 쓰고도 답이 없으면, 생각하지 말고 답하라고 다시 요청한다.
 MAX_REPLY_TOKENS = 6000
 TEMPERATURE = 0.7
+# JSON 스키마에 맞춰 답하게 할 때는 온도를 낮춰서, 같은 이미지에는 되도록 같은 답을 하게 한다.
+STRUCTURED_REPLY_TEMPERATURE = 0.1
 TRUNCATED_REPLY_REASON = "length"
 
 Message = dict[str, object]
@@ -61,6 +66,10 @@ class LanguageModel(Protocol):
     """메시지를 받아 답하는 것. 테스트에서는 미리 적어 둔 답을 차례로 돌려주는 것으로 바꾼다."""
 
     def generate_reply(self, messages: Sequence[Message], tools: Sequence[Message]) -> ModelReply: ...
+
+
+def make_image_message(text: str, png_bytes: bytes) -> Message:
+    return {"role": "user", "content": text, "images": [base64.b64encode(png_bytes).decode("ascii")]}
 
 
 def make_tool_result_message(name: str, text: str) -> Message:
@@ -123,12 +132,34 @@ class LocalLanguageModel:
             token_count=int(response_body.get("eval_count", 0)),
         )
 
+    def generate_structured_reply(
+        self, messages: Sequence[Message], schema: Message
+    ) -> tuple[dict[str, object], float]:
+        """JSON 스키마에 맞춘 답(구조화된 출력)과 걸린 시간을 돌려준다.
+
+        이 요청에서는 답하기 전의 생각 단계를 쓰지 않는다.
+        """
+        response_body, duration_s = self.send_request(messages, (), uses_thinking=False, schema=schema)
+        text = get_text(response_body["message"], "content")
+        try:
+            parsed_reply = json.loads(text)
+        except json.JSONDecodeError as error:
+            raise ModelRequestError(f"모델의 답이 JSON 스키마에 맞지 않습니다: {text[:200]}") from error
+        if not isinstance(parsed_reply, dict):
+            raise ModelRequestError(f"모델의 답이 JSON 스키마에 맞지 않습니다: {text[:200]}")
+        return parsed_reply, duration_s
+
     def send_request(
-        self, messages: Sequence[Message], tools: Sequence[Message], *, uses_thinking: bool
+        self,
+        messages: Sequence[Message],
+        tools: Sequence[Message],
+        *,
+        uses_thinking: bool,
+        schema: Message | None = None,
     ) -> tuple[dict[str, object], float]:
         """요청을 한 번 보낸다. 요청마다 난수의 시드를 바꿔서, 같은 답을 반복하지 않게 한다."""
         self.request_count += 1
-        request_body = {
+        request_body: dict[str, object] = {
             "model": self.name,
             "messages": list(messages),
             "tools": list(tools),
@@ -141,6 +172,9 @@ class LocalLanguageModel:
                 "seed": self.seed * 1000 + self.request_count,
             },
         }
+        if schema is not None:
+            request_body["format"] = schema
+            request_body["options"]["temperature"] = STRUCTURED_REPLY_TEMPERATURE
         request = urllib.request.Request(
             f"{self.server_url}/api/chat",
             data=json.dumps(request_body).encode("utf-8"),

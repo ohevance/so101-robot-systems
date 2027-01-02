@@ -35,6 +35,7 @@ from so101_table_environment import (
     CONTROL_STEPS_PER_SECOND,
     CONTROL_STEPS_THE_BLOCK_MUST_STAY_IN_THE_BOX,
 )
+from so101_table_judgment import InnerLimitsOfTheBox, inner_limits_of_the_box
 
 EPISODE_DURATION_S = 20
 BLOCK_POSITION_COUNT = 5
@@ -111,6 +112,9 @@ class RealTable:
         limits = numpy.array([MAX_TRAINING_OFFSET_M, MAX_TRAINING_OFFSET_M, MAX_TRAINING_YAW_RAD])
         selected_poses = poses[random_generator.integers(0, len(poses), count)]
         return selected_poses + random_generator.uniform(-limits, limits, (count, len(limits)))
+
+    def get_box_limits(self) -> InnerLimitsOfTheBox:
+        return inner_limits_of_the_box(self.task_table.box_center_m)
 
     def find_nearest_position_number(self, forward_m: float, left_m: float) -> int:
         """가장 가까운 시범의 블록이 놓여 있던 위치의 번호(1~5)."""
